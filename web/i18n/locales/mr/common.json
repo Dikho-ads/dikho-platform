@@ -1,0 +1,104 @@
+{
+    "common": {
+        "nav": {
+            "home": "होम",
+            "studio": "कंटेंट स्टुडिओ",
+            "overview": "आढावा",
+            "auto": "ऑटो मोड",
+            "plan": "प्लॅन मोड",
+            "editor": "एडिटर",
+            "messages": "मेसेज",
+            "workflows": "वर्कफ्लो",
+            "campaigns": "कॅम्पेन",
+            "calendar": "कॅलेंडर",
+            "occasions": "सण आणि प्रसंग",
+            "customers": "ग्राहक",
+            "results": "निकाल",
+            "settings": "सेटिंग्ज",
+            "create": "तयार करा",
+            "groupStudio": "कंटेंट स्टुडिओ",
+            "groupGrow": "नियोजन आणि वाढ",
+            "account": "खाते",
+            "tabPlan": "प्लॅन",
+            "tabStudio": "स्टुडिओ",
+            "posts": "पोस्ट",
+            "website": "वेबसाइट",
+            "reviews": "रिव्ह्यू",
+            "groupTools": "आणखी टूल",
+            "monthPlan": "महिन्याचा प्लॅन",
+            "festivals": "सण कॅलेंडर",
+            "offers": "ऑफर आणि कॅम्पेन",
+            "autoMessages": "आपोआप जाणारे मेसेज",
+            "bulkMessages": "सर्वांना पाठवा",
+            "tabCreate": "नवी पोस्ट"
+        },
+        "layout": {
+            "homeAria": "Dikho होम",
+            "shopSettings": "दुकानाची सेटिंग्ज",
+            "main": "मुख्य",
+            "credits": "क्रेडिट",
+            "creditsTitle": "क्रेडिट {left} / {total}",
+            "resets": "{date}ला रीसेट · वॉलेट {wallet}",
+            "signOut": "साइन आउट",
+            "searchPlaceholder": "नाव किंवा नंबरने ग्राहक शोधा",
+            "searchAria": "ग्राहक शोधा",
+            "voice": "बोलून सांगा",
+            "notifications": "सूचना",
+            "nothingNew": "काही नवीन नाही.",
+            "openMenu": "मेन्यू उघडा",
+            "closeMenu": "मेन्यू बंद करा",
+            "menu": "मेन्यू",
+            "sections": "विभाग",
+            "allSections": "सर्व विभाग",
+            "makePost": "पोस्ट बनवा"
+        },
+        "language": "भाषा",
+        "load": {
+            "loading": "लोड होत आहे",
+            "failed": "हे लोड झाले नाही",
+            "checkInternet": "इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
+            "retry": "पुन्हा प्रयत्न करा",
+            "empty": "इथे अजून काही नाही."
+        },
+        "confirm": {
+            "cancel": "रद्द करा",
+            "confirm": "निश्चित करा",
+            "cost": "खर्च"
+        },
+        "api": {
+            "offline": "तुम्ही ऑफलाइन आहात असे दिसते. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
+            "server": "आमच्या बाजूने काहीतरी चुकले. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+            "failed": "हे झाले नाही. पुन्हा प्रयत्न करा."
+        },
+        "time": {
+            "today": "आज",
+            "tomorrow": "उद्या",
+            "yesterday": "काल",
+            "inDays": "{n} दिवसांत",
+            "daysAgo": "{n} दिवसांपूर्वी"
+        },
+        "legal": {
+            "eyebrow": "कायदेशीर",
+            "updated": "शेवटचा बदल {date}",
+            "terms": "सेवा अटी",
+            "privacy": "गोपनीयता धोरण",
+            "termsShort": "अटी",
+            "privacyShort": "गोपनीयता",
+            "home": "होम",
+            "englishOnly": "हा दस्तऐवज इंग्रजीत उपलब्ध आहे, आणि इंग्रजी आवृत्तीच ग्राह्य आहे."
+        },
+        "channel": {
+            "whatsapp_status": "WhatsApp स्टेटस",
+            "instagram": "Instagram",
+            "facebook": "Facebook",
+            "google": "Google",
+            "broadcast": "WhatsApp ब्रॉडकास्ट",
+            "meta_ad": "Meta जाहिरात",
+            "walk_in": "दुकानात आले (QR)"
+        },
+        "toast": {
+            "done": "झाले",
+            "problem": "अडचण"
+        }
+    }
+}

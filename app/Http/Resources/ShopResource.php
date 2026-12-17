@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Shop;
+use App\Services\BusinessTypes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,8 @@ class ShopResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $types = app(BusinessTypes::class);
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -25,6 +28,15 @@ class ShopResource extends JsonResource
             'slug' => $this->slug,
             'category' => $this->category,
             'category_label' => $this->categoryLabel(),
+            'business_type' => $this->business_type,
+            'business_type_label' => $this->business_type ? $types->label($this->business_type) : null,
+            'main_category' => $this->main_category,
+            'main_category_label' => $this->main_category ? $types->groupLabel($this->main_category) : null,
+            'site_template' => $types->shopTemplate($this->resource),
+            'site_url' => "/business/{$this->slug}",
+            'public_url' => rtrim(trim(explode(',', (string) config('app.frontend_url'))[0]), '/')."/business/{$this->slug}",
+            'site_published' => $this->isSitePublished(),
+            'logo_url' => $this->logo_path ? '/storage/'.ltrim($this->logo_path, '/') : null,
             'city' => $this->city,
             'area' => $this->area,
             'address' => $this->address,

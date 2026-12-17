@@ -45,18 +45,18 @@ class DashboardController extends Controller
 
         $needs = [];
         if ($plan && in_array($plan->status, ['draft', 'review'], true)) {
-            $needs[] = ['kind' => 'plan', 'title' => $nextMonth->format('F').' plan', 'detail' => "{$plan->items_count} items · {$plan->credits_budget} credits", 'badge' => 'by '.$today->endOfMonth()->format('j M'), 'link' => '/app/studio/plan/result?id='.$plan->id];
+            $needs[] = ['kind' => 'plan', 'title' => __(':month plan', ['month' => $nextMonth->translatedFormat('F')]), 'detail' => __(':items items · :credits credits', ['items' => $plan->items_count, 'credits' => $plan->credits_budget]), 'badge' => __('by :date', ['date' => $today->endOfMonth()->translatedFormat('j M')]), 'link' => '/app/studio/plan/result?id='.$plan->id];
         } elseif (! $plan) {
-            $needs[] = ['kind' => 'plan', 'title' => 'Plan '.$nextMonth->format('F'), 'detail' => 'Tell us the goal; we draft the month', 'badge' => 'by '.$today->endOfMonth()->format('j M'), 'link' => '/app/studio/plan'];
+            $needs[] = ['kind' => 'plan', 'title' => __('Plan :month', ['month' => $nextMonth->translatedFormat('F')]), 'detail' => __('Tell us the goal; we draft the month'), 'badge' => __('by :date', ['date' => $today->endOfMonth()->translatedFormat('j M')]), 'link' => '/app/studio/plan'];
         }
         if ($batch->isNotEmpty()) {
-            $needs[] = ['kind' => 'batch', 'title' => 'This week’s batch', 'detail' => $this->describeBatch($batch), 'badge' => null, 'link' => null, 'credits' => (int) $batch->sum('credits'), 'items' => ContentItemResource::collection($batch)];
+            $needs[] = ['kind' => 'batch', 'title' => __('This week’s batch'), 'detail' => $this->describeBatch($batch), 'badge' => null, 'link' => null, 'credits' => (int) $batch->sum('credits'), 'items' => ContentItemResource::collection($batch)];
         }
         if ($lapsed > 0) {
-            $needs[] = ['kind' => 'winback', 'title' => "{$lapsed} regulars stopped coming", 'detail' => 'Personal offer to each · ≈ ₹'.number_format($lapsed * WalletService::WHATSAPP_PAISE / 100), 'badge' => null, 'link' => '/app/customers?stage=lapsed'];
+            $needs[] = ['kind' => 'winback', 'title' => trans_choice(':count regular stopped coming|:count regulars stopped coming', $lapsed), 'detail' => __('Personal offer to each · ≈ ₹:amount', ['amount' => number_format($lapsed * WalletService::WHATSAPP_PAISE / 100)]), 'badge' => null, 'link' => '/app/customers?stage=lapsed'];
         }
         if ($productsWithoutPhoto > 0) {
-            $needs[] = ['kind' => 'photos', 'title' => "Add {$productsWithoutPhoto} product photo".($productsWithoutPhoto > 1 ? 's' : ''), 'detail' => 'Real photos make reels and ads possible', 'badge' => null, 'link' => '/app/settings'];
+            $needs[] = ['kind' => 'photos', 'title' => trans_choice('Add :count product photo|Add :count product photos', $productsWithoutPhoto), 'detail' => __('Real photos make reels and ads possible'), 'badge' => null, 'link' => '/app/settings'];
         }
 
         $occasions = $starter->relevantOccasions($shop, $today, $today->addDays(75))->take(5);
@@ -88,21 +88,33 @@ class DashboardController extends Controller
     {
         $counts = $batch->countBy(fn ($i) => in_array($i->type, ['reel'], true) ? 'reel' : (in_array($i->type, ['whatsapp', 'sms'], true) ? 'message' : 'post'));
 
-        return collect(['reel' => 'reel', 'post' => 'post', 'message' => 'WhatsApp offer'])
+        return collect([
+            'reel' => ':count reel|:count reels',
+            'post' => ':count post|:count posts',
+            'message' => ':count WhatsApp offer|:count WhatsApp offers',
+        ])
             ->filter(fn ($label, $k) => isset($counts[$k]))
-            ->map(fn ($label, $k) => $counts[$k].' '.$label.($counts[$k] > 1 ? 's' : ''))
+            ->map(fn ($label, $k) => trans_choice($label, $counts[$k]))
             ->implode(', ');
     }
 
     private function summary(int $ready, int $needs, ?string $planStatus, CarbonImmutable $nextMonth): string
     {
+        $month = $nextMonth->translatedFormat('F');
         $parts = [];
-        $parts[] = $ready === 0 ? 'No posts are waiting today' : ($ready === 1 ? 'One post is ready' : "{$ready} posts are ready");
+        $parts[] = $ready === 0 ? __('No posts are waiting today') : trans_choice('One post is ready|:count posts are ready', $ready);
         if ($needs > 0) {
-            $parts[] = $needs === 1 ? 'one thing needs a look' : "{$needs} things need a look";
+            $parts[] = trans_choice('one thing needs a look|:count things need a look', $needs);
         }
-        $parts[] = $planStatus ? $nextMonth->format('F').'’s plan is '.($planStatus === 'approved' ? 'approved' : 'drafted') : $nextMonth->format('F').' is not planned yet';
+        $parts[] = match ($planStatus) {
+            null => __(':month is not planned yet', ['month' => $month]),
+            'approved' => __('the :month plan is approved', ['month' => $month]),
+            default => __('the :month plan is drafted', ['month' => $month]),
+        };
+        $last = array_pop($parts);
 
-        return implode(', ', array_slice($parts, 0, -1)).(count($parts) > 1 ? ', and ' : '').end($parts).'.';
+        return $parts === []
+            ? __(':sentence.', ['sentence' => $last])
+            : __(':first, and :last.', ['first' => implode(', ', $parts), 'last' => $last]);
     }
 }

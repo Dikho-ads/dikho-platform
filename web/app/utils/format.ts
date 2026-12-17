@@ -20,21 +20,21 @@ const asDate = (v: string | Date) => (v instanceof Date ? new Date(v) : new Date
 export const day = (v: string | Date) => {
     const x = asDate(v);
     const sameYear = x.getFullYear() === new Date().getFullYear();
-    return x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+    return x.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
 };
 
 /** "THU 26 NOV" eyebrow labels. */
 export const eyebrowDate = (v: string | Date) => {
     const x = asDate(v);
-    return (x.toLocaleDateString('en-IN', { weekday: 'short' }) + ' ' + x.getDate() + ' ' + x.toLocaleDateString('en-IN', { month: 'short' })).toUpperCase();
+    return (x.toLocaleDateString(dateLocale(), { weekday: 'short' }) + ' ' + x.getDate() + ' ' + x.toLocaleDateString(dateLocale(), { month: 'short' })).toUpperCase();
 };
 
-export const weekday = (v: string | Date, style: 'short' | 'narrow' | 'long' = 'short') => asDate(v).toLocaleDateString('en-IN', { weekday: style });
+export const weekday = (v: string | Date, style: 'short' | 'narrow' | 'long' = 'short') => asDate(v).toLocaleDateString(dateLocale(), { weekday: style });
 
 /** "7:30 PM". */
-export const time = (v: string | Date) => asDate(v).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+export const time = (v: string | Date) => asDate(v).toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
 
-export const monthName = (v: string | Date, style: 'long' | 'short' = 'long') => asDate(v).toLocaleDateString('en-IN', { month: style });
+export const monthName = (v: string | Date, style: 'long' | 'short' = 'long') => asDate(v).toLocaleDateString(dateLocale(), { month: style });
 
 /** "today", "tomorrow", "in 3 days", "2 days ago". */
 export const relative = (v: string | Date) => {
@@ -43,10 +43,10 @@ export const relative = (v: string | Date) => {
     const b = asDate(v);
     b.setHours(0, 0, 0, 0);
     const days = Math.round((b.getTime() - a.getTime()) / 86400000);
-    if (days === 0) return 'today';
-    if (days === 1) return 'tomorrow';
-    if (days === -1) return 'yesterday';
-    return days > 0 ? `in ${days} days` : `${-days} days ago`;
+    if (days === 0) return tr('common.time.today');
+    if (days === 1) return tr('common.time.tomorrow');
+    if (days === -1) return tr('common.time.yesterday');
+    return days > 0 ? tr('common.time.inDays', { n: days }) : tr('common.time.daysAgo', { n: -days });
 };
 
 /** Local date as YYYY-MM-DD (not UTC). */
@@ -54,15 +54,12 @@ export const isoDate = (v: Date = new Date()) => `${v.getFullYear()}-${String(v.
 
 export const LANG_LABEL: Record<string, string> = { en: 'Hinglish', hi: 'हिन्दी', mr: 'मराठी' };
 
-export const CHANNEL_LABEL: Record<string, string> = {
-    whatsapp_status: 'WhatsApp Status',
-    instagram: 'Instagram',
-    facebook: 'Facebook',
-    google: 'Google',
-    broadcast: 'WhatsApp broadcast',
-    meta_ad: 'Meta ad',
-    walk_in: 'Walk-in (QR)',
-};
+const CHANNEL_KEYS = ['whatsapp_status', 'instagram', 'facebook', 'google', 'broadcast', 'meta_ad', 'walk_in'];
+
+export const CHANNEL_LABEL: Record<string, string> = Object.defineProperties(
+    {},
+    Object.fromEntries(CHANNEL_KEYS.map((key) => [key, { enumerable: true, get: () => tr(`common.channel.${key}`) }])),
+);
 
 /** Type dot class used by the design (.ty.post / .video / .camp / .ad / .free). */
 export const typeDot = (type: string) =>

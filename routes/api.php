@@ -2,16 +2,28 @@
 
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BackendWebhookController;
 use App\Http\Controllers\Api\BillingController;
+use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CampaignController;
 use App\Http\Controllers\Api\ContentController;
+use App\Http\Controllers\Api\ContentDesignController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\EnquiryController;
+use App\Http\Controllers\Api\FeedbackController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\OccasionController;
 use App\Http\Controllers\Api\PlanController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PublicEnquiryController;
+use App\Http\Controllers\Api\PublicFeedbackController;
+use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\ResultsController;
 use App\Http\Controllers\Api\ShopController;
+use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\TodayController;
 use App\Http\Controllers\Api\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +32,21 @@ Route::prefix('v1')->name('api.')->group(function () {
 
     Route::middleware('throttle:auth-code')->post('auth/request-code', [AuthController::class, 'requestCode'])->name('auth.request-code');
     Route::middleware('throttle:auth-verify')->post('auth/verify', [AuthController::class, 'verify'])->name('auth.verify');
+    Route::middleware('throttle:backend-hooks')->post('hooks/backend', BackendWebhookController::class)->name('hooks.backend');
+
+    Route::get('business-types', [BusinessTypeController::class, 'index'])->name('business-types');
+
+    // Business websites: open to everyone, no token.
+    Route::prefix('public/sites/{slug}')->where(['slug' => '[a-z0-9-]{1,120}'])->name('public.sites.')->group(function () {
+        Route::middleware('throttle:public-site')->group(function () {
+            Route::get('/', [PublicSiteController::class, 'show'])->name('show');
+            Route::post('tap', [PublicSiteController::class, 'tap'])->name('tap');
+        });
+        Route::middleware('throttle:public-forms')->group(function () {
+            Route::post('enquiries', [PublicEnquiryController::class, 'store'])->name('enquiries');
+            Route::post('feedback', [PublicFeedbackController::class, 'store'])->name('feedback');
+        });
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
@@ -31,10 +58,34 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::patch('shop', [ShopController::class, 'update'])->name('shop.update');
             Route::post('shop/setup/complete', [ShopController::class, 'completeSetup'])->name('shop.setup.complete');
             Route::post('shop/setup/{step}', [ShopController::class, 'setupStep'])->whereNumber('step')->name('shop.setup.step');
+            Route::post('shop/classify', [BusinessTypeController::class, 'classify'])->name('shop.classify');
+
+            Route::get('media', [MediaController::class, 'index'])->name('media.index');
+            Route::post('media', [MediaController::class, 'store'])->name('media.store');
+            Route::patch('media/{id}', [MediaController::class, 'update'])->whereNumber('id')->name('media.update');
+            Route::delete('media/{id}', [MediaController::class, 'destroy'])->whereNumber('id')->name('media.destroy');
+
+            Route::get('products', [ProductController::class, 'index'])->name('products.index');
+            Route::post('products', [ProductController::class, 'store'])->name('products.store');
+            Route::patch('products/{id}', [ProductController::class, 'update'])->whereNumber('id')->name('products.update');
+            Route::delete('products/{id}', [ProductController::class, 'destroy'])->whereNumber('id')->name('products.destroy');
         });
 
         Route::middleware('shop:ready')->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+            Route::get('today', TodayController::class)->name('today');
+
+            Route::get('site', [SiteController::class, 'show'])->name('site.show');
+            Route::patch('site', [SiteController::class, 'update'])->name('site.update');
+            Route::post('site/publish', [SiteController::class, 'publish'])->name('site.publish');
+            Route::post('site/unpublish', [SiteController::class, 'unpublish'])->name('site.unpublish');
+
+            Route::get('enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
+            Route::patch('enquiries/{id}', [EnquiryController::class, 'update'])->whereNumber('id')->name('enquiries.update');
+
+            Route::get('feedback', [FeedbackController::class, 'index'])->name('feedback.index');
+            Route::get('feedback/links', [FeedbackController::class, 'links'])->name('feedback.links');
+            Route::patch('feedback/{id}', [FeedbackController::class, 'update'])->whereNumber('id')->name('feedback.update');
             Route::get('studio', [AccountController::class, 'studio'])->name('studio');
 
             Route::get('content', [ContentController::class, 'index'])->name('content.index');
@@ -45,6 +96,8 @@ Route::prefix('v1')->name('api.')->group(function () {
             foreach (['approve', 'schedule', 'publish', 'unpublish', 'skip'] as $action) {
                 Route::post("content/{id}/{$action}", [ContentController::class, $action])->whereNumber('id')->name("content.{$action}");
             }
+            Route::post('content/{id}/design', [ContentDesignController::class, 'store'])->whereNumber('id')->name('content.design');
+            Route::post('content/{id}/design/edit', [ContentDesignController::class, 'edit'])->whereNumber('id')->name('content.design.edit');
 
             Route::get('plans/{month}', [PlanController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('plans.month');
             Route::get('plans/id/{id}', [PlanController::class, 'find'])->whereNumber('id')->name('plans.find');
@@ -61,6 +114,8 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
             Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');
             Route::post('customers/win-back', [CustomerController::class, 'winBack'])->name('customers.win-back');
+            Route::post('customers/import', [CustomerController::class, 'import'])->name('customers.import');
+            Route::post('customers/{id}/contacted', [CustomerController::class, 'contacted'])->whereNumber('id')->name('customers.contacted');
             Route::get('customers/{id}', [CustomerController::class, 'show'])->whereNumber('id')->name('customers.show');
             Route::patch('customers/{id}', [CustomerController::class, 'update'])->whereNumber('id')->name('customers.update');
 

@@ -7,6 +7,7 @@ use App\Http\Resources\ShopResource;
 use App\Models\Package;
 use App\Models\Shop;
 use App\Services\AccountSummary;
+use App\Services\BusinessTypes;
 use App\Services\ShopSetup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class ShopController extends Controller
 
     public function packages(): JsonResponse
     {
-        return response()->json(Package::query()->orderBy('sort')->get(['id', 'name', 'price_paise', 'credits', 'blurb', 'features']));
+        return response()->json(Package::query()->orderBy('sort')->get(['id', 'name', 'price_paise', 'credits', 'blurb', 'features'])->map(fn (Package $package): array => $package->presented()));
     }
 
     public function show(Request $request): ShopResource
@@ -33,7 +34,7 @@ class ShopController extends Controller
         // Package changes go through billing so they are charged and logged.
         $rules = $this->rules();
         unset($rules['package_id']);
-        $shop->update($request->validate($rules));
+        $shop->update($this->withTypeColumns($request->validate($rules)));
 
         return new ShopResource($shop->load('products'));
     }
@@ -69,7 +70,7 @@ class ShopController extends Controller
                 unset($data['products']);
             }
 
-            $shop->fill($data);
+            $shop->fill($this->withTypeColumns($data));
             $shop->setup_step = max($shop->setup_step, min(10, $step + 1));
             $shop->save();
         });
@@ -92,6 +93,17 @@ class ShopController extends Controller
     }
 
     /**
+     * A business type brings its group and playbook category with it, so they never disagree.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withTypeColumns(array $data): array
+    {
+        return isset($data['business_type']) ? array_merge($data, app(BusinessTypes::class)->columnsFor($data['business_type'])) : $data;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function rules(): array
@@ -100,6 +112,8 @@ class ShopController extends Controller
             'name' => ['sometimes', 'string', 'min:2', 'max:80'],
             'name_local' => ['sometimes', 'nullable', 'string', 'max:80'],
             'category' => ['sometimes', Rule::in(array_keys(Shop::CATEGORIES))],
+            'business_type' => ['sometimes', Rule::in(array_keys(config('business.types')))],
+            'site_template' => ['sometimes', 'nullable', Rule::in(array_keys(config('business.templates')))],
             'city' => ['sometimes', 'nullable', 'string', 'max:60'],
             'area' => ['sometimes', 'nullable', 'string', 'max:80'],
             'address' => ['sometimes', 'nullable', 'string', 'max:190'],

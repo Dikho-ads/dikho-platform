@@ -1,9 +1,12 @@
-// Who can open what: marketing pages are open; /login and /signup are for signed-out people;
+// Who can open what: marketing pages and business websites are open; /login and /signup are for signed-out people;
 // /setup needs an account; /app/** needs an account whose shop has finished setup.
-const PUBLIC = ['/', '/pricing'];
+const PUBLIC = ['/', '/pricing', '/terms', '/privacy'];
 const GUEST = ['/login', '/signup'];
 
 export default defineNuxtRouteMiddleware(async (to) => {
+    // Business websites (/business/{slug}, its feedback page) are for the public; no account lookup.
+    if (to.path.startsWith('/business/') || to.path.startsWith('/preview/')) return;
+
     const auth = useAuth();
     await auth.load();
 

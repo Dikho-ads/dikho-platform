@@ -2,26 +2,27 @@
 // Settings: one panel with tabs (?tab=billing|wallet|team|channels|shop|account). Each tab is its
 // own component that loads only its data: SettingsBilling, SettingsWallet, SettingsTeam,
 // SettingsChannels, SettingsShop. The account tab (sign out) lives here.
-definePageMeta({ layout: 'app', title: 'Settings' });
+definePageMeta({ layout: 'app', title: 'common.nav.settings' });
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuth();
+const { t } = useI18n();
 
-const TABS = [
-    { key: 'billing', n: 'Plan & credits', icon: 'M4 6h16v12H4zM4 10h16' },
-    { key: 'wallet', n: 'Wallet', icon: 'M3 6h18v14H3zM3 10h18M16 15h2' },
-    { key: 'team', n: 'Team', icon: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8' },
-    { key: 'channels', n: 'Connections', icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
-    { key: 'shop', n: 'Shop & brand', icon: 'M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0z' },
-    { key: 'account', n: 'Account', icon: 'M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z' },
-];
+const TABS = computed(() => [
+    { key: 'billing', n: t('settings.tabs.billing'), icon: 'M4 6h16v12H4zM4 10h16' },
+    { key: 'wallet', n: t('settings.tabs.wallet'), icon: 'M3 6h18v14H3zM3 10h18M16 15h2' },
+    { key: 'team', n: t('settings.tabs.team'), icon: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8' },
+    { key: 'channels', n: t('settings.tabs.channels'), icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+    { key: 'shop', n: t('settings.tabs.shop'), icon: 'M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0z' },
+    { key: 'account', n: t('settings.tabs.account'), icon: 'M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z' },
+]);
 
 const tab = computed(() => {
-    const t = route.query.tab;
-    return TABS.some((x) => x.key === t) ? (t as string) : 'billing';
+    const key = route.query.tab;
+    return TABS.value.some((x) => x.key === key) ? (key as string) : 'billing';
 });
-const current = computed(() => TABS.find((x) => x.key === tab.value)!);
+const current = computed(() => TABS.value.find((x) => x.key === tab.value)!);
 function go(key: string) {
     router.replace({ query: { ...route.query, tab: key } });
 }
@@ -29,7 +30,8 @@ function go(key: string) {
 // Each tab reports a short status for the bar above it.
 const status = ref<[string, string]>(['st', '']);
 watch(tab, () => (status.value = ['st', '']));
-const accountStatus = computed<[string, string]>(() => ['st ok', auth.user?.role_label || 'Signed in']);
+const roleLabel = computed(() => (auth.user?.role ? t(`settings.team.roles.${auth.user.role}`) : auth.user?.role_label));
+const accountStatus = computed<[string, string]>(() => ['st ok', roleLabel.value || t('settings.account.signedIn')]);
 
 const signingOut = ref(false);
 async function signOut() {
@@ -41,13 +43,13 @@ async function signOut() {
 <template>
     <div class="wrap">
         <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
-            <span class="eyb"><b>SETTINGS</b>·<span>{{ (auth.shop?.name || '').toUpperCase() }}</span></span>
-            <h1 class="h-lg">Settings</h1>
+            <span class="eyb"><b>{{ t('settings.eyebrow') }}</b>·<span>{{ (auth.shop?.name || '').toUpperCase() }}</span></span>
+            <h1 class="h-lg">{{ t('common.nav.settings') }}</h1>
         </div>
         <div class="panel rise d1 sbox">
-            <nav class="snav" aria-label="Settings sections">
-                <button v-for="t in TABS" :key="t.key" type="button" :class="'stab' + (tab === t.key ? ' on' : '')" :aria-current="tab === t.key ? 'page' : undefined" @click="go(t.key)">
-                    <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="t.icon"></path></svg>{{ t.n }}
+            <nav class="snav" :aria-label="t('settings.sectionsAria')">
+                <button v-for="item in TABS" :key="item.key" type="button" :class="'stab' + (tab === item.key ? ' on' : '')" :aria-current="tab === item.key ? 'page' : undefined" @click="go(item.key)">
+                    <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon"></path></svg>{{ item.n }}
                 </button>
             </nav>
             <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
@@ -68,15 +70,19 @@ async function signOut() {
                             <span class="mt lt">{{ auth.user?.initials }}</span>
                             <span style="min-width: 0"><span class="h-sm" style="display: block">{{ auth.user?.name }}</span><span class="mono muted" style="overflow-wrap: anywhere">{{ auth.user?.email }}</span></span>
                         </span>
-                        <span class="tag">{{ auth.user?.role_label || 'Member' }}</span>
+                        <span class="tag">{{ roleLabel || t('settings.account.member') }}</span>
                     </div>
                     <div class="srow">
-                        <span><span class="h-sm" style="display: block">Sign-in</span><span class="tx muted">A 6-digit code sent to your email each time. No password to remember.</span></span>
+                        <span><span class="h-sm" style="display: block">{{ t('settings.account.language') }}</span><span class="tx muted">{{ t('settings.account.languageHint') }}</span></span>
+                        <LanguageSwitch />
+                    </div>
+                    <div class="srow">
+                        <span><span class="h-sm" style="display: block">{{ t('settings.account.signIn') }}</span><span class="tx muted">{{ t('settings.account.signInHint') }}</span></span>
                         <span></span>
                     </div>
                     <div class="srow">
-                        <span><span class="h-sm" style="display: block">Sign out</span><span class="tx muted">Signed in as {{ auth.user?.email }}</span></span>
-                        <button type="button" class="btn bs" :disabled="signingOut" @click="signOut">{{ signingOut ? 'Signing out…' : 'Sign out' }}</button>
+                        <span><span class="h-sm" style="display: block">{{ t('settings.account.signOut') }}</span><span class="tx muted">{{ t('settings.account.signedInAs', { email: auth.user?.email ?? '' }) }}</span></span>
+                        <button type="button" class="btn bs" :disabled="signingOut" @click="signOut">{{ signingOut ? t('settings.account.signingOut') : t('settings.account.signOut') }}</button>
                     </div>
                 </div>
             </div>

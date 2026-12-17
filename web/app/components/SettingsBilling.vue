@@ -7,6 +7,7 @@ const api = useApi();
 const auth = useAuth();
 const toast = useToast();
 const { confirm } = useConfirm();
+const { t, locale } = useI18n();
 
 const { data, pending, error, refresh } = useApiData<any>('billing', 'billing');
 const { data: studio, error: studioErr } = useApiData<any>('studio', 'studio', { lazy: true });
@@ -21,10 +22,15 @@ const packs = computed<any[]>(() => data.value?.credit_packs ?? []);
 const history = computed<any[]>(() => data.value?.credit_history ?? []);
 const formats = computed<any[]>(() => (studio.value?.formats ?? []).slice().sort((a: any, b: any) => a.credits - b.credits));
 
+const STATUS_KEYS = ['active', 'cancelled', 'past_due'];
 watch(
-    [sub, pkg],
+    [sub, pkg, locale],
     () => {
-        if (pkg.value) emit('status', [sub.value?.status === 'active' || !sub.value ? 'st ok live' : 'st warn', (sub.value?.status === 'active' || !sub.value ? 'Active · ' : (sub.value?.status ?? '') + ' · ') + pkg.value.name]);
+        if (!pkg.value) return;
+        const active = sub.value?.status === 'active' || !sub.value;
+        const status = active ? 'active' : (sub.value?.status ?? '');
+        const label = STATUS_KEYS.includes(status) ? t(`settings.billing.statuses.${status}`) : status;
+        emit('status', [active ? 'st ok live' : 'st warn', t('settings.billing.statusLine', { status: label, name: pkg.value.name })]);
     },
     { immediate: true },
 );
@@ -40,20 +46,22 @@ const busy = ref<string | null>(null);
 async function pickPlan(p: any) {
     if (!current.value || p.id === current.value.id) return;
     const up = p.price_paise > current.value.price_paise;
-    const end = sub.value?.period_end ? day(sub.value.period_end) : 'renewal';
+    const end = sub.value?.period_end ? day(sub.value.period_end) : t('settings.billing.renewal');
+    const added = num(p.credits - current.value.credits);
+    const price = inr(p.price_paise);
     const ok = await confirm(
         up
             ? {
-                  title: `Upgrade to ${p.name} now?`,
-                  body: `It starts today and adds ${num(p.credits - current.value.credits)} credits to this month. From ${end} the plan is ${inr(p.price_paise)} a month. No payment gateway is connected in this build, so nothing is charged now.`,
-                  cost: `${inr(p.price_paise)} / month · ${num(p.credits)} credits`,
-                  confirm: 'Upgrade now',
+                  title: t('settings.billing.upTitle', { name: p.name }),
+                  body: t('settings.billing.upBody', { n: added, date: end, price }),
+                  cost: t('settings.billing.upCost', { price, n: num(p.credits) }),
+                  confirm: t('settings.billing.upgradeNow'),
               }
             : {
-                  title: `Move to ${p.name} at renewal?`,
-                  body: `You keep ${current.value.name} and your credits until ${end}. After that: ${num(p.credits)} credits a month.`,
-                  cost: `${inr(p.price_paise)} / month from ${end}`,
-                  confirm: `Switch on ${end}`,
+                  title: t('settings.billing.downTitle', { name: p.name }),
+                  body: t('settings.billing.downBody', { current: current.value.name, date: end, n: num(p.credits) }),
+                  cost: t('settings.billing.downCost', { price, date: end }),
+                  confirm: t('settings.billing.downConfirm', { date: end }),
               },
     );
     if (!ok) return;
@@ -63,7 +71,7 @@ async function pickPlan(p: any) {
         data.value = res;
         auth.set(res.account);
         showPlans.value = false;
-        toast.ok(up ? `You are on ${p.name} now · ${num(p.credits - current.value.credits)} credits added` : `${p.name} starts on ${end}`);
+        toast.ok(up ? t('settings.billing.upToast', { name: p.name, n: added }) : t('settings.billing.downToast', { name: p.name, date: end }));
     } catch (e: any) {
         toast.error(e.message);
     } finally {
@@ -78,17 +86,17 @@ async function buy() {
     const p = pack.value;
     if (!p) return;
     const ok = await confirm({
-        title: `Buy ${num(p.credits)} credits?`,
-        body: 'Recorded as paid by UPI. No payment gateway is connected in this build, so no money moves.',
-        cost: `${inr(p.price_paise)} · ${num(p.credits)} credits · ${credits.value?.left ?? 0} → ${(credits.value?.left ?? 0) + p.credits} left`,
-        confirm: `Buy · ${inr(p.price_paise)}`,
+        title: t('settings.billing.buyTitle', { n: num(p.credits) }),
+        body: t('settings.upiNote'),
+        cost: t('settings.billing.buyCost', { price: inr(p.price_paise), n: num(p.credits), from: credits.value?.left ?? 0, to: (credits.value?.left ?? 0) + p.credits }),
+        confirm: t('settings.billing.buyPrice', { price: inr(p.price_paise) }),
     });
     if (!ok) return;
     busy.value = 'pack';
     try {
         const res = await api<any>('credits/topup', { method: 'POST', body: { credits: p.credits } });
         auth.set(res.account);
-        toast.ok(`${num(p.credits)} credits added · ${inr(p.price_paise)} paid by UPI`);
+        toast.ok(t('settings.billing.buyToast', { n: num(p.credits), price: inr(p.price_paise) }));
         refresh();
     } catch (e: any) {
         toast.error(e.message);
@@ -106,14 +114,14 @@ async function buy() {
                 <span style="display: flex; gap: 12px; align-items: center; min-width: 0">
                     <span class="mt">{{ (pkg?.name || '').slice(0, 2).toUpperCase() }}</span>
                     <span style="min-width: 0">
-                        <span class="h-sm" style="display: block">{{ pkg?.name }} · {{ pkg?.price_paise ? inr(pkg.price_paise) + ' / month' : 'free' }}</span>
+                        <span class="h-sm" style="display: block">{{ pkg?.name }} · {{ pkg?.price_paise ? t('settings.billing.perMonth', { price: inr(pkg.price_paise) }) : t('settings.billing.freeLower') }}</span>
                         <span class="tx muted">
-                            {{ num(pkg?.credits) }} credits a month<template v-if="sub"> · this period {{ day(sub.period_start) }} – {{ day(sub.period_end) }} · {{ sub.autopay ? 'renews by UPI AutoPay' : 'renews ' + day(sub.period_end) }}</template>
+                            {{ t('settings.billing.creditsMonth', { n: num(pkg?.credits) }) }}<template v-if="sub"> · {{ t('settings.billing.thisPeriod', { start: day(sub.period_start), end: day(sub.period_end) }) }} · {{ sub.autopay ? t('settings.billing.autopay') : t('settings.billing.renews', { date: day(sub.period_end) }) }}</template>
                         </span>
-                        <span v-if="nextPkg" class="tx" style="display: block; color: #8a5300">Moves to {{ nextPkg.name }} on {{ day(sub.period_end) }}</span>
+                        <span v-if="nextPkg" class="tx" style="display: block; color: #8a5300">{{ t('settings.billing.movesTo', { name: nextPkg.name, date: day(sub.period_end) }) }}</span>
                     </span>
                 </span>
-                <button type="button" class="btn bs sm" :aria-expanded="showPlans" @click="showPlans = !showPlans">Change plan</button>
+                <button type="button" class="btn bs sm" :aria-expanded="showPlans" @click="showPlans = !showPlans">{{ t('settings.billing.changePlan') }}</button>
             </div>
             <div v-if="showPlans" class="srow fade" style="grid-template-columns: minmax(0, 1fr)">
                 <div class="plans">
@@ -125,51 +133,51 @@ async function buy() {
                         :disabled="p.id === current?.id || busy === 'plan'"
                         @click="pickPlan(p)"
                     >
-                        <span style="display: flex; justify-content: space-between; gap: 8px"><b>{{ p.name }}</b><span class="mono">{{ p.price_paise ? inr(p.price_paise) : 'Free' }}</span></span>
-                        <span class="tx muted">{{ p.blurb }} · {{ num(p.credits) }} credits</span>
-                        <span class="tx" style="font-weight: 500">{{ p.id === current?.id ? 'Your plan' : p.price_paise > (current?.price_paise ?? 0) ? 'Upgrade now' : 'Switch at renewal' }}</span>
+                        <span style="display: flex; justify-content: space-between; gap: 8px"><b>{{ p.name }}</b><span class="mono">{{ p.price_paise ? inr(p.price_paise) : t('settings.billing.free') }}</span></span>
+                        <span class="tx muted">{{ p.blurb }} · {{ t('settings.billing.credits', { n: num(p.credits) }) }}</span>
+                        <span class="tx" style="font-weight: 500">{{ p.id === current?.id ? t('settings.billing.yourPlan') : p.price_paise > (current?.price_paise ?? 0) ? t('settings.billing.upgradeNow') : t('settings.billing.switchAtRenewal') }}</span>
                     </button>
                 </div>
-                <span class="tx muted">Upgrades start today and add the extra credits now. Moving to a smaller plan starts at renewal{{ sub ? ' on ' + day(sub.period_end) : '' }}.</span>
+                <span class="tx muted">{{ sub ? t('settings.billing.plansNoteOn', { date: day(sub.period_end) }) : t('settings.billing.plansNote') }}</span>
             </div>
             <div class="srow">
                 <span style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-                    <span><span class="h-sm">{{ num(credits?.left) }} credits left</span><span class="tx muted"> of {{ num(credits?.total) }} · resets {{ credits ? day(credits.resets_on) : '' }}</span></span>
+                    <span><span class="h-sm">{{ t('settings.billing.creditsLeft', { n: num(credits?.left) }) }}</span><span class="tx muted">{{ ' ' + t('settings.billing.ofTotal', { total: num(credits?.total), date: credits ? day(credits.resets_on) : '' }) }}</span></span>
                     <span class="ticks" style="max-width: 560px"><i v-for="(k, i) in ticks" :key="i" :class="k.c" :style="{ animationDelay: k.d }"></i></span>
                 </span>
-                <span class="mono muted">{{ num(credits?.used) }} used</span>
+                <span class="mono muted">{{ t('settings.billing.used', { n: num(credits?.used) }) }}</span>
             </div>
             <div class="srow">
                 <span>
-                    <span class="h-sm" style="display: block">Top up credits</span>
-                    <span class="tx muted">Extra credits for this month{{ pack ? ` · ${num(pack.credits)} for ${inr(pack.price_paise)}` : '' }}</span>
+                    <span class="h-sm" style="display: block">{{ t('settings.billing.topUp') }}</span>
+                    <span class="tx muted">{{ pack ? t('settings.billing.topUpPack', { n: num(pack.credits), price: inr(pack.price_paise) }) : t('settings.billing.topUpHint') }}</span>
                 </span>
                 <span style="display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center">
-                    <span class="seg" role="group" aria-label="Credit packs">
-                        <button v-for="(p, i) in packs" :key="p.credits" type="button" :class="packIdx === i ? 'on' : ''" @click="packIdx = i">{{ p.credits }} cr</button>
+                    <span class="seg" role="group" :aria-label="t('settings.billing.packsAria')">
+                        <button v-for="(p, i) in packs" :key="p.credits" type="button" :class="packIdx === i ? 'on' : ''" @click="packIdx = i">{{ t('settings.billing.cr', { n: p.credits }) }}</button>
                     </span>
-                    <button type="button" class="btn bp sm" :disabled="!pack || busy === 'pack'" @click="buy">{{ busy === 'pack' ? 'Buying…' : `Buy · ${pack ? inr(pack.price_paise) : ''}` }}</button>
+                    <button type="button" class="btn bp sm" :disabled="!pack || busy === 'pack'" @click="buy">{{ busy === 'pack' ? t('settings.billing.buying') : t('settings.billing.buyPrice', { price: pack ? inr(pack.price_paise) : '' }) }}</button>
                 </span>
             </div>
             <div class="srow" style="grid-template-columns: minmax(0, 1fr); background: #fffbeb">
-                <span class="tx" style="color: #8a5300">No payment gateway is connected in this build yet. Top-ups and plan changes are recorded as UPI payments for testing; no money moves.</span>
+                <span class="tx" style="color: #8a5300">{{ t('settings.billing.gatewayNote') }}</span>
             </div>
             <div style="padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 10px">
-                <span class="lm">What each thing costs · any mix, same price</span>
+                <span class="lm">{{ t('settings.billing.costsTitle') }}</span>
                 <LoadState v-if="!studio && !studioErr" pending :rows="3" />
-                <p v-else-if="studioErr" class="tx muted">Could not load the price list.</p>
+                <p v-else-if="studioErr" class="tx muted">{{ t('settings.billing.priceListFailed') }}</p>
                 <div v-else style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); column-gap: 28px" class="receipt">
-                    <div v-for="f in formats" :key="f.type" class="ln" style="border-bottom: 1px dashed #e2e8f0"><span>{{ f.label }}</span><span>{{ f.credits ? f.credits + ' cr' : 'free' }}</span></div>
+                    <div v-for="f in formats" :key="f.type" class="ln" style="border-bottom: 1px dashed #e2e8f0"><span>{{ f.label }}</span><span>{{ f.credits ? t('settings.billing.cr', { n: f.credits }) : t('settings.billing.freeLower') }}</span></div>
                 </div>
-                <p class="tx muted">Ad spend and WhatsApp fees never use credits — they come from the wallet at cost.</p>
+                <p class="tx muted">{{ t('settings.billing.walletNote') }}</p>
             </div>
             <div style="border-top: 1px solid #e2e8f0">
-                <div style="padding: 14px 22px 6px"><span class="lm">Credit history</span></div>
-                <p v-if="!history.length" class="tx muted" style="padding: 0 22px 18px">No credits used or added yet.</p>
+                <div style="padding: 14px 22px 6px"><span class="lm">{{ t('settings.billing.history') }}</span></div>
+                <p v-if="!history.length" class="tx muted" style="padding: 0 22px 18px">{{ t('settings.billing.noHistory') }}</p>
                 <div v-else class="tscroll">
                     <table class="tbl">
                         <thead>
-                            <tr><th>Date</th><th>What</th><th style="text-align: right">Credits</th><th style="text-align: right">Left after</th></tr>
+                            <tr><th>{{ t('settings.billing.colDate') }}</th><th>{{ t('settings.billing.colWhat') }}</th><th style="text-align: right">{{ t('settings.billing.colCredits') }}</th><th style="text-align: right">{{ t('settings.billing.colLeft') }}</th></tr>
                         </thead>
                         <tbody>
                             <tr v-for="h in history" :key="h.id" style="cursor: default">

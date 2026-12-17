@@ -78,7 +78,7 @@ class ContentController extends Controller
             'channels.*' => [Rule::in(['whatsapp_status', 'instagram', 'facebook', 'google', 'broadcast', 'meta_ad'])],
         ]);
 
-        abort_if($item->status === 'posted' && array_intersect_key($data, array_flip(['hook', 'subline', 'caption', 'terms'])), 422, 'This piece is already posted; make a copy to change it.');
+        abort_if($item->status === 'posted' && array_intersect_key($data, array_flip(['hook', 'subline', 'caption', 'terms'])), 422, __('This piece is already posted; make a copy to change it.'));
 
         if (array_key_exists('scheduled_at', $data)) {
             $data['scheduled_at'] = $this->localTime($data['scheduled_at']);
@@ -150,7 +150,7 @@ class ContentController extends Controller
 
         return response()->json([
             'item' => new ContentItemResource($item->load('occasion', 'product')),
-            'variants' => $variants,
+            'variants' => array_map(CopyWriter::presentVariant(...), $variants),
             'account' => $this->summary->for($request->user()),
         ], 201);
     }
@@ -167,7 +167,7 @@ class ContentController extends Controller
     {
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:60'], 'ids.*' => ['integer']]);
         $items = $this->shop($request)->contentItems()->whereIn('id', $data['ids'])->whereIn('status', ['draft', 'ready'])->get();
-        abort_if($items->isEmpty(), 422, 'Nothing here is waiting for approval.');
+        abort_if($items->isEmpty(), 422, __('Nothing here is waiting for approval.'));
 
         $this->transition($request, $items->all(), fn (ContentItem $i) => $i->status = $i->scheduled_at?->isFuture() ? 'scheduled' : 'approved');
 
@@ -179,7 +179,7 @@ class ContentController extends Controller
 
     public function schedule(Request $request, int $id): JsonResponse
     {
-        $data = $request->validate(['scheduled_at' => ['required', 'date', 'after:now']], ['scheduled_at.after' => 'Pick a time later than now.']);
+        $data = $request->validate(['scheduled_at' => ['required', 'date', 'after:now']], ['scheduled_at.after' => __('Pick a time later than now.')]);
         $item = $this->find($request, $id);
         $this->transition($request, [$item], function (ContentItem $i) use ($data): void {
             $i->scheduled_at = $this->localTime($data['scheduled_at']);
@@ -223,7 +223,7 @@ class ContentController extends Controller
     public function skip(Request $request, int $id): JsonResponse
     {
         $item = $this->find($request, $id);
-        abort_if($item->status === 'posted', 422, 'This piece is already posted.');
+        abort_if($item->status === 'posted', 422, __('This piece is already posted.'));
 
         DB::transaction(function () use ($request, $item): void {
             $charged = $this->chargedFor($item);
@@ -250,7 +250,7 @@ class ContentController extends Controller
 
         foreach ($items as $item) {
             if (in_array($item->status, ['posted', 'skipped'], true)) {
-                throw ValidationException::withMessages(['status' => "“{$item->title}” is already {$item->status}."]);
+                throw ValidationException::withMessages(['status' => __('“:title” is already :status.', ['title' => $item->title, 'status' => __('status.'.$item->status)])]);
             }
         }
 
@@ -272,7 +272,7 @@ class ContentController extends Controller
     {
         $due = $item->credits - $this->chargedFor($item);
         if ($due > 0) {
-            $this->credits->spend($shop, $due, (Playbooks::FORMATS[$item->type]['label'] ?? $item->type).' · '.$item->title, $item);
+            $this->credits->spend($shop, $due, Playbooks::formatLabel($item->type).' · '.$item->title, $item);
         }
     }
 

@@ -116,7 +116,7 @@ class Metrics
             ->first();
 
         return [
-            'best_day' => $bestDay && $bestDay['chats'] > 0 ? CarbonImmutable::parse($bestDay['date'])->format('D').($top ? ' · '.$top->title : '') : null,
+            'best_day' => $bestDay && $bestDay['chats'] > 0 ? CarbonImmutable::parse($bestDay['date'])->translatedFormat('D').($top ? ' · '.$top->title : '') : null,
             'best_time' => $hour !== null ? sprintf('%s–%s', $this->hourLabel($hour), $this->hourLabel($hour + 2)) : null,
             'best_hook' => $top?->hook,
             'cost_per_chat_paise' => $ads && (int) $ads->chats > 0 ? intdiv((int) $ads->spend, (int) $ads->chats) : null,
@@ -132,6 +132,12 @@ class Metrics
     {
         $h = $hour % 24;
 
-        return ($h % 12 ?: 12).($h < 12 ? ' am' : ' pm');
+        $key = match (true) {
+            $h < 12 => 'time.morning',
+            $h < 17 => 'time.afternoon',
+            default => 'time.evening',
+        };
+
+        return __($key, ['hour' => $h % 12 ?: 12]);
     }
 }

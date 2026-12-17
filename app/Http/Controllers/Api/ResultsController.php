@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ContentItemResource;
 use App\Services\Metrics;
+use App\Services\ShopInsights;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 class ResultsController extends Controller
 {
-    public function __invoke(Request $request, Metrics $metrics): JsonResponse
+    public function __invoke(Request $request, Metrics $metrics, ShopInsights $aiInsights): JsonResponse
     {
         $range = $request->validate(['range' => ['nullable', Rule::in(['week', 'last_week', 'month'])]])['range'] ?? 'week';
         $shop = $this->shop($request);
@@ -40,6 +41,7 @@ class ResultsController extends Controller
             'per_channel' => $metrics->perChannel($shop, $from, $to),
             'top' => ContentItemResource::collection($metrics->topContent($shop, $from, $to, 5)),
             'insights' => $metrics->insights($shop, $from, $to),
+            'ai_insights' => $aiInsights->latest($shop, app()->getLocale()),
             'ads' => [
                 'spend_paise' => $totals['ad_spend_paise'],
                 'chats' => (int) $shop->dailyMetrics()->where('channel', 'meta_ad')->whereBetween('date', [$from->toDateString(), $to->toDateString()])->sum('chats'),

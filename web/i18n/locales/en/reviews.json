@@ -1,0 +1,71 @@
+{
+    "reviews": {
+        "title": "Reviews",
+        "sub": "What your customers say about you. Every rating is shown here, good or bad.",
+        "avg": {
+            "outOf": "out of 5",
+            "count": "{count} reviews",
+            "countOne": "1 review",
+            "recent": "{n} in the last 30 days",
+            "none": "No reviews yet"
+        },
+        "attentionBanner": "{n} reviews need a reply or a call",
+        "attentionBannerOne": "1 review needs a reply or a call",
+        "attentionShow": "Show them",
+        "filter": {
+            "all": "All",
+            "attention": "Needs attention",
+            "new": "New"
+        },
+        "stars": "{n} out of 5 stars",
+        "anonymous": "A customer",
+        "source": {
+            "website": "Website",
+            "qr": "QR code",
+            "google": "Google"
+        },
+        "noComment": "Gave a rating, no comment",
+        "handled": "Handled",
+        "markHandled": "Mark as handled",
+        "reopen": "Reopen",
+        "reply": {
+            "add": "Add a reply note",
+            "edit": "Edit note",
+            "label": "Your note (only you see this)",
+            "ph": "e.g. Called Mr. Shah, replaced the phone, he was happy",
+            "save": "Save note",
+            "saved": "Note saved",
+            "cancel": "Cancel",
+            "yours": "Your note"
+        },
+        "showOnSite": "Show on my website",
+        "shownOnSite": "Shown on your website",
+        "showHint": "You choose what visitors see. Your own list here always keeps every rating.",
+        "whatsapp": "WhatsApp {name}",
+        "empty": {
+            "title": "No reviews yet",
+            "text": "Share your feedback link with customers after they buy. Their ratings will show up here.",
+            "attentionTitle": "Nothing needs attention",
+            "attentionText": "Every low rating has been handled. Well done.",
+            "newTitle": "No new reviews this week",
+            "newText": "Reviews from the last 7 days show up here."
+        },
+        "more": "Show more",
+        "loadFailed": "Could not load your reviews.",
+        "retry": "Try again",
+        "saveFailed": "Could not save. Please try again.",
+        "ask": {
+            "title": "Ask customers for a review",
+            "text": "Send this link on WhatsApp, or let them scan the QR code at your counter. They rate you in 10 seconds.",
+            "link": "Your feedback link",
+            "share": "Send on WhatsApp",
+            "copy": "Copy link",
+            "copied": "Link copied",
+            "qrAlt": "QR code for your feedback page",
+            "qrText": "Print this and keep it at the counter.",
+            "qrOpen": "Open large QR",
+            "google": "Your Google review link is set, so happy customers can also post there.",
+            "noGoogle": "Add your Google review link in Website to let happy customers also post on Google."
+        }
+    }
+}

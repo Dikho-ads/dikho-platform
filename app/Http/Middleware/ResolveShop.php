@@ -18,11 +18,11 @@ class ResolveShop
         $shop = $request->user()?->currentShop();
 
         if ($shop === null) {
-            return response()->json(['message' => 'Create your shop first.', 'code' => 'no_shop'], 409);
+            return response()->json(['message' => __('Create your shop first.'), 'code' => 'no_shop'], 409);
         }
 
         if ($mode === 'ready' && ! $shop->isSetupComplete()) {
-            return response()->json(['message' => 'Finish setting up your shop first.', 'code' => 'setup_incomplete'], 409);
+            return response()->json(['message' => __('Finish setting up your shop first.'), 'code' => 'setup_incomplete'], 409);
         }
 
         $request->attributes->set('shop', $shop);

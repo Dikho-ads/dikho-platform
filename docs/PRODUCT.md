@@ -35,6 +35,7 @@ Every creative still follows the lead formula (section 4). We never promise a co
 | 2026-11-26 | Model | The design wins over the 2026-11-19 rules: **credits + wallet** replace slot-only plans, and a **Results** screen counts chats, calls and QR scans (replaces "no lead tracking") |
 | 2026-11-26 | This phase | Demo frontend: no backend, no AI calls, demo data in the browser. The Phase 1 screens are backed up in `_backup/2026-11-26-phase1/` |
 | 2026-11-26 | App | Web first (laptop layout, 1280-1440). The mobile app is a later project on the same API |
+| 2026-12-06 | Name & place | Project renamed **dikho-platform** (was `prachar`), moved to `D:\Projects\dikho\dikho-platform`. It is one of four projects: dikho-platform, dikho-backend (central backend), dikho-ai-services (the only AI layer) and CanvaToHTML (templates and rendering). See dikho-backend `docs/ARCHITECTURE.md` |
 
 ## 3. Screens
 

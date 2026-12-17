@@ -1,629 +1,440 @@
 <script setup lang="ts">
-// Customers: the shop's customer book from GET customers, with stage tabs, search (?q=), paging,
-// a detail drawer (GET/PATCH customers/{id}), an add form (POST customers) and win-back
-// (POST customers/win-back, paid from the wallet per WhatsApp recipient).
-definePageMeta({ layout: 'app', title: 'Customers' });
+// Customers: one contact list for leads and customers. Three plain tabs: new enquiries (the inbox from
+// GET enquiries?status=new), people to follow up (call-back date due, or marked interested) and everyone
+// (GET customers, searchable, "show more" paging). Each row has one-tap WhatsApp (a friendly message in the
+// shop's language) and Call; both mark the person as talked to. The contact sheet, add form and import live
+// in components/customers/.
+definePageMeta({ layout: 'app', title: 'common.nav.customers' });
 
 const route = useRoute();
 const router = useRouter();
 const api = useApi();
 const auth = useAuth();
 const toast = useToast();
-const { confirm } = useConfirm();
+const { t, te } = useI18n();
 
-// Meta's WhatsApp rate the wallet pays per win-back recipient (API.md: 86 paise).
-const WA_RATE_PAISE = 86;
-const PER_PAGE = 25;
+type Tab = 'enquiries' | 'follow' | 'all';
+type ListRes = { data: any[]; meta: { current_page: number; last_page: number; total: number; per_page: number }; summary: any };
+const PER_PAGE = 30;
 
-type Customer = {
-    id: number;
-    name: string;
-    initials: string;
-    phone: string;
-    area: string | null;
-    gender: string | null;
-    birthday: string | null;
-    whatsapp_consent: boolean;
-    consent_at: string | null;
-    stage: 'new' | 'regular' | 'at_risk' | 'lapsed';
-    visits: number;
-    spend_paise: number;
-    first_visit_on: string | null;
-    last_visit_on: string | null;
-    days_since_visit: number | null;
-    last_purchase: string | null;
-    source: string | null;
-    notes: string | null;
+// ---- WhatsApp text in the shop's own language (the message goes to the shop's customers) ----
+const WA_TEXT: Record<'reply' | 'hello', Record<'en' | 'hi' | 'mr', string>> = {
+    reply: {
+        en: 'Namaste {name} ji, {shop} se baat kar rahe hain. Aapka message mila, shukriya! Bataiye, hum aapki kya madad kar sakte hain?',
+        hi: 'नमस्ते {name} जी, {shop} से बात कर रहे हैं। आपका मैसेज मिला, धन्यवाद! बताइए, हम आपकी क्या मदद कर सकते हैं?',
+        mr: 'नमस्कार {name}, {shop} मधून बोलतोय. तुमचा मेसेज मिळाला, धन्यवाद! सांगा, आम्ही तुमची काय मदत करू शकतो?',
+    },
+    hello: {
+        en: 'Namaste {name} ji, {shop} se baat kar rahe hain. Kuch bhi chahiye ho toh zaroor bataiye.',
+        hi: 'नमस्ते {name} जी, {shop} से बात कर रहे हैं। कुछ भी चाहिए हो तो ज़रूर बताइए।',
+        mr: 'नमस्कार {name}, {shop} मधून बोलतोय. काहीही लागलं तर नक्की सांगा.',
+    },
 };
+const shopLang = computed(() => {
+    const l = auth.shop?.languages?.[0];
+    return (l === 'hi' || l === 'mr' ? l : 'en') as 'en' | 'hi' | 'mr';
+});
+const shopName = computed(() => {
+    const s: any = auth.shop;
+    return (shopLang.value !== 'en' && s?.name_local) || s?.name || '';
+});
+const tenDigits = (p?: string | null) => (p ? p.replace(/\D/g, '').slice(-10) : '');
+function waHref(person: { name?: string | null; phone?: string | null }, kind: 'reply' | 'hello' = 'hello') {
+    const phone = tenDigits(person.phone);
+    if (phone.length !== 10) return null;
+    const first = (person.name || '').trim().split(/\s+/)[0] || '';
+    const text = WA_TEXT[kind][shopLang.value].replace('{name}', first).replace('{shop}', shopName.value).replace(/\s+,/, ',');
+    return `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
+}
+const telHref = (person: { phone?: string | null }) => (tenDigits(person.phone).length === 10 ? `tel:+91${tenDigits(person.phone)}` : null);
+const contactWa = (c: any) => waHref(c, c.status === 'new' || c.latest_enquiry ? 'reply' : 'hello');
 
-const STAGES = [
-    { id: '', n: 'All', key: 'total', rule: 'everyone in your book' },
-    { id: 'new', n: 'New', key: 'new', rule: 'first visits' },
-    { id: 'regular', n: 'Regular', key: 'regular', rule: 'keep coming back' },
-    { id: 'at_risk', n: 'At risk', key: 'at_risk', rule: 'gap longer than usual' },
-    { id: 'lapsed', n: 'Lapsed', key: 'lapsed', rule: 'stopped coming' },
-] as const;
-const SC: Record<string, [string, string]> = { new: ['st ink', 'New'], regular: ['st ok', 'Regular'], at_risk: ['st warn', 'At risk'], lapsed: ['st bad', 'Lapsed'] };
-const LIFE = ['new', 'regular', 'at_risk', 'lapsed'];
-const SOURCES: Record<string, string> = { walk_in: 'Walk-in', whatsapp: 'WhatsApp', instagram: 'Instagram', meta_ad: 'Meta ad', referral: 'Referral', google: 'Google' };
-const GENDERS: [string, string][] = [['f', 'Woman'], ['m', 'Man'], ['o', 'Other']];
-
-const phone = (p?: string | null) => (p && p.length === 10 ? p.slice(0, 5) + ' ' + p.slice(5) : p || '—');
-const since = (d: number | null) => (d == null ? '—' : d === 0 ? 'today' : d === 1 ? '1 day' : num(d) + ' days');
-const firstName = (n: string) => n.split(' ')[0];
-
-// ---- list, synced with the URL (?stage=&q=&page=) ----
-const stage = computed(() => (typeof route.query.stage === 'string' ? route.query.stage : ''));
-const q = computed(() => (typeof route.query.q === 'string' ? route.query.q : ''));
-const page = computed(() => Math.max(1, Number(route.query.page) || 1));
-
+// ---- URL state: ?tab=&q=&c= (c opens a contact) ----
+const q = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''));
 function setQuery(patch: Record<string, string | number | null>) {
     const next: Record<string, any> = { ...route.query, ...patch };
-    for (const k of Object.keys(next)) if (next[k] === '' || next[k] == null || (k === 'page' && next[k] === 1)) delete next[k];
+    for (const k of Object.keys(next)) if (next[k] === '' || next[k] == null) delete next[k];
     router.replace({ query: next });
 }
 
-type ListResponse = { data: Customer[]; meta: any; summary: any };
-
-// The API searches names and, when the term has 3+ digits, phone numbers.
-function loadList(): Promise<ListResponse> {
-    const term = q.value.trim();
-    return api<ListResponse>('customers', { query: { stage: stage.value || undefined, q: term || undefined, page: page.value, per_page: PER_PAGE } });
+// ---- all contacts (also gives the counts) ----
+const extra = ref<any[]>([]);
+const morePage = ref(1);
+const loadingMore = ref(false);
+const {
+    data: all,
+    pending: allPending,
+    error: allError,
+    refresh: refreshAll,
+} = await useAsyncData<ListRes>('contacts:all', () => api<ListRes>('customers', { query: { q: q.value || undefined, per_page: PER_PAGE } }), { watch: [q] });
+watch(q, () => {
+    extra.value = [];
+    morePage.value = 1;
+});
+const summary = computed(() => all.value?.summary);
+const allRows = computed(() => [...(all.value?.data ?? []), ...extra.value]);
+const allTotal = computed(() => all.value?.meta?.total ?? 0);
+const canMore = computed(() => !!all.value && morePage.value < (all.value.meta?.last_page ?? 1));
+async function showMore() {
+    loadingMore.value = true;
+    try {
+        const res = await api<ListRes>('customers', { query: { q: q.value || undefined, per_page: PER_PAGE, page: morePage.value + 1 } });
+        const have = new Set(allRows.value.map((c) => c.id));
+        extra.value = [...extra.value, ...res.data.filter((c) => !have.has(c.id))];
+        morePage.value = res.meta.current_page;
+    } catch (e: any) {
+        toast.error(e.message);
+    } finally {
+        loadingMore.value = false;
+    }
 }
 
-const { data, pending, error, refresh } = useAsyncData<ListResponse>('customers', loadList, { watch: [stage, q, page] });
-const rows = computed(() => data.value?.data ?? []);
-const meta = computed(() => data.value?.meta);
-const summary = computed(() => data.value?.summary);
+// ---- tab ----
+const defaultTab = computed<Tab>(() => (q.value ? 'all' : summary.value?.enquiries_new ? 'enquiries' : summary.value?.follow_ups_today ? 'follow' : 'all'));
+const tab = computed<Tab>(() => {
+    const v = route.query.tab;
+    return v === 'enquiries' || v === 'follow' || v === 'all' ? v : defaultTab.value;
+});
+function pickTab(v: Tab) {
+    setQuery({ tab: v, q: v === 'all' ? q.value : null });
+    search.value = v === 'all' ? search.value : '';
+}
 
+// ---- new enquiries ----
+const {
+    data: enq,
+    pending: enqPending,
+    error: enqError,
+    refresh: refreshEnq,
+} = useAsyncData<ListRes>('contacts:enquiries', () => api<ListRes>('enquiries', { query: { status: 'new', per_page: 50 } }), { lazy: true });
+const enqRows = computed(() => enq.value?.data ?? []);
+const enqCount = computed(() => enq.value?.summary?.new ?? summary.value?.enquiries_new ?? 0);
+
+// ---- follow up: call-back due (today or earlier) first, then everyone marked interested ----
+const {
+    data: follow,
+    pending: followPending,
+    error: followError,
+    refresh: refreshFollow,
+} = useAsyncData<any[]>(
+    'contacts:follow',
+    async () => {
+        const [due, interested] = await Promise.all([
+            api<ListRes>('customers', { query: { follow_up: 'today', per_page: 100 } }),
+            api<ListRes>('customers', { query: { status: 'interested', per_page: 100 } }),
+        ]);
+        const seen = new Set(due.data.map((c) => c.id));
+        return [...due.data, ...interested.data.filter((c) => !seen.has(c.id))];
+    },
+    { lazy: true },
+);
+const followRows = computed(() => follow.value ?? []);
+const followCount = computed(() => (follow.value ? follow.value.length : (summary.value?.follow_ups_today ?? 0) + (summary.value?.statuses?.interested ?? 0)));
+
+const tabs = computed(() => [
+    { v: 'enquiries' as Tab, label: t('customers.tabs.enquiries'), n: enqCount.value, hot: enqCount.value > 0 },
+    { v: 'follow' as Tab, label: t('customers.tabs.follow'), n: followCount.value, hot: false },
+    { v: 'all' as Tab, label: t('customers.tabs.all'), n: summary.value?.total ?? allTotal.value, hot: false },
+]);
+
+// ---- search (debounced into ?q=, always searches all contacts) ----
 const search = ref(q.value);
-watch(q, (v) => (search.value = v));
-let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
 watch(search, (v) => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-        if (v.trim() !== q.value) setQuery({ q: v.trim(), page: null });
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+        if (v.trim() !== q.value) setQuery({ q: v.trim() || null, tab: v.trim() ? 'all' : (route.query.tab as string) || null });
     }, 350);
 });
-onBeforeUnmount(() => clearTimeout(searchTimer));
-
-const tabs = computed(() => STAGES.map((g, i) => ({ ...g, c: summary.value ? num(summary.value[g.key]) : '—', arrow: i > 0 && i < STAGES.length - 1 })));
-const range = computed(() => {
-    const m = meta.value;
-    if (!m || !m.total) return '';
-    const from = (m.current_page - 1) * m.per_page + 1;
-    return `${num(from)}–${num(Math.min(m.total, m.current_page * m.per_page))} of ${num(m.total)}`;
+watch(q, (v) => {
+    if (v !== search.value.trim()) search.value = v;
 });
-const emptyText = computed(() => (q.value ? `Nobody matches “${q.value}”` : stage.value ? `No ${SC[stage.value]?.[1].toLowerCase()} customers right now` : 'No customers yet'));
-const emptyHint = computed(() => (q.value ? 'Try part of the name or the last 4 digits of the number.' : stage.value ? 'Good news, or try another stage.' : 'Add the people who buy from you; they get offers only after saying yes.'));
+onBeforeUnmount(() => clearTimeout(timer));
 
-// ---- picking for win-back: lapsed and at-risk people, kept across pages ----
-const picked = ref<Map<number, Customer>>(new Map());
-const canPick = (c: Customer) => c.stage === 'at_risk' || c.stage === 'lapsed';
-function togglePick(c: Customer) {
-    const m = new Map(picked.value);
-    m.has(c.id) ? m.delete(c.id) : m.set(c.id, c);
-    picked.value = m;
+// ---- row text ----
+const today = isoDate();
+const sourceName = (s?: string | null, label?: string | null) => (s ? (te(`customers.source.${s}`) ? t(`customers.source.${s}`) : label || s) : '');
+const when = (iso?: string | null) => (!iso ? '' : iso.slice(0, 10) === today ? time(iso) : day(iso));
+function contactSub(c: any) {
+    const from = sourceName(c.source, c.source_label);
+    const last = c.last_contacted_at
+        ? t('customers.row.talked', { when: relative(c.last_contacted_at) })
+        : c.last_visit_on && c.status === 'won'
+          ? t('customers.row.visited', { when: relative(c.last_visit_on) })
+          : t('customers.row.notYet');
+    return [from, last].filter(Boolean).join(' · ');
 }
-function pickAllShown() {
-    const m = new Map(picked.value);
-    rows.value.filter(canPick).forEach((c) => m.set(c.id, c));
-    picked.value = m;
+function followAlert(c: any) {
+    if (!c.follow_up_on || c.status === 'won' || c.status === 'lost') return null;
+    if (c.follow_up_on < today) return t('customers.row.overdue', { when: relative(c.follow_up_on) });
+    return t('customers.row.followOn', { when: relative(c.follow_up_on) });
 }
-const pickedList = computed(() => [...picked.value.values()]);
-const winTarget = computed(() => (summary.value ? summary.value.at_risk + summary.value.lapsed : 0));
+const enquirySnippet = (e: any) => e.message || (e.product ? t('customers.enquiry.about', { product: e.product.name }) : t('customers.enquiry.noMessage'));
 
-function startPicking() {
-    if (picked.value.size) return openWin();
-    setQuery({ stage: 'lapsed', q: null, page: null });
-    toast.info('Tick the people you want to win back, then press “Send win-back”.');
-}
-
-// ---- win-back modal ----
-const win = ref(false);
-const winList = ref<Customer[]>([]);
-const offer = ref('');
-const who = ref(0);
-const sending = ref(false);
-const reach = computed(() => winList.value.filter((c) => c.whatsapp_consent));
-const skipped = computed(() => winList.value.length - reach.value.length);
-const winCost = computed(() => reach.value.length * WA_RATE_PAISE);
-const wallet = computed(() => auth.account?.wallet_paise ?? 0);
-const previewPeople = computed(() => (reach.value.length ? reach.value : winList.value).slice(0, 3));
-const previewText = computed(() => {
-    const p = previewPeople.value[who.value] ?? previewPeople.value[0];
-    const shop = auth.shop?.name ?? '';
-    return `Namaste ${p ? firstName(p.name) : '{name}'}! Aapko ${shop} mein miss kiya. ${offer.value.trim() || 'Is hafte aapke liye ek khaas offer hai.'} Reply karein ya dukaan aayein.`;
-});
-
-function openWin(list?: Customer[]) {
-    winList.value = list ?? pickedList.value;
-    who.value = 0;
-    win.value = true;
-}
-async function startWin() {
-    if (!reach.value.length) return;
-    const ok = await confirm({
-        title: `Send a win-back offer to ${reach.value.length} ${reach.value.length === 1 ? 'person' : 'people'}?`,
-        body: skipped.value ? `${skipped.value} without WhatsApp consent will be skipped.` : 'Everyone picked has said yes to WhatsApp offers.',
-        cost: `${reach.value.length} × ${inr(WA_RATE_PAISE, { paise: true })} = ${inr(winCost.value, { paise: true })} from wallet ${inr(wallet.value, { paise: true })}`,
-        confirm: 'Send now',
+// ---- keep every list in step after a change ----
+function patchLocal(c: any) {
+    const swap = (list: any[] | undefined | null) => list?.forEach((x, i) => x.id === c.id && list.splice(i, 1, { ...x, ...c }));
+    swap(all.value?.data);
+    swap(extra.value);
+    swap(follow.value);
+    enq.value?.data.forEach((e) => {
+        if (e.customer?.id === c.id) e.customer = { ...e.customer, name: c.name, status: c.status };
     });
-    if (!ok) return;
-    sending.value = true;
+}
+
+// One tap on WhatsApp / Call: the link opens; we note that the owner talked to them.
+async function markContacted(c: any, via: 'whatsapp' | 'call') {
+    patchLocal({ ...c, status: c.status === 'new' ? 'contacted' : c.status, last_contacted_at: new Date().toISOString() });
     try {
-        const res = await api<any>('customers/win-back', { method: 'POST', body: { ids: winList.value.map((c) => c.id), offer: offer.value.trim() || undefined } });
-        auth.set(res.account);
-        toast.ok(`Sent to ${res.sent_to}, skipped ${res.skipped_no_consent} without consent · ${inr(res.cost_paise, { paise: true })} from wallet`);
-        win.value = false;
-        offer.value = '';
-        picked.value = new Map();
-    } catch (e: any) {
-        toast.error(e.code === 'insufficient_wallet' ? `Not enough in the wallet: ${inr(e.data?.needed, { paise: true })} needed, ${inr(e.data?.available, { paise: true })} available.` : e.message, e.code === 'insufficient_wallet' ? { label: 'Add money', run: () => navigateTo('/app/settings?tab=wallet') } : undefined);
-    } finally {
-        sending.value = false;
+        const res = await api<{ data: any }>(`customers/${c.id}/contacted`, { method: 'POST', body: { via } });
+        patchLocal(res.data ?? res);
+    } catch {
+        /* the chat already opened; the mark is a nice-to-have */
+    }
+}
+async function enquiryReplied(e: any, via: 'whatsapp' | 'call') {
+    if (e.status !== 'new') return;
+    e.status = 'replied';
+    try {
+        await api(`enquiries/${e.id}`, { method: 'PATCH', body: { status: 'replied' } });
+        if (e.customer) patchLocal({ id: e.customer.id, status: e.customer.status === 'new' ? 'contacted' : e.customer.status, last_contacted_at: new Date().toISOString() });
+    } catch {
+        e.status = 'new';
+    }
+    void via;
+}
+async function enquiryDone(e: any) {
+    try {
+        await api(`enquiries/${e.id}`, { method: 'PATCH', body: { status: 'closed' } });
+        if (enq.value) enq.value.data = enq.value.data.filter((x) => x.id !== e.id);
+        if (enq.value?.summary) enq.value.summary.new = Math.max(0, (enq.value.summary.new ?? 1) - 1);
+        toast.ok(t('customers.enquiry.doneToast'));
+    } catch (err: any) {
+        toast.error(err.message);
     }
 }
 
-// ---- detail drawer ----
-const openId = ref<number | null>(null);
-const detail = ref<Customer | null>(null);
-const detailLoading = ref(false);
-const detailError = ref<any>(null);
-const form = reactive({ notes: '', birthday: '' });
-const saving = ref<string | null>(null);
-
-async function openCustomer(c: Customer) {
-    openId.value = c.id;
-    detail.value = c;
-    form.notes = c.notes ?? '';
-    form.birthday = c.birthday ?? '';
-    await loadDetail();
-}
-async function loadDetail() {
-    if (!openId.value) return;
-    detailLoading.value = true;
-    detailError.value = null;
-    try {
-        const res = await api<{ data: Customer }>(`customers/${openId.value}`);
-        detail.value = res.data;
-        form.notes = res.data.notes ?? '';
-        form.birthday = res.data.birthday ?? '';
-    } catch (e) {
-        detailError.value = e;
-    } finally {
-        detailLoading.value = false;
-    }
-}
-function closeDrawer() {
-    openId.value = null;
-    detail.value = null;
-}
-async function patchCustomer(body: Record<string, any>, what: string, okText: string) {
-    if (!detail.value) return;
-    saving.value = what;
-    try {
-        const res = await api<{ data: Customer }>(`customers/${detail.value.id}`, { method: 'PATCH', body });
-        detail.value = res.data;
-        // data is a shallow ref (Nuxt 4): swap the row in so the table re-renders.
-        if (data.value) data.value = { ...data.value, data: data.value.data.map((r) => (r.id === res.data.id ? res.data : r)) };
-        if (picked.value.has(res.data.id)) picked.value.set(res.data.id, res.data);
-        toast.ok(okText);
-        return true;
-    } catch (e: any) {
-        toast.error(e.field?.('birthday') || e.field?.('notes') || e.message);
-        return false;
-    } finally {
-        saving.value = null;
-    }
-}
-const toggleConsent = () =>
-    detail.value &&
-    patchCustomer({ whatsapp_consent: !detail.value.whatsapp_consent }, 'consent', detail.value.whatsapp_consent ? 'Marked as not agreeing to WhatsApp offers' : 'Consent recorded · offers can go to this person');
-const saveNotes = () => patchCustomer({ notes: form.notes.trim() || null, birthday: form.birthday || null }, 'notes', 'Saved');
-
-const d = computed(() => {
-    const c = detail.value;
-    if (!c) return null;
-    const at = LIFE.indexOf(c.stage);
-    return {
-        consentLong: c.whatsapp_consent ? 'Said yes to WhatsApp offers' + (c.consent_at ? ' on ' + day(c.consent_at) : '') : 'Has not said yes · no offers go out',
-        since: c.last_visit_on ? 'last came ' + relative(c.last_visit_on) : 'no visit recorded',
-        life: LIFE.map((k, i) => ({ n: SC[k][1], c: i === at ? '#0F172A' : at > i ? '#CBD5E1' : '#F1F5F9', tc: i === at ? '#0F172A' : '#64748B', fw: i === at ? 600 : 400 })),
-    };
-});
-
-// ---- add customer ----
+// ---- sheets ----
+const openId = computed(() => (route.query.c ? Number(route.query.c) || null : null));
+const open = (id: number | null | undefined) => id && setQuery({ c: id });
+const closeSheet = () => setQuery({ c: null });
+const openEnquiries = computed(() => (openId.value ? enqRows.value.filter((e) => e.customer?.id === openId.value) : []));
 const adding = ref(false);
-const addBusy = ref(false);
-const blank = () => ({ name: '', phone: '', area: '', gender: '', birthday: '', whatsapp_consent: false, source: 'walk_in', last_purchase: '', notes: '' });
-const add = reactive(blank());
-const addErr = ref<Record<string, string | undefined>>({});
-function openAdd() {
-    Object.assign(add, blank());
-    addErr.value = {};
-    adding.value = true;
+const importing = ref(false);
+function added(c: any) {
+    adding.value = false;
+    refreshAll();
+    if (c?.status === 'interested') refreshFollow();
+    open(c?.id);
 }
-async function saveAdd() {
-    addBusy.value = true;
-    addErr.value = {};
-    const body: Record<string, any> = { name: add.name.trim(), phone: add.phone.replace(/\D/g, '').slice(-10), whatsapp_consent: add.whatsapp_consent, source: add.source || null };
-    if (add.area.trim()) body.area = add.area.trim();
-    if (add.gender) body.gender = add.gender;
-    if (add.birthday) body.birthday = add.birthday;
-    if (add.last_purchase.trim()) body.last_purchase = add.last_purchase.trim();
-    if (add.notes.trim()) body.notes = add.notes.trim();
-    try {
-        const res = await api<{ data: Customer }>('customers', { method: 'POST', body });
-        adding.value = false;
-        toast.ok(`${res.data.name} added to your customers`);
-        await refresh();
-    } catch (e: any) {
-        if (Object.keys(e.errors || {}).length) {
-            addErr.value = Object.fromEntries(Object.keys(e.errors).map((k) => [k, e.field(k)]));
-        } else toast.error(e.message);
-    } finally {
-        addBusy.value = false;
-    }
+function imported() {
+    importing.value = false;
+    extra.value = [];
+    morePage.value = 1;
+    refreshAll();
+    refreshFollow();
+}
+function sheetUpdated(c: any) {
+    patchLocal(c);
+    if (tab.value === 'follow' || c.follow_up_on || c.status === 'interested') refreshFollow();
 }
 
-function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Escape') return;
-    if (adding.value) adding.value = false;
-    else if (win.value) win.value = false;
-    else if (openId.value) closeDrawer();
-}
-onMounted(() => window.addEventListener('keydown', onKey));
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
+const siteUrl = computed(() => (auth.shop as any)?.site_url || (auth.shop?.slug ? `/business/${auth.shop.slug}` : '/app/website'));
+const emptyAll = computed(() => (q.value ? { title: t('customers.empty.searchTitle', { q: q.value }), text: t('customers.empty.searchText') } : { title: t('customers.empty.allTitle'), text: t('customers.empty.allText') }));
 </script>
 
 <template>
-    <div class="wrap">
-        <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
-            <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 360px">
-                <span class="eyb"><b>{{ summary ? num(summary.total) : '—' }}</b>·<span>CUSTOMERS · {{ summary ? num(summary.whatsapp_consent) : '—' }} SAID YES TO OFFERS</span></span>
-                <h1 class="h-lg">Your regulars, and who stopped coming</h1>
+    <div class="o-page cu">
+        <header class="o-head">
+            <div class="grow">
+                <h1 class="o-title">{{ t('customers.title') }}</h1>
+                <p class="o-sub">{{ t('customers.sub') }}</p>
             </div>
-            <button type="button" class="btn bs" @click="openAdd">
-                <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add customer
-            </button>
-            <button type="button" class="btn bp" :disabled="!summary" @click="startPicking">{{ picked.size ? `Win back ${picked.size}` : winTarget ? `Win back · ${num(winTarget)} drifting` : 'Win back' }}</button>
+            <div class="o-actions">
+                <button type="button" class="btn xl soft" @click="importing = true">
+                    <svg viewBox="0 0 24 24" class="cu__ic" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></svg>
+                    {{ t('customers.importBtn') }}
+                </button>
+                <button type="button" class="btn xl bp" @click="adding = true">
+                    <svg viewBox="0 0 24 24" class="cu__ic" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    {{ t('customers.addBtn') }}
+                </button>
+            </div>
+        </header>
+
+        <div class="cu__bar">
+            <label class="cu__search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" /></svg>
+                <input v-model="search" type="search" :placeholder="t('customers.searchPh')" :aria-label="t('customers.searchPh')" enterkeyhint="search" />
+                <button v-if="search" type="button" class="cu__clear" :aria-label="t('customers.clearSearch')" @click="search = ''">×</button>
+            </label>
+            <nav class="cu__tabs" role="tablist">
+                <button v-for="x in tabs" :key="x.v" type="button" role="tab" class="cu__tab" :class="{ on: tab === x.v }" :aria-selected="tab === x.v" @click="pickTab(x.v)">
+                    <span>{{ x.label }}</span>
+                    <span v-if="x.n" class="o-count" :class="x.hot ? '' : 'mute'">{{ num(x.n) }}</span>
+                </button>
+            </nav>
         </div>
 
-        <div class="panel rise d1 stages">
-            <button v-for="g in tabs" :key="g.id" type="button" :class="'lc' + (stage === g.id ? ' on' : '')" :aria-pressed="stage === g.id" @click="setQuery({ stage: g.id, page: null })">
-                <span class="lm">{{ g.n }}</span><span class="num" style="font-size: 26px">{{ g.c }}</span><span class="tx muted">{{ g.rule }}</span>
-                <span v-if="g.arrow" class="arw"><svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 3"><path d="M9 5l7 7-7 7"></path></svg></span>
-            </button>
-        </div>
-
-        <section class="panel rise d2" style="overflow: hidden">
-            <div class="ph" style="flex-wrap: wrap">
-                <label class="search" style="width: 280px; background: #fff">
-                    <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
-                    <input v-model="search" placeholder="Name or number" aria-label="Search customers" type="search" />
-                </label>
-                <span class="sp"></span>
-                <span v-if="picked.size" class="fade" style="display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center">
-                    <span class="mono">{{ picked.size }} selected</span>
-                    <button type="button" class="btn bp sm" @click="openWin()">Send win-back</button>
-                    <button type="button" class="btn bg sm" @click="picked = new Map()">Clear</button>
-                </span>
-                <span v-else-if="rows.some(canPick)" style="display: inline-flex; gap: 10px; align-items: center">
-                    <span class="tx muted">Tick at-risk or lapsed people to win them back</span>
-                    <button type="button" class="btn bg sm" @click="pickAllShown">Select shown</button>
-                </span>
-                <span v-else class="tx muted">Stages follow each person’s own visit pattern</span>
+        <!-- New enquiries -->
+        <section v-if="tab === 'enquiries'" class="o-card cu__list" role="list">
+            <template v-if="enqPending && !enq">
+                <div v-for="i in 3" :key="i" class="cu__sk"><span class="o-skel cu__skav"></span><span class="o-skel cu__skl"></span></div>
+            </template>
+            <div v-else-if="enqError" class="o-empty">
+                <p class="o-h3">{{ t('customers.loadFailed') }}</p>
+                <p class="o-small">{{ enqError.message }}</p>
+                <button type="button" class="btn bs md" @click="() => refreshEnq()">{{ t('customers.retry') }}</button>
             </div>
-            <LoadState :pending="pending && !data" :error="!data ? error : null" :empty="!rows.length" :empty-text="emptyText" :empty-hint="emptyHint" :rows="6" @retry="refresh">
-                <template #empty>
-                    <button v-if="q" type="button" class="btn bs sm" @click="setQuery({ q: null, page: null })">Clear search</button>
-                    <button v-else-if="!stage" type="button" class="btn bp sm" @click="openAdd">Add a customer</button>
-                </template>
-                <div class="tscroll" :style="{ opacity: pending ? 0.55 : 1, transition: 'opacity .15s' }">
-                    <table class="tbl">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px"></th>
-                                <th>Customer</th>
-                                <th>Last visit</th>
-                                <th>Since then</th>
-                                <th>Bought</th>
-                                <th>Stage</th>
-                                <th>Offers</th>
-                                <th style="text-align: right">Visits</th>
-                                <th style="text-align: right">Spent</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="r in rows" :key="r.id" :class="openId === r.id ? 'sel' : ''" @click="openCustomer(r)">
-                                <td>
-                                    <button
-                                        v-if="canPick(r)"
-                                        type="button"
-                                        :class="'ck' + (picked.has(r.id) ? ' on' : '')"
-                                        :aria-label="'Select ' + r.name"
-                                        :aria-pressed="picked.has(r.id)"
-                                        @click.stop="togglePick(r)"
-                                    >
-                                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-                                    </button>
-                                </td>
-                                <td>
-                                    <span style="display: inline-flex; gap: 10px; align-items: center">
-                                        <span class="av">{{ r.initials }}</span>
-                                        <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
-                                            <b style="font-weight: 500; white-space: nowrap">{{ r.name }}</b><span class="mono muted" style="font-size: 11.5px">{{ phone(r.phone) }}</span>
-                                        </span>
-                                    </span>
-                                </td>
-                                <td class="mono" style="white-space: nowrap">{{ r.last_visit_on ? day(r.last_visit_on).toUpperCase() : '—' }}</td>
-                                <td class="mono muted" style="white-space: nowrap">{{ since(r.days_since_visit) }}</td>
-                                <td>{{ r.last_purchase || '—' }}</td>
-                                <td><span :class="SC[r.stage]?.[0] || 'st'">{{ SC[r.stage]?.[1] || r.stage }}</span></td>
-                                <td :class="r.whatsapp_consent ? '' : 'muted'" style="white-space: nowrap">{{ r.whatsapp_consent ? 'opted in' : 'not opted in' }}</td>
-                                <td class="mono" style="text-align: right">{{ num(r.visits) }}</td>
-                                <td class="mono" style="text-align: right; white-space: nowrap">{{ inr(r.spend_paise) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <div v-else-if="!enqRows.length" class="o-empty">
+                <span class="o-bub wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" /></svg></span>
+                <p class="o-h3">{{ t('customers.empty.enquiriesTitle') }}</p>
+                <p class="o-small">{{ t('customers.empty.enquiriesText') }}</p>
+                <a :href="siteUrl" target="_blank" rel="noopener" class="btn md bs">{{ t('customers.empty.openWebsite') }}</a>
+            </div>
+            <template v-else>
+                <div v-for="e in enqRows" :key="e.id" class="cu__enq">
+                    <CustomersContactRow
+                        :name="e.customer?.name || e.name"
+                        :status="e.status === 'new' ? 'new' : 'replied'"
+                        :sub="sourceName(e.source, e.source_label)"
+                        :snippet="enquirySnippet(e)"
+                        :when="when(e.created_at)"
+                        :fresh="e.status === 'new'"
+                        :wa-href="waHref(e, 'reply')"
+                        :tel-href="telHref(e)"
+                        @open="open(e.customer?.id)"
+                        @wa="enquiryReplied(e, 'whatsapp')"
+                        @call="enquiryReplied(e, 'call')"
+                    />
+                    <button v-if="e.status !== 'new'" type="button" class="cu__done" @click="enquiryDone(e)">{{ t('customers.enquiry.done') }}</button>
                 </div>
-                <div v-if="meta && meta.last_page > 1" class="ph" style="border-top: 1px solid #e2e8f0; border-bottom: 0">
-                    <span class="mono muted">{{ range }}</span><span class="sp"></span>
-                    <button type="button" class="btn bs sm" :disabled="meta.current_page <= 1 || pending" @click="setQuery({ page: meta.current_page - 1 })">Previous</button>
-                    <span class="mono">{{ meta.current_page }} / {{ meta.last_page }}</span>
-                    <button type="button" class="btn bs sm" :disabled="meta.current_page >= meta.last_page || pending" @click="setQuery({ page: meta.current_page + 1 })">Next</button>
-                </div>
-                <div v-else-if="range" class="ph" style="border-top: 1px solid #e2e8f0; border-bottom: 0"><span class="mono muted">{{ range }}</span></div>
-            </LoadState>
+            </template>
         </section>
 
-        <template v-if="openId && detail && d">
-            <div class="scrim" style="background: rgba(15, 23, 42, 0.12)" @click="closeDrawer"></div>
-            <aside class="drawer" aria-label="Customer details">
-                <div class="ph">
-                    <span class="av">{{ detail.initials }}</span>
-                    <span class="grow" style="min-width: 0"><span class="h-sm" style="display: block">{{ detail.name }}</span><span class="tx muted">{{ d.consentLong }}</span></span>
-                    <button type="button" class="btn bg ib sm" aria-label="Close" @click="closeDrawer"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                </div>
-                <div class="pb" style="display: flex; flex-direction: column; gap: 18px">
-                    <p v-if="detailError" class="err">{{ detailError.message }} <button type="button" class="btn bg sm" @click="loadDetail">Retry</button></p>
-                    <div style="display: flex; flex-direction: column; gap: 10px">
-                        <div style="display: flex; justify-content: space-between"><span class="lm">Stage</span><span class="mono muted">{{ d.since }}</span></div>
-                        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
-                            <span v-for="l in d.life" :key="l.n" style="display: flex; flex-direction: column; gap: 6px">
-                                <span :style="`height: 6px; border-radius: 3px; background: ${l.c}; transition: background .4s`"></span>
-                                <span class="tx" :style="`color: ${l.tc}; font-weight: ${l.fw}`">{{ l.n }}</span>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="receipt" :style="{ opacity: detailLoading ? 0.6 : 1 }">
-                        <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">phone</span><a :href="'tel:+91' + detail.phone" style="color: inherit">{{ phone(detail.phone) }}</a></div>
-                        <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">area</span><span>{{ detail.area || '—' }}</span></div>
-                        <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">last bought</span><span>{{ detail.last_purchase || '—' }}{{ detail.last_visit_on ? ' · ' + day(detail.last_visit_on) : '' }}</span></div>
-                        <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">visits · spent</span><span>{{ num(detail.visits) }} · {{ inr(detail.spend_paise) }}</span></div>
-                        <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">customer since</span><span>{{ detail.first_visit_on ? day(detail.first_visit_on) : '—' }}</span></div>
-                        <div class="ln"><span class="muted">came from</span><span>{{ (detail.source && SOURCES[detail.source]) || detail.source || '—' }}</span></div>
-                    </div>
-                    <button type="button" class="srow-btn" :disabled="saving === 'consent'" @click="toggleConsent">
-                        <span><span class="h-sm" style="display: block">Said yes to WhatsApp offers</span><span class="tx muted">Only people who agreed get offers; change it if they tell you.</span></span>
-                        <span :class="'sw' + (detail.whatsapp_consent ? ' on' : '')" role="switch" :aria-checked="detail.whatsapp_consent"></span>
-                    </button>
-                    <div class="fld">
-                        <label class="lab" for="cbd">Birthday</label>
-                        <input id="cbd" v-model="form.birthday" class="in" type="date" :max="isoDate()" />
-                    </div>
-                    <div class="fld">
-                        <label class="lab" for="cnt">Notes</label>
-                        <textarea id="cnt" v-model="form.notes" class="in" maxlength="1000" style="height: 84px; padding: 10px 12px; resize: vertical; line-height: 1.5" placeholder="What they like, when they usually come…"></textarea>
-                    </div>
-                    <button type="button" class="btn bs" :disabled="saving === 'notes' || (form.notes === (detail.notes ?? '') && form.birthday === (detail.birthday ?? ''))" @click="saveNotes">
-                        {{ saving === 'notes' ? 'Saving…' : 'Save notes and birthday' }}
-                    </button>
-                    <button type="button" class="btn bp lg full" :disabled="!detail.whatsapp_consent" @click="openWin([detail])">
-                        {{ detail.whatsapp_consent ? 'Send a personal offer' : 'Needs consent before an offer' }}
-                    </button>
-                </div>
-            </aside>
-        </template>
+        <!-- Follow up -->
+        <section v-else-if="tab === 'follow'" class="o-card cu__list" role="list">
+            <template v-if="followPending && !follow">
+                <div v-for="i in 3" :key="i" class="cu__sk"><span class="o-skel cu__skav"></span><span class="o-skel cu__skl"></span></div>
+            </template>
+            <div v-else-if="followError" class="o-empty">
+                <p class="o-h3">{{ t('customers.loadFailed') }}</p>
+                <button type="button" class="btn bs md" @click="() => refreshFollow()">{{ t('customers.retry') }}</button>
+            </div>
+            <div v-else-if="!followRows.length" class="o-empty">
+                <span class="o-bub amber"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></svg></span>
+                <p class="o-h3">{{ t('customers.empty.followTitle') }}</p>
+                <p class="o-small">{{ t('customers.empty.followText') }}</p>
+            </div>
+            <template v-else>
+                <CustomersContactRow
+                    v-for="c in followRows"
+                    :key="c.id"
+                    :name="c.name"
+                    :initials="c.initials"
+                    :status="c.status"
+                    :sub="contactSub(c)"
+                    :snippet="c.interest"
+                    :alert="followAlert(c)"
+                    :opted-out="c.opted_out"
+                    :wa-href="contactWa(c)"
+                    :tel-href="telHref(c)"
+                    @open="open(c.id)"
+                    @wa="markContacted(c, 'whatsapp')"
+                    @call="markContacted(c, 'call')"
+                />
+            </template>
+        </section>
 
-        <template v-if="win">
-            <div class="scrim" @click="win = false"></div>
-            <div class="modal" role="dialog" aria-modal="true" aria-label="Win-back">
-                <div class="ph">
-                    <span class="eyb"><b>WIN-BACK</b>·<span>{{ winList.length }} {{ winList.length === 1 ? 'PERSON' : 'PEOPLE' }} · {{ reach.length }} OPTED IN</span></span><span class="sp"></span>
-                    <button type="button" class="btn bg ib sm" aria-label="Close" @click="win = false"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                </div>
-                <div class="pb" style="display: flex; flex-direction: column; gap: 14px">
-                    <div class="fld">
-                        <label class="lab" for="wbo">Offer (optional)</label>
-                        <input id="wbo" v-model="offer" class="in" maxlength="160" placeholder="Is hafte aapke liye ek khaas offer hai." />
-                    </div>
-                    <div v-if="previewPeople.length > 1" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
-                        <span class="tx muted">Preview for</span>
-                        <button v-for="(p, i) in previewPeople" :key="p.id" type="button" :class="'chip' + (who === i ? ' on' : '')" style="height: 28px" @click="who = i">{{ firstName(p.name) }}</button>
-                    </div>
-                    <div class="wbrow">
-                        <span style="display: flex; flex-direction: column; gap: 4px"><span class="h-sm">WhatsApp</span><span class="mono muted" style="font-size: 11px">goes out now</span></span>
-                        <p class="bub">{{ previewText }}</p>
-                    </div>
-                    <div class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 6px">
-                        <div class="ln"><span class="muted">{{ reach.length }} × {{ inr(WA_RATE_PAISE, { paise: true }) }} WhatsApp</span><span>{{ inr(winCost, { paise: true }) }} wallet</span></div>
-                        <div v-if="skipped" class="ln"><span class="muted">skipped · no consent</span><span>{{ skipped }}</span></div>
-                        <div class="ln"><span class="muted">wallet after</span><span :style="wallet < winCost ? 'color: #B91C1C' : ''">{{ inr(wallet - winCost, { paise: true }) }}</span></div>
-                    </div>
-                    <p v-if="!reach.length" class="err">None of these people said yes to WhatsApp offers, so nothing can be sent.</p>
-                    <p v-else class="tx muted">Only people who said yes get it. One message each, paid from the wallet at Meta’s rate.</p>
-                    <div style="display: flex; gap: 8px; justify-content: flex-end">
-                        <button type="button" class="btn bs" @click="win = false">Cancel</button>
-                        <button type="button" class="btn bp" :disabled="!reach.length || sending" @click="startWin">{{ sending ? 'Sending…' : `Send to ${reach.length}` }}</button>
-                    </div>
+        <!-- All contacts -->
+        <section v-else class="o-card cu__list" role="list">
+            <template v-if="allPending && !all">
+                <div v-for="i in 5" :key="i" class="cu__sk"><span class="o-skel cu__skav"></span><span class="o-skel cu__skl"></span></div>
+            </template>
+            <div v-else-if="allError" class="o-empty">
+                <p class="o-h3">{{ t('customers.loadFailed') }}</p>
+                <p class="o-small">{{ allError.message }}</p>
+                <button type="button" class="btn bs md" @click="() => refreshAll()">{{ t('customers.retry') }}</button>
+            </div>
+            <div v-else-if="!allRows.length" class="o-empty">
+                <span class="o-bub blue"><svg viewBox="0 0 24 24"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.6 3.1 2.4 3.5 5.2" /></svg></span>
+                <p class="o-h3">{{ emptyAll.title }}</p>
+                <p class="o-small">{{ emptyAll.text }}</p>
+                <div v-if="!q" class="o-actions" style="justify-content: center">
+                    <button type="button" class="btn md bp" @click="adding = true">{{ t('customers.addBtn') }}</button>
+                    <button type="button" class="btn md bs" @click="importing = true">{{ t('customers.importBtn') }}</button>
                 </div>
             </div>
-        </template>
+            <template v-else>
+                <CustomersContactRow
+                    v-for="c in allRows"
+                    :key="c.id"
+                    :name="c.name"
+                    :initials="c.initials"
+                    :status="c.status"
+                    :sub="contactSub(c)"
+                    :snippet="c.interest"
+                    :alert="followAlert(c)"
+                    :opted-out="c.opted_out"
+                    :wa-href="contactWa(c)"
+                    :tel-href="telHref(c)"
+                    @open="open(c.id)"
+                    @wa="markContacted(c, 'whatsapp')"
+                    @call="markContacted(c, 'call')"
+                />
+                <div class="cu__foot">
+                    <span class="o-small">{{ t('customers.count', { shown: num(allRows.length), total: num(allTotal) }) }}</span>
+                    <button v-if="canMore" type="button" class="btn md bs" :disabled="loadingMore" @click="showMore">{{ t('customers.more') }}</button>
+                </div>
+            </template>
+        </section>
 
-        <template v-if="adding">
-            <div class="scrim" @click="adding = false"></div>
-            <form class="modal" role="dialog" aria-modal="true" aria-label="Add a customer" novalidate @submit.prevent="saveAdd">
-                <div class="ph">
-                    <span class="eyb"><b>NEW</b>·<span>ADD A CUSTOMER</span></span><span class="sp"></span>
-                    <button type="button" class="btn bg ib sm" aria-label="Close" @click="adding = false"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                </div>
-                <div class="pb addgrid">
-                    <div class="fld">
-                        <label class="lab" for="an">Name</label><input id="an" v-model="add.name" class="in" maxlength="80" autocomplete="off" required />
-                        <span v-if="addErr.name" class="err">{{ addErr.name }}</span>
-                    </div>
-                    <div class="fld">
-                        <label class="lab" for="ap">Mobile number</label><input id="ap" v-model="add.phone" class="in" inputmode="numeric" maxlength="14" placeholder="98200 00147" required />
-                        <span v-if="addErr.phone" class="err">{{ addErr.phone }}</span>
-                    </div>
-                    <div class="fld">
-                        <label class="lab" for="aa">Area</label><input id="aa" v-model="add.area" class="in" maxlength="80" />
-                        <span v-if="addErr.area" class="err">{{ addErr.area }}</span>
-                    </div>
-                    <div class="fld">
-                        <label class="lab" for="ab">Birthday</label><input id="ab" v-model="add.birthday" class="in" type="date" :max="isoDate()" />
-                        <span v-if="addErr.birthday" class="err">{{ addErr.birthday }}</span>
-                    </div>
-                    <div class="fld">
-                        <span class="lab">Gender</span>
-                        <span class="seg"><button v-for="g in GENDERS" :key="g[0]" type="button" :class="add.gender === g[0] ? 'on' : ''" @click="add.gender = add.gender === g[0] ? '' : g[0]">{{ g[1] }}</button></span>
-                    </div>
-                    <div class="fld">
-                        <label class="lab" for="as">Came from</label>
-                        <select id="as" v-model="add.source" class="in"><option v-for="(l, k) in SOURCES" :key="k" :value="k">{{ l }}</option></select>
-                    </div>
-                    <div class="fld" style="grid-column: 1 / -1">
-                        <label class="lab" for="al">Bought</label><input id="al" v-model="add.last_purchase" class="in" maxlength="120" placeholder="What they bought last" />
-                    </div>
-                    <button type="button" class="srow-btn" style="grid-column: 1 / -1" @click="add.whatsapp_consent = !add.whatsapp_consent">
-                        <span><span class="h-sm" style="display: block">Said yes to WhatsApp offers</span><span class="tx muted">Ask at the counter. Without a yes they never get offers.</span></span>
-                        <span :class="'sw' + (add.whatsapp_consent ? ' on' : '')" role="switch" :aria-checked="add.whatsapp_consent"></span>
-                    </button>
-                    <div style="grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end">
-                        <button type="button" class="btn bs" @click="adding = false">Cancel</button>
-                        <button type="submit" class="btn bp" :disabled="addBusy">{{ addBusy ? 'Adding…' : 'Add customer' }}</button>
-                    </div>
-                </div>
-            </form>
-        </template>
+        <CustomersContactSheet
+            v-if="openId"
+            :id="openId"
+            :wa-href="contactWa"
+            :tel-href="telHref"
+            :enquiries="openEnquiries"
+            @close="closeSheet"
+            @updated="sheetUpdated"
+            @contacted="markContacted"
+        />
+        <CustomersAddContactSheet v-if="adding" @close="adding = false" @added="added" />
+        <CustomersImportSheet v-if="importing" @close="importing = false" @imported="imported" />
     </div>
 </template>
 
 <style scoped>
-.stages {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    overflow: hidden;
-}
-.lc {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px 16px;
-    border: 0;
-    border-right: 1px solid #e2e8f0;
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-    position: relative;
-    transition: background 0.15s;
-    min-width: 0;
-}
-.lc:last-child {
-    border-right: 0;
-}
-.lc:hover {
-    background: #f8fafc;
-}
-.lc.on {
-    background: #f1f5f9;
-}
-.lc.on::after {
-    content: '';
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 0;
-    height: 2px;
-    background: #0f172a;
-    animation: growX 0.35s var(--ease) both;
-    transform-origin: left;
-}
-.arw {
-    position: absolute;
-    right: -7px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 14px;
-    height: 14px;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    z-index: 1;
-    color: #94a3b8;
-}
-.bub {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 4px 14px 14px 14px;
-    padding: 10px 12px;
-    font-size: 13.5px;
-    line-height: 20px;
-}
-.wbrow {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-}
-.srow-btn {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-    align-items: center;
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    background: #fff;
-    text-align: left;
-    cursor: pointer;
-}
-.srow-btn:hover {
-    background: #f8fafc;
-}
-.addgrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    max-height: calc(100vh - 160px);
-    overflow-y: auto;
-}
-.tbl tbody tr:focus-within td {
-    background: var(--bg);
-}
-@media (max-width: 760px) {
-    .stages {
-        grid-template-columns: repeat(5, minmax(118px, 1fr));
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .stages::-webkit-scrollbar {
-        display: none;
-    }
-    .arw {
-        display: none;
-    }
-    .addgrid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .wbrow {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
-    }
+.cu { max-width: 900px; }
+.cu__ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cu__bar { display: flex; flex-direction: column; gap: 12px; }
+.cu__search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); }
+.cu__search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(15, 23, 42, .08); }
+.cu__search svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+.cu__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 16px/1 var(--f); color: var(--ink); height: 100%; }
+.cu__search input::-webkit-search-cancel-button { display: none; }
+.cu__clear { width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--sunk); color: var(--ink-2); font-size: 20px; cursor: pointer; }
+.cu__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #e9edf2; }
+.cu__tab { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 11px; background: none; color: var(--ink-2); font: 600 14.5px/1.2 var(--f); cursor: pointer; text-align: center; }
+.cu__tab:hover { color: var(--ink); }
+.cu__tab.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.cu__tab .o-count { flex-shrink: 0; }
+.cu__list { overflow: hidden; }
+.cu__enq { position: relative; border-top: 1px solid var(--line); }
+.cu__enq:first-child { border-top: 0; }
+.cu__enq :deep(.cr) { border-top: 0; }
+.cu__done { position: absolute; left: 80px; bottom: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--sunk); color: var(--ink-2); font: 600 12.5px/1 var(--f); cursor: pointer; }
+.cu__enq:has(.cu__done) :deep(.cr__main) { padding-bottom: 40px; }
+.cu__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
+.cu__sk { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-top: 1px solid var(--line); }
+.cu__sk:first-child { border-top: 0; }
+.cu__skav { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+.cu__skl { height: 36px; flex: 1; }
+
+@media (max-width: 899px) {
+    .o-head .o-actions { flex-direction: row-reverse; }
+    .cu__list { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; }
+    .cu__tab { flex-direction: column; gap: 4px; font-size: 13.5px; padding: 6px 4px; }
+    .cu__done { left: 68px; }
 }
 </style>

@@ -53,6 +53,8 @@ class AccountSummary
                 'workflows_active' => $shop->workflows()->where('active', true)->count(),
                 'campaigns_live' => $shop->campaigns()->whereIn('status', ['live', 'scheduled'])->count(),
                 'notifications_unread' => $shop->feed()->whereNull('read_at')->count(),
+                'enquiries_new' => $shop->enquiries()->where('status', 'new')->count(),
+                'feedback_new' => $shop->feedback()->where('rating', '<=', 3)->whereNull('resolved_at')->where('created_at', '>=', now()->subDays(14))->count(),
             ],
         ];
     }

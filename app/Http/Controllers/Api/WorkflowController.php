@@ -10,7 +10,8 @@ class WorkflowController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->shop($request)->workflows()->orderBy('id')->get()]);
+        return response()->json(['data' => $this->shop($request)->workflows()->orderBy('id')->get()
+            ->map(fn ($workflow): array => ['name' => __($workflow->name), 'description' => __((string) $workflow->description)] + $workflow->toArray())]);
     }
 
     public function update(Request $request, int $id): JsonResponse

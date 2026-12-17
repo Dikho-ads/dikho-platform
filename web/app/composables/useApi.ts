@@ -25,8 +25,8 @@ export function toApiError(error: any): ApiError {
     const data = error?.data ?? {};
     const message =
         status === 0
-            ? 'You seem to be offline. Check the internet and try again.'
-            : data.message || (status >= 500 ? 'Something went wrong on our side. Try again in a moment.' : 'That did not work. Try again.');
+            ? tr('common.api.offline')
+            : data.message || (status >= 500 ? tr('common.api.server') : tr('common.api.failed'));
     return new ApiError(message, status, data.errors || {}, data.code, data);
 }
 

@@ -11,6 +11,11 @@ final class Playbooks
 {
     public const LANGUAGES = ['en' => 'Hinglish', 'hi' => 'हिन्दी', 'mr' => 'मराठी'];
 
+    public static function formatLabel(string $type): string
+    {
+        return isset(self::FORMATS[$type]) ? __(self::FORMATS[$type]['label']) : ucfirst($type);
+    }
+
     /**
      * @var array<string, array<string, array<string, string>|list<string>>>
      */

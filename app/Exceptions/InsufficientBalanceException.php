@@ -23,8 +23,8 @@ class InsufficientBalanceException extends RuntimeException
     {
         return response()->json([
             'message' => $this->balance === 'credits'
-                ? "This needs {$this->needed} credits and you have {$this->available}. Top up credits or pick a smaller format."
-                : 'Your wallet needs ₹'.number_format($this->needed / 100, 2).' and has ₹'.number_format($this->available / 100, 2).'. Add money to the wallet first.',
+                ? __('This needs :needed credits and you have :available. Top up credits or pick a smaller format.', ['needed' => $this->needed, 'available' => $this->available])
+                : __('Your wallet needs ₹:needed and has ₹:available. Add money to the wallet first.', ['needed' => number_format($this->needed / 100, 2), 'available' => number_format($this->available / 100, 2)]),
             'code' => $this->balance === 'credits' ? 'insufficient_credits' : 'insufficient_wallet',
             'needed' => $this->needed,
             'available' => $this->available,

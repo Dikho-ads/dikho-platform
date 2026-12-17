@@ -40,7 +40,7 @@ class BillingController extends Controller
                 'period_end' => $subscription->period_end->toDateString(),
                 'next_package_id' => $subscription->next_package_id,
             ] : null,
-            'packages' => Package::query()->orderBy('sort')->get(['id', 'name', 'price_paise', 'credits', 'blurb', 'features']),
+            'packages' => Package::query()->orderBy('sort')->get(['id', 'name', 'price_paise', 'credits', 'blurb', 'features'])->map(fn (Package $package): array => $package->presented()),
             'credit_packs' => collect(self::CREDIT_PACKS)->map(fn (int $price, int $credits): array => ['credits' => $credits, 'price_paise' => $price])->values(),
             'credit_history' => $shop->creditTransactions()->latest('id')->limit(30)->get(['id', 'delta', 'balance_after', 'reason', 'description', 'created_at']),
             'wallet_history' => $shop->walletTransactions()->latest('id')->limit(30)->get(['id', 'amount_paise', 'balance_after_paise', 'reason', 'description', 'reference', 'created_at']),
@@ -55,7 +55,7 @@ class BillingController extends Controller
         $shop = $this->shop($request);
         $package = Package::query()->findOrFail($request->validate(['package_id' => ['required', Rule::exists('packages', 'id')]])['package_id']);
         $current = $shop->package;
-        abort_if($current->id === $package->id, 422, "You are already on {$package->name}.");
+        abort_if($current->id === $package->id, 422, __('You are already on :plan.', ['plan' => $package->name]));
 
         DB::transaction(function () use ($shop, $package, $current, $credits): void {
             $subscription = $shop->subscription;
@@ -83,8 +83,8 @@ class BillingController extends Controller
     public function topUpWallet(Request $request, WalletService $wallet): JsonResponse
     {
         $data = $request->validate(['amount_paise' => ['required', 'integer', 'min:10000', 'max:5000000']], [
-            'amount_paise.min' => 'The smallest top-up is ₹100.',
-            'amount_paise.max' => 'The largest top-up is ₹50,000 at a time.',
+            'amount_paise.min' => __('The smallest top-up is ₹100.'),
+            'amount_paise.max' => __('The largest top-up is ₹50,000 at a time.'),
         ]);
         $wallet->topUp($this->shop($request), (int) $data['amount_paise'], 'UPI-'.Str::upper(Str::random(10)));
 

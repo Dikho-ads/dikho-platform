@@ -5,6 +5,7 @@ const auth = useAuth();
 const route = useRoute();
 const router = useRouter();
 const api = useApi();
+const { t } = useI18n();
 
 const ICON: Record<string, string> = {
     home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
@@ -22,6 +23,9 @@ const ICON: Record<string, string> = {
     results: 'M5 20v-7M11 20V5M17 20v-10M3 20h18',
     settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
     plus: 'M12 5v14M5 12h14',
+    posts: 'M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 15l4.5-4.5L13 15l2.5-2.5L20 17M15 8.5h.01',
+    website: 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+    reviews: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z',
     mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
     bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
     close: 'M6 6l12 12M18 6L6 18',
@@ -31,43 +35,46 @@ const ICON: Record<string, string> = {
 type NavItem = { to: string; label: string; icon: string; exact?: boolean; count?: number | null; also?: string[]; raised?: boolean };
 
 const counts = computed(() => auth.account?.counts);
-const groups = computed<{ head?: string; items: NavItem[] }[]>(() => [
-    { items: [{ to: '/app', label: 'Home', icon: 'home', exact: true }] },
+// Five places an owner needs every day; the older, more detailed tools sit under "More tools".
+const groups = computed<{ head?: string; items: NavItem[]; tools?: boolean }[]>(() => [
     {
-        head: 'Content Studio · कंटेंट',
         items: [
-            { to: '/app/studio', label: 'Overview', icon: 'studio', exact: true },
-            { to: '/app/studio/auto', label: 'Auto mode', icon: 'auto', count: counts.value?.auto_pending || null },
-            { to: '/app/studio/plan', label: 'Plan mode', icon: 'plan' },
-            { to: '/app/studio/editor', label: 'Editor', icon: 'editor' },
-            { to: '/app/studio/messages', label: 'Messages', icon: 'messages' },
-            { to: '/app/studio/workflows', label: 'Workflows', icon: 'workflows', count: counts.value?.workflows_active || null },
-            { to: '/app/studio/campaigns', label: 'Campaigns', icon: 'campaigns', count: counts.value?.campaigns_live || null },
+            { to: '/app', label: t('common.nav.home'), icon: 'home', exact: true },
+            { to: '/app/customers', label: t('common.nav.customers'), icon: 'customers', count: counts.value?.enquiries_new || null },
+            { to: '/app/posts', label: t('common.nav.posts'), icon: 'posts', also: ['/app/create', '/app/calendar', '/app/studio/editor', '/app/studio/auto'] },
+            { to: '/app/website', label: t('common.nav.website'), icon: 'website' },
+            { to: '/app/reviews', label: t('common.nav.reviews'), icon: 'reviews', count: counts.value?.feedback_new || null },
         ],
     },
     {
-        head: 'Plan & grow',
+        head: t('common.nav.groupTools'),
+        tools: true,
         items: [
-            { to: '/app/calendar', label: 'Calendar', icon: 'calendar' },
-            { to: '/app/occasions', label: 'Occasions', icon: 'occasions' },
-            { to: '/app/customers', label: 'Customers', icon: 'customers' },
-            { to: '/app/results', label: 'Results', icon: 'results' },
+            { to: '/app/studio/plan', label: t('common.nav.monthPlan'), icon: 'plan' },
+            { to: '/app/occasions', label: t('common.nav.festivals'), icon: 'occasions' },
+            { to: '/app/studio/campaigns', label: t('common.nav.offers'), icon: 'campaigns', count: counts.value?.campaigns_live || null },
+            { to: '/app/studio/workflows', label: t('common.nav.autoMessages'), icon: 'workflows' },
+            { to: '/app/studio/messages', label: t('common.nav.bulkMessages'), icon: 'messages' },
+            { to: '/app/results', label: t('common.nav.results'), icon: 'results' },
         ],
     },
 ]);
 
-// Bottom tab bar on phones: Home, Plan, raised Studio, Customers, Results.
-const tabs: NavItem[] = [
-    { to: '/app', label: 'Home', icon: 'home', exact: true },
-    { to: '/app/calendar', label: 'Plan', icon: 'calendar' },
-    { to: '/app/studio', label: 'Studio', icon: 'plus', raised: true, also: ['/app/create'] },
-    { to: '/app/customers', label: 'Customers', icon: 'customers' },
-    { to: '/app/results', label: 'Results', icon: 'results' },
-];
+// Bottom tab bar on phones: Home, Customers, raised "make a post", Posts, Website.
+const tabs = computed<NavItem[]>(() => [
+    { to: '/app', label: t('common.nav.home'), icon: 'home', exact: true },
+    { to: '/app/customers', label: t('common.nav.customers'), icon: 'customers', count: counts.value?.enquiries_new || null },
+    { to: '/app/create', label: t('common.nav.tabCreate'), icon: 'plus', raised: true },
+    { to: '/app/posts', label: t('common.nav.posts'), icon: 'posts', also: ['/app/calendar', '/app/studio/editor', '/app/studio/auto'] },
+    { to: '/app/website', label: t('common.nav.website'), icon: 'website' },
+]);
 
+const toolPaths = ['/app/studio/plan', '/app/occasions', '/app/studio/campaigns', '/app/studio/workflows', '/app/studio/messages', '/app/results', '/app/studio'];
+const toolsOpen = ref<boolean | null>(null);
+const toolsShown = computed(() => toolsOpen.value ?? toolPaths.some((p) => route.path === p || route.path.startsWith(p + '/')));
 const under = (to: string) => route.path === to || route.path.startsWith(to + '/');
 const isOn = (item: NavItem) => (item.exact ? route.path === item.to : under(item.to) || (item.also || []).some(under));
-const title = computed(() => (route.meta.title as string) || '');
+const title = computed(() => (route.meta.title ? t(route.meta.title as string) : ''));
 const shop = computed(() => auth.shop);
 const credits = computed(() => auth.account?.credits);
 const creditsWidth = computed(() => (credits.value?.percent_left ?? 0) + '%');
@@ -120,30 +127,39 @@ function signOut() {
 <template>
     <div class="app">
         <aside class="side">
-            <NuxtLink class="brand" to="/app" aria-label="Dikho home"><Logo /></NuxtLink>
-            <NuxtLink class="shop" to="/app/settings" aria-label="Shop settings" :title="shop?.name">
+            <NuxtLink class="brand" to="/app" :aria-label="t('common.layout.homeAria')"><Logo variant="square" :width="32" :height="32" radius="24%" show-label /></NuxtLink>
+            <NuxtLink class="shop" to="/app/settings" :aria-label="t('common.layout.shopSettings')" :title="shop?.name">
                 <span class="mt sm">{{ shop?.initials }}</span>
                 <span class="grow lbl"><b>{{ shop?.name }}</b><span>{{ shop?.city || shop?.category_label }} · {{ packageName }}</span></span>
                 <svg class="i s lbl" viewBox="0 0 24 24" aria-hidden="true" style="color: #94a3b8"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg>
             </NuxtLink>
-            <nav class="nav" aria-label="Main">
+            <nav class="nav" :aria-label="t('common.layout.main')">
                 <template v-for="(g, gi) in groups" :key="gi">
-                    <span v-if="g.head" class="navh" style="margin-top: 12px">{{ g.head }}</span>
-                    <NuxtLink v-for="item in g.items" :key="item.to" :to="item.to" :class="{ on: isOn(item) }" :title="item.label">
-                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON[item.icon]"></path></svg>
-                        <span class="lbl">{{ item.label }}</span>
-                        <span v-if="item.count" class="ct">{{ item.count }}</span>
-                    </NuxtLink>
+                    <button v-if="g.tools" type="button" class="navh navh--btn" :aria-expanded="toolsShown" @click="toolsOpen = !toolsShown">
+                        <span class="lbl">{{ g.head }}</span>
+                        <svg class="i s" viewBox="0 0 24 24" aria-hidden="true" :style="{ transform: toolsShown ? 'rotate(180deg)' : '' }"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                    <template v-if="!g.tools || toolsShown">
+                        <NuxtLink v-for="item in g.items" :key="item.to" :to="item.to" :class="{ on: isOn(item), tool: g.tools }" :title="item.label">
+                            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON[item.icon]"></path></svg>
+                            <span class="lbl">{{ item.label }}</span>
+                            <span v-if="item.count" class="ct" :class="{ hot: !g.tools }">{{ item.count }}</span>
+                        </NuxtLink>
+                    </template>
                 </template>
+                <NuxtLink to="/app/settings" :class="{ on: isOn({ to: '/app/settings', label: '', icon: '' }) }" :title="t('common.nav.settings')" style="margin-top: 6px">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.settings"></path></svg>
+                    <span class="lbl">{{ t('common.nav.settings') }}</span>
+                </NuxtLink>
             </nav>
             <span class="sp"></span>
-            <NuxtLink to="/app/settings?tab=billing" class="panel credits" :title="`Credits ${credits?.left ?? 0} / ${credits?.total ?? 0}`">
+            <NuxtLink to="/app/settings?tab=billing" class="panel credits" :title="t('common.layout.creditsTitle', { left: credits?.left ?? 0, total: credits?.total ?? 0 })">
                 <span class="credits__top">
-                    <span class="lm lbl">Credits</span>
+                    <span class="cr-l lbl">{{ t('common.layout.credits') }}</span>
                     <span class="mono"><b style="font-weight: 600">{{ credits?.left ?? 0 }}</b><span class="muted lbl"> / {{ credits?.total ?? 0 }}</span></span>
                 </span>
                 <span class="bar-t"><i :style="{ width: creditsWidth, background: '#F2A007' }"></i></span>
-                <span class="tx muted lbl">Resets {{ resetsOn }} · wallet {{ wallet }}</span>
+                <span class="tx muted lbl">{{ t('common.layout.resets', { date: resetsOn, wallet }) }}</span>
             </NuxtLink>
             <div class="me">
                 <span class="av">{{ auth.user?.initials }}</span>
@@ -151,36 +167,37 @@ function signOut() {
                     <span class="ts" style="display: block; font-weight: 500; line-height: 1.2">{{ auth.user?.first_name }}</span>
                     <span class="tx muted">{{ auth.user?.role_label }}</span>
                 </span>
-                <button class="btn bg ib sm lbl" type="button" aria-label="Sign out" title="Sign out" @click="signOut">
+                <button class="btn bg ib sm lbl" type="button" :aria-label="t('common.layout.signOut')" :title="t('common.layout.signOut')" @click="signOut">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.logout"></path></svg>
                 </button>
             </div>
         </aside>
 
-        <div class="main">
+        <div class="main o-main">
             <header class="bar">
                 <!-- phone header -->
-                <NuxtLink class="m-only m-logo" to="/app" aria-label="Dikho home"><Logo :name="false" :size="28" /></NuxtLink>
+                <NuxtLink class="m-only m-logo" to="/app" :aria-label="t('common.layout.homeAria')"><Logo variant="square" :width="28" :height="28" radius="24%" /></NuxtLink>
                 <span class="m-only m-title">{{ title }}</span>
                 <!-- laptop header -->
-                <span class="crumb d-only">{{ shop?.name }} <b>/ {{ title }}</b></span>
+                <span class="bar-title d-only">{{ title }}</span>
                 <span class="sp"></span>
                 <form class="search d-only" role="search" @submit.prevent="search">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
-                    <input v-model="q" placeholder="Search customers by name or number" aria-label="Search customers" />
+                    <input v-model="q" :placeholder="t('common.layout.searchPlaceholder')" :aria-label="t('common.layout.searchAria')" />
                 </form>
-                <NuxtLink class="btn ba voice" to="/app/create" aria-label="Bol ke batayein">
-                    <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.mic"></path></svg>
-                    <span class="voice__txt">Bol ke batayein</span>
+                <LanguageSwitch class="d-only bar-lang" />
+                <NuxtLink class="btn ba voice d-only" to="/app/create" :aria-label="t('common.layout.makePost')">
+                    <svg class="i s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.4"><path :d="ICON.plus"></path></svg>
+                    <span class="voice__txt">{{ t('common.layout.makePost') }}</span>
                 </NuxtLink>
                 <div class="bell">
-                    <button class="btn bg ib" type="button" aria-label="Notifications" :aria-expanded="bellOpen" @click="toggleBell">
+                    <button class="btn bg ib" type="button" :aria-label="t('common.layout.notifications')" :aria-expanded="bellOpen" @click="toggleBell">
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.bell"></path></svg>
                         <span v-if="counts?.notifications_unread" class="bell__dot" aria-hidden="true"></span>
                     </button>
-                    <div v-if="bellOpen" class="bell__pop panel" role="dialog" aria-label="Notifications">
-                        <div class="ph"><span class="eyb"><span>Notifications</span></span></div>
-                        <LoadState :pending="feed === null" :empty="feed?.length === 0" empty-text="Nothing new.">
+                    <div v-if="bellOpen" class="bell__pop panel" role="dialog" :aria-label="t('common.layout.notifications')">
+                        <div class="ph"><span class="eyb"><span>{{ t('common.layout.notifications') }}</span></span></div>
+                        <LoadState :pending="feed === null" :empty="feed?.length === 0" :empty-text="t('common.layout.nothingNew')">
                             <NuxtLink v-for="n in feed" :key="n.id" class="row" :to="n.link || '/app'">
                                 <span class="grow"><span class="h-sm" style="display: block">{{ n.title }}</span><span class="tx muted">{{ n.body }}</span></span>
                                 <span class="mono muted">{{ relative(n.created_at) }}</span>
@@ -188,40 +205,40 @@ function signOut() {
                         </LoadState>
                     </div>
                 </div>
-                <button class="m-only av m-me" type="button" aria-label="Open menu" @click="menuOpen = true">{{ auth.user?.initials }}</button>
+                <button class="m-only av m-me" type="button" :aria-label="t('common.layout.openMenu')" @click="menuOpen = true">{{ auth.user?.initials }}</button>
             </header>
             <slot />
         </div>
 
         <!-- phone: bottom tab bar -->
-        <nav class="tabbar m-only" aria-label="Sections">
-            <NuxtLink v-for="t in tabs" :key="t.to" :to="t.to" :class="{ on: isOn(t), raised: t.raised }">
-                <span v-if="t.raised" class="tabbar__plus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path :d="ICON.plus"></path></svg></span>
-                <svg v-else class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON[t.icon]"></path></svg>
-                {{ t.label }}
+        <nav class="tabbar m-only" :aria-label="t('common.layout.sections')">
+            <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to" :class="{ on: isOn(tab), raised: tab.raised }">
+                <span v-if="tab.raised" class="tabbar__plus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path :d="ICON.plus"></path></svg></span>
+                <svg v-else class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON[tab.icon]"></path></svg>
+                {{ tab.label }}
             </NuxtLink>
         </nav>
 
         <!-- phone: menu sheet with every section -->
         <template v-if="menuOpen">
             <div class="scrim" @click="menuOpen = false"></div>
-            <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+            <div class="sheet" role="dialog" aria-modal="true" :aria-label="t('common.layout.menu')">
                 <div class="sheet__head">
                     <span class="mt sm">{{ shop?.initials }}</span>
                     <span class="grow"><b class="h-sm" style="display: block">{{ shop?.name }}</b><span class="tx muted">{{ auth.user?.first_name }} · {{ auth.user?.role_label }} · {{ packageName }}</span></span>
-                    <button class="btn bg ib" type="button" aria-label="Close menu" @click="menuOpen = false">
+                    <button class="btn bg ib" type="button" :aria-label="t('common.layout.closeMenu')" @click="menuOpen = false">
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.close"></path></svg>
                     </button>
                 </div>
                 <NuxtLink to="/app/settings?tab=billing" class="panel credits credits--sheet">
                     <span class="credits__top">
-                        <span class="lm">Credits</span>
+                        <span class="cr-l">{{ t('common.layout.credits') }}</span>
                         <span class="mono"><b style="font-weight: 600">{{ credits?.left ?? 0 }}</b><span class="muted"> / {{ credits?.total ?? 0 }}</span></span>
                     </span>
                     <span class="bar-t"><i :style="{ width: creditsWidth, background: '#F2A007' }"></i></span>
-                    <span class="tx muted">Resets {{ resetsOn }} · wallet {{ wallet }}</span>
+                    <span class="tx muted">{{ t('common.layout.resets', { date: resetsOn, wallet }) }}</span>
                 </NuxtLink>
-                <nav class="nav sheet__nav" aria-label="All sections">
+                <nav class="nav sheet__nav" :aria-label="t('common.layout.allSections')">
                     <template v-for="(g, gi) in groups" :key="gi">
                         <span v-if="g.head" class="navh" style="margin-top: 10px">{{ g.head }}</span>
                         <NuxtLink v-for="item in g.items" :key="item.to" :to="item.to" :class="{ on: isOn(item) }">
@@ -230,14 +247,15 @@ function signOut() {
                             <span v-if="item.count" class="ct">{{ item.count }}</span>
                         </NuxtLink>
                     </template>
-                    <span class="navh" style="margin-top: 10px">Account</span>
+                    <LanguageSwitch class="sheet__lang" />
+                    <span class="navh" style="margin-top: 10px">{{ t('common.nav.account') }}</span>
                     <NuxtLink to="/app/settings" :class="{ on: isOn({ to: '/app/settings', label: '', icon: '' }) }">
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.settings"></path></svg>
-                        Settings
+                        {{ t('common.nav.settings') }}
                     </NuxtLink>
                     <a href="#" @click.prevent="signOut">
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.logout"></path></svg>
-                        Sign out
+                        {{ t('common.layout.signOut') }}
                     </a>
                 </nav>
             </div>
@@ -246,6 +264,52 @@ function signOut() {
 </template>
 
 <style scoped>
+.bar-title {
+    font: 650 18px/1.2 var(--fp);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+.nav .navh,
+.sheet .navh {
+    font: 600 12.5px/1.2 var(--f);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-3);
+}
+.cr-l {
+    font: 600 12.5px/1.2 var(--f);
+    color: var(--ink-3);
+}
+.navh--btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    margin: 14px 0 2px;
+    text-align: left;
+}
+.navh--btn:hover {
+    color: var(--ink-2);
+}
+.nav a.tool {
+    height: 34px;
+    font-size: 13px;
+}
+.nav .ct.hot {
+    background: var(--acc);
+    color: var(--ink);
+    border-radius: 99px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    font: 700 11px/1 var(--f);
+}
 .bell {
     position: relative;
 }
@@ -319,7 +383,17 @@ function signOut() {
     .side .brand {
         padding: 0;
     }
-    .side .brand :deep(.dk-logo__name) {
+    .side .navh--btn {
+        display: flex;
+        justify-content: center;
+        width: 40px;
+        height: 28px;
+        padding: 0;
+        margin: 8px 0 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+    }
+    .side .brand :deep(.dk-logo__label) {
         display: none;
     }
     .side .shop {
@@ -430,15 +504,25 @@ function signOut() {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 3px;
-        min-height: 50px;
+        gap: 4px;
+        min-height: 54px;
         justify-content: flex-end;
-        padding: 4px 0;
-        font: 500 11px/1 var(--f);
+        padding: 4px 0 2px;
+        font: 500 11.5px/1.1 var(--f);
+        text-align: center;
+        -webkit-tap-highlight-color: transparent;
         color: var(--ink-3);
         text-decoration: none;
     }
     .tabbar a.on {
+        color: var(--ink);
+        font-weight: 650;
+    }
+    .tabbar a:not(.raised) .i {
+        width: 22px;
+        height: 22px;
+    }
+    .tabbar a:not(.raised).on .i {
         color: var(--ink);
     }
     .tabbar a.on .i {
@@ -447,10 +531,11 @@ function signOut() {
     .tabbar__plus {
         display: grid;
         place-items: center;
-        width: 46px;
-        height: 46px;
-        margin-top: -22px;
-        border-radius: 14px;
+        width: 50px;
+        height: 50px;
+        margin-top: -24px;
+        border-radius: 16px;
+        border: 3px solid #fff;
         background: var(--ink);
         color: #fff;
         box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);

@@ -58,6 +58,44 @@ class AuthCodeTest extends TestCase
             ->assertJsonValidationErrors(['email']);
     }
 
+    public function test_login_with_mobile_number_and_code(): void
+    {
+        User::factory()->create(['email' => 'ramesh@example.test', 'phone' => '9820000147']);
+
+        $code = $this->postJson('/api/v1/auth/request-code', ['phone' => '9820000147', 'purpose' => 'login'])
+            ->assertOk()
+            ->assertJsonPath('channel', 'phone')
+            ->json('debug_code');
+
+        $this->postJson('/api/v1/auth/verify', ['email' => 'ramesh@example.test', 'code' => $code, 'purpose' => 'login'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['code']);
+
+        $response = $this->postJson('/api/v1/auth/verify', ['phone' => '9820000147', 'code' => $code, 'purpose' => 'login'])->assertOk();
+
+        $this->assertNotEmpty($response->json('token'));
+    }
+
+    public function test_login_for_unknown_mobile_number_points_to_signup(): void
+    {
+        $this->postJson('/api/v1/auth/request-code', ['phone' => '9000000000', 'purpose' => 'login'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['phone']);
+
+        $this->postJson('/api/v1/auth/request-code', ['purpose' => 'login'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email', 'phone']);
+    }
+
+    public function test_signup_rejects_a_mobile_number_already_in_use(): void
+    {
+        User::factory()->create(['phone' => '9810000123']);
+
+        $this->postJson('/api/v1/auth/request-code', ['email' => 'new@example.test', 'purpose' => 'signup', 'name' => 'Asha Patil', 'phone' => '9810000123'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['phone']);
+    }
+
     public function test_app_routes_need_a_token(): void
     {
         $this->getJson('/api/v1/dashboard')->assertUnauthorized();

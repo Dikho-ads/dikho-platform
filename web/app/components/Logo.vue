@@ -1,64 +1,100 @@
 <script setup>
-// Dikho logo, always drawn from the PNG artwork in /public/images:
-//   logo1 - white D on navy (logo_with_blue_Background.png). Used everywhere for now.
-//   logo2 - white D, no background (logo_without_Background.png).
-// The artwork's D sits right of centre (about 27% empty on the left, 11% on the right), so the
-// image is shifted and slightly enlarged inside a navy tile to centre the mark optically.
 import { computed } from 'vue';
 
-const LOGO_FILES = {
-    logo1: '/images/logo_with_blue_Background.png',
-    logo2: '/images/logo_without_Background.png',
+const LOGOS = {
+    square: { src: '/images/App_logo.png', width: 2000, height: 2000 },
+    square_transparent: { src: '/images/logo_without_Background.png', width: 2000, height: 2000 },
+    rectangle: { src: '/images/logo_horizontal.png', width: 2172, height: 724 },
+    rectangle_transparent: { src: '/images/logo_white_horizontal.png', width: 2048, height: 682 },
+    svg: { src: '/images/logo_with_background.svg', width: 2000, height: 2000 },
 };
 
+const DEFAULT_HEIGHT = 32;
+
 const props = defineProps({
-    size: { type: Number, default: 32 },
-    name: { type: Boolean, default: true },
-    variant: { type: String, default: 'logo1', validator: (value) => ['logo1', 'logo2'].includes(value) },
+    variant: {
+        type: String,
+        default: 'square',
+        validator: (value) => ['square', 'square_transparent', 'rectangle', 'rectangle_transparent', 'svg'].includes(value),
+    },
+    width: { type: [Number, String], default: 200 },
+    height: { type: [Number, String], default: 200 },
+    ratio: { type: [Number, String], default: null },
+    fit: { type: String, default: 'contain' },
+    radius: { type: [Number, String], default: 0 },
+    background: { type: String, default: null },
+    show: { type: Boolean, default: true },
+    showLabel: { type: Boolean, default: false },
+    label: { type: String, default: 'Dikho' },
+    labelPosition: {
+        type: String,
+        default: 'after',
+        validator: (value) => ['after', 'before', 'top', 'bottom'].includes(value),
+    },
 });
 
-const imageSrc = computed(() => LOGO_FILES[props.variant] ?? LOGO_FILES.logo1);
-const hasBackground = computed(() => props.variant === 'logo1');
-/** The wordmark scales with the mark so larger logos keep their proportions. */
-const nameSize = computed(() => Math.max(16, Math.round(props.size * 0.6)));
+const logo = computed(() => LOGOS[props.variant] ?? LOGOS.square);
+
+const cssLength = (value) => (typeof value === 'number' ? `${value}px` : value);
+
+const imageStyle = computed(() => ({
+    width: props.width === null ? 'auto' : cssLength(props.width),
+    height: props.height === null ? (props.width === null ? `${DEFAULT_HEIGHT}px` : 'auto') : cssLength(props.height),
+    aspectRatio: props.ratio ?? `${logo.value.width} / ${logo.value.height}`,
+    objectFit: props.fit,
+    borderRadius: cssLength(props.radius),
+    background: props.background ?? 'none',
+}));
+
+const imageHeightPx = computed(() => {
+    if (typeof props.height === 'number') {
+        return props.height;
+    }
+    if (typeof props.width === 'number') {
+        return (props.width * logo.value.height) / logo.value.width;
+    }
+    return DEFAULT_HEIGHT;
+});
+
+const labelStyle = computed(() => ({ fontSize: `${Math.max(14, Math.round(imageHeightPx.value * 0.6))}px` }));
 </script>
 
 <template>
-    <span class="dk-logo" :style="{ '--logo-size': `${size}px`, '--name-size': `${nameSize}px` }">
-        <span class="dk-logo__tile" :class="{ filled: hasBackground }">
-            <img class="dk-logo__img" :src="imageSrc" :width="size" :height="size" alt="" aria-hidden="true" />
-        </span>
-        <span v-if="name" class="dk-logo__name">Dikho</span>
+    <span v-if="show" class="dk-logo" :class="`dk-logo--${labelPosition}`">
+        <img class="dk-logo__img" :src="logo.src" :width="logo.width" :height="logo.height" :style="imageStyle"
+            alt="Dikho logo" />
+        <span v-if="showLabel" class="dk-logo__label" :style="labelStyle">{{ label }}</span>
     </span>
 </template>
 
 <style scoped>
 .dk-logo {
     display: inline-flex;
-    align-items: center;
-    gap: calc(var(--logo-size) * 0.32);
-}
-.dk-logo__tile {
-    position: relative;
     flex-shrink: 0;
-    width: var(--logo-size);
-    height: var(--logo-size);
-    overflow: hidden;
-    border-radius: 24%;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
 }
-.dk-logo__tile.filled {
-    background: #0d1129;
-    box-shadow: 0 1px 2px rgba(13, 17, 41, 0.18), 0 4px 10px -4px rgba(13, 17, 41, 0.35);
+
+.dk-logo--before {
+    flex-direction: row-reverse;
 }
+
+.dk-logo--top {
+    flex-direction: column-reverse;
+}
+
+.dk-logo--bottom {
+    flex-direction: column;
+}
+
 .dk-logo__img {
     display: block;
-    width: 70%;
-    height: 70%;
-    /* Tuned by eye on the login screen: the mark sits inset in the navy tile with even breathing room. */
-    transform: translate(17%, 19.9%) scale(1.1);
+    max-width: 100%;
 }
-.dk-logo__name {
-    font: 700 var(--name-size) / 1 var(--f);
+
+.dk-logo__label {
+    font: 700 1em / 1 var(--f);
     letter-spacing: -0.03em;
 }
 </style>

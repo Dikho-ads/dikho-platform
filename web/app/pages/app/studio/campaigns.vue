@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Campaigns: the list (live first) and one selected campaign (?id=) with its funnel, timeline,
 // pieces and messages, budget vs spent, and actions (create, edit, pause/resume, end).
-definePageMeta({ layout: 'app', title: 'Campaigns' });
+definePageMeta({ layout: 'app', title: 'common.nav.campaigns' });
 
 const auth = useAuth();
 const api = useApi();
 const toast = useToast();
 const { confirm } = useConfirm();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
@@ -38,10 +39,10 @@ watch(selId, () => form.value === 'edit' && (form.value = null));
 const today = isoDate();
 const paused = computed(() => c.value?.status === 'draft' && c.value.starts_on <= today);
 const statusOf = (x: any) => {
-    if (x.status === 'live') return { t: 'Live', sc: 'st ok live' };
-    if (x.status === 'ended') return { t: 'Ended', sc: 'st ink' };
-    if (x.status === 'scheduled') return { t: 'Scheduled', sc: 'st acc' };
-    return x.starts_on <= today ? { t: 'Paused', sc: 'st warn' } : { t: 'Draft', sc: 'st' };
+    if (x.status === 'live') return { t: t('messaging.status.live'), sc: 'st ok live' };
+    if (x.status === 'ended') return { t: t('messaging.status.ended'), sc: 'st ink' };
+    if (x.status === 'scheduled') return { t: t('messaging.status.scheduled'), sc: 'st acc' };
+    return x.starts_on <= today ? { t: t('messaging.status.paused'), sc: 'st warn' } : { t: t('messaging.status.draft'), sc: 'st' };
 };
 const short = (d: string) => {
     const x = new Date(d + 'T00:00:00');
@@ -51,10 +52,10 @@ const eyebrow = computed(() => {
     const x = c.value;
     if (!x) return '';
     const r = `${short(x.starts_on)} – ${short(x.ends_on)}`;
-    if (x.status === 'ended') return `${r} · ENDED`;
-    if (today < x.starts_on) return `${r} · STARTS ${relative(x.starts_on).toUpperCase()}`;
-    if (today > x.ends_on) return `${r} · DATES OVER`;
-    return `${r} · TODAY IS DAY ${x.day} OF ${x.days}`;
+    if (x.status === 'ended') return t('messaging.campaigns.eyebrowEnded', { range: r });
+    if (today < x.starts_on) return t('messaging.campaigns.eyebrowStarts', { range: r, rel: relative(x.starts_on).toUpperCase() });
+    if (today > x.ends_on) return t('messaging.campaigns.eyebrowOver', { range: r });
+    return t('messaging.campaigns.eyebrowDay', { range: r, day: x.day, days: x.days });
 });
 const planId = computed(() => (c.value?.items ?? []).find((i: any) => i.plan_id)?.plan_id ?? null);
 const subline = computed(() => {
@@ -63,10 +64,10 @@ const subline = computed(() => {
     const n = x.items?.length ?? 0;
     const m = x.messages?.length ?? 0;
     return [
-        x.goal && 'Goal: ' + x.goal,
+        x.goal && t('messaging.campaigns.goal', { goal: x.goal }),
         x.offer,
-        `${n} ${n === 1 ? 'piece' : 'pieces'} · ${m} ${m === 1 ? 'message' : 'messages'}`,
-        x.occasion?.name && 'for ' + x.occasion.name,
+        t('messaging.campaigns.pieces', n) + ' · ' + t('messaging.campaigns.messages', m),
+        x.occasion?.name && t('messaging.campaigns.forOccasion', { name: x.occasion.name }),
     ]
         .filter(Boolean)
         .join(' · ');
@@ -77,16 +78,16 @@ async function setStatus(status: string) {
     const x = c.value;
     if (!x) return;
     const ask: Record<string, any> = {
-        draft: { title: `Pause “${x.name}”?`, body: 'Scheduled pieces and messages for this campaign stay as they are; resume any time.', confirm: 'Pause' },
-        ended: { title: `End “${x.name}”?`, body: 'The campaign is marked ended. Its numbers stay here.', confirm: 'End campaign', danger: true },
-        live: { title: `Start “${x.name}” now?`, body: `It runs till ${day(x.ends_on)}.`, confirm: 'Start' },
+        draft: { title: t('messaging.campaigns.pauseTitle', { name: x.name }), body: t('messaging.campaigns.pauseBody'), confirm: t('messaging.campaigns.pause') },
+        ended: { title: t('messaging.campaigns.endTitle', { name: x.name }), body: t('messaging.campaigns.endBody'), confirm: t('messaging.campaigns.endConfirm'), danger: true },
+        live: { title: t('messaging.campaigns.startTitle', { name: x.name }), body: t('messaging.campaigns.startBody', { date: day(x.ends_on) }), confirm: t('messaging.campaigns.start') },
     };
     if (ask[status] && !(await confirm(ask[status]))) return;
     busy.value = true;
     try {
         const res = await api<any>(`campaigns/${x.id}`, { method: 'PATCH', body: { status } });
         local.value = { ...x, ...res.data, items: x.items, messages: x.messages, occasion: x.occasion };
-        toast.ok(status === 'draft' ? 'Campaign paused' : status === 'ended' ? 'Campaign ended' : 'Campaign is live');
+        toast.ok(t(status === 'draft' ? 'messaging.campaigns.pausedToast' : status === 'ended' ? 'messaging.campaigns.endedToast' : 'messaging.campaigns.liveToast'));
         listReq.refresh();
         auth.load(true);
     } catch (e: any) {
@@ -111,12 +112,7 @@ function pick(id: number) {
 }
 
 // ---------- funnel ----------
-const L = [
-    ['reach', 'Saw it', 'Status, feed, ads, messages'],
-    ['enquiries', 'Enquired', 'chat or call'],
-    ['visits', 'Came to shop', 'QR at counter'],
-    ['sales', 'Bought', 'marked by you'],
-];
+const L = ['reach', 'enquiries', 'visits', 'sales'];
 const p = ref(1);
 let raf = 0;
 function go() {
@@ -133,12 +129,12 @@ function go() {
 onMounted(go);
 watch(() => c.value?.id, go);
 onBeforeUnmount(() => cancelAnimationFrame(raf));
-const arr = computed<number[]>(() => L.map(([k]) => c.value?.funnel?.[k!] ?? 0));
+const arr = computed<number[]>(() => L.map((k) => c.value?.funnel?.[k] ?? 0));
 const e = computed(() => 1 - Math.pow(1 - p.value, 3));
 const funnel = computed(() =>
     arr.value.map((n, i) => ({
-        l: L[i]![1],
-        s: L[i]![2],
+        l: t(`messaging.campaigns.funnel.${L[i]}`),
+        s: t(`messaging.campaigns.funnel.${L[i]}Sub`),
         v: Math.round(n * e.value).toLocaleString('en-IN'),
         h: Math.round(16 + 30 * Math.log10(Math.max(n, 1))) + 'px',
         c: i >= 2 ? '#F2A007' : i === 1 ? '#0F172A' : '#CBD5E1',
@@ -150,15 +146,8 @@ const hasNumbers = computed(() => arr.value.some((n) => n > 0));
 
 // ---------- pieces + messages ----------
 const KIND: Record<string, string> = { whatsapp: 'camp', sms: 'camp' };
-const MSG_STATUS: Record<string, [string, string]> = { draft: ['Draft', 'st'], scheduled: ['Scheduled', 'st'], sending: ['Sending', 'st ok live'], sent: ['Sent', 'st ink'] };
-const ITEM_STATUS: Record<string, [string, string]> = {
-    draft: ['Draft', 'st'],
-    ready: ['Ready', 'st acc'],
-    approved: ['Approved', 'st'],
-    scheduled: ['Scheduled', 'st'],
-    posted: ['Posted', 'st ink'],
-    skipped: ['Skipped', 'st warn'],
-};
+const MSG_STATUS: Record<string, string> = { draft: 'st', scheduled: 'st', sending: 'st ok live', sent: 'st ink' };
+const ITEM_STATUS: Record<string, string> = { draft: 'st', ready: 'st acc', approved: 'st', scheduled: 'st', posted: 'st ink', skipped: 'st warn' };
 const rows = computed(() => {
     const x = c.value;
     if (!x) return [];
@@ -175,8 +164,8 @@ const rows = computed(() => {
             v: done ? num(i.metrics?.views) : '—',
             c: done ? num((i.metrics?.chats ?? 0) + (i.metrics?.calls ?? 0)) : '—',
             e: done ? num(i.metrics?.qr_scans) : '—',
-            s: ITEM_STATUS[i.status]?.[0] ?? i.status,
-            sc: ITEM_STATUS[i.status]?.[1] ?? 'st',
+            s: ITEM_STATUS[i.status] ? t(`messaging.status.${i.status}`) : i.status,
+            sc: ITEM_STATUS[i.status] ?? 'st',
             link: '/app/studio/editor?id=' + i.id,
         };
     });
@@ -188,12 +177,12 @@ const rows = computed(() => {
             n: m.name,
             k: KIND[m.channel] ?? 'camp',
             at: when,
-            w: `${m.channel === 'sms' ? 'SMS' : 'WhatsApp'} · ${num(m.recipients)} people` + (when ? ' · ' + day(when) : ''),
+            w: t('messaging.campaigns.msgWhere', { channel: m.channel === 'sms' ? 'SMS' : 'WhatsApp', n: num(m.recipients) }) + (when ? ' · ' + day(when) : ''),
             v: sent ? num(m.delivered) : '—',
             c: sent ? num(m.replies) : '—',
             e: '—',
-            s: MSG_STATUS[m.status]?.[0] ?? m.status,
-            sc: MSG_STATUS[m.status]?.[1] ?? 'st',
+            s: MSG_STATUS[m.status] ? t(`messaging.status.${m.status}`) : m.status,
+            sc: MSG_STATUS[m.status] ?? 'st',
             link: '/app/studio/messages',
         };
     });
@@ -241,11 +230,14 @@ const msgCost = computed(() => (c.value?.messages ?? []).reduce((a: number, m: a
 
 // ---------- shop page ----------
 const shop = computed(() => auth.shop ?? {});
-const WEEKDAY: Record<string, string> = { mon: 'Mondays', tue: 'Tuesdays', wed: 'Wednesdays', thu: 'Thursdays', fri: 'Fridays', sat: 'Saturdays', sun: 'Sundays' };
 const hhmm = (t?: string) => (t ? time(`2000-01-01T${t}:00`).replace(':00', '').toLowerCase() : '');
 const hours = computed(() => {
     const s = shop.value;
-    const parts = [s.opens_at && s.closes_at ? `Open ${hhmm(s.opens_at)} – ${hhmm(s.closes_at)}` : '', s.landmark ? 'near ' + s.landmark : '', s.weekly_off ? 'closed ' + WEEKDAY[s.weekly_off] : 'open all week'];
+    const parts = [
+        s.opens_at && s.closes_at ? t('messaging.campaigns.hoursOpen', { from: hhmm(s.opens_at), to: hhmm(s.closes_at) }) : '',
+        s.landmark ? t('messaging.campaigns.near', { place: s.landmark }) : '',
+        s.weekly_off ? t('messaging.campaigns.closedOn', { day: t(`messaging.campaigns.weekdays.${s.weekly_off}`) }) : t('messaging.campaigns.openAllWeek'),
+    ];
     return parts.filter(Boolean).join(' · ');
 });
 </script>
@@ -258,14 +250,14 @@ const hours = computed(() => {
             </template>
 
             <div v-if="!list.length && form !== 'new'" class="panel pb rise" style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
-                <span class="eyb"><b>CAMPAIGNS</b>·<span>None yet</span></span>
-                <h1 class="h-lg">Run your first campaign</h1>
-                <p class="ts muted">A campaign groups an offer, its dates, a budget and the posts and messages that push it, so you can see what it brought in.</p>
-                <button type="button" class="btn bp" @click="form = 'new'">New campaign</button>
+                <span class="eyb"><b>{{ t('messaging.campaigns.listEyebrow') }}</b>·<span>{{ t('messaging.campaigns.noneYet') }}</span></span>
+                <h1 class="h-lg">{{ t('messaging.campaigns.firstTitle') }}</h1>
+                <p class="ts muted">{{ t('messaging.campaigns.firstSub') }}</p>
+                <button type="button" class="btn bp" @click="form = 'new'">{{ t('messaging.campaigns.newCampaign') }}</button>
             </div>
 
             <template v-if="list.length">
-                <div class="clist rise" role="tablist" aria-label="Your campaigns">
+                <div class="clist rise" role="tablist" :aria-label="t('messaging.campaigns.yourCampaigns')">
                     <button v-for="x in list" :key="x.id" type="button" role="tab" :aria-selected="String(x.id) === selId" :class="'cc' + (String(x.id) === selId ? ' on' : '')" @click="pick(x.id)">
                         <span class="ts" style="font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x.name }}</span>
                         <span style="display: flex; gap: 8px; align-items: center; justify-content: space-between">
@@ -273,31 +265,31 @@ const hours = computed(() => {
                             <span :class="statusOf(x).sc">{{ statusOf(x).t }}</span>
                         </span>
                     </button>
-                    <button v-if="form !== 'new'" type="button" class="cc add" @click="form = 'new'">+ New campaign</button>
+                    <button v-if="form !== 'new'" type="button" class="cc add" @click="form = 'new'">{{ t('messaging.campaigns.addNew') }}</button>
                 </div>
 
-                <LoadState :pending="detailReq.pending.value && !c" :error="detailReq.error.value" :empty="!c" empty-text="Campaign not found" :rows="6" @retry="detailReq.refresh()">
-                    <template #empty><button type="button" class="btn bs sm" @click="pick(list[0].id)">Open the latest one</button></template>
+                <LoadState :pending="detailReq.pending.value && !c" :error="detailReq.error.value" :empty="!c" :empty-text="t('messaging.campaigns.notFound')" :rows="6" @retry="detailReq.refresh()">
+                    <template #empty><button type="button" class="btn bs sm" @click="pick(list[0].id)">{{ t('messaging.campaigns.openLatest') }}</button></template>
                     <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
                         <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 440px; min-width: 0">
-                            <span class="eyb"><b>CAMPAIGN</b>·<span>{{ eyebrow }}</span></span>
+                            <span class="eyb"><b>{{ t('messaging.campaigns.eyebrow') }}</b>·<span>{{ eyebrow }}</span></span>
                             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
                                 <h1 class="h-lg">{{ c.name }}</h1>
                                 <span :class="statusOf(c).sc">{{ statusOf(c).t }}</span>
                             </div>
                             <p class="ts muted">{{ subline }}</p>
                         </div>
-                        <button v-if="c.status === 'live'" type="button" class="btn bs" :disabled="busy" @click="setStatus('draft')">Pause</button>
-                        <button v-else-if="c.status !== 'ended'" type="button" class="btn bs" :disabled="busy" @click="setStatus('live')">{{ paused ? 'Resume' : 'Start now' }}</button>
-                        <button v-if="c.status !== 'ended'" type="button" class="btn bs" :disabled="busy" @click="setStatus('ended')">End</button>
-                        <button type="button" class="btn bs" @click="form = form === 'edit' ? null : 'edit'">{{ form === 'edit' ? 'Close edit' : 'Edit' }}</button>
-                        <NuxtLink v-if="planId" class="btn bp" :to="{ path: '/app/studio/plan/result', query: { id: planId } }">Open plan</NuxtLink>
+                        <button v-if="c.status === 'live'" type="button" class="btn bs" :disabled="busy" @click="setStatus('draft')">{{ t('messaging.campaigns.pause') }}</button>
+                        <button v-else-if="c.status !== 'ended'" type="button" class="btn bs" :disabled="busy" @click="setStatus('live')">{{ paused ? t('messaging.campaigns.resume') : t('messaging.campaigns.startNow') }}</button>
+                        <button v-if="c.status !== 'ended'" type="button" class="btn bs" :disabled="busy" @click="setStatus('ended')">{{ t('messaging.campaigns.end') }}</button>
+                        <button type="button" class="btn bs" @click="form = form === 'edit' ? null : 'edit'">{{ form === 'edit' ? t('messaging.campaigns.closeEdit') : t('messaging.campaigns.edit') }}</button>
+                        <NuxtLink v-if="planId" class="btn bp" :to="{ path: '/app/studio/plan/result', query: { id: planId } }">{{ t('messaging.campaigns.openPlan') }}</NuxtLink>
                     </div>
 
                     <CampaignsForm v-if="form === 'edit'" :key="'edit-' + c.id" :campaign="c" @saved="onSaved" @cancel="form = null" />
 
                     <section class="panel rise d1">
-                        <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>01</b>·<span>From seeing to buying</span></span><span class="sp"></span><span v-if="c.cost_per_enquiry_paise != null" class="tx muted">{{ inr(c.cost_per_enquiry_paise) }} per enquiry</span></div>
+                        <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>01</b>·<span>{{ t('messaging.campaigns.funnelTitle') }}</span></span><span class="sp"></span><span v-if="c.cost_per_enquiry_paise != null" class="tx muted">{{ t('messaging.campaigns.perEnquiry', { cost: inr(c.cost_per_enquiry_paise) }) }}</span></div>
                         <div class="pb">
                             <div :key="c.id" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end">
                                 <div v-for="f in funnel" :key="f.l" class="fs">
@@ -311,8 +303,8 @@ const hours = computed(() => {
                                 <span v-for="(x, i) in conv" :key="i" class="cv" style="justify-self: start">{{ x }}</span>
                             </div>
                             <p class="tx muted" style="margin-top: 14px">
-                                <template v-if="hasNumbers">“Came to shop” is counted when the campaign’s QR is scanned at the counter; “bought” is what you mark in one tap.</template>
-                                <template v-else>No numbers yet. They fill in as the campaign’s posts and messages go out.</template>
+                                <template v-if="hasNumbers">{{ t('messaging.campaigns.funnelNote') }}</template>
+                                <template v-else>{{ t('messaging.campaigns.funnelEmpty') }}</template>
                             </p>
                         </div>
                     </section>
@@ -320,11 +312,11 @@ const hours = computed(() => {
                     <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
                         <div style="flex: 2 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
                             <section class="panel rise d2" style="overflow: hidden">
-                                <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>02</b>·<span>Timeline</span></span><span class="sp"></span><span v-if="todayPos" class="tx muted">Marigold line = today, {{ todayLabel }}</span></div>
+                                <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>02</b>·<span>{{ t('messaging.campaigns.timeline') }}</span></span><span class="sp"></span><span v-if="todayPos" class="tx muted">{{ t('messaging.campaigns.todayLine', { date: todayLabel }) }}</span></div>
                                 <div v-if="GANTT.length" class="tscroll">
                                     <div class="gwrap" :style="{ '--days': days }">
                                         <div class="gt" style="background: #f8fafc; min-height: 32px">
-                                            <span class="lm" style="padding-left: 16px">Piece</span>
+                                            <span class="lm" style="padding-left: 16px">{{ t('messaging.campaigns.piece') }}</span>
                                             <span v-for="d in DAYS" :key="d.i" class="mono" :style="{ fontSize: '10.5px', color: d.c, textAlign: 'center' }">{{ d.n }}</span>
                                         </div>
                                         <div v-for="g in GANTT" :key="g.key" class="gt">
@@ -334,14 +326,21 @@ const hours = computed(() => {
                                         <span v-if="todayPos" style="position: absolute; top: 0; bottom: 0; width: 2px; background: #f2a007" :style="{ left: todayPos }"></span>
                                     </div>
                                 </div>
-                                <p v-else class="ts muted" style="padding: 14px 18px">Nothing is dated in this campaign yet.</p>
+                                <p v-else class="ts muted" style="padding: 14px 18px">{{ t('messaging.campaigns.nothingDated') }}</p>
                             </section>
                             <section class="panel rise d3" style="overflow: hidden">
-                                <div class="ph"><span class="eyb"><b>03</b>·<span>What each piece did</span></span></div>
+                                <div class="ph"><span class="eyb"><b>03</b>·<span>{{ t('messaging.campaigns.whatEach') }}</span></span></div>
                                 <div v-if="rows.length" class="tscroll">
                                     <table class="tbl">
                                         <thead>
-                                            <tr><th>Piece</th><th>Where</th><th style="text-align: right">Saw it</th><th style="text-align: right">Chats + calls</th><th style="text-align: right">QR scans</th><th>Status</th></tr>
+                                            <tr>
+                                                <th>{{ t('messaging.campaigns.piece') }}</th>
+                                                <th>{{ t('messaging.campaigns.where') }}</th>
+                                                <th style="text-align: right">{{ t('messaging.campaigns.sawIt') }}</th>
+                                                <th style="text-align: right">{{ t('messaging.campaigns.chatsCalls') }}</th>
+                                                <th style="text-align: right">{{ t('messaging.campaigns.qrScans') }}</th>
+                                                <th>{{ t('messaging.campaigns.statusCol') }}</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="r in rows" :key="r.key">
@@ -356,15 +355,15 @@ const hours = computed(() => {
                                     </table>
                                 </div>
                                 <div v-else class="pb" style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
-                                    <span class="ts muted">No posts or messages in this campaign yet.</span>
-                                    <span style="display: flex; gap: 8px; flex-wrap: wrap"><NuxtLink class="btn bs sm" to="/app/create">Make a post</NuxtLink><NuxtLink class="btn bs sm" to="/app/studio/messages">Send a message</NuxtLink></span>
+                                    <span class="ts muted">{{ t('messaging.campaigns.noPieces') }}</span>
+                                    <span style="display: flex; gap: 8px; flex-wrap: wrap"><NuxtLink class="btn bs sm" to="/app/create">{{ t('messaging.campaigns.makePost') }}</NuxtLink><NuxtLink class="btn bs sm" to="/app/studio/messages">{{ t('messaging.campaigns.sendMessage') }}</NuxtLink></span>
                                 </div>
-                                <p v-if="rows.length" class="tx muted" style="padding: 10px 18px">For messages, “saw it” is delivered and “chats + calls” is replies.</p>
+                                <p v-if="rows.length" class="tx muted" style="padding: 10px 18px">{{ t('messaging.campaigns.msgNote') }}</p>
                             </section>
                         </div>
                         <aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
                             <section class="panel rise d2" style="overflow: hidden">
-                                <div class="ph"><span class="eyb"><b>04</b>·<span>Your shop page</span></span></div>
+                                <div class="ph"><span class="eyb"><b>04</b>·<span>{{ t('messaging.campaigns.shopPage') }}</span></span></div>
                                 <div class="url"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.5h15v10h-15zM8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">dikho.in/{{ (shop.city || '').toLowerCase() }}/{{ shop.slug }}</span></div>
                                 <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
                                     <div style="display: flex; gap: 12px; align-items: center">
@@ -374,22 +373,22 @@ const hours = computed(() => {
                                             <span class="tx muted">{{ shop.category_label }} · {{ [shop.area, shop.city].filter(Boolean).join(', ') }}<template v-if="shop.rating"> · ★ {{ shop.rating }} ({{ num(shop.reviews_count) }})</template></span>
                                         </span>
                                     </div>
-                                    <div v-if="c.offer && c.status !== 'ended'" style="background: #ffd23f; color: #1d3a8a; border-radius: 10px; padding: 10px 12px; font: 600 13.5px/1.35 var(--f)">{{ c.name }} — {{ c.offer }} · till {{ day(c.ends_on) }}</div>
-                                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><span class="btn bp sm">WhatsApp</span><span class="btn bs sm">Call</span><span class="btn bs sm">Directions</span></div>
+                                    <div v-if="c.offer && c.status !== 'ended'" style="background: #ffd23f; color: #1d3a8a; border-radius: 10px; padding: 10px 12px; font: 600 13.5px/1.35 var(--f)">{{ t('messaging.campaigns.offerTill', { name: c.name, offer: c.offer, date: day(c.ends_on) }) }}</div>
+                                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><span class="btn bp sm">WhatsApp</span><span class="btn bs sm">{{ t('messaging.campaigns.call') }}</span><span class="btn bs sm">{{ t('messaging.campaigns.directions') }}</span></div>
                                     <span class="tx muted">{{ hours }}</span>
                                 </div>
                             </section>
                             <section class="panel rise d3">
-                                <div class="ph"><span class="eyb"><b>05</b>·<span>Budget</span></span><span class="sp"></span><span class="mono">{{ spentPct }}%</span></div>
+                                <div class="ph"><span class="eyb"><b>05</b>·<span>{{ t('messaging.campaigns.budget') }}</span></span><span class="sp"></span><span class="mono">{{ spentPct }}%</span></div>
                                 <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
                                     <span class="bar-t" style="height: 8px"><i :style="{ width: spentPct + '%', background: spentPct >= 90 ? '#F2A007' : '#0F172A' }"></i></span>
                                     <div class="receipt">
-                                        <div class="ln"><span class="muted">budget</span><span>{{ c.budget_paise ? inr(c.budget_paise) : 'not set' }}</span></div>
-                                        <div class="ln"><span class="muted">spent so far</span><span>{{ inr(c.spent_paise) }}</span></div>
-                                        <div v-if="msgCost" class="ln"><span class="muted">of which messages</span><span>{{ inr(msgCost) }}</span></div>
-                                        <div v-if="c.budget_paise" class="ln"><span class="muted">left</span><span>{{ inr(Math.max(0, c.budget_paise - c.spent_paise)) }}</span></div>
-                                        <div class="ln tot"><span>cost per enquiry</span><span>{{ c.cost_per_enquiry_paise != null ? inr(c.cost_per_enquiry_paise) : '—' }}</span></div>
-                                        <div class="ln"><span class="muted">days</span><span>{{ c.status === 'ended' || today > c.ends_on ? c.days + ' of ' + c.days : 'day ' + c.day + ' of ' + c.days }}</span></div>
+                                        <div class="ln"><span class="muted">{{ t('messaging.campaigns.rBudget') }}</span><span>{{ c.budget_paise ? inr(c.budget_paise) : t('messaging.campaigns.notSet') }}</span></div>
+                                        <div class="ln"><span class="muted">{{ t('messaging.campaigns.spent') }}</span><span>{{ inr(c.spent_paise) }}</span></div>
+                                        <div v-if="msgCost" class="ln"><span class="muted">{{ t('messaging.campaigns.ofMessages') }}</span><span>{{ inr(msgCost) }}</span></div>
+                                        <div v-if="c.budget_paise" class="ln"><span class="muted">{{ t('messaging.campaigns.left') }}</span><span>{{ inr(Math.max(0, c.budget_paise - c.spent_paise)) }}</span></div>
+                                        <div class="ln tot"><span>{{ t('messaging.campaigns.costPerEnquiry') }}</span><span>{{ c.cost_per_enquiry_paise != null ? inr(c.cost_per_enquiry_paise) : '—' }}</span></div>
+                                        <div class="ln"><span class="muted">{{ t('messaging.campaigns.rDays') }}</span><span>{{ c.status === 'ended' || today > c.ends_on ? t('messaging.campaigns.daysOf', { a: c.days, b: c.days }) : t('messaging.campaigns.dayOf', { a: c.day, b: c.days }) }}</span></div>
                                     </div>
                                 </div>
                             </section>

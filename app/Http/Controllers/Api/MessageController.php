@@ -63,7 +63,7 @@ class MessageController extends Controller
         $message = $shop->messages()->findOrFail($id);
         abort_unless($message->status === 'draft', 422, 'This message is already '.$message->status.'.');
         $data = $request->validate(['scheduled_at' => ['nullable', 'date', 'after_or_equal:now']]);
-        abort_if($message->recipients === 0, 422, 'Nobody in this audience can receive '.$message->channel.' messages.');
+        abort_if($message->recipients === 0, 422, __('Nobody in this audience can receive :channel messages.', ['channel' => $message->channel === 'sms' ? 'SMS' : 'WhatsApp']));
 
         DB::transaction(function () use ($shop, $message, $wallet, $data): void {
             $wallet->charge($shop, $message->cost_paise, $message->channel, $message->name.' · '.$message->recipients.' people', $message);
@@ -78,7 +78,7 @@ class MessageController extends Controller
      */
     private function audiences(Shop $shop): array
     {
-        $labels = ['all' => 'All customers', 'regular' => 'Regulars', 'new' => 'New this month', 'at_risk' => 'At risk', 'lapsed' => 'Stopped coming'];
+        $labels = ['all' => __('All customers'), 'regular' => __('Regulars'), 'new' => __('New this month'), 'at_risk' => __('At risk'), 'lapsed' => __('Stopped coming')];
 
         return array_map(fn (string $key): array => [
             'key' => $key,

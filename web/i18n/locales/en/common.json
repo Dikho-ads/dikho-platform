@@ -1,0 +1,104 @@
+{
+    "common": {
+        "nav": {
+            "home": "Home",
+            "studio": "Content Studio",
+            "overview": "Overview",
+            "auto": "Auto mode",
+            "plan": "Plan mode",
+            "editor": "Editor",
+            "messages": "Messages",
+            "workflows": "Workflows",
+            "campaigns": "Campaigns",
+            "calendar": "Calendar",
+            "occasions": "Occasions",
+            "customers": "Customers",
+            "results": "Results",
+            "settings": "Settings",
+            "create": "Create",
+            "groupStudio": "Content Studio",
+            "groupGrow": "Plan & grow",
+            "account": "Account",
+            "tabPlan": "Plan",
+            "tabStudio": "Studio",
+            "posts": "Posts",
+            "website": "Website",
+            "reviews": "Reviews",
+            "groupTools": "More tools",
+            "monthPlan": "Monthly plan",
+            "festivals": "Festival calendar",
+            "offers": "Offers & campaigns",
+            "autoMessages": "Automatic messages",
+            "bulkMessages": "Send to many",
+            "tabCreate": "New post"
+        },
+        "layout": {
+            "homeAria": "Dikho home",
+            "shopSettings": "Shop settings",
+            "main": "Main",
+            "credits": "Credits",
+            "creditsTitle": "Credits {left} / {total}",
+            "resets": "Resets {date} · wallet {wallet}",
+            "signOut": "Sign out",
+            "searchPlaceholder": "Search customers by name or number",
+            "searchAria": "Search customers",
+            "voice": "Bol ke batayein",
+            "notifications": "Notifications",
+            "nothingNew": "Nothing new.",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
+            "menu": "Menu",
+            "sections": "Sections",
+            "allSections": "All sections",
+            "makePost": "Make a post"
+        },
+        "language": "Language",
+        "load": {
+            "loading": "Loading",
+            "failed": "Could not load this",
+            "checkInternet": "Check the internet and try again.",
+            "retry": "Try again",
+            "empty": "Nothing here yet."
+        },
+        "confirm": {
+            "cancel": "Cancel",
+            "confirm": "Confirm",
+            "cost": "cost"
+        },
+        "api": {
+            "offline": "You seem to be offline. Check the internet and try again.",
+            "server": "Something went wrong on our side. Try again in a moment.",
+            "failed": "That did not work. Try again."
+        },
+        "time": {
+            "today": "today",
+            "tomorrow": "tomorrow",
+            "yesterday": "yesterday",
+            "inDays": "in {n} days",
+            "daysAgo": "{n} days ago"
+        },
+        "legal": {
+            "eyebrow": "Legal",
+            "updated": "Last updated {date}",
+            "terms": "Terms of Service",
+            "privacy": "Privacy Policy",
+            "termsShort": "Terms",
+            "privacyShort": "Privacy",
+            "home": "Home",
+            "englishOnly": "This document is available in English, and the English version applies."
+        },
+        "channel": {
+            "whatsapp_status": "WhatsApp Status",
+            "instagram": "Instagram",
+            "facebook": "Facebook",
+            "google": "Google",
+            "broadcast": "WhatsApp broadcast",
+            "meta_ad": "Meta ad",
+            "walk_in": "Walk-in (QR)"
+        },
+        "toast": {
+            "done": "Done",
+            "problem": "Problem"
+        }
+    }
+}

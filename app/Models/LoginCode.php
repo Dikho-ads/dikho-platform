@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['email', 'purpose', 'code_hash', 'attempts', 'expires_at', 'consumed_at'])]
+#[Fillable(['channel', 'identifier', 'purpose', 'code_hash', 'attempts', 'expires_at', 'consumed_at'])]
 class LoginCode extends Model
 {
     /**

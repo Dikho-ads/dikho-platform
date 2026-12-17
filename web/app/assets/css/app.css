@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './dikho.css';
+@import './owner.css';
 
 @source '../../**/*.{vue,js,ts}';
 

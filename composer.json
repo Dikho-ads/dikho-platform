@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "dikho/dikho-platform",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Dikho platform: the shop owner product (Laravel API + Nuxt web).",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
@@ -39,8 +39,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
+            "npm install"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

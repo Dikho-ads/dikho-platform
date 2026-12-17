@@ -19,34 +19,35 @@ class AuthController extends Controller
 
     public function requestCode(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'email' => ['required', 'email:rfc', 'max:190'],
-            'purpose' => ['required', Rule::in(['login', 'signup'])],
-            'name' => ['exclude_unless:purpose,signup', 'required', 'string', 'min:2', 'max:80'],
-            'phone' => ['exclude_unless:purpose,signup', 'required', 'digits:10', 'regex:/^[6-9]/'],
-        ], [
-            'phone.digits' => 'Enter the 10-digit mobile number.',
-            'phone.regex' => 'Indian mobile numbers start with 6, 7, 8 or 9.',
-        ]);
+        $data = $request->validate($this->identityRules($request), $this->phoneMessages());
 
-        $email = mb_strtolower(trim($data['email']));
-        $exists = User::query()->where('email', $email)->exists();
+        [$channel, $identifier] = $this->identity($data);
+        $exists = $this->findUser($channel, $identifier) !== null;
 
         if ($data['purpose'] === 'login' && ! $exists) {
-            throw ValidationException::withMessages(['email' => 'No account uses this email yet. Create one instead.']);
+            throw ValidationException::withMessages([$channel => $channel === 'phone'
+                ? __('No account uses this mobile number yet. Create one instead.')
+                : __('No account uses this email yet. Create one instead.')]);
         }
 
-        if ($data['purpose'] === 'signup' && $exists) {
-            throw ValidationException::withMessages(['email' => 'An account already uses this email. Sign in instead.']);
+        if ($data['purpose'] === 'signup') {
+            if ($exists) {
+                throw ValidationException::withMessages(['email' => __('An account already uses this email. Sign in instead.')]);
+            }
+
+            if (User::query()->where('phone', $data['phone'])->exists()) {
+                throw ValidationException::withMessages(['phone' => __('An account already uses this mobile number. Sign in instead.')]);
+            }
         }
 
-        $code = $this->codes->issue($email, $data['purpose']);
+        $code = $this->codes->issue($channel, $identifier, $data['purpose']);
 
         return response()->json(array_filter([
             'sent' => true,
-            'email' => $email,
+            'channel' => $channel,
+            $channel => $identifier,
             'expires_in' => LoginCodeService::TTL_MINUTES * 60,
-            // Local and testing only: there is no mail server, so the code is returned to the page.
+            // Local and testing only: there is no mail or SMS gateway, so the code is returned to the page.
             'debug_code' => app()->environment('local', 'testing') ? $code : null,
         ], fn ($value): bool => $value !== null));
     }
@@ -54,22 +55,19 @@ class AuthController extends Controller
     public function verify(Request $request, ShopSetup $setup): JsonResponse
     {
         $data = $request->validate([
-            'email' => ['required', 'email:rfc', 'max:190'],
+            ...$this->identityRules($request),
             'code' => ['required', 'digits:6'],
-            'purpose' => ['required', Rule::in(['login', 'signup'])],
-            'name' => ['exclude_unless:purpose,signup', 'required', 'string', 'min:2', 'max:80'],
-            'phone' => ['exclude_unless:purpose,signup', 'required', 'digits:10', 'regex:/^[6-9]/'],
-        ], ['code.digits' => 'The code has 6 digits.']);
+        ], ['code.digits' => __('The code has 6 digits.'), ...$this->phoneMessages()]);
 
-        $email = mb_strtolower(trim($data['email']));
+        [$channel, $identifier] = $this->identity($data);
 
-        if ($error = $this->codes->verify($email, $data['code'], $data['purpose'])) {
+        if ($error = $this->codes->verify($channel, $identifier, $data['code'], $data['purpose'])) {
             throw ValidationException::withMessages(['code' => $error]);
         }
 
         $user = $data['purpose'] === 'signup'
-            ? DB::transaction(function () use ($data, $email, $setup): User {
-                $user = User::query()->firstOrCreate(['email' => $email], [
+            ? DB::transaction(function () use ($data, $identifier, $setup): User {
+                $user = User::query()->firstOrCreate(['email' => $identifier], [
                     'name' => trim($data['name']),
                     'phone' => $data['phone'],
                     'locale' => 'en',
@@ -82,7 +80,7 @@ class AuthController extends Controller
 
                 return $user;
             })
-            : User::query()->where('email', $email)->firstOrFail();
+            : $this->findUser($channel, $identifier) ?? throw ValidationException::withMessages([$channel => __('No account found. Create one instead.')]);
 
         $token = $user->createToken('web', ['*'], now()->addDays(30))->plainTextToken;
 
@@ -99,5 +97,59 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json($this->summary->for($request->user()));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function phoneMessages(): array
+    {
+        return [
+            'phone.digits' => __('Enter the 10-digit mobile number.'),
+            'phone.regex' => __('Indian mobile numbers start with 6, 7, 8 or 9.'),
+        ];
+    }
+
+    /**
+     * Sign-up needs name, email and phone (code goes to the email); login takes either an email or a phone.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    private function identityRules(Request $request): array
+    {
+        $phone = ['digits:10', 'regex:/^[6-9]/'];
+
+        if ($request->input('purpose') === 'signup') {
+            return [
+                'purpose' => ['required', Rule::in(['login', 'signup'])],
+                'email' => ['required', 'email:rfc', 'max:190'],
+                'name' => ['required', 'string', 'min:2', 'max:80'],
+                'phone' => ['required', ...$phone],
+            ];
+        }
+
+        return [
+            'purpose' => ['required', Rule::in(['login', 'signup'])],
+            'email' => ['required_without:phone', 'nullable', 'email:rfc', 'max:190'],
+            'phone' => ['required_without:email', 'nullable', ...$phone],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{0: 'email'|'phone', 1: string}
+     */
+    private function identity(array $data): array
+    {
+        if ($data['purpose'] === 'login' && empty($data['email'])) {
+            return ['phone', $data['phone']];
+        }
+
+        return ['email', mb_strtolower(trim($data['email']))];
+    }
+
+    private function findUser(string $channel, string $identifier): ?User
+    {
+        return User::query()->where($channel, $identifier)->first();
     }
 }

@@ -1,0 +1,108 @@
+{
+    "posts": {
+        "title": "Posts",
+        "sub": "Your posts and WhatsApp stories: share what's ready, see what's coming, and what went out.",
+        "makeNew": "Make a new post",
+        "filterAria": "Show",
+        "filter": {
+            "all": "All",
+            "post": "Posts",
+            "story": "Stories"
+        },
+        "kind": {
+            "post": "Post",
+            "story": "Story"
+        },
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "noDate": "No date yet",
+        "forDay": "{day}, {time}",
+        "sharedOn": "Shared {date}",
+        "sharedOnWhere": "Shared {date} on {where}",
+        "making": "Making the picture…",
+        "makingShort": "Picture on the way…",
+        "makePicture": "Make picture",
+        "edit": "Edit",
+        "skip": "Skip",
+        "use": "Use it",
+        "close": "Close",
+        "shareAgain": "Share again",
+        "undo": "Undo",
+        "topUp": "Top up",
+        "markedShared": "Marked as shared",
+        "skipped": "Skipped. Any credits it used are back.",
+        "pictureStarted": "Making the picture. It shows up here in a minute or two.",
+        "pictureReady": "A picture is ready to share",
+        "pictureFailed": "A picture could not be made. Try again from the post.",
+        "channel": {
+            "whatsapp_status": "WhatsApp Status",
+            "broadcast": "WhatsApp",
+            "instagram": "Instagram",
+            "facebook": "Facebook",
+            "google": "Google"
+        },
+        "ready": {
+            "title": "Ready to share",
+            "none": "Nothing waiting. Make a new post and it shows up here, ready to share.",
+            "noneHint": "Nothing ready yet. Tap “Make picture” on a post below to get it ready."
+        },
+        "upcoming": {
+            "title": "Coming up",
+            "plan": "Monthly plan",
+            "none": "Nothing planned for the coming days.",
+            "more": "Show later days ({n} more)"
+        },
+        "fest": {
+            "label": "Festival",
+            "today": "Today",
+            "inDays": "In {n} days",
+            "make": "Make a wish post"
+        },
+        "older": {
+            "title": "Older ideas you didn't use ({n})",
+            "sub": "Their day has passed. Use one now or skip it."
+        },
+        "shared": {
+            "title": "Shared",
+            "none": "Nothing shared yet.",
+            "more": "Show more ({n})"
+        },
+        "empty": {
+            "title": "No posts yet",
+            "sub": "Tell us what's new at your shop and we'll make a post you can share on WhatsApp, Instagram and Facebook."
+        },
+        "skipConfirm": {
+            "title": "Skip this post?",
+            "body": "It won't go out. If it used credits, they come back to you.",
+            "ok": "Skip it"
+        },
+        "share": {
+            "button": "Share",
+            "title": "Share this post",
+            "copy": "Copy words",
+            "copied": "Words copied",
+            "copyFailed": "Could not copy. Press and hold the words to copy them.",
+            "download": "Save picture",
+            "downloaded": "Picture saved",
+            "noPicture": "This post has no picture yet, so only the words will be shared.",
+            "uses": "Sharing uses {n} credits from your plan.",
+            "failed": "Could not open sharing. Save the picture and share it from your phone.",
+            "waStatus": "WhatsApp Status",
+            "waStatusSub": "Everyone in your contacts sees it for 24 hours",
+            "waChat": "WhatsApp chat or group",
+            "waChatSub": "Send it to a customer or a group",
+            "instagram": "Instagram",
+            "instagramSub": "Post or story; words are copied for you",
+            "facebook": "Facebook",
+            "facebookSub": "Your page or profile; words are copied for you",
+            "after": {
+                "saved": "Picture saved.",
+                "copied": "Words copied.",
+                "whatsapp_status": "{saved} {copied} Open WhatsApp → Updates → add status and pick the picture.",
+                "whatsapp_chat": "{saved} {copied} Pick the chat in WhatsApp and attach the picture.",
+                "instagram": "{saved} {copied} Open Instagram, make a new post with the picture and paste the words.",
+                "facebook": "{saved} {copied} Open Facebook, make a new post with the picture and paste the words."
+            }
+        }
+    }
+}

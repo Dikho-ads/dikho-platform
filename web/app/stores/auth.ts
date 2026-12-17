@@ -38,10 +38,13 @@ export const useAuth = defineStore('auth', {
             this.loaded = true;
             return this.account;
         },
-        async requestCode(payload: { email: string; purpose: 'login' | 'signup'; name?: string; phone?: string }) {
-            return useApi()<{ sent: boolean; email: string; expires_in: number; debug_code?: string }>('auth/request-code', { method: 'POST', body: payload });
+        async requestCode(payload: { email?: string; phone?: string; purpose: 'login' | 'signup'; name?: string }) {
+            return useApi()<{ sent: boolean; channel: 'email' | 'phone'; email?: string; phone?: string; expires_in: number; debug_code?: string }>('auth/request-code', {
+                method: 'POST',
+                body: payload,
+            });
         },
-        async verify(payload: { email: string; code: string; purpose: 'login' | 'signup'; name?: string; phone?: string }) {
+        async verify(payload: { email?: string; phone?: string; code: string; purpose: 'login' | 'signup'; name?: string }) {
             const res = await useApi()<{ account: Account }>('auth/verify', { method: 'POST', body: payload });
             this.account = res.account;
             this.loaded = true;

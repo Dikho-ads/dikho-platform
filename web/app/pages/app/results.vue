@@ -1,32 +1,24 @@
 <script setup lang="ts">
-// Results: GET results?range=week|last_week|month (synced with ?range=). Totals with change,
-// chats and calls per day, chats by channel, ad money, win-back and the top pieces.
-definePageMeta({ layout: 'app', title: 'Results' });
+definePageMeta({ layout: 'app', title: 'common.nav.results' });
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 
-const RANGES = [
-    { key: 'week', n: 'This week', vs: 'vs the week before' },
-    { key: 'last_week', n: 'Last week', vs: 'vs the week before' },
-    { key: 'month', n: 'Last 30 days', vs: 'vs the 30 days before' },
-] as const;
-const L: [string, string][] = [
-    ['views', 'Saw it'],
-    ['chats', 'Chats'],
-    ['calls', 'Calls'],
-    ['qr_scans', 'QR used'],
-    ['offer_codes', 'Offer codes'],
-    ['ad_spend_paise', 'Ad spend'],
-];
-const ANGLE: Record<string, string> = { offer: 'Offer', trust: 'Trust', local: 'Local', newness: 'Newness', festival: 'Festival', tip: 'Tip' };
+const RANGE_KEYS = ['week', 'last_week', 'month'] as const;
+const RANGES = computed(() =>
+    RANGE_KEYS.map((key) => ({ key, n: t(`home.results.range.${key}`), vs: t(key === 'month' ? 'home.results.vsMonth' : 'home.results.vsWeek') })),
+);
+const KPI_KEYS = ['views', 'chats', 'calls', 'qr_scans', 'offer_codes', 'ad_spend_paise'];
+const ANGLES = ['offer', 'trust', 'local', 'newness', 'festival', 'tip'];
+const angleLabel = (angle: string | null) => (angle && ANGLES.includes(angle) ? t(`home.results.angle.${angle}`) : angle || '—');
 const shade = ['#F1F5F9', '#CBD5E1', '#94A3B8', '#475569', '#0F172A'];
 
 const rangeKey = computed(() => {
     const r = route.query.range;
-    return RANGES.some((x) => x.key === r) ? (r as string) : 'week';
+    return RANGE_KEYS.some((x) => x === r) ? (r as string) : 'week';
 });
-const range = computed(() => RANGES.find((x) => x.key === rangeKey.value)!);
+const range = computed(() => RANGES.value.find((x) => x.key === rangeKey.value)!);
 
 const { data, pending, error, refresh } = useApiData<any>('results', 'results', { query: () => ({ range: rangeKey.value }), watch: [rangeKey] });
 
@@ -64,11 +56,11 @@ const rangeLabel = computed(() => {
 });
 
 const kpis = computed(() =>
-    L.map(([k, l]) => {
-        const t = data.value?.totals?.[k];
-        const v = t ? Math.round(t.value * e.value) : null;
-        const s = t && t.change != null ? pct(t.change) + ' ' + range.value.vs : t && t.previous === 0 ? 'none in the period before' : '—';
-        return { l, v: v == null ? '—' : k === 'ad_spend_paise' ? inr(v) : num(v), s };
+    KPI_KEYS.map((k) => {
+        const total = data.value?.totals?.[k];
+        const v = total ? Math.round(total.value * e.value) : null;
+        const s = total && total.change != null ? pct(total.change) + ' ' + range.value.vs : total && total.previous === 0 ? t('home.results.noneBefore') : '—';
+        return { l: t(`home.kpi.${k}`), v: v == null ? '—' : k === 'ad_spend_paise' ? inr(v) : num(v), s };
     }),
 );
 
@@ -114,11 +106,11 @@ const tip = computed(() => {
     const x = days.value[hv.value];
     return x ? { n: eyebrowDate(x.date), c: x.chats, k: x.calls, v: x.views } : null;
 });
-const aria = computed(() => 'Chats per day: ' + days.value.map((x) => day(x.date) + ' ' + x.chats).join(', '));
+const aria = computed(() => t('home.results.perDay.aria', { list: days.value.map((x) => day(x.date) + ' ' + x.chats).join(', ') }));
 
 // ---- chats by weekday (stands in for the old reply heat map; the API has no hour-of-day data) ----
 const byWeekday = computed(() => {
-    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const names = Array.from({ length: 7 }, (_, i) => weekday(new Date(2024, 0, 1 + i)));
     const sums = names.map(() => 0);
     days.value.forEach((x) => {
         const w = (new Date(x.date + 'T00:00:00').getDay() + 6) % 7;
@@ -151,8 +143,23 @@ const wbCells = computed(() => {
     return Array.from({ length: cells }, (_, i) => ({ c: i < on ? '#0F172A' : '#E2E8F0', d: 0.4 + Math.min(i, 14) * 0.04 + 's' }));
 });
 const top = computed<any[]>(() => data.value?.top ?? []);
-const where = (t: any) => (t.channels || []).map((c: string) => CHANNEL_LABEL[c] || c).join(', ') || '—';
+const where = (piece: any) => (piece.channels || []).map((c: string) => CHANNEL_LABEL[c] || c).join(', ') || '—';
 const insights = computed(() => data.value?.insights ?? {});
+// AI insights from dikho-backend, already in the visitor's language.
+const aiBlocks = computed<any[]>(() => ['shop', 'market'].map((kind) => data.value?.ai_insights?.[kind]).filter((block) => block?.items?.length));
+const TREND: Record<string, string> = { up: '↑', down: '↓', flat: '→' };
+const bestLine = computed(() =>
+    [
+        insights.value.best_day ? t('home.results.hook.bestDay', { day: insights.value.best_day }) : '',
+        insights.value.best_time ? t('home.results.hook.bestTime', { time: insights.value.best_time }) : '',
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
+const replyRate = computed(() => {
+    const pctReplied = Math.round((wb.value.replies / wb.value.sent) * 100);
+    return wb.value.sent > 30 ? t('home.results.winback.rateBlocks', { pct: pctReplied, n: Math.round(wb.value.sent / 30) }) : t('home.results.winback.rate', { pct: pctReplied });
+});
 
 function exportCsv() {
     const rows = [['date', 'views', 'chats', 'calls', 'qr_scans'], ...days.value.map((x) => [x.date, x.views, x.chats, x.calls, x.qr_scans])];
@@ -169,15 +176,15 @@ function exportCsv() {
     <div class="wrap">
         <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
             <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 360px">
-                <span class="eyb"><b>RESULTS</b>·<span>{{ rangeLabel || range.n.toUpperCase() }}</span></span>
-                <h1 class="h-lg">What brought people to the shop</h1>
-                <p class="ts muted">Chats, calls and QR codes shown at the counter — not likes.</p>
+                <span class="eyb"><b>{{ t('home.results.eyebrow') }}</b>·<span>{{ rangeLabel || range.n.toUpperCase() }}</span></span>
+                <h1 class="h-lg">{{ t('home.results.title') }}</h1>
+                <p class="ts muted">{{ t('home.results.lead') }}</p>
             </div>
-            <div class="seg" role="group" aria-label="Period">
+            <div class="seg" role="group" :aria-label="t('home.results.period')">
                 <button v-for="x in RANGES" :key="x.key" type="button" :class="rangeKey === x.key ? 'on' : ''" :aria-pressed="rangeKey === x.key" @click="pick(x.key)">{{ x.n }}</button>
             </div>
             <button type="button" class="btn bs" :disabled="!days.length" @click="exportCsv">
-                <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>Export
+                <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>{{ t('home.results.export') }}
             </button>
         </div>
 
@@ -186,21 +193,42 @@ function exportCsv() {
         </div>
 
         <template v-else>
-            <p v-if="error" class="err">Could not refresh: {{ error.message }} <button type="button" class="btn bg sm" @click="() => refresh()">Try again</button></p>
+            <p v-if="error" class="err">{{ t('home.results.couldNotRefresh', { message: error.message }) }} <button type="button" class="btn bg sm" @click="() => refresh()">{{ t('common.load.retry') }}</button></p>
             <div class="strip rise d1" :style="{ opacity: pending ? 0.6 : 1, transition: 'opacity .15s' }">
                 <div v-for="k in kpis" :key="k.l"><span class="lm">{{ k.l }}</span><span class="num">{{ k.v }}</span><span class="tx muted">{{ k.s }}</span></div>
             </div>
 
+            <section v-if="aiBlocks.length" class="panel rise d2">
+                <div class="ph"><span class="eyb"><b>AI</b>·<span>{{ t('home.results.ai.head') }}</span></span></div>
+                <div class="pb ai-grid">
+                    <div v-for="block in aiBlocks" :key="block.kind" style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+                        <span class="lm">{{ t(`home.results.ai.${block.kind}`) }}</span>
+                        <p v-if="block.headline" class="h-md">{{ block.headline }}</p>
+                        <div v-for="(x, i) in block.items" :key="i" class="ai-item">
+                            <span class="ts" style="font-weight: 500">
+                                {{ x.title }}<span v-if="x.trend" class="mono muted" :title="t(`home.results.ai.trend.${x.trend}`)" :aria-label="t(`home.results.ai.trend.${x.trend}`)"> {{ TREND[x.trend] }}</span>
+                            </span>
+                            <span v-if="x.body" class="tx muted">{{ x.body }}</span>
+                            <span v-if="x.action" class="st ok" style="font-size: 12.5px">{{ x.action }}</span>
+                            <span v-if="x.sources?.length" class="tx muted">
+                                {{ t('home.results.ai.sources') }}
+                                <template v-for="(s, j) in x.sources" :key="s.url"><template v-if="j">, </template><a class="lnk" :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a></template>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
                 <section class="panel rise d2" style="flex: 2 1 560px; min-width: 0">
                     <div class="ph">
-                        <span class="eyb"><b>01</b>·<span>Chats and calls per day</span></span><span class="sp"></span>
+                        <span class="eyb"><b>01</b>·<span>{{ t('home.results.perDay.head') }}</span></span><span class="sp"></span>
                         <span style="display: inline-flex; gap: 14px" class="tx muted">
-                            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 16px; height: 2px; background: #0f172a"></span>Chats</span>
-                            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 16px; border-top: 2px dashed #94a3b8"></span>Calls</span>
+                            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 16px; height: 2px; background: #0f172a"></span>{{ t('home.kpi.chats') }}</span>
+                            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 16px; border-top: 2px dashed #94a3b8"></span>{{ t('home.kpi.calls') }}</span>
                         </span>
                     </div>
-                    <div v-if="!days.length" class="pb tx muted">No days in this period yet.</div>
+                    <div v-if="!days.length" class="pb tx muted">{{ t('home.results.perDay.none') }}</div>
                     <div v-else class="pb" style="position: relative" @mouseleave="hov = -1">
                         <svg :key="rangeKey" viewBox="0 0 760 250" width="100%" role="img" :aria-label="aria" style="display: block; overflow: visible">
                             <g v-for="g in grid" :key="g.v"><line x1="40" x2="750" :y1="g.y" :y2="g.y" stroke="#E2E8F0"></line><text x="30" :y="g.ty" text-anchor="end" font-family="Geist Mono" font-size="11" fill="#94A3B8">{{ g.v }}</text></g>
@@ -218,43 +246,43 @@ function exportCsv() {
                             class="panel"
                             :style="`position: absolute; top: 18px; left: ${tipX}; padding: 8px 12px; box-shadow: 0 8px 20px rgba(15,23,42,.08); transition: left .25s var(--ease); pointer-events: none; white-space: nowrap`"
                         >
-                            <span class="mono" style="display: block; color: #64748b">{{ tip.n }}</span><span class="ts"><b>{{ tip.c }}</b> chats · <b>{{ tip.k }}</b> calls</span>
+                            <span class="mono" style="display: block; color: #64748b">{{ tip.n }}</span><i18n-t keypath="home.results.perDay.tip" tag="span" class="ts" scope="global"><template #chats><b>{{ tip.c }}</b></template><template #calls><b>{{ tip.k }}</b></template></i18n-t>
                         </div>
                     </div>
                 </section>
                 <section style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
                     <div class="panel rise d3">
-                        <div class="ph"><span class="eyb"><b>02</b>·<span>Best hook</span></span><span class="sp"></span><span v-if="data.posted != null" class="mono muted">{{ num(data.posted) }} posted</span></div>
+                        <div class="ph"><span class="eyb"><b>02</b>·<span>{{ t('home.results.hook.head') }}</span></span><span class="sp"></span><span v-if="data.posted != null" class="mono muted">{{ t('home.results.hook.posted', { n: num(data.posted) }) }}</span></div>
                         <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
                             <template v-if="insights.best_hook">
                                 <p class="h-md">“{{ insights.best_hook }}”</p>
-                                <p class="tx muted">{{ insights.best_day ? 'Best day: ' + insights.best_day : '' }}{{ insights.best_time ? ' · best time ' + insights.best_time : '' }}</p>
-                                <NuxtLink class="btn bp sm" to="/app/create" style="align-self: flex-start"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>Repeat what worked</NuxtLink>
+                                <p class="tx muted">{{ bestLine }}</p>
+                                <NuxtLink class="btn bp sm" to="/app/create" style="align-self: flex-start"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>{{ t('home.results.hook.repeat') }}</NuxtLink>
                             </template>
                             <template v-else>
-                                <p class="tx muted">Not enough posts with chats in this period to pick a winner.</p>
-                                <NuxtLink class="btn bs sm" to="/app/create" style="align-self: flex-start">Make a post</NuxtLink>
+                                <p class="tx muted">{{ t('home.results.hook.notEnough') }}</p>
+                                <NuxtLink class="btn bs sm" to="/app/create" style="align-self: flex-start">{{ t('home.results.hook.makePost') }}</NuxtLink>
                             </template>
                         </div>
                     </div>
                     <div class="panel rise d4">
-                        <div class="ph"><span class="eyb"><b>03</b>·<span>When people reply</span></span><span class="sp"></span><span v-if="insights.best_time" class="mono muted">best {{ insights.best_time }}</span></div>
+                        <div class="ph"><span class="eyb"><b>03</b>·<span>{{ t('home.results.reply.head') }}</span></span><span class="sp"></span><span v-if="insights.best_time" class="mono muted">{{ t('home.results.reply.best', { time: insights.best_time }) }}</span></div>
                         <div class="pb" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center">
                             <span v-for="w in byWeekday" :key="w.nm" class="mono" style="font-size: 10.5px; color: #94a3b8; text-align: center">{{ w.nm }}</span>
-                            <span v-for="w in byWeekday" :key="'c' + w.nm" class="hm" :style="`background: ${w.bg}`" :title="`${w.nm}: ${w.v} chats`"></span>
+                            <span v-for="w in byWeekday" :key="'c' + w.nm" class="hm" :style="`background: ${w.bg}`" :title="t('home.results.reply.cellTitle', { day: w.nm, n: w.v })"></span>
                             <span v-for="w in byWeekday" :key="'v' + w.nm" class="mono" style="font-size: 11px; text-align: center">{{ w.v }}</span>
                         </div>
-                        <p class="tx muted" style="padding: 0 18px 16px">Chats by day of the week in this period.</p>
+                        <p class="tx muted" style="padding: 0 18px 16px">{{ t('home.results.reply.note') }}</p>
                     </div>
                 </section>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
                 <section class="panel rise d4">
-                    <div class="ph"><span class="eyb"><b>04</b>·<span>Chats by channel</span></span><span class="sp"></span><span class="mono muted" style="font-size: 11px">chats · views</span></div>
+                    <div class="ph"><span class="eyb"><b>04</b>·<span>{{ t('home.results.channels.head') }}</span></span><span class="sp"></span><span class="mono muted" style="font-size: 11px">{{ t('home.results.channels.cols') }}</span></div>
                     <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
-                        <p v-if="!chans.length" class="tx muted">Nothing posted on a channel in this period.</p>
-                        <div v-for="x in chans" :key="x.n" class="chrow" :title="`${x.n}: ${x.v} chats, ${x.calls} calls, ${x.qr} QR scans, ${x.views} views`">
+                        <p v-if="!chans.length" class="tx muted">{{ t('home.results.channels.none') }}</p>
+                        <div v-for="x in chans" :key="x.n" class="chrow" :title="t('home.results.channels.rowTitle', { channel: x.n, chats: x.v, calls: x.calls, qr: x.qr, views: x.views })">
                             <span class="ts">{{ x.n }}</span>
                             <span class="bar-t" style="height: 8px"><i :style="`width: ${x.w}; animation-delay: ${x.dl}`"></i></span>
                             <span class="mono" style="text-align: right">{{ x.v }}</span>
@@ -264,69 +292,72 @@ function exportCsv() {
                 </section>
                 <section class="panel rise d5">
                     <div class="ph">
-                        <span class="eyb"><b>05</b>·<span>Ad money</span></span><span class="sp"></span>
-                        <span :class="ads?.spend_paise ? 'st ok' : 'st'">{{ ads?.spend_paise ? 'Spent' : 'No ads' }}</span>
+                        <span class="eyb"><b>05</b>·<span>{{ t('home.results.ads.head') }}</span></span><span class="sp"></span>
+                        <span :class="ads?.spend_paise ? 'st ok' : 'st'">{{ ads?.spend_paise ? t('home.results.ads.spent') : t('home.results.ads.noAds') }}</span>
                     </div>
                     <div class="pb receipt">
-                        <div class="ln"><span class="muted">spent in this period</span><span>{{ inr(ads?.spend_paise ?? 0) }}</span></div>
-                        <div class="ln"><span class="muted">chats from the ad</span><span>{{ num(ads?.chats ?? 0) }}</span></div>
-                        <div class="ln"><span class="muted">spend {{ range.vs }}</span><span>{{ adChange == null ? '—' : pct(adChange) }}</span></div>
-                        <div class="ln tot"><span>cost per chat</span><span>{{ costPerChat ? inr(costPerChat) : '—' }}</span></div>
+                        <div class="ln"><span class="muted">{{ t('home.results.ads.spentPeriod') }}</span><span>{{ inr(ads?.spend_paise ?? 0) }}</span></div>
+                        <div class="ln"><span class="muted">{{ t('home.results.ads.chatsFromAd') }}</span><span>{{ num(ads?.chats ?? 0) }}</span></div>
+                        <div class="ln"><span class="muted">{{ t('home.results.ads.spend', { vs: range.vs }) }}</span><span>{{ adChange == null ? '—' : pct(adChange) }}</span></div>
+                        <div class="ln tot"><span>{{ t('home.results.ads.costPerChat') }}</span><span>{{ costPerChat ? inr(costPerChat) : '—' }}</span></div>
                     </div>
                 </section>
                 <section class="panel rise d6">
-                    <div class="ph"><span class="eyb"><b>06</b>·<span>Win-back</span></span><span class="sp"></span><span v-if="wb.cost_paise" class="mono muted">{{ inr(wb.cost_paise, { paise: true }) }}</span></div>
+                    <div class="ph"><span class="eyb"><b>06</b>·<span>{{ t('home.results.winback.head') }}</span></span><span class="sp"></span><span v-if="wb.cost_paise" class="mono muted">{{ inr(wb.cost_paise, { paise: true }) }}</span></div>
                     <div v-if="wb.sent" class="pb" style="display: flex; flex-direction: column; gap: 10px">
-                        <p><span class="num">{{ num(wb.replies) }}</span><span class="muted"> of {{ num(wb.sent) }} replied</span></p>
+                        <i18n-t keypath="home.results.winback.replied" tag="p" class="muted" scope="global">
+                            <template #replies><span class="num" style="color: #0f172a">{{ num(wb.replies) }}</span></template>
+                            <template #sent>{{ num(wb.sent) }}</template>
+                        </i18n-t>
                         <div :style="`display: grid; grid-template-columns: repeat(${wbCells.length}, minmax(0, 1fr)); gap: 3px`">
                             <span v-for="(w, i) in wbCells" :key="i" class="gy" :style="`height: 22px; border-radius: 3px; background: ${w.c}; animation-delay: ${w.d}`"></span>
                         </div>
-                        <p class="tx muted">{{ Math.round((wb.replies / wb.sent) * 100) }}% replied to a personal offer{{ wb.sent > 30 ? ' (each block is about ' + Math.round(wb.sent / 30) + ' people)' : '' }}.</p>
+                        <p class="tx muted">{{ replyRate }}</p>
                     </div>
                     <div v-else class="pb" style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
-                        <p class="tx muted">No win-back offers went out in this period.</p>
-                        <NuxtLink class="btn bs sm" to="/app/customers?stage=lapsed">See who stopped coming</NuxtLink>
+                        <p class="tx muted">{{ t('home.results.winback.none') }}</p>
+                        <NuxtLink class="btn bs sm" to="/app/customers?stage=lapsed">{{ t('home.results.winback.seeLapsed') }}</NuxtLink>
                     </div>
                 </section>
             </div>
 
             <section class="panel rise d6" style="overflow: hidden">
-                <div class="ph"><span class="eyb"><b>07</b>·<span>Top pieces · {{ range.n.toLowerCase() }}</span></span></div>
+                <div class="ph"><span class="eyb"><b>07</b>·<span>{{ t('home.results.top.head', { range: range.n.toLowerCase() }) }}</span></span></div>
                 <div v-if="!top.length" class="pb" style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
-                    <p class="tx muted">Nothing was posted in this period yet.</p>
-                    <NuxtLink class="btn bs sm" to="/app/studio/auto">See today’s ready posts</NuxtLink>
+                    <p class="tx muted">{{ t('home.results.top.none') }}</p>
+                    <NuxtLink class="btn bs sm" to="/app/studio/auto">{{ t('home.results.top.seeReady') }}</NuxtLink>
                 </div>
                 <div v-else class="tscroll">
                     <table class="tbl">
                         <thead>
                             <tr>
-                                <th>Piece</th>
-                                <th>Where</th>
-                                <th>Hook angle</th>
-                                <th style="text-align: right">Views</th>
-                                <th style="text-align: right">Chats</th>
-                                <th style="text-align: right">Calls</th>
-                                <th style="text-align: right">QR</th>
-                                <th style="text-align: right">Trust</th>
+                                <th>{{ t('home.results.top.piece') }}</th>
+                                <th>{{ t('home.results.top.where') }}</th>
+                                <th>{{ t('home.results.top.angle') }}</th>
+                                <th style="text-align: right">{{ t('home.results.top.views') }}</th>
+                                <th style="text-align: right">{{ t('home.results.top.chats') }}</th>
+                                <th style="text-align: right">{{ t('home.results.top.calls') }}</th>
+                                <th style="text-align: right">{{ t('home.results.top.qr') }}</th>
+                                <th style="text-align: right">{{ t('home.results.top.trust') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="t in top" :key="t.id" style="cursor: default">
+                            <tr v-for="piece in top" :key="piece.id" style="cursor: default">
                                 <td>
                                     <span style="display: inline-flex; gap: 8px; align-items: center">
-                                        <span :class="'ty ' + typeDot(t.type)" :title="t.type_label"></span>
+                                        <span :class="'ty ' + typeDot(piece.type)" :title="piece.type_label"></span>
                                         <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
-                                            <b style="font-weight: 500">{{ t.hook || t.title }}</b><span class="mono muted" style="font-size: 11px">{{ t.type_label }}{{ t.posted_at ? ' · ' + day(t.posted_at) : '' }}</span>
+                                            <b style="font-weight: 500">{{ piece.hook || piece.title }}</b><span class="mono muted" style="font-size: 11px">{{ piece.type_label }}{{ piece.posted_at ? ' · ' + day(piece.posted_at) : '' }}</span>
                                         </span>
                                     </span>
                                 </td>
-                                <td class="muted">{{ where(t) }}</td>
-                                <td>{{ ANGLE[t.angle] || t.angle || '—' }}</td>
-                                <td class="mono" style="text-align: right">{{ num(t.metrics?.views) }}</td>
-                                <td class="mono" style="text-align: right">{{ num(t.metrics?.chats) }}</td>
-                                <td class="mono" style="text-align: right">{{ num(t.metrics?.calls) }}</td>
-                                <td class="mono" style="text-align: right">{{ num(t.metrics?.qr_scans) }}</td>
-                                <td class="mono" style="text-align: right">{{ t.trust_score ?? '—' }}</td>
+                                <td class="muted">{{ where(piece) }}</td>
+                                <td>{{ angleLabel(piece.angle) }}</td>
+                                <td class="mono" style="text-align: right">{{ num(piece.metrics?.views) }}</td>
+                                <td class="mono" style="text-align: right">{{ num(piece.metrics?.chats) }}</td>
+                                <td class="mono" style="text-align: right">{{ num(piece.metrics?.calls) }}</td>
+                                <td class="mono" style="text-align: right">{{ num(piece.metrics?.qr_scans) }}</td>
+                                <td class="mono" style="text-align: right">{{ piece.trust_score ?? '—' }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -344,6 +375,18 @@ function exportCsv() {
 }
 .hm:hover {
     transform: scale(1.08);
+}
+.ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 24px;
+}
+.ai-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
 }
 .chrow {
     display: grid;

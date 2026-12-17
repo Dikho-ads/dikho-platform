@@ -3,9 +3,13 @@
 namespace App\Http\Resources;
 
 use App\Models\ContentItem;
+use App\Services\BackendMapping;
+use App\Services\CopyWriter;
+use App\Services\DikhoBackend;
 use App\Services\Playbooks;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin ContentItem
@@ -20,7 +24,7 @@ class ContentItemResource extends JsonResource
         return [
             'id' => $this->id,
             'type' => $this->type,
-            'type_label' => Playbooks::FORMATS[$this->type]['label'] ?? ucfirst($this->type),
+            'type_label' => Playbooks::formatLabel($this->type),
             'angle' => $this->angle,
             'stage' => $this->stage,
             'language' => $this->language,
@@ -41,8 +45,8 @@ class ContentItemResource extends JsonResource
             'channels' => $this->channels ?? [],
             'credits' => $this->credits,
             'trust_score' => $this->trust_score,
-            'trust_checks' => $this->trust_checks ?? [],
-            'why' => Playbooks::ANGLE_WHY[$this->angle] ?? null,
+            'trust_checks' => CopyWriter::presentChecks($this->trust_checks ?? []),
+            'why' => isset(Playbooks::ANGLE_WHY[$this->angle]) ? __(Playbooks::ANGLE_WHY[$this->angle]) : null,
             'metrics' => [
                 'views' => $this->views,
                 'chats' => $this->chats,
@@ -53,6 +57,12 @@ class ContentItemResource extends JsonResource
             'campaign_id' => $this->campaign_id,
             'occasion' => $this->whenLoaded('occasion', fn () => $this->occasion ? ['id' => $this->occasion->id, 'slug' => $this->occasion->slug, 'name' => $this->occasion->name] : null),
             'product' => $this->whenLoaded('product', fn () => $this->product ? ['id' => $this->product->id, 'name' => $this->product->name] : null),
+            'design' => [
+                'available' => BackendMapping::isVisual($this->type) && app(DikhoBackend::class)->isConfigured(),
+                'status' => $this->design_status,
+                'url' => $this->design_path ? parse_url(Storage::disk('public')->url($this->design_path), PHP_URL_PATH) : null,
+                'meta' => array_diff_key($this->design_meta ?? [], array_flip(['requested_at'])),
+            ],
         ];
     }
 }

@@ -2,8 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Http\Controllers\Api\CustomerController;
+use App\Models\Customer;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\ConsentText;
 use App\Services\CopyWriter;
 use App\Services\CreditService;
 use App\Services\PlanBuilder;
@@ -17,19 +20,23 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Two working demo shops with 90 days of history. Every number on Home, Results and Customers is
- * derived from these rows, so the screens agree with each other. Sign in with the email below
- * and the code shown on the sign-in page (local only).
- *
- * Phone numbers follow 9X00000YYY so they cannot belong to a real person; emails use .test.
+ * Two working demo shops with 90 days of history, a published website, real-looking contacts,
+ * enquiries and feedback. Every number on Home, Results and Customers is derived from these rows,
+ * so the screens agree with each other. Dates are relative to the day the seeder runs; run
+ * `php artisan dikho:reseed-demo` to refresh them. Sign in with the owner email below and the code
+ * shown on the sign-in page (local only).
  */
 class DemoShopSeeder extends Seeder
 {
-    private const FIRST_F = ['Priya', 'Sneha', 'Pooja', 'Aarti', 'Snehal', 'Kavita', 'Manisha', 'Swati', 'Rupali', 'Ashwini', 'Pallavi', 'Vaishali', 'Neha', 'Shraddha', 'Komal', 'Madhuri', 'Sunanda', 'Jyoti', 'Rohini', 'Archana'];
+    public const OWNER_EMAILS = ['ramesh@saimobile.test', 'sunita@kalesweets.test'];
 
-    private const FIRST_M = ['Amol', 'Sachin', 'Rahul', 'Prashant', 'Nilesh', 'Mahesh', 'Sandeep', 'Ganesh', 'Tushar', 'Vikas', 'Akshay', 'Omkar', 'Swapnil', 'Yogesh', 'Kiran', 'Sagar', 'Nitin', 'Rohan', 'Pratik', 'Aniket'];
-
-    private const LAST = ['Patil', 'Jadhav', 'Pawar', 'Deshmukh', 'Kulkarni', 'Shinde', 'More', 'Gaikwad', 'Joshi', 'Kale', 'Bhosale', 'Chavan', 'Wagh', 'Sonawane', 'Deshpande', 'Thorat', 'Salunkhe', 'Mahajan', 'Gokhale', 'Nikam'];
+    /**
+     * Shop ids to reuse, by owner email. dikho:reseed-demo sets these so signed-in sessions,
+     * website links and the dikho-backend mapping keep working after a reseed.
+     *
+     * @var array<string, int>
+     */
+    public array $keepShopIds = [];
 
     private const CHANNEL_SHARE = [
         // channel => [views share, chats share, calls share, qr share]
@@ -41,6 +48,12 @@ class DemoShopSeeder extends Seeder
         'broadcast' => [0.02, 0.14, 0.05, 0.0],
         'walk_in' => [0.0, 0.0, 0.10, 1.0],
     ];
+
+    /** @var array<string, true> */
+    private array $usedPhones = [];
+
+    /** @var array<string, true> */
+    private array $usedNames = [];
 
     public function __construct(
         private CreditService $credits,
@@ -54,57 +67,10 @@ class DemoShopSeeder extends Seeder
     public function run(): void
     {
         mt_srand(2014);
+        $this->seedShop(DemoShopData::saiMobile());
 
-        $this->seedShop([
-            'owner' => ['name' => 'Ramesh Pawar', 'email' => 'ramesh@saimobile.test', 'phone' => '9820000147'],
-            'shop' => [
-                'name' => 'Sai Mobile Point', 'name_local' => 'साई मोबाईल पॉइंट', 'category' => 'mobile', 'city' => 'Nashik', 'area' => 'College Road',
-                'address' => 'Shop 4, Patil Plaza, College Road, Nashik 422005', 'landmark' => 'Near BYK College bus stop', 'pincode' => '422005',
-                'whatsapp' => '+91 98200 00147', 'phone' => '+91 98200 00148', 'opens_at' => '10:00', 'closes_at' => '21:30', 'weekly_off' => 'tue',
-                'languages' => ['en', 'hi', 'mr'], 'since_year' => 2014, 'delivery_km' => 3, 'rating' => 4.6, 'reviews_count' => 312,
-                'goal' => 'More WhatsApp orders', 'audience' => ['types' => ['College students', 'Families'], 'hubs' => ['College', 'Bus stand']],
-                'brand' => ['colors' => ['#1D3A8A', '#FFD23F', '#FFFFFF'], 'tagline' => 'Sai Mobile - bharose ka naam', 'feel' => 'Bold'],
-                'package_id' => 'dukaan',
-            ],
-            'products' => [['Vivo 5G phones', 1000000, '₹10,000 – 20,000'], ['Screen replacement', 120000, '₹1,200 – 4,500'], ['Earbuds', 99900, '₹999 – 2,499'], ['Covers & glass', 14900, '₹149 – 499'], ['Power banks', 80000, '₹800 – 2,000']],
-            'staff' => [['Amol Shinde', '9820000215', 'staff']],
-            'customers' => ['total' => 212, 'consent' => 148, 'at_risk' => 27, 'lapsed' => 14, 'new' => 21, 'prefix' => '98'],
-            'purchases' => ['5G phone', 'Screen repair', 'Earbuds', 'Phone cover', 'Fast charger', 'Exchange'],
-            'credits_used' => 54,
-            'wallet' => [[300000, 'UPI top-up'], [-60000, 'meta_ad'], [-48000, 'meta_ad'], [-12728, 'whatsapp'], [-55272, 'meta_ad']],
-            'chats_per_week' => 38,
-            'campaigns' => [
-                ['name' => 'Shaadi Exchange Mela', 'goal' => 'Exchange enquiries in wedding season', 'offer' => 'Purana phone laao, ₹2,000 extra pao', 'status' => 'live', 'start' => -6, 'end' => 18, 'budget' => 300000, 'spent' => 124000, 'reach' => 8400, 'enquiries' => 46, 'visits' => 19, 'sales' => 11, 'occasion' => 'wedding-season'],
-                ['name' => 'Diwali Dhamaka', 'goal' => 'Festival sales', 'offer' => '0% EMI on 5G phones', 'status' => 'ended', 'start' => -45, 'end' => -30, 'budget' => 250000, 'spent' => 250000, 'reach' => 14200, 'enquiries' => 81, 'visits' => 37, 'sales' => 24, 'occasion' => null],
-            ],
-            'workflows_active' => [0, 1, 2],
-            'connected' => ['whatsapp' => '+91 98200 00147', 'instagram' => '@saimobilepoint', 'facebook' => 'Sai Mobile Point', 'google' => 'Sai Mobile Point, College Road', 'meta_ads' => 'Sai Mobile Point ads'],
-        ]);
-
-        $this->seedShop([
-            'owner' => ['name' => 'Sunita Kale', 'email' => 'sunita@kalesweets.test', 'phone' => '9970000311'],
-            'shop' => [
-                'name' => 'Kale Sweets', 'name_local' => 'काळे स्वीट्स', 'category' => 'sweets', 'city' => 'Pune', 'area' => 'Sadashiv Peth',
-                'address' => '612 Sadashiv Peth, near Bhikardas Maruti, Pune 411030', 'landmark' => 'Opposite Bhikardas Maruti temple', 'pincode' => '411030',
-                'whatsapp' => '+91 99700 00311', 'phone' => '+91 99700 00312', 'opens_at' => '08:00', 'closes_at' => '21:00', 'weekly_off' => null,
-                'languages' => ['mr', 'en'], 'since_year' => 1998, 'delivery_km' => 5, 'rating' => 4.7, 'reviews_count' => 864,
-                'goal' => 'More walk-ins', 'audience' => ['types' => ['Families', 'Senior citizens'], 'hubs' => ['Temple', 'Market']],
-                'brand' => ['colors' => ['#7A1414', '#F2A007', '#FFF8E7'], 'tagline' => 'Kale Sweets - 1998 pasun godva', 'feel' => 'Classic'],
-                'package_id' => 'badhao',
-            ],
-            'products' => [['Ukadiche modak', 3000, '₹30 each'], ['Kaju katli', 120000, '₹1,200 / kg'], ['Puran poli', 4000, '₹40 each'], ['Bakarwadi', 48000, '₹480 / kg'], ['Festival gift box', 60000, '₹600 – 1,500']],
-            'staff' => [['Meera Kale', '9970000318', 'manager'], ['Datta More', '9970000325', 'staff']],
-            'customers' => ['total' => 340, 'consent' => 261, 'at_risk' => 31, 'lapsed' => 22, 'new' => 36, 'prefix' => '99'],
-            'purchases' => ['Modak box', 'Kaju katli 1 kg', 'Puran poli', 'Bakarwadi', 'Gift box', 'Pedha'],
-            'credits_used' => 162,
-            'wallet' => [[500000, 'UPI top-up'], [-90000, 'meta_ad'], [-22446, 'whatsapp'], [-70000, 'meta_ad']],
-            'chats_per_week' => 64,
-            'campaigns' => [
-                ['name' => 'Winter dink laddoo', 'goal' => 'Pre-orders for winter laddoos', 'offer' => '1 kg box par 250 g free', 'status' => 'live', 'start' => -3, 'end' => 25, 'budget' => 200000, 'spent' => 70000, 'reach' => 6100, 'enquiries' => 58, 'visits' => 31, 'sales' => 26, 'occasion' => null],
-            ],
-            'workflows_active' => [0, 1, 3],
-            'connected' => ['whatsapp' => '+91 99700 00311', 'instagram' => '@kalesweetspune', 'google' => 'Kale Sweets, Sadashiv Peth'],
-        ]);
+        mt_srand(1998);
+        $this->seedShop(DemoShopData::kaleSweets());
     }
 
     /**
@@ -112,31 +78,36 @@ class DemoShopSeeder extends Seeder
      */
     private function seedShop(array $c): void
     {
-        if (User::query()->where('email', $c['owner']['email'])->exists()) {
-            $this->command?->warn("{$c['owner']['email']} already exists; skipped.");
+        $user = User::query()->where('email', $c['owner']['email'])->first();
+        if ($user !== null && Shop::query()->where('owner_id', $user->id)->exists()) {
+            $this->command?->warn("{$c['owner']['email']} already has a shop; skipped. Use dikho:reseed-demo to refresh it.");
 
             return;
         }
 
-        DB::transaction(function () use ($c): void {
+        $this->usedPhones = [];
+        $this->usedNames = [];
+
+        DB::transaction(function () use ($c, $user): void {
             $today = CarbonImmutable::today();
             $periodStart = $today->startOfMonth();
 
-            $user = User::query()->create($c['owner'] + ['locale' => 'en', 'email_verified_at' => now()]);
-            $shop = $this->setup->createFor($user, $c['shop']['name'], $c['shop']['whatsapp']);
-            $shop->update($c['shop'] + ['setup_step' => 10]);
+            $user ??= new User;
+            $user->forceFill($c['owner'] + ['locale' => 'en', 'email_verified_at' => now()])->save();
+            $shop = $this->createShop($user, $c);
+            $this->usedPhones[$c['owner']['phone']] = true;
 
-            foreach ($c['products'] as $i => [$name, $price, $label]) {
-                $shop->products()->create(['name' => $name, 'price_paise' => $price, 'offer' => $label, 'photo_slot' => "{$shop->category}-product-".($i + 1), 'is_hero' => $i === 0]);
+            foreach ($c['products'] as $i => $product) {
+                $shop->products()->create($product + ['photo_slot' => "{$shop->category}-product-".($i + 1), 'is_hero' => $i === 0, 'sort' => $i]);
             }
             foreach ($c['staff'] as [$name, $phone, $role]) {
+                $this->usedPhones[$phone] = true;
                 $shop->members()->create(['name' => $name, 'phone' => $phone, 'role' => $role, 'invited_at' => $today->subDays(40), 'joined_at' => $today->subDays(39), 'permissions' => $role === 'manager' ? ['approve', 'post', 'customers'] : ['post']]);
             }
 
-            // History first (posted content, metrics, customers), then setup completion makes the
-            // subscription, credit grant, workflows and the next 14 days.
+            // History first (posted content, metrics), then setup completion makes the subscription,
+            // credit grant, workflows and the next 14 days.
             $this->history($shop, $c, $today);
-            $this->customers($shop, $c, $today);
 
             $this->travel($periodStart->subMonth()->setTime(9, 0), function () use ($shop): void {
                 $this->setup->complete($shop);
@@ -150,10 +121,17 @@ class DemoShopSeeder extends Seeder
             $this->spendHistory($shop, $c['credits_used'], $periodStart, $today);
             $this->walletHistory($shop, $c['wallet'], $today);
 
+            // The website goes live after setup, so its content is set here (over any starter text).
+            $shop->forceFill(['site' => $c['site'], 'site_published_at' => $today->subDays($c['site_live_days'])->setTime(11, 20)])->save();
+            $this->websiteMetrics($shop, $c, $today);
+
+            $this->contacts($shop, $c, $today);
+            $this->feedback($shop, $c, $today);
+
             $this->starter->generate($shop, 14, $today);
             $shop->workflows()->get()->each(function ($workflow, int $i) use ($c, $today): void {
                 $active = in_array($i, $c['workflows_active'], true);
-                $sent = $active ? mt_rand(30, 140) : 0;
+                $sent = $active ? mt_rand(12, 48) : 0;
                 $workflow->update(['active' => $active, 'sent_count' => $sent, 'reply_count' => (int) round($sent * mt_rand(18, 34) / 100), 'last_run_at' => $active ? $today->subHours(mt_rand(2, 40)) : null]);
             });
             foreach ($c['connected'] as $provider => $account) {
@@ -163,17 +141,28 @@ class DemoShopSeeder extends Seeder
             $this->campaignsAndMessages($shop, $c, $today);
             $this->plans->build($shop, ['month' => $today->addMonthNoOverflow()->format('Y-m'), 'goal' => 'leads', 'goal_label' => 'WhatsApp enquiries', 'credits' => min(90, $shop->creditBalance()), 'wallet_paise' => 300000]);
 
-            $shop->feed()->delete();
-            $feed = [
-                ['ready', 'Today’s 3 posts are ready', 'Share them on Status in one tap.', '/app', 1],
-                ['plan', $today->addMonthNoOverflow()->format('F').' plan is drafted', 'Review it before '.$today->endOfMonth()->format('j M').'.', '/app/studio/plan', 5],
-                ['customers', $c['customers']['lapsed'].' regulars stopped coming', 'Send each a personal offer.', '/app/customers?stage=lapsed', 26],
-                ['results', 'Last week: '.$c['chats_per_week'].' chats', 'Best day was Saturday.', '/app/results', 50],
-            ];
-            foreach ($feed as [$kind, $title, $body, $link, $hoursAgo]) {
-                $shop->feed()->create(['kind' => $kind, 'title' => $title, 'body' => $body, 'link' => $link, 'created_at' => now()->subHours($hoursAgo)]);
-            }
+            $this->feed($shop, $c, $today);
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     */
+    private function createShop(User $user, array $c): Shop
+    {
+        $shop = new Shop;
+        if (isset($this->keepShopIds[$c['owner']['email']])) {
+            $shop->id = $this->keepShopIds[$c['owner']['email']];
+        }
+        $shop->forceFill($c['shop'] + [
+            'owner_id' => $user->id,
+            'main_category' => config("business.types.{$c['shop']['business_type']}.group"),
+            'setup_step' => 10,
+        ])->save();
+
+        $shop->members()->create(['user_id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'role' => 'owner', 'joined_at' => now()->subDays(60)]);
+
+        return $shop;
     }
 
     /**
@@ -191,7 +180,8 @@ class DemoShopSeeder extends Seeder
             $date = $today->subDays($back);
             // Growth: 90 days ago the shop got about 55% of today's chats.
             $trend = 0.55 + 0.45 * (89 - $back) / 89;
-            $chats = max(1, (int) round($weekly / 7.1 * $weekdayFactor[$date->dayOfWeekIso] * $trend * mt_rand(85, 115) / 100));
+            $offDay = $shop->weekly_off !== null && strtolower($date->format('D')) === $shop->weekly_off ? 0.35 : 1;
+            $chats = max(1, (int) round($weekly / 7.1 * $weekdayFactor[$date->dayOfWeekIso] * $trend * $offDay * mt_rand(85, 115) / 100));
             $views = (int) round($chats * mt_rand(55, 68));
             $calls = (int) round($chats * mt_rand(26, 36) / 100);
             $qr = (int) round($chats * mt_rand(18, 30) / 100);
@@ -263,69 +253,250 @@ class DemoShopSeeder extends Seeder
     }
 
     /**
+     * Website visits and taps since the site went live (channel "website").
+     *
      * @param  array<string, mixed>  $c
      */
-    private function customers(Shop $shop, array $c, CarbonImmutable $today): void
+    private function websiteMetrics(Shop $shop, array $c, CarbonImmutable $today): void
     {
-        $spec = $c['customers'];
-        $areas = $shop->city === 'Pune'
-            ? ['Sadashiv Peth', 'Narayan Peth', 'Shaniwar Peth', 'Kothrud', 'Deccan', 'Tilak Road']
-            : ['College Road', 'Gangapur Road', 'Panchavati', 'CIDCO', 'Indira Nagar', 'Satpur'];
-        $sources = ['walk_in', 'walk_in', 'walk_in', 'whatsapp', 'instagram', 'meta_ad', 'referral', 'google'];
-        $stages = array_merge(
-            array_fill(0, $spec['at_risk'], 'at_risk'),
-            array_fill(0, $spec['lapsed'], 'lapsed'),
-            array_fill(0, $spec['new'], 'new'),
-            array_fill(0, $spec['total'] - $spec['at_risk'] - $spec['lapsed'] - $spec['new'], 'regular'),
-        );
-        // Lapsed regulars all agreed to WhatsApp, so win-back works on them; the rest is spread.
-        $consentLeft = $spec['consent'] - $spec['lapsed'];
-        $others = $spec['total'] - $spec['lapsed'];
+        [$low, $high] = $c['site_views_per_day'];
         $rows = [];
+        for ($back = $c['site_live_days']; $back >= 0; $back--) {
+            $date = $today->subDays($back);
+            // A new site is found slowly: the first weeks get about half the visits.
+            $ramp = min(1, 0.45 + 0.55 * ($c['site_live_days'] - $back) / 21);
+            $weekend = $date->isWeekend() ? 1.3 : 1;
+            $views = (int) round(mt_rand($low, $high) * $ramp * $weekend);
+            $rows[] = [
+                'shop_id' => $shop->id,
+                'date' => $date->toDateString(),
+                'channel' => 'website',
+                'views' => $views,
+                'chats' => (int) round($views * mt_rand(3, 8) / 100),
+                'calls' => (int) round($views * mt_rand(2, 6) / 100),
+                'qr_scans' => (int) round($views * mt_rand(4, 12) / 100),
+                'offer_codes' => 0,
+                'ad_spend_paise' => 0,
+            ];
+        }
+        DB::table('daily_metrics')->insert($rows);
+    }
 
+    /**
+     * Leads from the website and the counter, and the shop's regular customers, with their enquiries.
+     *
+     * @param  array<string, mixed>  $c
+     */
+    private function contacts(Shop $shop, array $c, CarbonImmutable $today): void
+    {
+        $products = $shop->products()->pluck('id', 'name');
+        $language = ConsentText::language($shop);
+        $areas = $c['areas'];
+        $made = [];
+
+        // 1. People who asked through the website, an offer page or the QR card.
+        foreach ($c['enquiries'] as $i => $e) {
+            [$days, $time, $source, $name, $message, $product, $outcome, $interest] = $e;
+            $followUp = $e[8] ?? null;
+            $at = $today->subDays($days)->setTimeFromTimeString($time);
+            $bought = $outcome === 'won';
+            $contactedAt = $outcome === 'new' ? null : $at->addMinutes(mt_rand(12, 300));
+            $consent = $source !== 'call' && ($i % 3 !== 1);
+            $lastVisit = $bought ? CarbonImmutable::parse(min($today->toDateString(), $at->addDays(mt_rand(0, 2))->toDateString())) : null;
+
+            $customer = $shop->customers()->forceCreate([
+                'name' => $this->claimName($name),
+                'phone' => $this->phone(),
+                'area' => $areas[mt_rand(0, count($areas) - 1)],
+                'gender' => $this->genderOf($name, $c),
+                'status' => $outcome,
+                'stage' => 'new',
+                'interest' => $interest,
+                'source' => $source === 'offer' ? 'website' : $source,
+                'visits' => $bought ? 1 : 0,
+                'spend_paise' => $bought ? $this->spendFor($c, 1) : 0,
+                'first_visit_on' => $lastVisit?->toDateString(),
+                'last_visit_on' => $lastVisit?->toDateString(),
+                'last_purchase' => $bought ? $interest : null,
+                'last_contacted_at' => $contactedAt,
+                'follow_up_on' => $followUp === null ? null : $today->addDays($followUp)->toDateString(),
+                'whatsapp_consent' => $consent,
+                'consent_at' => $consent ? $at : null,
+                'consent_source' => $consent ? $source : null,
+                'consent_text' => $consent ? ConsentText::for($shop, $language) : null,
+                'created_at' => $at,
+                'updated_at' => $contactedAt ?? $at,
+            ]);
+            $made[] = $customer;
+
+            $shop->enquiries()->forceCreate([
+                'customer_id' => $customer->id,
+                'product_id' => $product ? ($products[$product] ?? null) : null,
+                'source' => $source,
+                'name' => $customer->name,
+                'phone' => $customer->phone,
+                'message' => $message,
+                'status' => match ($outcome) {
+                    'new' => 'new',
+                    'won', 'lost' => 'closed',
+                    default => 'replied',
+                },
+                'handled_at' => $contactedAt,
+                'meta' => $source === 'call' ? null : ['page' => $source === 'offer' ? 'offer' : 'home', 'language' => $language, 'user_agent' => $i % 4 === 0 ? 'iPhone · Safari' : 'Android · Chrome'],
+                'created_at' => $at,
+                'updated_at' => $contactedAt ?? $at,
+            ]);
+        }
+
+        // 2. Leads that came by WhatsApp, phone or at the counter (no website form).
+        foreach ($c['leads'] as [$days, $source, $name, $status, $interest, $followUp]) {
+            $at = $today->subDays($days)->setTime(mt_rand(10, 19), mt_rand(0, 59));
+            $made[] = $shop->customers()->forceCreate([
+                'name' => $this->claimName($name),
+                'phone' => $this->phone(),
+                'area' => $areas[mt_rand(0, count($areas) - 1)],
+                'gender' => $this->genderOf($name, $c),
+                'status' => $status,
+                'stage' => 'new',
+                'interest' => $interest,
+                'source' => $source,
+                'visits' => 0,
+                'last_contacted_at' => $status === 'new' ? null : $at->addHours(mt_rand(1, 20)),
+                'follow_up_on' => $followUp === null ? null : $today->addDays($followUp)->toDateString(),
+                'whatsapp_consent' => false,
+                'created_at' => $at,
+                'updated_at' => $at,
+            ]);
+        }
+
+        // 3. Regular customers, most of them from before the website.
+        $stages = [];
+        foreach ($c['regulars'] as $stage => $count) {
+            $stages = array_merge($stages, array_fill(0, $count, $stage));
+        }
+        shuffle($stages);
         foreach ($stages as $i => $stage) {
-            $female = $i % 2 === 0;
-            $first = ($female ? self::FIRST_F : self::FIRST_M)[mt_rand(0, 19)];
+            $female = mt_rand(0, 1) === 1;
             $daysSince = match ($stage) {
                 'new' => mt_rand(0, 25),
                 'regular' => mt_rand(1, 30),
                 'at_risk' => mt_rand(31, 44),
-                'lapsed' => mt_rand(46, 120),
+                'lapsed' => mt_rand(46, 150),
             };
-            $visits = $stage === 'new' ? 1 : mt_rand(3, 18);
-            $consent = $stage === 'lapsed' || ($consentLeft > 0 && mt_rand(1, $others) <= $consentLeft);
-            if ($consent && $stage !== 'lapsed') {
-                $consentLeft--;
-            }
-            if ($stage !== 'lapsed') {
-                $others--;
-            }
+            $visits = $stage === 'new' ? 1 : mt_rand(3, 16);
             $last = $today->subDays($daysSince);
+            $first = $last->subDays($stage === 'new' ? 0 : mt_rand(60, 1100));
+            // Lapsed regulars all agreed to WhatsApp, so a win-back offer can reach them.
+            $consent = $stage === 'lapsed' || mt_rand(1, 100) <= 64;
+            $consentAt = $consent ? $first->addDays(mt_rand(0, max(0, (int) $first->diffInDays($last)))) : null;
+            $source = $c['regular_sources'][mt_rand(0, count($c['regular_sources']) - 1)];
 
-            $rows[] = [
-                'shop_id' => $shop->id,
-                'name' => $first.' '.self::LAST[mt_rand(0, 19)],
-                'phone' => '9'.substr($spec['prefix'], 1, 1).'00000'.str_pad((string) (100 + $i), 3, '0', STR_PAD_LEFT),
-                'area' => $areas[mt_rand(0, 5)],
+            $made[] = $shop->customers()->forceCreate([
+                'name' => $this->newName($c, $female),
+                'phone' => $this->phone(),
+                'area' => $areas[mt_rand(0, count($areas) - 1)],
                 'gender' => $female ? 'f' : 'm',
-                'birthday' => mt_rand(1, 10) <= 4 ? $today->subYears(mt_rand(18, 62))->subDays(mt_rand(0, 364))->toDateString() : null,
-                'whatsapp_consent' => $consent,
-                'consent_at' => $consent ? $last->subDays(mt_rand(0, 200)) : null,
+                'birthday' => mt_rand(1, 100) <= 38 ? $today->subYears(mt_rand(19, 64))->subDays(mt_rand(8, 350))->toDateString() : null,
+                'status' => 'won',
                 'stage' => $stage,
                 'visits' => $visits,
-                'spend_paise' => $visits * mt_rand(300, 2600) * 100,
-                'first_visit_on' => $last->subDays($stage === 'new' ? 0 : mt_rand(60, 900))->toDateString(),
+                'spend_paise' => $this->spendFor($c, $visits),
+                'first_visit_on' => $first->toDateString(),
                 'last_visit_on' => $last->toDateString(),
                 'last_purchase' => $c['purchases'][mt_rand(0, count($c['purchases']) - 1)],
-                'source' => $sources[mt_rand(0, 7)],
-                'photo_slot' => null,
-                'notes' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+                'source' => $source,
+                'whatsapp_consent' => $consent,
+                'consent_at' => $consentAt,
+                'consent_source' => $consent ? ($source === 'website' || $source === 'qr' ? $source : 'in_shop') : null,
+                'consent_text' => $consent ? ($source === 'website' || $source === 'qr' ? ConsentText::for($shop, $language) : CustomerController::IN_SHOP_CONSENT_TEXT) : null,
+                'tags' => $i < count($c['tags']) ? [$c['tags'][$i]] : null,
+                'notes' => $c['notes'][$i] ?? null,
+                'created_at' => CarbonImmutable::parse(max($first->toDateString(), $today->subDays(75)->toDateString()))->setTime(12, 0)->addMinutes($i),
+                'updated_at' => $last->setTime(18, 0),
+            ]);
         }
-        foreach (array_chunk($rows, 200) as $chunk) {
-            DB::table('customers')->insert($chunk);
+
+        $regulars = collect($made)->filter(fn (Customer $customer): bool => $customer->status === 'won' && $customer->visits > 1)->values();
+
+        // A few birthdays today and this week, so the wishes reminder has someone to greet.
+        foreach ($c['birthdays_in'] as $n => $inDays) {
+            $customer = $regulars[($n * 7 + 3) % $regulars->count()];
+            $customer->update(['birthday' => $today->addDays($inDays)->subYears(mt_rand(21, 58))->toDateString()]);
+        }
+
+        // One regular asked to stop offers; that is respected.
+        $optedOut = $regulars->first(fn (Customer $customer): bool => $customer->whatsapp_consent && $customer->stage === 'regular');
+        $optedOut?->update(['whatsapp_consent' => false, 'opted_out_at' => $today->subDays(9)->setTime(16, 40), 'notes' => 'Asked to stop WhatsApp offers.']);
+    }
+
+    /**
+     * Honest mixed ratings from the feedback QR and the website, linked to the customer when known.
+     *
+     * @param  array<string, mixed>  $c
+     */
+    private function feedback(Shop $shop, array $c, CarbonImmutable $today): void
+    {
+        foreach ($c['feedback'] as [$days, $rating, $name, $comment, $source, $showOnSite, $reply]) {
+            $customer = $name ? $shop->customers()->where('name', $name)->first() : null;
+            if ($name !== null && $customer === null) {
+                $customer = $shop->customers()->forceCreate([
+                    'name' => $this->claimName($name),
+                    'phone' => $this->phone(),
+                    'area' => $c['areas'][mt_rand(0, count($c['areas']) - 1)],
+                    'gender' => $this->genderOf($name, $c),
+                    'status' => 'won',
+                    'stage' => 'regular',
+                    'visits' => mt_rand(2, 6),
+                    'spend_paise' => $this->spendFor($c, 3),
+                    'first_visit_on' => $today->subDays($days + mt_rand(40, 300))->toDateString(),
+                    'last_visit_on' => $today->subDays($days)->toDateString(),
+                    'last_purchase' => $c['purchases'][mt_rand(0, count($c['purchases']) - 1)],
+                    'source' => 'walk_in',
+                    'whatsapp_consent' => false,
+                    'created_at' => $today->subDays(max($days, 40)),
+                ]);
+            }
+            $at = $today->subDays($days)->setTime(mt_rand(11, 20), mt_rand(0, 59));
+
+            $shop->feedback()->forceCreate([
+                'customer_id' => $customer?->id,
+                'name' => $name,
+                'phone' => $customer?->phone,
+                'rating' => $rating,
+                'comment' => $comment,
+                'source' => $source,
+                'show_on_site' => $showOnSite,
+                'reply' => $reply,
+                'resolved_at' => $reply !== null ? $at->addHours(mt_rand(3, 30)) : null,
+                'created_at' => $at,
+                'updated_at' => $at,
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     */
+    private function feed(Shop $shop, array $c, CarbonImmutable $today): void
+    {
+        $shop->feed()->delete();
+        $lapsed = $shop->customers()->where('stage', 'lapsed')->where('whatsapp_consent', true)->count();
+        $weekChats = (int) $shop->dailyMetrics()->whereBetween('date', [$today->subDays(13)->toDateString(), $today->subDays(7)->toDateString()])->sum('chats');
+        $feed = [
+            ['plan', $today->addMonthNoOverflow()->format('F').' plan is drafted', 'Review it before '.$today->endOfMonth()->format('j M').'.', '/app/studio/plan', 30, false],
+            ['customers', $lapsed.' regulars stopped coming', 'Send each a personal offer.', '/app/customers?stage=lapsed', 52, true],
+            ['results', 'Last week: '.$weekChats.' chats', 'Saturday was the busiest day.', '/app/results', 70, true],
+        ];
+        foreach ($shop->enquiries()->latest()->take(6)->get() as $enquiry) {
+            $hours = max(1, (int) $enquiry->created_at->diffInHours(now()));
+            $feed[] = ['enquiry', 'New enquiry from '.$enquiry->name, $enquiry->message ? mb_strimwidth($enquiry->message, 0, 140, '…') : null, '/app/customers?tab=enquiries', $hours, $enquiry->status !== 'new'];
+        }
+        foreach ($shop->feedback()->where('rating', '<=', 3)->where('created_at', '>=', $today->subDays(14))->get() as $item) {
+            $hours = max(1, (int) $item->created_at->diffInHours(now()));
+            $feed[] = ['feedback', $item->rating.'-star feedback from '.($item->name ?? 'a customer'), $item->comment, '/app/reviews', $hours, $item->resolved_at !== null];
+        }
+        foreach ($feed as [$kind, $title, $body, $link, $hoursAgo, $read]) {
+            $shop->feed()->create(['kind' => $kind, 'title' => $title, 'body' => $body, 'link' => $link, 'created_at' => now()->subHours($hoursAgo), 'read_at' => $read ? now()->subHours(max(0, $hoursAgo - 2)) : null]);
         }
     }
 
@@ -352,7 +523,7 @@ class DemoShopSeeder extends Seeder
         foreach ($entries as $i => [$amount, $what]) {
             $at = $today->subDays(28 - $i * 6)->setTime(12, 0);
             $this->travel($at, fn () => $amount > 0
-                ? $this->wallet->topUp($shop, $amount, 'UPI-DEMO'.str_pad((string) ($shop->id * 100 + $i), 6, '0', STR_PAD_LEFT), $what)
+                ? $this->wallet->topUp($shop, $amount, 'UPI'.str_pad((string) mt_rand(100000, 999999), 6, '0', STR_PAD_LEFT).str_pad((string) mt_rand(0, 999999), 6, '0', STR_PAD_LEFT), $what)
                 : $this->wallet->charge($shop, -$amount, $what, $what === 'meta_ad' ? 'Meta ad · click-to-WhatsApp, 3 km' : 'WhatsApp broadcast'));
         }
     }
@@ -396,6 +567,62 @@ class DemoShopSeeder extends Seeder
                 'replies' => $sent ? (int) round($recipients * 0.09) : 0, 'cost_paise' => $this->wallet->costPaise($channel, $recipients),
             ]);
         }
+    }
+
+    /**
+     * A random-looking but repeatable Indian mobile number (starts 9, 8, 7 or 6), unique in the shop.
+     */
+    private function phone(): string
+    {
+        $firstDigits = ['9', '9', '9', '9', '8', '8', '8', '7', '7', '6'];
+        do {
+            $phone = $firstDigits[mt_rand(0, 9)].mt_rand(0, 9).str_pad((string) mt_rand(0, 99999999), 8, '0', STR_PAD_LEFT);
+        } while (isset($this->usedPhones[$phone]) || preg_match('/(\d)\1{4}/', $phone));
+        $this->usedPhones[$phone] = true;
+
+        return $phone;
+    }
+
+    private function claimName(string $name): string
+    {
+        $this->usedNames[$name] = true;
+
+        return $name;
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     */
+    private function newName(array $c, bool $female): string
+    {
+        do {
+            $first = $female ? $c['names']['f'][mt_rand(0, count($c['names']['f']) - 1)] : $c['names']['m'][mt_rand(0, count($c['names']['m']) - 1)];
+            $name = $first.' '.$c['names']['last'][mt_rand(0, count($c['names']['last']) - 1)];
+        } while (isset($this->usedNames[$name]));
+
+        return $this->claimName($name);
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     */
+    private function genderOf(string $name, array $c): string
+    {
+        return in_array(explode(' ', $name)[0], $c['names']['f'], true) ? 'f' : 'm';
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     */
+    private function spendFor(array $c, int $visits): int
+    {
+        [$low, $high] = $c['spend_per_visit'];
+        $total = 0;
+        for ($v = 0; $v < $visits; $v++) {
+            $total += mt_rand($low, $high) * 100;
+        }
+
+        return (int) (round($total / 1000) * 1000);
     }
 
     /**

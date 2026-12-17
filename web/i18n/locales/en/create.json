@@ -1,0 +1,106 @@
+{
+    "create": {
+        "stepOf": "Step {n} of 2",
+        "s1": { "title": "What is this post about?", "sub": "Pick one. You can add a few words, or just say them." },
+        "about": {
+            "offer": "Today's offer",
+            "offerSub": "A price, a discount, a free gift",
+            "product": "New product or stock",
+            "productSub": "Something new in the shop",
+            "festival": "Festival wish",
+            "festivalSub": "Greet customers for a festival",
+            "thanks": "Thank you or a review",
+            "thanksSub": "Thank customers, share a good word",
+            "free": "Just tell us",
+            "freeSub": "Say it in your own words"
+        },
+        "f": {
+            "offer": "What is the offer?",
+            "offerPh": "e.g. ₹500 off on all 5G phones till Sunday",
+            "productOptional": "On which product? (optional)",
+            "anyProduct": "Any product",
+            "product": "Which product?",
+            "pickProduct": "Pick a product",
+            "festival": "Which festival?",
+            "pickFestival": "Pick a festival",
+            "noFestival": "No festival in the coming weeks. Pick “Just tell us” instead.",
+            "now": "now",
+            "text": {
+                "offer": "Anything else to say? (optional)",
+                "product": "What's new? (optional if you picked a product)",
+                "festival": "A line from you (optional)",
+                "thanks": "What do you want to say? (optional)",
+                "free": "Tell us what the post should say"
+            },
+            "textPh": {
+                "offer": "e.g. Free screen guard with every phone",
+                "product": "e.g. New Samsung phones have arrived",
+                "festival": "e.g. Shop open all day on the festival",
+                "thanks": "e.g. Thank you for 1,000 happy customers",
+                "free": "e.g. Wedding season gift boxes, order 2 days before"
+            }
+        },
+        "voice": {
+            "start": "Speak",
+            "stop": "Stop listening",
+            "listening": "Listening… tap to stop",
+            "hint": "Tap Speak and talk. Your words appear in the box.",
+            "blocked": "Allow the microphone in your browser to speak.",
+            "failed": "Could not hear that. Try again or type it."
+        },
+        "err": {
+            "pick": "Pick what the post is about.",
+            "offer": "Write the offer, for example “₹500 off till Sunday”.",
+            "festival": "Pick the festival.",
+            "product": "Pick a product or write what's new.",
+            "free": "Write or say a few words about the post."
+        },
+        "newProductBrief": "New in the shop: {name}",
+        "festivalBrief": "{name} wishes",
+        "thanksBrief": "Thank you to our customers",
+        "next": "Next",
+        "back": "Back",
+        "s2": { "title": "Post or story?", "sub": "Pick where you will share it." },
+        "fmt": {
+            "post": "Post",
+            "postSub": "For Instagram and Facebook. Stays on your page.",
+            "status": "Story",
+            "statusSub": "For WhatsApp Status and Instagram stories. Shows for 24 hours."
+        },
+        "language": "Language",
+        "make": "Make my post",
+        "making": "Writing your post…",
+        "cost": "Uses {n} credits · {left} credits left",
+        "topUp": "Top up",
+        "confirm": {
+            "titlePost": "Make this post?",
+            "titleStory": "Make this story?",
+            "body": "We write the words and make the picture. You can change the words later for free.",
+            "cost": "{cost} credits · {left} left after",
+            "ok": "Make it"
+        },
+        "result": {
+            "title": "Your post is ready",
+            "sharedTitle": "Shared",
+            "sub": "Share it now, or change the words first.",
+            "makingSub": "The words are ready. The picture takes a minute or two.",
+            "making": "Making your picture…",
+            "makingHint": "You can stay here or come back later from Posts.",
+            "slow": "This is taking longer than usual. It will appear in Posts when ready.",
+            "pictureReady": "Your picture is ready",
+            "pictureFailed": "The picture could not be made right now. You can still share the words, or try again.",
+            "tryAgain": "Try again",
+            "words": "Words to share",
+            "share": "Share",
+            "waitShare": "Wait for the picture…",
+            "edit": "Change words",
+            "allPosts": "All posts",
+            "again": "Make another",
+            "other": "Other ways to say it",
+            "otherHint": "Tap one to use it. Free; the picture is made again to match.",
+            "otherWait": "You can switch once the picture is ready.",
+            "shared": "Marked as shared",
+            "undo": "Undo"
+        }
+    }
+}

@@ -1,203 +1,261 @@
 <script setup lang="ts">
-// Public landing page. Prices and credits come from GET packages; credit costs per format are the
-// ones the API charges (see API.md). Example tiles are generic, with reserved landing-* photo slots.
-type Pkg = { id: string; name: string; price_paise: number; credits: number; blurb: string; features: string[] };
+// Public landing page for Dikho: promise, three steps, the five things it does, live sample websites,
+// a pricing teaser and a few honest answers. Prices come from GET packages; samples are live /preview pages.
+type Pkg = { id: string; name: string; price_paise: number; credits: number };
 
-useHead({ title: 'The World Should See You', titleTemplate: 'Dikho · %s' });
+const { t } = useI18n();
+useHead(() => ({ title: t('public.tagline'), titleTemplate: 'Dikho · %s' }));
 
 const auth = useAuth();
-const { data: packages, pending, error, refresh } = useApiData<Pkg[]>('packages', 'packages');
+const { data: packages } = useApiData<Pkg[]>('packages', 'packages', { lazy: true });
 
 const ctaTo = computed(() => (auth.signedIn ? (auth.setupDone ? '/app' : '/setup') : '/signup'));
-const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? 'Open dashboard' : 'Finish setup') : 'Get started'));
+const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta.dashboard') : t('public.cta.finishSetup')) : t('public.landing.hero.start')));
 
 const list = computed(() => packages.value ?? []);
+const free = computed(() => list.value.find((p) => p.price_paise === 0) ?? null);
 const firstPaid = computed(() => list.value.filter((p) => p.price_paise > 0).sort((a, b) => a.price_paise - b.price_paise)[0] ?? null);
-const freePlan = computed(() => list.value.find((p) => p.price_paise === 0) ?? null);
-// "Less than ₹7 a day" from the cheapest paid plan (30-day month).
-const perDay = computed(() => (firstPaid.value ? Math.ceil(firstPaid.value.price_paise / 100 / 30) : null));
 
-const nextMonth = computed(() => {
-    const d = new Date();
-    d.setDate(1);
-    d.setMonth(d.getMonth() + 1);
-    return d.toLocaleDateString('en-IN', { month: 'long' });
-});
-const year = new Date().getFullYear();
-
-const steps = [
-    { n: '01', t: 'Tell us about your shop', d: 'Category, town, language, WhatsApp number and your usual offers. That is your brand kit, set once.' },
-    { n: '02', t: 'We plan your month', d: 'Festivals in your region, salary week, wedding season, offers, reels and win-back messages, laid out on a calendar with a credit receipt.' },
-    { n: '03', t: 'Approve and publish', d: 'Check three versions, see the trust check, then post to WhatsApp, Instagram and Meta from one place.' },
-    { n: '04', t: 'See who walked in', d: 'Results counts chats, calls and QR scans, not likes.' },
+const promise = [
+    { id: 'find', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5' },
+    { id: 'message', icon: 'M4 20l1.3-3.9A8 8 0 1 1 8 19z' },
+    { id: 'back', icon: 'M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5' },
 ];
-
-// Credits each format costs (POST content charges these).
-const credits = [
-    { t: 'Reel', cr: 15 },
-    { t: 'Ad', cr: 6 },
-    { t: 'Carousel', cr: 5 },
-    { t: 'Post', cr: 2 },
+const features = [
+    { id: 'website', icon: 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', tone: 'violet' },
+    { id: 'customers', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4.5-6.5', tone: 'wa' },
+    { id: 'posts', icon: 'M4 5h16v14H4zM4 15l4.5-4.5L13 15l2.5-2.5L20 17M15 9h.01', tone: 'acc' },
+    { id: 'messages', icon: 'M4 6h16v12H4zM4 7l8 6 8-6', tone: 'rose' },
+    { id: 'reviews', icon: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z', tone: 'amber' },
 ];
-
-const places = [
-    { t: 'Your festivals, your dates', d: 'Tulsi Vivah opens the Maharashtra wedding season. Sankranti comes in black and gold. Each month is planned around what your town actually celebrates.' },
-    { t: 'Your language, set properly', d: 'मराठी, हिंदी and English written natively, never broken letters. More Indian languages are coming.' },
-    { t: 'The right rules', d: 'No deity images next to prices. No national flag in ads. A trust check flags a post before it goes out.' },
-];
-
-const faqs = [
-    { q: 'Do you guarantee customers?', a: 'No, and nobody honest can. Every post is built the way local shops that get messages build theirs: a hook, a clear offer, your number and a reason to act today. The trust check flags anything that is missing one.' },
-    { q: 'How do credits work?', a: 'Each plan gives you credits every month. A post costs 2, an ad 6, a reel 15. Credits reset on the same date each month, and you can top up any time you run short.' },
-    { q: 'What if I am busy and do not approve?', a: 'Nothing goes out without you. Your plan waits on the Needs you list, and approving a day takes one tap.' },
-    { q: 'Can I change things?', a: 'Words, offer, price, date, language and design are all editable before you publish.' },
-    { q: 'How do I know it works?', a: 'The Results screen counts chats, calls and QR scans that came from your posts, so you see people, not likes.' },
-    { q: 'Which languages?', a: 'Marathi, Hindi and English now, with more on the way.' },
-];
+const samples = ['rasoi', 'circuit', 'care', 'glow', 'garage', 'kirana'];
+const { locale } = useI18n();
+const sampleLang = computed(() => (locale.value === 'hi' || locale.value === 'mr' ? locale.value : null));
+const faqs = ['guarantee', 'busy', 'languages'];
 </script>
 
 <template>
-    <div class="doc dots" style="min-height: 100vh; overflow-x: hidden">
-        <header class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
-            <NuxtLink to="/" aria-label="Dikho home"><Logo /></NuxtLink>
-            <span class="sp"></span>
-            <NuxtLink class="btn bg" to="/pricing">Pricing</NuxtLink>
-            <NuxtLink v-if="!auth.signedIn" class="btn bg" to="/login">Sign in</NuxtLink>
-            <NuxtLink class="btn bp" :to="ctaTo">{{ ctaLabel }}</NuxtLink>
-        </header>
+    <div class="lp">
+        <LandingHeader sections />
 
-        <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-6 pb-16 lg:grid-cols-[1fr_1.1fr] lg:pt-12">
-            <div class="rise" style="display: flex; flex-direction: column; gap: 22px">
-                <span class="eyb"><b>00</b>·<span>For shops in Bharat's towns and cities</span></span>
-                <h1 class="h-xl" style="font-size: clamp(38px, 7vw, 60px); line-height: 1; letter-spacing: -0.045em">The World Should See You</h1>
-                <p class="t dim" style="max-width: 460px">Plan the month, make posts and reels in your language, run WhatsApp and Meta from one place, and see who actually walked in.</p>
-                <div class="flex flex-wrap gap-3">
-                    <NuxtLink class="btn bp lg" :to="ctaTo">
-                        {{ auth.signedIn ? ctaLabel : 'Start free' }}
-                        <svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <!-- Hero -->
+        <section class="lp-hero">
+            <div class="lp-in lp-hero__grid">
+                <div class="lp-hero__copy rise">
+                    <span class="lp-pill">{{ t('public.landing.hero.pill') }}</span>
+                    <h1 class="lp-h1">{{ t('public.landing.hero.title') }}</h1>
+                    <p class="lp-lead">{{ t('public.landing.hero.sub') }}</p>
+                    <div class="lp-cta">
+                        <NuxtLink class="btn xl bp" :to="ctaTo">{{ ctaLabel }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
+                        <a class="btn xl bs" href="#examples">{{ t('public.landing.hero.samples') }}</a>
+                    </div>
+                    <p v-if="free && firstPaid" class="lp-note">{{ t('public.hero.freeAndPaid', { price: inr(firstPaid.price_paise) }) }}</p>
+                </div>
+                <div class="lp-hero__vis rise d2" aria-hidden="true">
+                    <div class="lp-hero__phone back"><LandingSitePreview template="rasoi" :width="210" eager :lang="sampleLang" /></div>
+                    <div class="lp-hero__phone front"><LandingSitePreview template="circuit" :width="250" eager :lang="sampleLang" /></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Promise -->
+        <section class="lp-sec tint">
+            <div class="lp-in lp-promise">
+                <div v-for="(p, i) in promise" :key="p.id" class="lp-promise__item rise" :class="'d' + (i + 1)">
+                    <span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="p.icon"></path></svg></span>
+                    <h2 class="lp-h3">{{ t(`public.landing.promise.${p.id}.t`) }}</h2>
+                    <p class="lp-p">{{ t(`public.landing.promise.${p.id}.d`) }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section id="how" class="lp-sec">
+            <div class="lp-in">
+                <h2 class="lp-h2">{{ t('public.landing.how.title') }}</h2>
+                <ol class="lp-steps">
+                    <li v-for="n in 3" :key="n" class="lp-step">
+                        <span class="lp-step__n">{{ n }}</span>
+                        <h3 class="lp-h3">{{ t(`public.landing.how.s${n}.t`) }}</h3>
+                        <p class="lp-p">{{ t(`public.landing.how.s${n}.d`) }}</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Five things -->
+        <section id="features" class="lp-sec tint">
+            <div class="lp-in">
+                <h2 class="lp-h2">{{ t('public.landing.features.title') }}</h2>
+                <p class="lp-lead2">{{ t('public.landing.features.sub') }}</p>
+                <div class="lp-feat">
+                    <article v-for="f in features" :key="f.id" class="lp-card">
+                        <span class="lp-ico" :class="f.tone"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="f.icon"></path></svg></span>
+                        <h3 class="lp-h3">{{ t(`public.landing.features.${f.id}.t`) }}</h3>
+                        <p class="lp-p">{{ t(`public.landing.features.${f.id}.d`) }}</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live samples -->
+        <section id="examples" class="lp-sec">
+            <div class="lp-in">
+                <h2 class="lp-h2">{{ t('public.landing.examples.title') }}</h2>
+                <p class="lp-lead2">{{ t('public.landing.examples.sub') }}</p>
+                <div class="lp-samples">
+                    <NuxtLink v-for="k in samples" :key="k" :to="`/preview/${k}`" class="lp-sample" :aria-label="`${t('public.landing.examples.open')}: ${t(`public.landing.examples.${k}`)}`">
+                        <span class="lp-sample__ph"><LandingSitePreview :template="k" :width="228" :frame="false" :lang="sampleLang" /></span>
+                        <span class="lp-sample__name">{{ t(`public.landing.examples.${k}`) }}</span>
+                        <span class="lp-sample__open">{{ t('public.landing.examples.open') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
                     </NuxtLink>
-                    <NuxtLink class="btn bs lg" to="/pricing">See pricing</NuxtLink>
                 </div>
-                <p v-if="firstPaid" class="lm">{{ freePlan ? 'Free plan forever · ' : '' }}paid from {{ inr(firstPaid.price_paise) }} a month</p>
-            </div>
-
-            <div class="panel rise d2" style="overflow: hidden; box-shadow: 0 30px 60px -30px rgba(15, 23, 42, 0.25)">
-                <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc">
-                    <Logo :size="16" :name="false" />
-                    <span class="ts" style="font-weight: 500">Dikho - your shop</span>
-                    <span class="sp"></span>
-                    <span class="st ok live mono">Synced</span>
-                </div>
-                <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
-                        <span class="h-sm">Namaste ji, today's posts are ready</span>
-                        <span v-if="firstPaid" class="mono muted" style="white-space: nowrap">{{ num(firstPaid.credits) }} cr / month</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <div class="pst r45 y rise d3" style="font-size: 6.4px">
-                            <div class="pad" style="flex: 1; justify-content: flex-end"><span class="hk">Purana laao, naya le jao</span><span class="pr">Sunday tak</span></div>
-                            <div class="ft"><b>Your shop</b><span class="wa">Chat</span></div>
-                        </div>
-                        <div class="pst r45 rise d4" style="font-size: 6.4px">
-                            <div class="pi" style="padding: 0; overflow: hidden; align-items: stretch"><Photo name="landing-owner-1" :label="false" /></div>
-                            <div class="pad"><span class="hk">Your best seller, your price</span><span class="terms">Real product · real photo</span></div>
-                            <div class="ft"><b>Your shop</b><span>Since day one</span></div>
-                        </div>
-                        <div class="pst r45 w rise d5" style="font-size: 6.4px">
-                            <div class="pad"><span class="hk">Aapke area waalon ke liye</span></div>
-                            <div class="pi" style="padding: 0; overflow: hidden; align-items: stretch"><Photo name="landing-owner-2" :label="false" /></div>
-                            <div class="ft"><b>WhatsApp</b><span>pe order</span></div>
-                        </div>
-                    </div>
-                    <div style="border: 1px solid #e2e8f0; border-radius: 10px">
-                        <div class="row" style="padding: 10px 12px"><span class="ty camp"></span><span class="grow ts">{{ nextMonth }} plan · ready to review</span><span class="st warn">Needs you</span></div>
-                        <div class="row" style="padding: 10px 12px"><span class="ty video"></span><span class="grow ts">Wedding season reel</span><span class="mono muted">15 cr</span></div>
-                        <div class="row" style="padding: 10px 12px"><span class="ty post"></span><span class="grow ts">Regulars who stopped coming</span><span class="mono">Win-back</span></div>
-                    </div>
-                </div>
+                <p class="lp-small">{{ t('public.landing.examples.note') }}</p>
             </div>
         </section>
 
-        <section class="mx-auto max-w-6xl px-4 py-12">
-            <span class="eyb"><b>01</b>·<span>How it works</span></span>
-            <h2 class="h-lg mt-3">Your marketing desk, four steps</h2>
-            <div class="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
-                <div v-for="(s, i) in steps" :key="s.n" class="rise" :class="'d' + (i + 1)" style="border-top: 1px solid #e2e8f0; padding: 16px 0">
-                    <span class="mono muted">{{ s.n }}</span>
-                    <div class="h-sm mt-2">{{ s.t }}</div>
-                    <p class="tx muted mt-1">{{ s.d }}</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="mx-auto max-w-6xl px-4 py-12">
-            <div class="grid items-start gap-8 lg:grid-cols-2">
+        <!-- Pricing teaser -->
+        <section class="lp-sec tint">
+            <div class="lp-in lp-price">
                 <div>
-                    <span class="eyb"><b>02</b>·<span>Credits and results</span></span>
-                    <h2 class="h-lg mt-3">Pay for what you make, see what it brought</h2>
-                    <p class="t dim mt-3" style="max-width: 460px">Every plan comes with credits that reset each month. A wallet pays for ads and WhatsApp messages at cost. Then Results counts the chats, calls and QR scans that came back, not likes.</p>
+                    <h2 class="lp-h2">{{ t('public.perDay', { n: firstPaid ? Math.ceil(firstPaid.price_paise / 100 / 30) : 7 }) }}</h2>
+                    <p class="lp-lead2" style="margin-bottom: 0">{{ t('public.landing.price.sub') }}</p>
                 </div>
-                <div class="receipt panel pb">
-                    <span class="lm" style="font-family: var(--f)">What credits buy</span>
-                    <div v-for="c in credits" :key="c.t" class="ln" style="margin-top: 2px"><span>{{ c.t }}</span><span>{{ c.cr }} cr</span></div>
-                    <div v-if="firstPaid" class="ln tot"><span>{{ firstPaid.name }} plan per month</span><span>{{ num(firstPaid.credits) }} cr</span></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="mx-auto max-w-6xl px-4 py-12">
-            <span class="eyb"><b>03</b>·<span>Regional and language</span></span>
-            <h2 class="h-lg mt-3">Made for your town, not for "India"</h2>
-            <div class="mt-6 grid gap-4 md:grid-cols-3">
-                <div v-for="p in places" :key="p.t" class="panel pb">
-                    <div class="h-sm">{{ p.t }}</div>
-                    <p class="ts dim mt-1">{{ p.d }}</p>
+                <div class="lp-price__box">
+                    <div v-if="free" class="lp-price__row"><b>{{ t('public.landing.price.free') }}</b><span>₹0</span></div>
+                    <div v-if="firstPaid" class="lp-price__row"><b>{{ firstPaid.name }}</b><span>{{ t('public.landing.price.from', { price: inr(firstPaid.price_paise) }) }}</span></div>
+                    <NuxtLink class="btn xl bp" to="/pricing">{{ t('public.landing.price.plans') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
                 </div>
             </div>
         </section>
 
-        <section class="mx-auto max-w-6xl px-4 py-12">
-            <div class="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <span class="eyb"><b>04</b>·<span>Pricing</span></span>
-                    <h2 class="h-lg mt-3">{{ perDay ? `Less than ₹${perDay} a day` : 'Simple monthly plans' }}</h2>
-                </div>
-                <NuxtLink class="btn bs" to="/pricing">Compare plans</NuxtLink>
-            </div>
-            <div class="mt-6">
-                <LoadState :pending="pending" :error="error" :empty="!list.length" empty-text="Plans are not available right now." empty-hint="Please check back in a little while." @retry="refresh">
-                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div v-for="p in list" :key="p.id" class="panel pb">
-                            <span class="lm">{{ p.name }}</span>
-                            <div class="mt-2"><span class="num">{{ inr(p.price_paise) }}</span><span class="muted"> /month</span></div>
-                            <div class="mono muted mt-1">{{ num(p.credits) }} cr / month</div>
-                            <div class="ts dim mt-2">{{ p.blurb }}</div>
-                        </div>
-                    </div>
-                </LoadState>
-            </div>
-        </section>
-
-        <section class="mx-auto max-w-3xl px-4 py-12">
-            <span class="eyb"><b>05</b>·<span>Questions</span></span>
-            <h2 class="h-lg mt-3">Questions</h2>
-            <div class="mt-5">
-                <details v-for="f in faqs" :key="f.q" style="border-top: 1px solid #e2e8f0; padding: 14px 4px">
-                    <summary class="h-sm" style="cursor: pointer">{{ f.q }}</summary>
-                    <p class="ts dim mt-2">{{ f.a }}</p>
+        <!-- FAQ -->
+        <section class="lp-sec">
+            <div class="lp-in lp-faq">
+                <h2 class="lp-h2">{{ t('public.landing.faq.title') }}</h2>
+                <details v-for="id in faqs" :key="id" class="lp-q">
+                    <summary>{{ t(`public.landing.faq.${id}.q`) }}</summary>
+                    <p class="lp-p">{{ t(`public.landing.faq.${id}.a`) }}</p>
                 </details>
             </div>
         </section>
 
-        <footer style="border-top: 1px solid #e2e8f0">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-8">
-                <Logo />
-                <span class="ts muted">The World Should See You</span>
-                <span class="sp"></span>
-                <NuxtLink class="ts dim" to="/pricing">Pricing</NuxtLink>
-                <NuxtLink v-if="!auth.signedIn" class="ts dim" to="/login">Sign in</NuxtLink>
-                <span class="lm">© {{ year }} Dikho</span>
+        <!-- Final call -->
+        <section class="lp-final">
+            <div class="lp-in lp-final__in">
+                <h2 class="lp-h2 inv">{{ t('public.landing.final.title') }}</h2>
+                <p class="lp-lead2 inv">{{ t('public.landing.final.sub') }}</p>
+                <NuxtLink class="btn xl acc" :to="ctaTo">{{ ctaLabel }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
             </div>
-        </footer>
+        </section>
+
+        <LandingFooter />
     </div>
 </template>
+
+<style scoped>
+.lp {
+    min-height: 100vh;
+    background: #fffdf8;
+    color: var(--ink);
+    font: 400 16px/1.6 var(--f);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+.lp-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.lp-sec { padding: 72px 0; scroll-margin-top: 64px; }
+.lp-sec.tint { background: #fbf6ea; }
+.lp-h1 { font: 600 clamp(36px, 5.4vw, 60px)/1.06 var(--f); letter-spacing: -0.04em; text-wrap: balance; }
+.lp-h2 { font: 600 clamp(26px, 3.6vw, 38px)/1.15 var(--f); letter-spacing: -0.03em; text-wrap: balance; }
+.lp-h3 { font: 600 19px/1.3 var(--f); letter-spacing: -0.015em; }
+.lp-p { color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+.lp-lead { font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 520px; }
+.lp-lead2 { font-size: 17px; color: var(--ink-2); margin: 10px 0 36px; max-width: 620px; }
+.lp-small { margin-top: 22px; font-size: 13.5px; color: var(--ink-3); }
+
+.lp-hero { padding: 48px 0 64px; background: radial-gradient(900px 420px at 85% 0%, #fdeec6 0%, rgba(255, 253, 248, 0) 70%); }
+.lp-hero__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+.lp-hero__copy { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.lp-pill { padding: 7px 14px; border-radius: 99px; background: var(--acc-soft); color: var(--acc-ink); font: 600 13.5px/1.3 var(--f); }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.lp-note { font-size: 14px; color: var(--ink-3); }
+.lp-hero__vis { position: relative; height: 560px; }
+.lp-hero__phone { position: absolute; }
+.lp-hero__phone.front { right: 36px; top: 10px; z-index: 2; }
+.lp-hero__phone.back { right: 300px; top: 70px; opacity: 0.96; }
+
+.lp-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--ink); }
+.lp-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lp-ico.violet { background: #efeafe; color: #6d3fd6; box-shadow: none; }
+.lp-ico.wa { background: #e2f6e9; color: #15803d; box-shadow: none; }
+.lp-ico.acc { background: var(--acc-soft); color: var(--acc-ink); box-shadow: none; }
+.lp-ico.rose { background: #fde8ec; color: #be123c; box-shadow: none; }
+.lp-ico.amber { background: #fdf0d2; color: #b45309; box-shadow: none; }
+
+.lp-promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.lp-promise__item { display: flex; flex-direction: column; gap: 10px; }
+.lp-promise__item .lp-ico { background: var(--ink); color: #fff; box-shadow: none; margin-bottom: 4px; }
+
+.lp-steps { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: s; }
+.lp-step { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 26px 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.lp-step__n { width: 38px; height: 38px; border-radius: 50%; background: var(--acc); color: var(--ink); display: grid; place-items: center; font: 700 17px/1 var(--f); margin-bottom: 6px; }
+
+.lp-feat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.lp-card { grid-column: span 2; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.lp-card:nth-child(n + 4) { grid-column: span 3; }
+.lp-card .lp-ico { margin-bottom: 4px; }
+
+.lp-samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; justify-items: center; }
+.lp-sample { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
+.lp-sample__ph { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(15, 23, 42, 0.4); height: 320px; position: relative; transition: transform 0.25s var(--ease), box-shadow 0.25s; }
+.lp-sample__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 82%, #fffdf8 100%); pointer-events: none; }
+.lp-sample:hover .lp-sample__ph { transform: translateY(-4px); }
+.lp-sample__name { margin-top: 10px; font: 600 17px/1.3 var(--f); }
+.lp-sample__open { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/1 var(--f); color: var(--acc-ink); }
+.lp-sample:hover .arr { transform: translateX(3px); }
+
+.lp-price { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+.lp-price__box { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.lp-price__row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.lp-price__row span { color: var(--ink-2); }
+
+.lp-faq { max-width: 780px; }
+.lp-q { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.lp-q:first-of-type { margin-top: 24px; border-top: 1px solid var(--line); }
+.lp-q summary { cursor: pointer; padding: 16px 0; font: 600 17px/1.4 var(--f); list-style: none; display: flex; justify-content: space-between; gap: 16px; min-height: 48px; align-items: center; }
+.lp-q summary::-webkit-details-marker { display: none; }
+.lp-q summary::after { content: '+'; font: 400 24px/1 var(--f); color: var(--ink-3); }
+.lp-q[open] summary::after { content: '–'; }
+.lp-q .lp-p { padding: 0 0 18px; max-width: 680px; }
+
+.lp-final { background: var(--ink); color: #fff; padding: 72px 0; }
+.lp-final__in { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lp-final .lp-lead2 { color: #cbd5e1; margin-bottom: 28px; }
+.inv { color: #fff; }
+.btn.acc { background: var(--acc); color: var(--ink); font-weight: 600; }
+.btn.acc:hover { background: #ffb41f; }
+
+@media (max-width: 1023px) {
+    .lp-hero__grid { grid-template-columns: 1fr; }
+    .lp-hero__vis { height: 480px; max-width: 520px; width: 100%; margin: 0 auto; }
+    .lp-hero__phone.front { right: auto; left: 50%; margin-left: -20px; }
+    .lp-hero__phone.back { right: auto; left: 0; }
+    .lp-samples { grid-template-columns: repeat(2, 1fr); }
+    .lp-price { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 767px) {
+    .lp-sec { padding: 52px 0; }
+    .lp-in { padding: 0 18px; }
+    .lp-hero { padding: 28px 0 44px; }
+    .lp-lead { font-size: 16.5px; }
+    .lp-cta .btn { flex: 1 1 100%; }
+    .lp-hero__vis { height: 400px; }
+    .lp-hero__phone.front { margin-left: -10px; }
+    .lp-hero__phone.back { display: none; }
+    .lp-promise, .lp-steps { grid-template-columns: 1fr; gap: 20px; }
+    .lp-feat { grid-template-columns: 1fr; }
+    .lp-card, .lp-card:nth-child(n + 4) { grid-column: auto; }
+    .lp-samples { grid-template-columns: 1fr; }
+    .lp-sample__ph { width: 228px; }
+}
+</style>

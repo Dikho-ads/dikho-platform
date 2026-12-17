@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Customer;
+use App\Services\LeadService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,8 +37,24 @@ class CustomerResource extends JsonResource
             'days_since_visit' => $this->last_visit_on ? (int) $this->last_visit_on->diffInDays(now()->startOfDay()) : null,
             'last_purchase' => $this->last_purchase,
             'source' => $this->source,
+            'source_label' => LeadService::sourceLabel($this->source),
             'photo_slot' => $this->photo_slot,
             'notes' => $this->notes,
+            'status' => $this->status,
+            'status_label' => LeadService::statusLabel($this->status),
+            'interest' => $this->interest,
+            'last_contacted_at' => $this->last_contacted_at?->toIso8601String(),
+            'follow_up_on' => $this->follow_up_on?->toDateString(),
+            'consent_source' => $this->consent_source,
+            'opted_out' => $this->opted_out_at !== null && ! $this->whatsapp_consent,
+            'tags' => $this->tags ?? [],
+            'whatsapp_link' => LeadService::whatsappLink($this->phone, LeadService::greeting($this->shop, $this->name)),
+            'latest_enquiry' => $this->latestEnquiry ? [
+                'id' => $this->latestEnquiry->id,
+                'message' => $this->latestEnquiry->message,
+                'source' => $this->latestEnquiry->source,
+                'created_at' => $this->latestEnquiry->created_at?->toIso8601String(),
+            ] : null,
         ];
     }
 }

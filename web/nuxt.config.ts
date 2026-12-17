@@ -4,13 +4,42 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineNuxtConfig({
     compatibilityDate: '2026-11-01',
     devtools: { enabled: false },
-    modules: ['@pinia/nuxt'],
+    modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
+    i18n: {
+        strategy: 'no_prefix',
+        defaultLocale: 'en',
+        langDir: 'locales',
+        locales: (
+            [
+                ['en', 'en-IN', 'English'],
+                ['hi', 'hi-IN', 'हिन्दी'],
+                ['mr', 'mr-IN', 'मराठी'],
+            ] as const
+        ).map(([code, language, name]) => ({
+            code,
+            language,
+            name,
+            files: ['common', 'auth', 'public', 'setup', 'home', 'calendar', 'create', 'customers', 'studio', 'plan', 'messaging', 'settings', 'website', 'reviews', 'posts'].map(
+                (area) => `${code}/${area}.json`,
+            ),
+        })),
+        detectBrowserLanguage: { useCookie: true, cookieKey: 'dikho_lang', cookieCrossOrigin: false, redirectOn: 'root', fallbackLocale: 'en' },
+    },
     css: ['~/assets/css/app.css'],
     vite: { plugins: [tailwindcss()] },
+    hooks: {
+        // /signup reuses the login page so switching between them keeps the screen mounted.
+        'pages:extend'(pages) {
+            const login = pages.find((page) => page.path === '/login');
+            if (login) {
+                pages.push({ ...login, name: 'signup', path: '/signup' });
+            }
+        },
+    },
     runtimeConfig: {
         // Laravel API, called only from the Nuxt server (browser calls go through /api/*, which adds the
         // token from the httpOnly cookie). Override with NUXT_API_BASE.
-        apiBase: 'http://127.0.0.1:8000/api/v1',
+        apiBase: 'http://127.0.0.1:8100/api/v1',
     },
     app: {
         head: {

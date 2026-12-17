@@ -2,18 +2,22 @@
 
 namespace App\Models;
 
+use App\Observers\ShopObserver;
+use App\Services\BusinessTypes;
 use Database\Factories\ShopFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[ObservedBy(ShopObserver::class)]
 #[Fillable([
-    'owner_id', 'name', 'name_local', 'slug', 'category', 'city', 'area', 'address', 'landmark', 'pincode',
+    'owner_id', 'name', 'name_local', 'slug', 'category', 'business_type', 'main_category', 'site_template', 'city', 'area', 'address', 'landmark', 'pincode',
     'whatsapp', 'phone', 'opens_at', 'closes_at', 'weekly_off', 'languages', 'since_year', 'delivery_km',
-    'rating', 'reviews_count', 'goal', 'audience', 'brand', 'logo_path', 'package_id', 'setup_step', 'setup_completed_at',
+    'rating', 'reviews_count', 'goal', 'audience', 'brand', 'site', 'site_published_at', 'logo_path', 'package_id', 'setup_step', 'setup_completed_at',
 ])]
 class Shop extends Model
 {
@@ -38,6 +42,8 @@ class Shop extends Model
             'languages' => 'array',
             'audience' => 'array',
             'brand' => 'array',
+            'site' => 'array',
+            'site_published_at' => 'datetime',
             'rating' => 'float',
             'setup_completed_at' => 'datetime',
         ];
@@ -171,6 +177,43 @@ class Shop extends Model
         return $this->hasMany(FeedNotification::class);
     }
 
+    /**
+     * @return HasMany<Insight, $this>
+     */
+    public function insights(): HasMany
+    {
+        return $this->hasMany(Insight::class);
+    }
+
+    /**
+     * @return HasMany<Media, $this>
+     */
+    public function media(): HasMany
+    {
+        return $this->hasMany(Media::class);
+    }
+
+    /**
+     * @return HasMany<Enquiry, $this>
+     */
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class);
+    }
+
+    /**
+     * @return HasMany<Feedback, $this>
+     */
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(Feedback::class);
+    }
+
+    public function isSitePublished(): bool
+    {
+        return $this->site_published_at !== null;
+    }
+
     public function shortName(): string
     {
         $words = preg_split('/\s+/', trim($this->name)) ?: [];
@@ -185,9 +228,14 @@ class Shop extends Model
         return mb_strtoupper(implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
     }
 
+    /** The business type's label (config/business.php), falling back to the old category names. */
     public function categoryLabel(): string
     {
-        return self::CATEGORIES[$this->category] ?? ucfirst($this->category);
+        if ($this->business_type) {
+            return app(BusinessTypes::class)->label($this->business_type);
+        }
+
+        return isset(self::CATEGORIES[$this->category]) ? __(self::CATEGORIES[$this->category]) : ucfirst($this->category);
     }
 
     public function isSetupComplete(): bool

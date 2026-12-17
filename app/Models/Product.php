@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Observers\ProductObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['shop_id', 'name', 'price_paise', 'mrp_paise', 'offer', 'photo_slot', 'is_hero'])]
+#[ObservedBy(ProductObserver::class)]
+#[Fillable(['shop_id', 'name', 'description', 'price_paise', 'mrp_paise', 'offer', 'photo_slot', 'media_id', 'is_hero', 'sort'])]
 class Product extends Model
 {
     /**
@@ -25,5 +28,13 @@ class Product extends Model
     public function shop(): BelongsTo
     {
         return $this->belongsTo(Shop::class);
+    }
+
+    /**
+     * @return BelongsTo<Media, $this>
+     */
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
     }
 }

@@ -1,7 +1,7 @@
 # Dikho: real platform build (Nuxt SSR + Laravel API + PostgreSQL)
 
 Started 2026-11-27. The previous session stopped because it ran inside the TMBill project, whose permission rules deny
-`php artisan migrate*` and `.env` access. Continue from a Claude Code session opened in `D:\Projects\prachar`.
+`php artisan migrate*` and `.env` access. Continue from a Claude Code session opened in `D:\Projects\dikho\dikho-platform`.
 
 ## Owner decisions (2026-11-27)
 
@@ -35,7 +35,7 @@ wallet_transactions, products, occasions, plans, campaigns, content_items, custo
 connections, notifications_feed.
 
 Next:
-1. `.env`: DB_* from the file above, `MAIL_MAILER=log`, `APP_URL=http://127.0.0.1:8000`, `FRONTEND_URL=http://localhost:3000`.
+1. `.env`: DB_* from the file above, `MAIL_MAILER=log`, `APP_URL=http://127.0.0.1:8100`, `FRONTEND_URL=http://localhost:3000`.
 2. `php artisan migrate`.
 3. Models (`App\Models\*`) with relations and casts; `Shop` scoping: every controller resolves `$request->user()->shop`
    and never trusts a shop id from input.

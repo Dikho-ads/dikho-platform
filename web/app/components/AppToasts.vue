@@ -1,12 +1,13 @@
 <script setup lang="ts">
 const { toasts, dismiss } = useToast();
+const { t: translate } = useI18n();
 </script>
 
 <template>
     <div class="toasts" aria-live="polite">
         <div v-for="t in toasts" :key="t.id" class="toast" :role="t.tone === 'error' ? 'alert' : 'status'">
-            <span v-if="t.tone === 'ok'" class="st ok" style="color: #fff">Done</span>
-            <span v-else-if="t.tone === 'error'" class="st" style="color: #fca5a5">Problem</span>
+            <span v-if="t.tone === 'ok'" class="st ok" style="color: #fff">{{ translate('common.toast.done') }}</span>
+            <span v-else-if="t.tone === 'error'" class="st" style="color: #fca5a5">{{ translate('common.toast.problem') }}</span>
             <span>{{ t.text }}</span>
             <template v-if="t.action">
                 <span style="width: 1px; height: 18px; background: #334155"></span>
@@ -30,14 +31,13 @@ const { toasts, dismiss } = useToast();
 <style scoped>
 .toasts {
     position: fixed;
-    left: 50%;
+    right: 24px;
     bottom: 24px;
-    transform: translateX(-50%);
     z-index: 40;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    align-items: center;
+    align-items: flex-end;
     width: max-content;
     max-width: calc(100vw - 32px);
 }
@@ -55,6 +55,7 @@ const { toasts, dismiss } = useToast();
 }
 @media (max-width: 899px) {
     .toasts {
+        right: 16px;
         bottom: calc(84px + env(safe-area-inset-bottom));
     }
 }

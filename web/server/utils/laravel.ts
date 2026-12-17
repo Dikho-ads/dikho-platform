@@ -11,6 +11,7 @@ export function laravel(event: H3Event) {
         baseURL: config.apiBase,
         headers: {
             Accept: 'application/json',
+            'Accept-Language': getCookie(event, 'dikho_lang') || 'en',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             'X-Forwarded-For': getRequestIP(event, { xForwardedFor: true }) || '',
         },

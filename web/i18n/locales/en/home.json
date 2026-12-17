@@ -1,0 +1,254 @@
+{
+    "home": {
+        "greeting": "Namaste, {name} ji",
+        "gettingReady": "Getting today ready…",
+        "reviewMonth": "Review {month}",
+        "planMonth": "Plan {month}",
+        "openCalendar": "Open calendar",
+        "creditsLeft": "Credits left",
+        "kpi": {
+            "views": "Saw it",
+            "chats": "Chats",
+            "calls": "Calls",
+            "qr_scans": "QR used",
+            "offer_codes": "Offer codes",
+            "ad_spend_paise": "Ad spend"
+        },
+        "vsLastWeek": "{change} vs last week",
+        "noLastWeek": "no data last week",
+        "topUp": "Top up",
+        "undo": "Undo",
+        "creditsAfter": "{n} credits · {left} left after",
+        "noCreditsNeeded": "No credits needed",
+        "post": {
+            "confirmTitle": "Post “{title}” now?",
+            "confirmBody": "Goes to {channels}.",
+            "postNow": "Post now",
+            "posting": "Posting…",
+            "done": "{title} → {channels}",
+            "undone": "Undone · back in today’s ready posts",
+            "posted": "Posted · {n} channel | Posted · {n} channels",
+            "edit": "Edit",
+            "trust": "trust {n}"
+        },
+        "ready": {
+            "head": "Today’s ready posts",
+            "free": "FREE",
+            "showIn": "Show posts in",
+            "all": "All",
+            "emptyText": "Nothing is waiting for today",
+            "emptyPosted": "{n} posted today already. Make one more, or line up tomorrow in the calendar.",
+            "emptyHint": "Make a post now, or let Auto mode line up the week.",
+            "createPost": "Create a post",
+            "openAuto": "Open Auto mode"
+        },
+        "chats": {
+            "head": "This week · chats per day",
+            "allResults": "All results",
+            "barTitle": "{day} · {chats} chats · {views} saw it",
+            "none": "No chats counted this week yet. They show up here as people message you from your posts.",
+            "bestDay": "best day",
+            "bestTime": "best time",
+            "bestHook": "best hook",
+            "costPerChat": "cost per chat",
+            "costAds": "{cost} · ads"
+        },
+        "needs": {
+            "head": "Needs you",
+            "open": "{n} open",
+            "emptyText": "All clear",
+            "emptyHint": "Nothing needs you right now. New plans, batches and win-back ideas show up here.",
+            "cr": "{n} cr",
+            "approving": "Approving…",
+            "approveBtn": "Approve {n} · {credits} credits",
+            "confirmTitle": "Approve {n} pieces?",
+            "confirmBody": "Each one goes out on its own day. You can still edit or skip any of them before then.",
+            "confirm": "Approve {n}",
+            "done": "{n} pieces approved for this week"
+        },
+        "coming": {
+            "head": "Coming up",
+            "emptyText": "No occasions in the next few months",
+            "emptyHint": "Add your own shop days on the Occasions page.",
+            "now": "NOW",
+            "onTill": "on till {date}",
+            "planned": "{n} planned",
+            "inPlan": "In plan",
+            "suggested": "Suggested",
+            "freePost": "Free post"
+        },
+        "results": {
+            "ai": {
+                "head": "Ideas for you",
+                "shop": "From your results",
+                "market": "In your market",
+                "sources": "Sources:",
+                "trend": {
+                    "up": "Going up",
+                    "down": "Going down",
+                    "flat": "Steady"
+                }
+            },
+            "eyebrow": "RESULTS",
+            "title": "What brought people to the shop",
+            "lead": "Chats, calls and QR codes shown at the counter — not likes.",
+            "period": "Period",
+            "export": "Export",
+            "range": {
+                "week": "This week",
+                "last_week": "Last week",
+                "month": "Last 30 days"
+            },
+            "vsWeek": "vs the week before",
+            "vsMonth": "vs the 30 days before",
+            "noneBefore": "none in the period before",
+            "couldNotRefresh": "Could not refresh: {message}",
+            "perDay": {
+                "head": "Chats and calls per day",
+                "none": "No days in this period yet.",
+                "aria": "Chats per day: {list}",
+                "tip": "{chats} chats · {calls} calls"
+            },
+            "hook": {
+                "head": "Best hook",
+                "posted": "{n} posted",
+                "bestDay": "Best day: {day}",
+                "bestTime": "best time {time}",
+                "repeat": "Repeat what worked",
+                "notEnough": "Not enough posts with chats in this period to pick a winner.",
+                "makePost": "Make a post"
+            },
+            "reply": {
+                "head": "When people reply",
+                "best": "best {time}",
+                "cellTitle": "{day}: {n} chats",
+                "note": "Chats by day of the week in this period."
+            },
+            "channels": {
+                "head": "Chats by channel",
+                "cols": "chats · views",
+                "none": "Nothing posted on a channel in this period.",
+                "rowTitle": "{channel}: {chats} chats, {calls} calls, {qr} QR scans, {views} views"
+            },
+            "ads": {
+                "head": "Ad money",
+                "spent": "Spent",
+                "noAds": "No ads",
+                "spentPeriod": "spent in this period",
+                "chatsFromAd": "chats from the ad",
+                "spend": "spend {vs}",
+                "costPerChat": "cost per chat"
+            },
+            "winback": {
+                "head": "Win-back",
+                "replied": "{replies} of {sent} replied",
+                "rate": "{pct}% replied to a personal offer.",
+                "rateBlocks": "{pct}% replied to a personal offer (each block is about {n} people).",
+                "none": "No win-back offers went out in this period.",
+                "seeLapsed": "See who stopped coming"
+            },
+            "top": {
+                "head": "Top pieces · {range}",
+                "none": "Nothing was posted in this period yet.",
+                "seeReady": "See today’s ready posts",
+                "piece": "Piece",
+                "where": "Where",
+                "angle": "Hook angle",
+                "views": "Views",
+                "chats": "Chats",
+                "calls": "Calls",
+                "qr": "QR",
+                "trust": "Trust"
+            },
+            "angle": {
+                "offer": "Offer",
+                "trust": "Trust",
+                "local": "Local",
+                "newness": "Newness",
+                "festival": "Festival",
+                "tip": "Tip"
+            }
+        },
+        "today": {
+            "hello": "Namaste, {name} ji",
+            "status": {
+                "loading": "Getting today ready…",
+                "urgent": "{n} thing needs you now | {n} things need you now",
+                "open": "{n} thing to do today | {n} things to do today",
+                "allDone": "All done for today. Nice work."
+            },
+            "failed": "Could not load today. Check the internet and try again.",
+            "todoHead": "What to do today",
+            "showMore": "Show {n} more",
+            "showLess": "Show less",
+            "nowTag": "Needs you now",
+            "replyWa": "Reply on WhatsApp",
+            "replied": "Marked {name} as answered",
+            "undo": "Undo",
+            "allClear": {
+                "title": "You are all caught up",
+                "text": "Nothing needs you right now. One post today keeps your shop in people’s minds.",
+                "action": "Make a post"
+            },
+            "askReviews": {
+                "title": "Ask happy customers for a review",
+                "detail": "Send your review link to a few customers who were happy with you. Good reviews bring new people.",
+                "action": "Get review link"
+            },
+            "site": {
+                "head": "Your website",
+                "live": "Live",
+                "notLive": "Not live yet",
+                "visits": "visits this week",
+                "taps": "calls and chats this week",
+                "noVisits": "No visits yet this week. Share the link on WhatsApp so people can find you.",
+                "notLiveText": "Finish your website and put it live, so people can find you on Google and message you.",
+                "share": "Share on WhatsApp",
+                "copy": "Copy link",
+                "copied": "Link copied",
+                "finish": "Finish website",
+                "shareText": "See {name} online: {url}"
+            },
+            "enq": {
+                "head": "New enquiries",
+                "emptyTitle": "No new enquiries",
+                "emptyText": "When someone asks a question on your website, it shows up here.",
+                "weekDone": "You answered {n} enquiry this week. | You answered all {n} enquiries this week.",
+                "all": "See all enquiries",
+                "replyTo": "Reply to {name} on WhatsApp",
+                "noMessage": "Wants to know more",
+                "failed": "Could not load enquiries."
+            },
+            "rev": {
+                "head": "Reviews",
+                "count": "{n} review | {n} reviews",
+                "stars": "{n} out of 5 stars",
+                "emptyTitle": "No reviews yet",
+                "emptyText": "Ask happy customers to rate you. It takes them ten seconds.",
+                "action": "Get review link",
+                "all": "See all reviews",
+                "noComment": "No comment",
+                "someone": "A customer"
+            },
+            "post": {
+                "head": "This week’s posts",
+                "count": "{n} this week",
+                "emptyTitle": "Nothing planned this week",
+                "emptyText": "Make one post now. It takes two minutes.",
+                "make": "Make a post",
+                "see": "See this week",
+                "today": "Today",
+                "occasionSoon": "{name} is in {n} days",
+                "occasionTomorrow": "{name} is tomorrow",
+                "occasionToday": "{name} is today",
+                "status": {
+                    "draft": "Waiting for your OK",
+                    "ready": "Ready to share",
+                    "approved": "Will go out",
+                    "scheduled": "Will go out",
+                    "posted": "Shared"
+                }
+            }
+        }
+    }
+}

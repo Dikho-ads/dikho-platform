@@ -1,0 +1,60 @@
+import { baseFixture } from './base';
+
+export default baseFixture({
+    slug: 'joshi-associates',
+    name: 'Joshi & Associates',
+    template: 'counsel',
+    type: { key: 'ca_tax', label: 'Tax, GST & accounts', group: 'services', group_label: 'Professional services', schema: 'AccountingService' },
+    tagline: 'Your GST, income tax and compliance, filed on time, every time.',
+    about: 'A team of tax practitioners and accountants handling GST returns, income tax, bookkeeping and registrations for shops, traders and small manufacturers across Solapur district.',
+    since_year: 2004,
+    years: 22,
+    address: {
+        line: 'Office 12, Sai Plaza, Navi Peth, Solapur 413001',
+        area: 'Navi Peth',
+        city: 'Solapur',
+        pincode: '413001',
+        landmark: 'Near Chatti Galli corner',
+        lat: 17.6715,
+        lng: 75.9064,
+        maps_url: 'https://maps.google.com/?q=17.6715,75.9064',
+        directions_url: 'https://www.google.com/maps/dir/?api=1&destination=17.6715,75.9064',
+    },
+    hours: [
+        { days: 'Mon – Sat', time: '10 AM – 7 PM' },
+        { days: 'Sunday', time: 'Closed' },
+    ],
+    open_now: { open: true, label: 'Open till 7 PM' },
+    rating: { value: 4.8, count: 156, source: 'Google' },
+    brands: ['Retail shops and traders', 'Small manufacturers in MIDC', 'Doctors and professionals', 'New businesses registering for GST'],
+    services: [
+        { name: 'GST returns', detail: 'GSTR-1, 3B and annual returns, reconciliation with purchase data, and replies to notices.', price: 'from ₹1,500 / month' },
+        { name: 'Income tax', detail: 'ITR for individuals, firms and companies, plus advance tax planning.', price: 'from ₹2,000 / return' },
+        { name: 'Bookkeeping', detail: 'Monthly accounts in Tally, with bank reconciliation and MIS reports.', price: 'from ₹3,000 / month' },
+        { name: 'Registrations', detail: 'GST, Udyam (MSME), shop act, partnership and LLP formation.', price: 'from ₹1,500' },
+        { name: 'TDS & payroll', detail: 'Quarterly TDS returns, Form 16, PF and ESIC filings.', price: 'on quote' },
+        { name: 'Loan documents', detail: 'CMA data, projected financials and documents for bank loans.', price: 'on quote' },
+    ],
+    steps: [
+        { title: 'Free first call', text: 'Tell us about your business. We list what you must file and when.' },
+        { title: 'Written scope & fee', text: 'A one-page engagement letter with the monthly fee. No hidden charges.' },
+        { title: 'Monthly rhythm', text: 'Reminders on WhatsApp, documents collected, filings done before the due date.' },
+    ],
+    highlights: [
+        { title: '22 years of practice', text: 'Founded by Anand Joshi (B.Com, LLB), with a GST practitioner and a Tally-certified accounts lead on the team.' },
+        { title: 'No missed due dates', text: 'Every client gets WhatsApp reminders a week before each filing, and a copy of every return we file.' },
+        { title: 'Your language', text: 'We explain every notice and document in Marathi, Hindi, Kannada or English.' },
+    ],
+    reviews: [
+        { name: 'Ravi Kulkarni', rating: 5, text: 'They took over our GST after two late-fee notices. In three years we haven’t missed a single date.', when: '2 weeks ago', source: 'Google' },
+        { name: 'Dr. Sneha Mane', rating: 5, text: 'Clear advice on tax for my clinic, and they always explain what each document is for.', when: '1 month ago', source: 'Google' },
+    ],
+    faqs: [
+        { q: 'What do I need for GST registration?', a: 'PAN, Aadhaar, a photo, proof of business address and a bank statement. We handle the rest.' },
+        { q: 'Can you take over from my current accountant?', a: 'Yes. We collect past returns and data and confirm all pending filings in the first week.' },
+        { q: 'Do I have to visit the office?', a: 'No. Most clients share documents on WhatsApp or email, and we meet only when needed.' },
+        { q: 'What languages do you work in?', a: 'Marathi, Hindi, Kannada and English.' },
+    ],
+    socials: { instagram: null, facebook: 'https://facebook.com/joshiassociates.solapur', youtube: null, website: null },
+    feedback_url: '/business/joshi-associates/feedback',
+});

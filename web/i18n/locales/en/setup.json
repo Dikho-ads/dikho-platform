@@ -1,0 +1,120 @@
+{
+    "setup": {
+        "title": "Set up your business",
+        "saving": "Saving…",
+        "continue": "Continue",
+        "save": "Save",
+        "makeSite": "Make my website",
+        "openDashboard": "Go to my dashboard",
+        "back": "Back",
+        "optional": "(optional)",
+        "backToDashboard": "Back to dashboard",
+        "finishLater": "Finish later",
+        "progress": "Step {n} of {total}",
+        "steps": {
+            "about": {
+                "n": "Your business",
+                "t": "Tell us about your business",
+                "d": "Takes about a minute. We use this to set up your website and your first posts."
+            },
+            "type": {
+                "n": "Type",
+                "t": "What kind of business is it?",
+                "d": "We picked this from what you typed. Change it if it is not right."
+            },
+            "contact": {
+                "n": "Contact",
+                "t": "How can customers reach you?",
+                "d": "These go on your website and every post as call and WhatsApp buttons."
+            },
+            "ready": {
+                "n": "Ready",
+                "t": "Your website is ready",
+                "d": "Made for your {type} business. Have a look, then open your dashboard."
+            }
+        },
+        "about": {
+            "name": "Business name",
+            "namePh": "e.g. Sai Mobile Point",
+            "sell": "What do you sell or do?",
+            "sellPh": "e.g. mobile repair and accessories",
+            "sellHint": "A few words are enough. It helps us find the right category.",
+            "examples": "Examples:",
+            "ex1": "mobile repair and accessories",
+            "ex2": "sweets and farsan",
+            "ex3": "ladies tailoring and blouses",
+            "ex4": "spoken English classes",
+            "city": "City",
+            "cityPh": "e.g. Nashik",
+            "area": "Area",
+            "areaPh": "e.g. College Road"
+        },
+        "type": {
+            "finding": "Finding your business type…",
+            "findingHint": "Looking at your business name and what you sell.",
+            "noGuess": "We could not tell your business type from the name. Pick the closest one below.",
+            "unsure": "We are not fully sure. Check the suggestion or pick the closest one below.",
+            "pickTitle": "Pick your business type",
+            "youPicked": "You picked",
+            "looksLike": "Looks like",
+            "thinkIts": "We think it is",
+            "bestGuess": "Our best guess",
+            "design": "Website design: {name}, made for this kind of business",
+            "orMaybe": "Or is it…",
+            "guesses": "Our guesses",
+            "chooseAnother": "Choose another",
+            "allTypes": "All business types",
+            "hide": "Hide"
+        },
+        "contact": {
+            "phone": "Mobile number",
+            "phonePh": "98765 43210",
+            "phoneHint": "Customers will call this number from your website.",
+            "same": "WhatsApp on the same number",
+            "sameHint": "Customers can message you on WhatsApp too.",
+            "whatsapp": "WhatsApp number",
+            "address": "Shop address",
+            "addressPh": "e.g. Shop 4, Gangapur Road, near Big Bazaar",
+            "language": "Language for your customers",
+            "languageHint": "Your website and posts will be written in this. You can pick more than one."
+        },
+        "ready": {
+            "previewAria": "Preview of your website",
+            "design": "{name} design",
+            "siteT": "Your website",
+            "siteD": "The {name} design for {type}. Add your photos and products to make it yours.",
+            "postsT": "Your first posts are ready",
+            "postsD": "Post ideas for {type} are waiting on Home. Share one today.",
+            "leadsT": "Customers can reach you",
+            "leadsD": "Call and WhatsApp buttons use {phone}. New enquiries show up on Home.",
+            "leadsNoPhone": "Add your number in Settings so customers can call and WhatsApp you.",
+            "publishNote": "Only you can see the website for now. Publish it from the Website page when you are happy with it.",
+            "seeSite": "Open website"
+        },
+        "picker": {
+            "search": "Search, e.g. mobile, sweets, salon",
+            "clear": "Clear search",
+            "failed": "Could not load the business types.",
+            "retry": "Try again",
+            "searching": "Looking for more matches…",
+            "noMatch": "Nothing found for “{q}”",
+            "noMatchHint": "Try another word, or browse the groups and pick the closest one.",
+            "browse": "Browse groups",
+            "allGroups": "All groups",
+            "guess": "Suggested",
+            "best": "Best matches",
+            "groups": "Or pick a group"
+        },
+        "err": {
+            "name": "Enter your business name (at least 2 letters).",
+            "type": "Pick your business type.",
+            "phone": "Enter a 10-digit mobile number.",
+            "whatsapp": "Enter a 10-digit WhatsApp number.",
+            "languages": "Pick at least one language."
+        },
+        "toast": {
+            "done": "Your website and first posts are ready",
+            "saved": "Saved. You can finish later."
+        }
+    }
+}

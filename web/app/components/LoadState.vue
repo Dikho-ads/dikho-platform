@@ -6,24 +6,26 @@ withDefaults(defineProps<{ pending?: boolean; error?: any; empty?: boolean; empt
     pending: false,
     error: null,
     empty: false,
-    emptyText: 'Nothing here yet.',
+    emptyText: '',
     emptyHint: '',
     rows: 3,
 });
 defineEmits<{ retry: [] }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
-    <div v-if="pending" class="ls" aria-busy="true" aria-label="Loading">
+    <div v-if="pending" class="ls" aria-busy="true" :aria-label="t('common.load.loading')">
         <span v-for="i in rows" :key="i" class="sk" :style="{ width: 100 - ((i * 17) % 40) + '%' }"></span>
     </div>
     <div v-else-if="error" class="ls ls--msg" role="alert">
-        <b class="h-sm">Could not load this</b>
-        <span class="tx muted">{{ error?.message || error?.data?.message || 'Check the internet and try again.' }}</span>
-        <button type="button" class="btn bs sm" @click="$emit('retry')">Try again</button>
+        <b class="h-sm">{{ t('common.load.failed') }}</b>
+        <span class="tx muted">{{ error?.message || error?.data?.message || t('common.load.checkInternet') }}</span>
+        <button type="button" class="btn bs sm" @click="$emit('retry')">{{ t('common.load.retry') }}</button>
     </div>
     <div v-else-if="empty" class="ls ls--msg">
-        <b class="h-sm">{{ emptyText }}</b>
+        <b class="h-sm">{{ emptyText || t('common.load.empty') }}</b>
         <span v-if="emptyHint" class="tx muted">{{ emptyHint }}</span>
         <slot name="empty" />
     </div>

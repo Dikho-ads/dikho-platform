@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ResolveShop;
+use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['shop' => ResolveShop::class]);
+        $middleware->api(prepend: [SetLocaleFromHeader::class]);
         // The Nuxt server proxies browser calls; trust it so rate limits see the real client IP.
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));
     })

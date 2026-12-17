@@ -30,7 +30,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'locale' => $this->locale,
             'role' => $role,
-            'role_label' => $role ? ucfirst($role) : null,
+            'role_label' => $role ? __('role.'.$role) : null,
         ];
     }
 }

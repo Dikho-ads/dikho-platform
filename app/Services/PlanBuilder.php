@@ -122,27 +122,27 @@ class PlanBuilder
         $reach = $consent * 6 + $items->count() * 350 + intdiv($adPaise, 100) * 8;
 
         return [
-            'goal' => ['label' => $brief['goal_label'] ?? 'WhatsApp enquiries', 'target' => $target, 'today' => $now],
+            'goal' => ['label' => $brief['goal_label'] ?? __('WhatsApp enquiries'), 'target' => $target, 'today' => $now],
             'kpis' => [
-                ['label' => 'Goal', 'value' => $target, 'note' => "from ~{$now} today"],
-                ['label' => 'People reached', 'value' => $reach, 'note' => 'Status, Instagram, ads'],
-                ['label' => 'Pieces', 'value' => $items->count(), 'note' => $items->where('credits', 0)->count().' free'],
-                ['label' => 'Credits', 'value' => $plan->credits_budget, 'note' => 'of '.((int) ($brief['credits'] ?? 0) ?: $plan->credits_budget).' set aside'],
-                ['label' => 'Regulars back', 'value' => (int) round($lapsed * 0.6), 'note' => "of {$lapsed} lapsed"],
+                ['key' => 'goal', 'label' => __('Goal'), 'value' => $target, 'note' => __('from ~:now today', ['now' => $now])],
+                ['key' => 'reach', 'label' => __('People reached'), 'value' => $reach, 'note' => __('Status, Instagram, ads')],
+                ['key' => 'pieces', 'label' => __('Pieces'), 'value' => $items->count(), 'note' => __(':count free', ['count' => $items->where('credits', 0)->count()])],
+                ['key' => 'credits', 'label' => __('Credits'), 'value' => $plan->credits_budget, 'note' => __('of :count set aside', ['count' => (int) ($brief['credits'] ?? 0) ?: $plan->credits_budget])],
+                ['key' => 'regulars_back', 'label' => __('Regulars back'), 'value' => (int) round($lapsed * 0.6), 'note' => __('of :count lapsed', ['count' => $lapsed])],
             ],
             'reasons' => array_values(array_filter([
-                $insights['best_hook'] ? ['title' => 'Lead with what already worked', 'detail' => "Your best piece lately was “{$insights['best_hook']}”. The buying stage reuses that angle."] : null,
-                $walletPaise > 0 ? ['title' => 'Pay for chats, not likes', 'detail' => 'Ad money goes to click-to-WhatsApp ads within '.($shop->delivery_km ?: 3).' km of the shop.'] : ['title' => 'No ad money this month', 'detail' => 'The plan leans on Status, Google and your customer list.'],
-                $occasions ? ['title' => 'Peak on the big days', 'detail' => implode(', ', array_map(fn (Occasion $o): string => $o->name.' ('.$o->starts_on->format('j M').')', array_slice($occasions, 0, 3))).' get reels; quieter days get trust and tips.'] : null,
-                $lapsed > 0 ? ['title' => "Win back the {$lapsed} regulars first", 'detail' => 'Personal offers to people who already trust you are the cheapest enquiries.'] : null,
+                $insights['best_hook'] ? ['title' => __('Lead with what already worked'), 'detail' => __('Your best piece lately was “:hook”. The buying stage reuses that angle.', ['hook' => $insights['best_hook']])] : null,
+                $walletPaise > 0 ? ['title' => __('Pay for chats, not likes'), 'detail' => __('Ad money goes to click-to-WhatsApp ads within :km km of the shop.', ['km' => $shop->delivery_km ?: 3])] : ['title' => __('No ad money this month'), 'detail' => __('The plan leans on Status, Google and your customer list.')],
+                $occasions ? ['title' => __('Peak on the big days'), 'detail' => __(':days get reels; quieter days get trust and tips.', ['days' => implode(', ', array_map(fn (Occasion $o): string => $o->name.' ('.$o->starts_on->translatedFormat('j M').')', array_slice($occasions, 0, 3)))])] : null,
+                $lapsed > 0 ? ['title' => trans_choice('Win back the :count regular first|Win back the :count regulars first', $lapsed), 'detail' => __('Personal offers to people who already trust you are the cheapest enquiries.')] : null,
             ])),
             'funnel' => array_map(fn (array $stage): array => [
                 'key' => $stage['key'],
                 'name' => $stage['name'],
-                'label' => $stage['label'],
+                'label' => __($stage['label']),
                 'share' => $stage['share'],
                 'count' => $items->where('stage', $stage['key'])->count(),
-                'formats' => $stage['formats'],
+                'formats' => __($stage['formats']),
             ], self::FUNNEL),
             'wallet_split' => $walletPaise > 0 ? [
                 'meta_ads_paise' => $adPaise,

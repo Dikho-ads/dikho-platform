@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // A generated month plan: strategy (KPIs, reasons, funnel, wallet split), the channel mix and the
 // week-by-week calendar worked out from its items, a re-plan box, and approval (spends credits).
-definePageMeta({ layout: 'app', title: 'Plan mode' });
+definePageMeta({ layout: 'app', title: 'common.nav.plan' });
 
 const auth = useAuth();
 const api = useApi();
 const toast = useToast();
 const { confirm } = useConfirm();
 const route = useRoute();
+const { t } = useI18n();
 
 const ymKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const nextMonth = (() => {
@@ -47,14 +48,17 @@ const range = computed(() => {
     const b = itemDate(items.value[items.value.length - 1]);
     return a.getDate() === b.getDate() ? `${a.getDate()} ${monthLong.value}` : `${a.getDate()} – ${b.getDate()} ${monthLong.value}`;
 });
-const goalLabel = computed(() => brief.value.goal_label || strategy.value.goal?.label || 'Month plan');
-const ver = computed(() => `v${plan.value?.version ?? 1} · ` + (isApproved.value && plan.value?.approved_at ? 'APPROVED ' + day(plan.value.approved_at).toUpperCase() : 'WAITING FOR YOUR APPROVAL'));
+const GOAL_KEYS = ['footfall', 'leads', 'repeat', 'launch', 'awareness'];
+const goalLabel = computed(() => (GOAL_KEYS.includes(brief.value.goal) ? t(`plan.goals.${brief.value.goal}.title`) : brief.value.goal_label || strategy.value.goal?.label || t('plan.monthPlan')));
+const ver = computed(
+    () => `v${plan.value?.version ?? 1} · ` + (isApproved.value && plan.value?.approved_at ? t('plan.result.approvedOn', { date: day(plan.value.approved_at).toUpperCase() }) : t('plan.result.waiting')),
+);
 
 // ---------- strategy ----------
 const kpis = computed(() =>
     (strategy.value.kpis ?? []).map((k: any) => {
         // The stored "Credits" KPI can be 0 (written before the total was known); the plan's own budget is the truth.
-        const v = k.label === 'Credits' ? plan.value?.credits_budget ?? k.value : k.value;
+        const v = k.key === 'credits' || k.label === 'Credits' ? plan.value?.credits_budget ?? k.value : k.value;
         return { l: k.label, v: num(v), s: k.note };
     }),
 );
@@ -76,17 +80,7 @@ const funnel = computed(() => {
 });
 
 // ---------- channel mix (from the items) ----------
-const JOB: Record<string, string> = {
-    status: 'Be seen by everyone who has your number',
-    post: 'Feed posts for people who follow you',
-    carousel: 'Tips and proof, swipe by swipe',
-    reel: 'Short videos that reach new people',
-    google_post: 'Show up when people search on Google',
-    whatsapp: 'Offers to customers who said yes',
-    ad: 'Paid reach around the shop',
-    sms: 'Reach people not on WhatsApp',
-    print: 'Counter flex and pamphlets',
-};
+const JOB_TYPES = ['status', 'post', 'carousel', 'reel', 'google_post', 'whatsapp', 'ad', 'sms', 'print'];
 const spanDays = computed(() => {
     if (!items.value.length) return 30;
     const a = itemDate(items.value[0]).getDate();
@@ -107,11 +101,11 @@ const chans = computed(() => {
         .map((g: any) => ({
             n: g.n,
             k: typeDot(g.type),
-            f: g.p >= spanDays.value * 0.9 ? 'daily' : g.p === 1 ? 'once' : Math.max(1, Math.round(g.p / weeks)) + ' / week',
-            j: JOB[g.type] ?? '',
+            f: g.p >= spanDays.value * 0.9 ? t('plan.result.daily') : g.p === 1 ? t('plan.result.once') : t('plan.result.perWeek', { n: Math.max(1, Math.round(g.p / weeks)) }),
+            j: JOB_TYPES.includes(g.type) ? t(`plan.result.jobs.${g.type}`) : '',
             w: [...g.ch].join(', '),
             p: g.p,
-            cr: isApproved.value ? '—' : g.cr || 'free',
+            cr: isApproved.value ? '—' : g.cr || t('plan.result.free'),
         }));
 });
 const langSplit = computed(() => {
@@ -147,9 +141,9 @@ const weeks = computed(() => {
             const topStage = Object.entries(stages).sort((x, y) => y[1] - x[1])[0]?.[0];
             const stageName = (strategy.value.funnel ?? []).find((f: any) => f.key === topStage);
             return {
-                n: 'Week ' + (w + 1),
+                n: t('plan.result.week', { n: w + 1 }),
                 d: `${a} – ${b} ${short}`,
-                theme: occs.length ? occs.join(', ') : stageName ? `Mostly ${stageName.label.toLowerCase()} · ${stageName.name}` : '',
+                theme: occs.length ? occs.join(', ') : stageName ? t('plan.result.mostly', { stage: stageName.label.toLowerCase(), name: stageName.name }) : '',
                 items: list.map((i, k) => ({ id: i.id, k: typeDot(i.type), t: (i.occasion?.name ?? i.type_label) + ' · ' + itemDate(i).getDate(), hook: i.hook, dl: k * 0.05 + 's' })),
             };
         })
@@ -161,9 +155,9 @@ const split = computed(() => strategy.value.wallet_split);
 const wallet = computed(() =>
     split.value
         ? [
-              { n: 'Meta ads', v: inr(split.value.meta_ads_paise) },
-              { n: 'WhatsApp messages', v: inr(split.value.whatsapp_paise) },
-              { n: 'SMS', v: inr(split.value.sms_paise) },
+              { n: t('plan.result.metaAds'), v: inr(split.value.meta_ads_paise) },
+              { n: t('plan.result.whatsappMessages'), v: inr(split.value.whatsapp_paise) },
+              { n: t('plan.result.sms'), v: inr(split.value.sms_paise) },
           ]
         : [],
 );
@@ -189,10 +183,10 @@ watch(
 const briefLangs = computed<string[]>(() => brief.value.languages ?? shop.value.languages ?? []);
 const asks = computed(() => {
     const list: { n: string; on: boolean; run: () => void }[] = [];
-    if ((plan.value?.wallet_budget_paise ?? 0) > 0) list.push({ n: 'No ads this month', on: noAds.value, run: () => (noAds.value = !noAds.value) });
-    if ((plan.value?.credits_budget ?? 0) > 10) list.push({ n: 'Use fewer credits', on: fewer.value, run: () => (fewer.value = !fewer.value) });
+    if ((plan.value?.wallet_budget_paise ?? 0) > 0) list.push({ n: t('plan.result.noAds'), on: noAds.value, run: () => (noAds.value = !noAds.value) });
+    if ((plan.value?.credits_budget ?? 0) > 10) list.push({ n: t('plan.result.fewerCredits'), on: fewer.value, run: () => (fewer.value = !fewer.value) });
     if (briefLangs.value.length > 1)
-        briefLangs.value.forEach((l) => list.push({ n: 'Only ' + (LANG_LABEL[l] ?? l), on: onlyLang.value === l, run: () => (onlyLang.value = onlyLang.value === l ? null : l) }));
+        briefLangs.value.forEach((l) => list.push({ n: t('plan.result.onlyLang', { lang: LANG_LABEL[l] ?? l }), on: onlyLang.value === l, run: () => (onlyLang.value = onlyLang.value === l ? null : l) }));
     return list;
 });
 const changed = computed(() => noAds.value || fewer.value || !!onlyLang.value || notes.value.trim() !== (brief.value.notes ?? '').trim());
@@ -206,7 +200,7 @@ async function replan() {
         if (fewer.value) body.credits = Math.floor((plan.value.credits_budget ?? 0) * 0.7);
         if (onlyLang.value) body.languages = [onlyLang.value];
         const res = await api<any>('plans', { method: 'POST', body });
-        toast.ok(`New version v${res.data.version} is ready`);
+        toast.ok(t('plan.result.toastNewVersion', { version: res.data.version }));
         await navigateTo({ path: '/app/studio/plan/result', query: { id: res.data.id } });
     } catch (e: any) {
         toast.error(toApiError(e).message);
@@ -222,10 +216,10 @@ async function approve() {
     if (!p) return;
     const cost = p.credits_budget ?? 0;
     const ok = await confirm({
-        title: `Approve the ${monthLong.value} plan?`,
-        body: `${items.value.length} pieces get scheduled on their dates. You can still edit or skip any of them later.`,
-        cost: cost ? `${num(cost)} credits · you have ${num(left.value)} left` : 'No credits needed · all pieces are free',
-        confirm: 'Approve plan',
+        title: t('plan.result.confirmTitle', { month: monthLong.value }),
+        body: t('plan.result.confirmBody', { n: items.value.length }),
+        cost: cost ? t('plan.result.confirmCost', { n: num(cost), left: num(left.value) }) : t('plan.result.confirmFree'),
+        confirm: t('plan.result.confirmButton'),
     });
     if (!ok) return;
     approving.value = true;
@@ -233,12 +227,12 @@ async function approve() {
         const res = await api<any>(`plans/${p.id}/approve`, { method: 'POST' });
         approved.value = res.plan;
         auth.set(res.account);
-        toast.ok(`Plan approved · ${res.plan.items?.length ?? items.value.length} pieces scheduled`);
+        toast.ok(t('plan.result.toastApproved', { n: res.plan.items?.length ?? items.value.length }));
     } catch (e: any) {
         const err = toApiError(e);
         if (err.code === 'insufficient_credits') {
-            toast.error(`Not enough credits: this plan needs ${num(err.data?.needed)}, you have ${num(err.data?.available)}.`, {
-                label: 'Top up',
+            toast.error(t('plan.result.notEnough', { needed: num(err.data?.needed), available: num(err.data?.available) }), {
+                label: t('plan.result.topUp'),
                 run: () => navigateTo('/app/settings?tab=billing'),
             });
         } else toast.error(err.message);
@@ -250,22 +244,22 @@ async function approve() {
 
 <template>
     <div class="wrap" style="max-width: 1360px">
-        <LoadState :pending="pending && !plan" :error="error" :empty="!plan" :rows="6" :empty-text="id ? 'This plan was not found' : `No plan for ${monthName(monthOf(nextMonth))} yet`" empty-hint="Fill a short brief and Dikho writes the month for you. Making a plan is free." @retry="refresh()">
+        <LoadState :pending="pending && !plan" :error="error" :empty="!plan" :rows="6" :empty-text="id ? t('plan.result.notFound') : t('plan.result.noPlanFor', { month: monthName(monthOf(nextMonth)) })" :empty-hint="t('plan.result.emptyHint')" @retry="refresh()">
             <template #empty>
-                <NuxtLink class="btn bp" to="/app/studio/plan">Write the brief</NuxtLink>
+                <NuxtLink class="btn bp" to="/app/studio/plan">{{ t('plan.result.writeBrief') }}</NuxtLink>
             </template>
             <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
                 <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 440px; min-width: 0">
-                    <span class="eyb"><b>PLAN MODE</b>·<span>GENERATED PLAN · {{ ver }}</span></span>
+                    <span class="eyb"><b>{{ t('plan.mode') }}</b>·<span>{{ t('plan.result.generated', { version: ver }) }}</span></span>
                     <h1 class="h-lg">{{ goalLabel }} · {{ range }}</h1>
-                    <p class="ts muted">Written from your brief. Change anything - edit the brief, or ask for a new version on the right.</p>
+                    <p class="ts muted">{{ t('plan.result.intro') }}</p>
                 </div>
-                <NuxtLink class="btn bs" :to="{ path: '/app/studio/plan', query: { from: plan.id } }">Change brief</NuxtLink>
+                <NuxtLink class="btn bs" :to="{ path: '/app/studio/plan', query: { from: plan.id } }">{{ t('plan.result.changeBrief') }}</NuxtLink>
                 <button v-if="!isApproved" type="button" class="btn bp" :disabled="approving || !items.length" @click="approve">
-                    <svg v-if="approving" class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>{{ approving ? 'Approving…' : 'Approve plan' }}
+                    <svg v-if="approving" class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>{{ approving ? t('plan.result.approving') : t('plan.result.approve') }}
                 </button>
                 <NuxtLink v-else class="btn bp" :to="{ path: '/app/calendar', query: { month: plan.month } }">
-                    See the {{ items.length }} pieces<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    {{ t('plan.result.seePieces', { n: items.length }) }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
                 </NuxtLink>
             </div>
             <div v-if="kpis.length" class="strip rise d1">
@@ -274,7 +268,7 @@ async function approve() {
             <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
                 <div style="flex: 2.2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
                     <section v-if="whys.length" class="panel rise d2">
-                        <div class="ph"><span class="eyb"><b>01</b>·<span>The idea in {{ whys.length }} lines</span></span><span class="sp"></span><span class="tag">strategy</span></div>
+                        <div class="ph"><span class="eyb"><b>01</b>·<span>{{ t('plan.result.ideaLines', { n: whys.length }) }}</span></span><span class="sp"></span><span class="tag">{{ t('plan.result.strategy') }}</span></div>
                         <div style="padding: 4px 18px">
                             <div v-for="w in whys" :key="w.n" class="why">
                                 <span class="mt sm lt">{{ w.n }}</span>
@@ -284,11 +278,11 @@ async function approve() {
                     </section>
 
                     <section class="panel rise d3">
-                        <div class="ph"><span class="eyb"><b>02</b>·<span>Funnel · grahak ka safar</span></span><span class="sp"></span><span class="mono">{{ items.length }} pieces</span></div>
+                        <div class="ph"><span class="eyb"><b>02</b>·<span>{{ t('plan.result.funnel') }}</span></span><span class="sp"></span><span class="mono">{{ t('plan.nPieces', { n: items.length }) }}</span></div>
                         <div class="pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px">
                             <div v-for="x in funnel" :key="x.n" class="fc">
                                 <span style="display: flex; justify-content: space-between; align-items: baseline"><span class="h-sm">{{ x.n }}</span><span class="mono">{{ x.p }}</span></span>
-                                <span class="tx muted">{{ x.en }} · {{ x.c }} pieces</span>
+                                <span class="tx muted">{{ t('plan.result.funnelCount', { label: x.en, n: x.c }) }}</span>
                                 <div class="bar-t"><i :style="{ width: x.w, background: x.col }"></i></div>
                                 <span class="ts">{{ x.fm }}</span>
                                 <span v-if="x.msg" class="tx" style="color: #334155; font-style: italic">“{{ x.msg }}”</span>
@@ -297,11 +291,18 @@ async function approve() {
                     </section>
 
                     <section class="panel rise d4" style="overflow: hidden">
-                        <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>03</b>·<span>Channels</span></span><span class="sp"></span><span class="tx muted">{{ langSplit }}</span></div>
+                        <div class="ph" style="flex-wrap: wrap"><span class="eyb"><b>03</b>·<span>{{ t('plan.result.channels') }}</span></span><span class="sp"></span><span class="tx muted">{{ langSplit }}</span></div>
                         <div class="tscroll">
                             <table class="tbl">
                                 <thead>
-                                    <tr><th>Format</th><th>How often</th><th>Its job</th><th>Goes to</th><th style="text-align: right">Pieces</th><th style="text-align: right">Credits</th></tr>
+                                    <tr>
+                                        <th>{{ t('plan.result.colFormat') }}</th>
+                                        <th>{{ t('plan.result.colHowOften') }}</th>
+                                        <th>{{ t('plan.result.colJob') }}</th>
+                                        <th>{{ t('plan.result.colGoesTo') }}</th>
+                                        <th style="text-align: right">{{ t('plan.result.colPieces') }}</th>
+                                        <th style="text-align: right">{{ t('plan.result.colCredits') }}</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="c in chans" :key="c.n">
@@ -318,7 +319,7 @@ async function approve() {
                     </section>
 
                     <section class="panel rise d5">
-                        <div class="ph"><span class="eyb"><b>04</b>·<span>Week by week</span></span><span class="sp"></span><NuxtLink class="btn bg sm" :to="{ path: '/app/calendar', query: { month: plan.month } }">Open in calendar</NuxtLink></div>
+                        <div class="ph"><span class="eyb"><b>04</b>·<span>{{ t('plan.result.weekByWeek') }}</span></span><span class="sp"></span><NuxtLink class="btn bg sm" :to="{ path: '/app/calendar', query: { month: plan.month } }">{{ t('plan.result.openCalendar') }}</NuxtLink></div>
                         <div v-for="w in weeks" :key="w.n" class="wk">
                             <span>
                                 <span class="h-sm" style="display: block">{{ w.n }}</span>
@@ -329,48 +330,48 @@ async function approve() {
                                 <NuxtLink v-for="i in w.items" :key="i.id" class="pill2" :to="{ path: '/app/studio/editor', query: { id: i.id } }" :title="i.hook" :style="{ animationDelay: i.dl }"><span :class="'ty ' + i.k"></span>{{ i.t }}</NuxtLink>
                             </span>
                         </div>
-                        <p v-if="!weeks.length" class="ts muted" style="padding: 14px 18px">This plan has no pieces.</p>
+                        <p v-if="!weeks.length" class="ts muted" style="padding: 14px 18px">{{ t('plan.result.noPieces') }}</p>
                     </section>
                 </div>
 
                 <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
                     <section class="panel rise d2">
-                        <div class="ph"><span class="eyb"><b>AI</b>·<span>Isme kya badlein?</span></span></div>
+                        <div class="ph"><span class="eyb"><b>AI</b>·<span>{{ t('plan.result.askEyebrow') }}</span></span></div>
                         <div v-if="isApproved" class="pb" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
-                            <p class="ts muted">This plan is approved and its pieces are scheduled. To change one, open it from the calendar and edit or skip it.</p>
-                            <NuxtLink class="btn bs sm" :to="{ path: '/app/calendar', query: { month: plan.month } }">Open in calendar</NuxtLink>
+                            <p class="ts muted">{{ t('plan.result.approvedNote') }}</p>
+                            <NuxtLink class="btn bs sm" :to="{ path: '/app/calendar', query: { month: plan.month } }">{{ t('plan.result.openCalendar') }}</NuxtLink>
                         </div>
                         <div v-else class="pb" style="display: flex; flex-direction: column; gap: 12px">
-                            <p class="ts muted">Pick a change or write a note. Dikho makes a new version (v{{ (plan.version ?? 1) + 1 }}) from the same brief; this one stays as it is.</p>
+                            <p class="ts muted">{{ t('plan.result.replanNote', { version: (plan.version ?? 1) + 1 }) }}</p>
                             <div v-if="asks.length" class="chips"><button v-for="a in asks" :key="a.n" type="button" :class="'chip' + (a.on ? ' on' : '')" @click="a.run">{{ a.n }}</button></div>
-                            <textarea v-model="notes" class="in" style="height: 84px; padding: 9px 11px; resize: vertical; line-height: 1.45" maxlength="1000" placeholder="Likh ke batayein - e.g. more about gift boxes" aria-label="Notes for the next version"></textarea>
+                            <textarea v-model="notes" class="in" style="height: 84px; padding: 9px 11px; resize: vertical; line-height: 1.45" maxlength="1000" :placeholder="t('plan.result.notesPh')" :aria-label="t('plan.result.notesAria')"></textarea>
                             <button type="button" class="btn bs full" :disabled="!changed || replanning" @click="replan">
-                                <svg v-if="replanning" class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>{{ replanning ? 'Making a new version…' : 'Make v' + ((plan.version ?? 1) + 1) }}
+                                <svg v-if="replanning" class="i s spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>{{ replanning ? t('plan.result.makingVersion') : t('plan.result.makeVersion', { version: (plan.version ?? 1) + 1 }) }}
                             </button>
                         </div>
                     </section>
                     <section class="panel rise d3">
-                        <div class="ph"><span class="eyb"><b>05</b>·<span>Budget</span></span><span class="sp"></span><span class="tag cr">{{ num(plan.credits_budget) }} / {{ num(isApproved ? auth.account?.credits?.total : left) }} cr</span></div>
+                        <div class="ph"><span class="eyb"><b>05</b>·<span>{{ t('plan.result.budget') }}</span></span><span class="sp"></span><span class="tag cr">{{ t('plan.result.creditsTag', { used: num(plan.credits_budget), total: num(isApproved ? auth.account?.credits?.total : left) }) }}</span></div>
                         <div class="pb receipt">
                             <div v-for="w in wallet" :key="w.n" class="ln"><span class="muted">{{ w.n }}</span><span>{{ w.v }}</span></div>
-                            <div class="ln tot"><span>wallet set aside</span><span>{{ inr(plan.wallet_budget_paise) }}</span></div>
+                            <div class="ln tot"><span>{{ t('plan.result.walletSetAside') }}</span><span>{{ inr(plan.wallet_budget_paise) }}</span></div>
                             <template v-if="!isApproved">
-                                <div class="ln"><span class="muted">pieces needing credits</span><span>{{ items.length - freeCount }}</span></div>
-                                <div class="ln"><span class="muted">free pieces</span><span>{{ freeCount }}</span></div>
+                                <div class="ln"><span class="muted">{{ t('plan.result.needCredits') }}</span><span>{{ items.length - freeCount }}</span></div>
+                                <div class="ln"><span class="muted">{{ t('plan.result.freePieces') }}</span><span>{{ freeCount }}</span></div>
                             </template>
-                            <div v-if="isApproved" class="ln"><span class="muted">credits paid on approval</span><span>{{ num(plan.credits_budget) }} cr</span></div>
+                            <div v-if="isApproved" class="ln"><span class="muted">{{ t('plan.result.paidOnApproval') }}</span><span>{{ t('plan.nCr', { n: num(plan.credits_budget) }) }}</span></div>
                             <div v-else class="ln">
-                                <span class="muted">credits left after approval</span><span :style="afterApprove < 0 ? 'color:#B91C1C' : ''">{{ num(afterApprove) }} cr</span>
+                                <span class="muted">{{ t('plan.result.leftAfter') }}</span><span :style="afterApprove < 0 ? 'color:#B91C1C' : ''">{{ t('plan.nCr', { n: num(afterApprove) }) }}</span>
                             </div>
                         </div>
                     </section>
                     <section class="panel rise d4">
-                        <div class="ph"><span class="eyb"><b>06</b>·<span>Workflows running alongside</span></span></div>
-                        <LoadState :pending="workflowsReq.pending.value" :error="workflowsReq.error.value" :empty="!activeFlows.length" empty-text="No workflows switched on" :rows="2" @retry="workflowsReq.refresh()">
-                            <template #empty><NuxtLink class="btn bs sm" to="/app/studio/workflows">Set them up</NuxtLink></template>
+                        <div class="ph"><span class="eyb"><b>06</b>·<span>{{ t('plan.result.workflows') }}</span></span></div>
+                        <LoadState :pending="workflowsReq.pending.value" :error="workflowsReq.error.value" :empty="!activeFlows.length" :empty-text="t('plan.result.noWorkflows')" :rows="2" @retry="workflowsReq.refresh()">
+                            <template #empty><NuxtLink class="btn bs sm" to="/app/studio/workflows">{{ t('plan.result.setUp') }}</NuxtLink></template>
                             <NuxtLink v-for="x in activeFlows" :key="x.id" class="row" to="/app/studio/workflows" style="padding: 10px 18px">
                                 <span class="grow"><span class="ts" style="font-weight: 500; display: block">{{ x.name }}</span><span class="tx muted">{{ x.description || x.trigger }}</span></span>
-                                <span class="st ok">on</span>
+                                <span class="st ok">{{ t('plan.result.on') }}</span>
                             </NuxtLink>
                         </LoadState>
                     </section>

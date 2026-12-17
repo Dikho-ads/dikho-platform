@@ -63,7 +63,7 @@ class PlanController extends Controller
     {
         $shop = $this->shop($request);
         $plan = $shop->plans()->findOrFail($id);
-        abort_if($plan->status === 'approved', 422, 'This plan is already approved.');
+        abort_if($plan->status === 'approved', 422, __('This plan is already approved.'));
 
         DB::transaction(function () use ($shop, $plan, $credits): void {
             $items = $plan->items()->where('status', 'draft')->get();

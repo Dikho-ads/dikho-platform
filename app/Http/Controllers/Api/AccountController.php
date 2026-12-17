@@ -57,7 +57,10 @@ class AccountController extends Controller
     {
         $feed = $this->shop($request)->feed()->latest('id')->limit(30)->get();
 
-        return response()->json(['data' => $feed, 'unread' => $feed->whereNull('read_at')->count()]);
+        return response()->json([
+            'data' => $feed->map(fn ($note): array => ['title' => __($note->title), 'body' => __((string) $note->body)] + $note->toArray()),
+            'unread' => $feed->whereNull('read_at')->count(),
+        ]);
     }
 
     public function readNotifications(Request $request): JsonResponse
@@ -77,24 +80,24 @@ class AccountController extends Controller
         $monthItems = $shop->contentItems()->whereBetween('scheduled_at', [$monthStart, $monthStart->copy()->endOfMonth()])->whereNot('status', 'skipped')->get(['type', 'status', 'stage', 'credits']);
 
         $brain = [
-            ['key' => 'basics', 'label' => 'Shop basics', 'done' => filled($shop->name) && filled($shop->category), 'link' => '/app/settings'],
-            ['key' => 'location', 'label' => 'Location and landmark', 'done' => filled($shop->area) && filled($shop->landmark), 'link' => '/app/settings'],
-            ['key' => 'contact', 'label' => 'WhatsApp and hours', 'done' => filled($shop->whatsapp) && filled($shop->opens_at), 'link' => '/app/settings'],
-            ['key' => 'products', 'label' => 'Products and prices', 'done' => $shop->products->count() >= 3, 'link' => '/app/settings'],
-            ['key' => 'audience', 'label' => 'Who buys', 'done' => ! empty($shop->audience), 'link' => '/app/settings'],
-            ['key' => 'brand', 'label' => 'Colours and tagline', 'done' => ! empty($shop->brand), 'link' => '/app/settings'],
-            ['key' => 'customers', 'label' => 'Customer list', 'done' => $shop->customers()->count() >= 20, 'link' => '/app/customers'],
-            ['key' => 'results', 'label' => 'A month of results', 'done' => $shop->dailyMetrics()->count() >= 30, 'link' => '/app/results'],
+            ['key' => 'basics', 'label' => __('Shop basics'), 'done' => filled($shop->name) && filled($shop->category), 'link' => '/app/settings'],
+            ['key' => 'location', 'label' => __('Location and landmark'), 'done' => filled($shop->area) && filled($shop->landmark), 'link' => '/app/settings'],
+            ['key' => 'contact', 'label' => __('WhatsApp and hours'), 'done' => filled($shop->whatsapp) && filled($shop->opens_at), 'link' => '/app/settings'],
+            ['key' => 'products', 'label' => __('Products and prices'), 'done' => $shop->products->count() >= 3, 'link' => '/app/settings'],
+            ['key' => 'audience', 'label' => __('Who buys'), 'done' => ! empty($shop->audience), 'link' => '/app/settings'],
+            ['key' => 'brand', 'label' => __('Colours and tagline'), 'done' => ! empty($shop->brand), 'link' => '/app/settings'],
+            ['key' => 'customers', 'label' => __('Customer list'), 'done' => $shop->customers()->count() >= 20, 'link' => '/app/customers'],
+            ['key' => 'results', 'label' => __('A month of results'), 'done' => $shop->dailyMetrics()->count() >= 30, 'link' => '/app/results'],
         ];
 
         return response()->json([
             'brain' => $brain,
             'brain_percent' => (int) round(count(array_filter($brain, fn (array $b): bool => $b['done'])) / count($brain) * 100),
             'month' => [
-                'label' => $monthStart->format('F Y'),
+                'label' => $monthStart->translatedFormat('F Y'),
                 'total' => $monthItems->count(),
                 'posted' => $monthItems->where('status', 'posted')->count(),
-                'by_type' => $monthItems->countBy('type')->map(fn (int $n, string $type): array => ['type' => $type, 'label' => Playbooks::FORMATS[$type]['label'] ?? $type, 'count' => $n])->values(),
+                'by_type' => $monthItems->countBy('type')->map(fn (int $n, string $type): array => ['type' => $type, 'label' => Playbooks::formatLabel($type), 'count' => $n])->values(),
                 'by_stage' => $monthItems->countBy(fn ($i) => $i->stage ?? 'awareness'),
             ],
             'counts' => [
@@ -106,7 +109,7 @@ class AccountController extends Controller
                 'workflows' => $shop->workflows()->count(),
                 'campaigns_live' => $shop->campaigns()->where('status', 'live')->count(),
             ],
-            'formats' => collect(Playbooks::FORMATS)->map(fn (array $f, string $k): array => ['type' => $k] + $f)->values(),
+            'formats' => collect(Playbooks::FORMATS)->map(fn (array $f, string $k): array => ['type' => $k, 'label' => Playbooks::formatLabel($k)] + $f)->values(),
             'languages' => collect(Playbooks::LANGUAGES)->map(fn (string $label, string $k): array => ['code' => $k, 'label' => $label])->values(),
         ]);
     }

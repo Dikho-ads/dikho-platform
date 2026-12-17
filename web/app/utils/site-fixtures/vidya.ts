@@ -1,0 +1,68 @@
+import { baseFixture } from './base';
+
+export default baseFixture({
+    slug: 'pragati-classes',
+    name: 'Pragati Classes',
+    template: 'vidya',
+    type: { key: 'coaching', label: 'Coaching classes', group: 'education', group_label: 'Education & classes', schema: 'EducationalOrganization' },
+    tagline: 'Std 8 to 12. Small batches, weekly tests, real progress.',
+    about: 'Coaching for SSC, CBSE and HSC students since 2009. Every student gets a weekly test, a progress report on WhatsApp, and doubt sessions every day.',
+    since_year: 2009,
+    years: 17,
+    address: {
+        line: '2nd floor, Gajanan Complex, Station Road, Nashik Road 422101',
+        area: 'Nashik Road',
+        city: 'Nashik',
+        pincode: '422101',
+        landmark: 'Opposite Nashik Road railway station, platform 1 exit',
+        lat: 19.9497,
+        lng: 73.8384,
+        maps_url: 'https://maps.google.com/?q=19.9497,73.8384',
+        directions_url: 'https://www.google.com/maps/dir/?api=1&destination=19.9497,73.8384',
+    },
+    hours: [
+        { days: 'Std 8 – 10 (SSC)', time: '7–9 AM · 5–7 PM' },
+        { days: 'Std 11 – 12 Science', time: '6:30–9:30 AM · 4:30–7:30 PM' },
+        { days: 'JEE / NEET Foundation', time: 'Sat – Sun, 9 AM – 1 PM' },
+        { days: 'Office', time: 'Mon – Sat, 9 AM – 8 PM' },
+    ],
+    open_now: { open: true, label: 'Office open till 8 PM' },
+    rating: { value: 4.7, count: 523, source: 'Google' },
+    offer: { title: 'Admissions open · 2026–27', detail: 'New batches start 1 June. Early admission fee waived till 15 May.', ends_on: null },
+    brands: ['SSC', 'CBSE', 'HSC Science', 'MHT-CET', 'JEE / NEET Foundation'],
+    services: [
+        { name: 'Std 8 – 10, SSC & CBSE', detail: 'Maths, Science and English, with chapter tests every Saturday and two full mock boards before the exam. 10 months, 2 hrs a day.', price: '₹28,000 / year' },
+        { name: 'Std 11 – 12 Science (PCM · PCB)', detail: 'HSC syllabus alongside MHT-CET practice. Separate batches for Maths and Biology groups. 3 hrs a day.', price: '₹48,000 / year' },
+        { name: 'JEE / NEET Foundation, Std 9 – 10', detail: 'Concept-building for students planning engineering or medicine, on weekends.', price: '₹22,000 / year' },
+        { name: 'Std 10 Crash Course', detail: 'Eight weeks of revision and timed paper practice before the March boards.', price: '₹6,500' },
+    ],
+    highlights: [
+        { title: '98.2%', text: 'Aditi Pawar, HSC Science (PCM), our 2026 topper' },
+        { title: '96.8%', text: 'Om Deshmukh, SSC Std 10, 2026' },
+        { title: '25 max', text: 'Students in a batch, so every teacher knows every child' },
+        { title: 'Weekly', text: 'Tests, with marks and attendance sent to parents on WhatsApp' },
+    ],
+    steps: [
+        { title: 'Visit or WhatsApp', text: 'Tell us the standard and board. We share batch timings and fees.' },
+        { title: 'Sit in a class', text: 'Attend one class in the batch you like before deciding.' },
+        { title: 'Admission', text: 'Fill the form, pay the first instalment and collect the study material.' },
+    ],
+    products: [
+        { id: 1, name: 'Std 10 Maths question bank', description: 'Chapter-wise questions with solutions, Maharashtra board.', price: '₹350', mrp: null, offer: null, image_url: null, category: 'Books' },
+        { id: 2, name: 'HSC Physics notes, Part 1 & 2', description: 'Our own notes with solved numericals.', price: '₹600', mrp: null, offer: 'New', image_url: null, category: 'Notes' },
+        { id: 3, name: 'MHT-CET mock test series', description: '20 full-length tests with analysis.', price: '₹1,200', mrp: '₹1,500', offer: null, image_url: null, category: 'Tests' },
+    ],
+    reviews: [
+        { name: 'Mrs. Kavita Pawar', rating: 5, text: 'The weekly test reports on WhatsApp helped us see exactly where Aditi needed help. Teachers are always reachable.', when: '2 weeks ago', source: 'Google' },
+        { name: 'Om Deshmukh', rating: 5, text: 'Doubt sessions after class made maths much easier. Small batches mean sir knows every student.', when: '1 month ago', source: 'Google' },
+        { name: 'Mr. Rahul Sonawane', rating: 4, text: 'Good teaching and discipline. Parking near the station is difficult in the evening.', when: '2 months ago', source: 'Google' },
+    ],
+    faqs: [
+        { q: 'Can my child attend a class before we pay?', a: 'Yes. Message us on WhatsApp and attend one class in any batch before paying.' },
+        { q: 'Can we pay the fees in instalments?', a: 'Yes, in three instalments: at admission, in August and in November.' },
+        { q: 'How do parents get updates?', a: 'Test marks and attendance go to parents on WhatsApp every week, plus a monthly parent meeting.' },
+        { q: 'What is the medium of teaching?', a: 'English and semi-English, with explanations in Marathi when needed.' },
+    ],
+    socials: { instagram: 'https://instagram.com/pragaticlasses', facebook: null, youtube: 'https://youtube.com/@pragaticlasses', website: null },
+    feedback_url: '/business/pragati-classes/feedback',
+});

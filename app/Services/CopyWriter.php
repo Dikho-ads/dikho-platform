@@ -131,6 +131,26 @@ class CopyWriter
     }
 
     /**
+     * Checks and variants are stored in English; this translates them for the reader's language.
+     *
+     * @param  list<array{key: string, label: string, ok: bool, tip: string}>  $checks
+     * @return list<array{key: string, label: string, ok: bool, tip: string}>
+     */
+    public static function presentChecks(array $checks): array
+    {
+        return array_map(fn (array $check): array => ['label' => __($check['label']), 'tip' => __($check['tip'])] + $check, $checks);
+    }
+
+    /**
+     * @param  array<string, mixed>  $variant
+     * @return array<string, mixed>
+     */
+    public static function presentVariant(array $variant): array
+    {
+        return ['why' => __($variant['why']), 'trust_checks' => self::presentChecks($variant['trust_checks'])] + $variant;
+    }
+
+    /**
      * Content-quality check before anything goes out. It never promises a number of leads.
      *
      * @return array{0: int, 1: list<array{key: string, label: string, ok: bool, tip: string}>}

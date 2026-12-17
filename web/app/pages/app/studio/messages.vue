@@ -2,12 +2,13 @@
 // Messages: GET messages (list, audiences with counts per channel, rates). Compose a WhatsApp or
 // SMS message, save it as a draft (POST messages / PATCH messages/{id}), then send now or
 // schedule (POST messages/{id}/schedule), which charges the wallet after a confirm.
-definePageMeta({ layout: 'app', title: 'Messages' });
+definePageMeta({ layout: 'app', title: 'common.nav.messages' });
 
 const api = useApi();
 const auth = useAuth();
 const toast = useToast();
 const { confirm } = useConfirm();
+const { t } = useI18n();
 
 type Msg = {
     id: number;
@@ -44,7 +45,8 @@ const CHANS = [
 ] as const;
 const TOKENS = ['{name}', '{shop}'];
 const BUTTONS = ['Call shop', 'Get directions'];
-const ST: Record<string, [string, string]> = { draft: ['st', 'Draft'], scheduled: ['st ok', 'Scheduled'], sending: ['st ok live', 'Sending'], sent: ['st ink', 'Sent'] };
+const ST_CLASS: Record<string, string> = { draft: 'st', scheduled: 'st ok', sending: 'st ok live', sent: 'st ink' };
+const ST = computed<Record<string, [string, string]>>(() => Object.fromEntries(Object.entries(ST_CLASS).map(([k, sc]) => [k, [sc, t(`messaging.status.${k}`)]])));
 
 const shop = computed(() => auth.shop);
 const langs = computed<string[]>(() => {
@@ -106,7 +108,7 @@ const fill = (t: string) =>
 const filled = computed(() => fill(readOnly.value ? selected.value!.body : form.body));
 const counter = computed(() => {
     const len = filled.value.length;
-    return isSms.value ? `${len} / ${per.value} · ${Math.max(1, Math.ceil(len / per.value))} SMS` : `${len} / 1,024 chars`;
+    return isSms.value ? `${len} / ${per.value} · ${Math.max(1, Math.ceil(len / per.value))} SMS` : t('messaging.messages.chars', { len });
 });
 function addToken(t: string) {
     const el = document.getElementById('mt') as HTMLTextAreaElement | null;
@@ -134,7 +136,7 @@ function payload() {
     const body = form.body.trim();
     return {
         channel: form.channel,
-        name: form.name.trim() || body.replace(/\{\w+\}/g, '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 60) || 'Message',
+        name: form.name.trim() || body.replace(/\{\w+\}/g, '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 60) || t('messaging.messages.defaultName'),
         body,
         language: form.language,
         audience: { stage: form.stage },
@@ -144,7 +146,7 @@ function payload() {
 async function save(quiet = false): Promise<Msg | null> {
     errs.value = {};
     if (!form.body.trim()) {
-        errs.value = { body: 'Write the message first.' };
+        errs.value = { body: t('messaging.messages.errBody') };
         return null;
     }
     try {
@@ -158,7 +160,7 @@ async function save(quiet = false): Promise<Msg | null> {
         sel.value = m.id;
         form.name = m.name;
         saved.value = snapshot();
-        if (!quiet) toast.ok(`Draft saved · ${num(m.recipients)} ${m.recipients === 1 ? 'person' : 'people'}`);
+        if (!quiet) toast.ok(t('messaging.messages.draftSaved', { n: num(m.recipients) }, m.recipients));
         return m;
     } catch (e: any) {
         if (Object.keys(e.errors || {}).length) {
@@ -175,7 +177,7 @@ async function onSave() {
 }
 async function send() {
     if (when.value === 'later' && !at.value) {
-        errs.value = { scheduled_at: 'Pick a date and time.' };
+        errs.value = { scheduled_at: t('messaging.messages.errWhen') };
         return;
     }
     busy.value = 'send';
@@ -183,16 +185,18 @@ async function send() {
         const m = dirty.value || !sel.value ? await save(true) : selected.value;
         if (!m) return;
         if (!m.recipients) {
-            toast.error(`Nobody in “${audience.value?.label ?? 'this group'}” can get ${m.channel === 'whatsapp' ? 'WhatsApp offers' : 'SMS'} yet.`);
+            toast.error(t('messaging.messages.nobody', { group: audience.value?.label ?? t('messaging.messages.thisGroup'), what: m.channel === 'whatsapp' ? t('messaging.messages.whatsappOffers') : 'SMS' }));
             return;
         }
         const rateTxt = inr(rates.value[m.channel] ?? 0, { paise: true });
-        const whenTxt = when.value === 'now' ? 'now' : eyebrowDate(at.value) + ' · ' + time(at.value);
+        const whenTxt = eyebrowDate(at.value) + ' · ' + time(at.value);
         const ok = await confirm({
-            title: when.value === 'now' ? `Send “${m.name}” to ${num(m.recipients)} people now?` : `Schedule “${m.name}” for ${whenTxt}?`,
-            body: (when.value === 'now' ? 'Paid from the wallet now.' : 'The wallet is charged now, when it is scheduled.') + (m.channel === 'whatsapp' && leftOut.value ? ` ${num(leftOut.value)} people without WhatsApp consent are left out.` : ''),
-            cost: `${num(m.recipients)} × ${rateTxt} = ${inr(m.cost_paise, { paise: true })} from wallet ${inr(wallet.value, { paise: true })}`,
-            confirm: when.value === 'now' ? 'Send now' : 'Schedule',
+            title: when.value === 'now' ? t('messaging.messages.confirmSendTitle', { name: m.name, n: num(m.recipients) }) : t('messaging.messages.confirmScheduleTitle', { name: m.name, when: whenTxt }),
+            body:
+                (when.value === 'now' ? t('messaging.messages.confirmNowBody') : t('messaging.messages.confirmLaterBody')) +
+                (m.channel === 'whatsapp' && leftOut.value ? ' ' + t('messaging.messages.confirmLeftOut', { n: num(leftOut.value) }) : ''),
+            cost: t('messaging.messages.confirmCost', { n: num(m.recipients), rate: rateTxt, total: inr(m.cost_paise, { paise: true }), wallet: inr(wallet.value, { paise: true }) }),
+            confirm: when.value === 'now' ? t('messaging.messages.sendNow') : t('messaging.messages.schedule'),
         });
         if (!ok) return;
         const res = await api<{ data: Msg; account: any }>(`messages/${m.id}/schedule`, {
@@ -201,12 +205,12 @@ async function send() {
         });
         auth.set(res.account);
         if (data.value) data.value = { ...data.value, data: list.value.map((x) => (x.id === res.data.id ? res.data : x)) };
-        toast.ok(`${when.value === 'now' ? 'Sending to' : 'Scheduled for'} ${num(res.data.recipients)} people · ${inr(res.data.cost_paise, { paise: true })} from wallet`);
+        toast.ok(t(when.value === 'now' ? 'messaging.messages.sendingTo' : 'messaging.messages.scheduledFor', { n: num(res.data.recipients), cost: inr(res.data.cost_paise, { paise: true }) }));
         refresh();
     } catch (e: any) {
         if (e.code === 'insufficient_wallet') {
-            toast.error(`Not enough in the wallet: ${inr(e.data?.needed, { paise: true })} needed, ${inr(e.data?.available, { paise: true })} available.`, {
-                label: 'Add money',
+            toast.error(t('messaging.messages.lowWallet', { needed: inr(e.data?.needed, { paise: true }), available: inr(e.data?.available, { paise: true }) }), {
+                label: t('messaging.messages.addMoney'),
                 run: () => navigateTo('/app/settings?tab=wallet'),
             });
         } else if (e.field?.('scheduled_at')) errs.value = { scheduled_at: e.field('scheduled_at') };
@@ -217,13 +221,22 @@ async function send() {
 }
 
 const whenLabel = (m: Msg) =>
-    m.status === 'draft' ? 'DRAFT' : m.sent_at ? 'SENT ' + eyebrowDate(m.sent_at) : m.scheduled_at ? eyebrowDate(m.scheduled_at) + ' · ' + time(m.scheduled_at) : m.status.toUpperCase();
+    m.status === 'draft'
+        ? t('messaging.messages.whenDraft')
+        : m.sent_at
+          ? t('messaging.messages.whenSent', { date: eyebrowDate(m.sent_at) })
+          : m.scheduled_at
+            ? eyebrowDate(m.scheduled_at) + ' · ' + time(m.scheduled_at)
+            : (ST.value[m.status]?.[1] ?? m.status).toUpperCase();
 const metaLabel = (m: Msg) =>
-    m.status === 'sent' ? `${num(m.delivered)} delivered · ${num(m.read)} read · ${num(m.replies)} replies` : `${num(m.recipients)} people · ${inr(m.cost_paise, { paise: true })}`;
-const audienceLabel = (m: Msg) => (m.audience?.customer_ids ? 'Picked customers' : (audiences.value.find((a) => a.key === (m.audience?.stage ?? 'all'))?.label ?? 'All customers'));
+    m.status === 'sent'
+        ? t('messaging.messages.metaSent', { delivered: num(m.delivered), read: num(m.read), replies: num(m.replies) })
+        : t('messaging.messages.metaPeople', { n: num(m.recipients), cost: inr(m.cost_paise, { paise: true }) });
+const audienceLabel = (m: Msg) =>
+    m.audience?.customer_ids ? t('messaging.messages.picked') : (audiences.value.find((a) => a.key === (m.audience?.stage ?? 'all'))?.label ?? t('messaging.messages.allCustomers'));
 const pvTime = computed(() => {
     if (readOnly.value) return selected.value!.sent_at ? eyebrowDate(selected.value!.sent_at) + ' · ' + time(selected.value!.sent_at) : selected.value!.scheduled_at ? eyebrowDate(selected.value!.scheduled_at) + ' · ' + time(selected.value!.scheduled_at) : '';
-    return when.value === 'now' || !at.value ? 'NOW' : eyebrowDate(at.value) + ' · ' + time(at.value);
+    return when.value === 'now' || !at.value ? t('messaging.messages.nowUpper') :eyebrowDate(at.value) + ' · ' + time(at.value);
 });
 const pvChannel = computed(() => (readOnly.value ? selected.value!.channel : form.channel));
 const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? []) : pvChannel.value === 'whatsapp' ? BUTTONS : []));
@@ -233,19 +246,19 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
     <div class="wrap" style="max-width: 1400px">
         <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
             <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 420px">
-                <span class="eyb"><b>MESSAGES</b>·<span>WHATSAPP &amp; SMS · सीधा ग्राहक तक</span></span>
-                <h1 class="h-lg">Messages that reach the customer’s phone</h1>
-                <p class="ts muted">Write it once in your language; WhatsApp goes only to people who said yes.</p>
+                <span class="eyb"><b>{{ t('messaging.messages.eyebrow') }}</b>·<span>{{ t('messaging.messages.eyebrowSub') }}</span></span>
+                <h1 class="h-lg">{{ t('messaging.messages.title') }}</h1>
+                <p class="ts muted">{{ t('messaging.messages.sub') }}</p>
             </div>
-            <button type="button" class="btn bs" @click="newMessage"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New message</button>
+            <button type="button" class="btn bs" @click="newMessage"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ t('messaging.messages.new') }}</button>
         </div>
 
         <div v-if="!data" class="panel"><LoadState :pending="pending" :error="error" :rows="6" @retry="refresh" /></div>
 
         <div v-else style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
             <aside class="panel rise d1 mlist">
-                <div class="ph"><span class="eyb"><b>01</b>·<span>Your messages</span></span><span class="sp"></span><span class="mono muted">{{ list.length }}</span></div>
-                <p v-if="!list.length" class="tx muted" style="padding: 14px">No messages yet. Write your first one on the right.</p>
+                <div class="ph"><span class="eyb"><b>01</b>·<span>{{ t('messaging.messages.yours') }}</span></span><span class="sp"></span><span class="mono muted">{{ list.length }}</span></div>
+                <p v-if="!list.length" class="tx muted" style="padding: 14px">{{ t('messaging.messages.noneYet') }}</p>
                 <button v-for="m in list" :key="m.id" type="button" :class="'ml' + (sel === m.id ? ' on' : '')" :aria-current="sel === m.id" @click="load(m)">
                     <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span class="ts" style="font-weight: 600; min-width: 0">{{ m.name }}</span><span :class="ST[m.status]?.[0] || 'st'" style="font-size: 12px">{{ ST[m.status]?.[1] || m.status }}</span></span>
                     <span class="mono muted" style="font-size: 11px">{{ m.channel === 'sms' ? 'SMS' : 'WHATSAPP' }} · {{ whenLabel(m) }}</span>
@@ -260,40 +273,40 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                     <div class="pb" style="display: flex; flex-direction: column; gap: 14px">
                         <p class="bubtxt" :lang="selected.language || 'en'">{{ selected.body }}</p>
                         <div class="strip" style="grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr))">
-                            <div><span class="lm">Sent to</span><span class="num" style="font-size: 22px">{{ num(selected.recipients) }}</span></div>
-                            <div><span class="lm">Delivered</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.delivered) : '—' }}</span></div>
-                            <div><span class="lm">Read</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.read) : '—' }}</span></div>
-                            <div><span class="lm">Replies</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.replies) : '—' }}</span></div>
+                            <div><span class="lm">{{ t('messaging.messages.sentTo') }}</span><span class="num" style="font-size: 22px">{{ num(selected.recipients) }}</span></div>
+                            <div><span class="lm">{{ t('messaging.messages.delivered') }}</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.delivered) : '—' }}</span></div>
+                            <div><span class="lm">{{ t('messaging.messages.read') }}</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.read) : '—' }}</span></div>
+                            <div><span class="lm">{{ t('messaging.messages.replies') }}</span><span class="num" style="font-size: 22px">{{ selected.status === 'sent' ? num(selected.replies) : '—' }}</span></div>
                         </div>
                         <div class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 6px">
-                            <div class="ln"><span class="muted">channel</span><span>{{ selected.channel === 'sms' ? 'SMS' : 'WhatsApp' }} · {{ LANG_LABEL[selected.language || 'en'] || selected.language }}</span></div>
-                            <div class="ln"><span class="muted">who</span><span>{{ audienceLabel(selected) }}</span></div>
-                            <div class="ln"><span class="muted">{{ selected.sent_at ? 'sent' : 'goes out' }}</span><span>{{ pvTime || '—' }}</span></div>
-                            <div class="ln"><span class="muted">paid from wallet</span><span>{{ inr(selected.cost_paise, { paise: true }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rChannel') }}</span><span>{{ selected.channel === 'sms' ? 'SMS' : 'WhatsApp' }} · {{ LANG_LABEL[selected.language || 'en'] || selected.language }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rWho') }}</span><span>{{ audienceLabel(selected) }}</span></div>
+                            <div class="ln"><span class="muted">{{ selected.sent_at ? t('messaging.messages.rSent') : t('messaging.messages.rGoesOut') }}</span><span>{{ pvTime || '—' }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rPaid') }}</span><span>{{ inr(selected.cost_paise, { paise: true }) }}</span></div>
                         </div>
-                        <p class="tx muted">{{ selected.status === 'sent' ? 'Sent messages can’t be changed.' : 'Already paid and scheduled, so it can’t be edited.' }} <button type="button" class="btn bg sm" @click="newMessage">Write a new one</button></p>
+                        <p class="tx muted">{{ selected.status === 'sent' ? t('messaging.messages.lockedSent') : t('messaging.messages.lockedScheduled') }} <button type="button" class="btn bg sm" @click="newMessage">{{ t('messaging.messages.writeNew') }}</button></p>
                     </div>
                 </div>
 
                 <!-- Draft or new: the composer -->
                 <div v-else class="panel rise d2">
                     <div class="ph">
-                        <span class="eyb"><b>02</b>·<span>{{ sel ? 'Edit draft' : 'Write' }}</span></span><span class="sp"></span>
-                        <div class="seg" role="group" aria-label="Channel">
+                        <span class="eyb"><b>02</b>·<span>{{ sel ? t('messaging.messages.editDraft') : t('messaging.messages.write') }}</span></span><span class="sp"></span>
+                        <div class="seg" role="group" :aria-label="t('messaging.shared.channel')">
                             <button v-for="c in CHANS" :key="c[0]" type="button" :class="form.channel === c[0] ? 'on' : ''" :aria-pressed="form.channel === c[0]" @click="form.channel = c[0]">{{ c[1] }}</button>
                         </div>
                     </div>
                     <div class="pb" style="display: flex; flex-direction: column; gap: 14px">
                         <div class="fld">
-                            <label class="lab" for="mn">Name <span class="muted" style="font-weight: 400">· only you see it</span></label>
-                            <input id="mn" v-model="form.name" class="in" maxlength="80" placeholder="Weekend offer" />
+                            <label class="lab" for="mn">{{ t('messaging.messages.name') }} <span class="muted" style="font-weight: 400">{{ t('messaging.messages.nameHint') }}</span></label>
+                            <input id="mn" v-model="form.name" class="in" maxlength="80" :placeholder="t('messaging.messages.namePh')" />
                             <span v-if="errs.name" class="err">{{ errs.name }}</span>
                         </div>
-                        <div v-if="langs.length > 1" class="seg" style="align-self: flex-start" role="group" aria-label="Language">
+                        <div v-if="langs.length > 1" class="seg" style="align-self: flex-start" role="group" :aria-label="t('messaging.messages.language')">
                             <button v-for="l in langs" :key="l" type="button" :class="form.language === l ? 'on' : ''" @click="form.language = l">{{ LANG_LABEL[l] || l }}</button>
                         </div>
                         <div class="fld">
-                            <label class="lab" for="mt">Message</label>
+                            <label class="lab" for="mt">{{ t('messaging.shared.message') }}</label>
                             <textarea
                                 id="mt"
                                 v-model="form.body"
@@ -301,24 +314,24 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                                 maxlength="1024"
                                 style="height: 120px; padding: 10px 12px; resize: vertical; line-height: 1.5"
                                 :lang="form.language"
-                                placeholder="Namaste {name} ji! Is hafte {shop} mein…"
+                                :placeholder="t('messaging.messages.bodyPh')"
                             ></textarea>
                             <span v-if="errs.body" class="err">{{ errs.body }}</span>
                             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
-                                <span class="tx muted">Insert</span>
-                                <button v-for="t in TOKENS" :key="t" type="button" class="chip" style="height: 26px; font-family: var(--fm); font-size: 11.5px" @click="addToken(t)">{{ t }}</button>
+                                <span class="tx muted">{{ t('messaging.shared.insert') }}</span>
+                                <button v-for="tok in TOKENS" :key="tok" type="button" class="chip" style="height: 26px; font-family: var(--fm); font-size: 11.5px" @click="addToken(tok)">{{ tok }}</button>
                                 <span class="sp"></span>
                                 <span class="mono muted" style="font-size: 11px">{{ counter }}</span>
                             </div>
-                            <span class="tx muted">{name} becomes each customer’s first name; {shop} becomes “{{ shop?.name }}”.</span>
+                            <span class="tx muted">{{ t('messaging.messages.tokenHelp', { shop: shop?.name ?? '' }) }}</span>
                         </div>
                         <div v-if="!isSms" class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 6px">
-                            <div class="ln"><span class="muted">buttons</span><span>{{ BUTTONS.join(' · ') }}</span></div>
-                            <div class="ln"><span class="muted">goes to</span><span>only people who said yes</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rButtons') }}</span><span>{{ BUTTONS.join(' · ') }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rGoesTo') }}</span><span>{{ t('messaging.messages.onlyYes') }}</span></div>
                         </div>
                         <div v-else class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 6px">
-                            <div class="ln"><span class="muted">encoding</span><span>{{ dev ? 'Unicode · 70 chars per SMS' : 'Plain text · 160 chars per SMS' }}</span></div>
-                            <div class="ln"><span class="muted">goes to</span><span>everyone in the group with a number</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rEncoding') }}</span><span>{{ dev ? t('messaging.messages.unicode') : t('messaging.messages.plain') }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rGoesTo') }}</span><span>{{ t('messaging.messages.everyone') }}</span></div>
                         </div>
                     </div>
                 </div>
@@ -327,7 +340,7 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
             <aside class="rise d3" style="flex: 1.2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
                 <section class="panel pb" style="display: flex; flex-direction: column; gap: 12px">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-                        <span class="lm">Preview{{ previewNames.length > 1 ? ' as' : '' }}</span><span class="sp"></span>
+                        <span class="lm">{{ previewNames.length > 1 ? t('messaging.messages.previewAs') : t('messaging.messages.preview') }}</span><span class="sp"></span>
                         <div v-if="previewNames.length > 1" class="seg"><button v-for="(p, i) in previewNames" :key="p + i" type="button" :class="who === i ? 'on' : ''" @click="who = i">{{ p }}</button></div>
                     </div>
                     <div class="phone">
@@ -337,7 +350,7 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                             </div>
                             <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px">
                                 <span v-if="pvTime" class="mono" style="align-self: center; font-size: 10px; color: #64748b">{{ pvTime }}</span>
-                                <p v-if="!filled.trim()" class="tx muted" style="align-self: center; padding: 30px 0">Your message shows here.</p>
+                                <p v-if="!filled.trim()" class="tx muted" style="align-self: center; padding: 30px 0">{{ t('messaging.messages.previewEmpty') }}</p>
                                 <div v-else-if="pvChannel !== 'sms'" class="msg">
                                     <p style="padding: 8px 10px; white-space: pre-wrap" :lang="form.language">{{ filled }}</p>
                                     <span v-for="b in pvButtons" :key="b" class="mbtn">{{ b }}</span>
@@ -349,30 +362,30 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                 </section>
 
                 <section v-if="!readOnly" class="panel">
-                    <div class="ph"><span class="eyb"><b>03</b>·<span>Who gets it</span></span><span class="sp"></span><span class="mono">{{ num(n) }} people</span></div>
+                    <div class="ph"><span class="eyb"><b>03</b>·<span>{{ t('messaging.messages.whoGets') }}</span></span><span class="sp"></span><span class="mono">{{ t('messaging.shared.people', { n: num(n) }) }}</span></div>
                     <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
                         <div class="chips">
                             <button v-for="a in audiences" :key="a.key" type="button" :class="'chip' + (form.stage === a.key ? ' on' : '')" :aria-pressed="form.stage === a.key" @click="form.stage = a.key">
                                 {{ a.label }} <span class="n">{{ num(a[form.channel]) }}</span>
                             </button>
                         </div>
-                        <span v-if="leftOut" class="tx muted">Left out automatically: {{ num(leftOut) }} who haven’t said yes to WhatsApp offers.</span>
-                        <div class="seg full" role="group" aria-label="When">
-                            <button type="button" :class="when === 'now' ? 'on' : ''" @click="when = 'now'">Now</button>
-                            <button type="button" :class="when === 'later' ? 'on' : ''" @click="when = 'later'">Pick a time</button>
+                        <span v-if="leftOut" class="tx muted">{{ t('messaging.messages.leftOut', { n: num(leftOut) }) }}</span>
+                        <div class="seg full" role="group" :aria-label="t('messaging.messages.when')">
+                            <button type="button" :class="when === 'now' ? 'on' : ''" @click="when = 'now'">{{ t('messaging.messages.now') }}</button>
+                            <button type="button" :class="when === 'later' ? 'on' : ''" @click="when = 'later'">{{ t('messaging.messages.pickTime') }}</button>
                         </div>
                         <div v-if="when === 'later'" class="fld">
-                            <input v-model="at" class="in" type="datetime-local" :min="minAt" aria-label="Send at" />
+                            <input v-model="at" class="in" type="datetime-local" :min="minAt" :aria-label="t('messaging.messages.sendAt')" />
                             <span v-if="errs.scheduled_at" class="err">{{ errs.scheduled_at }}</span>
                         </div>
                         <div class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 4px">
                             <div class="ln"><span class="muted">{{ num(n) }} × {{ inr(rate, { paise: true }) }} {{ isSms ? 'SMS' : 'WhatsApp' }}</span><span>{{ inr(cost, { paise: true }) }}</span></div>
-                            <div class="ln"><span class="muted">wallet after</span><span :style="wallet < cost ? 'color: #B91C1C' : ''">{{ inr(wallet - cost, { paise: true }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.walletAfter') }}</span><span :style="wallet < cost ? 'color: #B91C1C' : ''">{{ inr(wallet - cost, { paise: true }) }}</span></div>
                         </div>
                         <div style="display: flex; gap: 8px">
-                            <button type="button" class="btn bs" :disabled="busy !== null || (!!sel && !dirty)" @click="onSave">{{ busy === 'save' ? 'Saving…' : sel && !dirty ? 'Saved' : 'Save draft' }}</button>
+                            <button type="button" class="btn bs" :disabled="busy !== null || (!!sel && !dirty)" @click="onSave">{{ busy === 'save' ? t('messaging.shared.saving') : sel && !dirty ? t('messaging.shared.saved') : t('messaging.messages.saveDraft') }}</button>
                             <button type="button" class="btn bp lg" style="flex: 1" :disabled="busy !== null || !n || !form.body.trim()" @click="send">
-                                {{ busy === 'send' ? 'Working…' : (when === 'now' ? 'Send now to ' : 'Schedule for ') + num(n) + (n === 1 ? ' person' : ' people') }}
+                                {{ busy === 'send' ? t('messaging.messages.working') : t(when === 'now' ? 'messaging.messages.sendNowTo' : 'messaging.messages.scheduleFor', { n: num(n) }, n) }}
                             </button>
                         </div>
                     </div>

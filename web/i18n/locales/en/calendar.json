@@ -1,0 +1,139 @@
+{
+    "calendar": {
+        "eyebrow": "CALENDAR",
+        "pieces": "{n} PIECE | {n} PIECES",
+        "piecesCount": "{n} piece | {n} pieces",
+        "reviewPlan": "Review plan",
+        "openPlan": "Open plan",
+        "planMonth": "Plan {month}",
+        "legend": {
+            "video": "Video",
+            "post": "Posts",
+            "ad": "Ads",
+            "camp": "Messages",
+            "free": "Free"
+        },
+        "kinds": {
+            "video": "Reels",
+            "post": "Posts",
+            "ad": "Ads",
+            "camp": "Messages",
+            "free": "Free pieces"
+        },
+        "cr": "{n} cr",
+        "free": "free",
+        "status": {
+            "draft": "Draft",
+            "ready": "Ready",
+            "approved": "Approved",
+            "scheduled": "Scheduled",
+            "posted": "Posted",
+            "skipped": "Skipped"
+        },
+        "plan": {
+            "noneDrafts": "No plan · {n} draft waiting | No plan · {n} drafts waiting",
+            "none": "No plan yet",
+            "review": "Plan v{v} · waiting for your review",
+            "approved": "Plan approved",
+            "approvedOn": "Plan approved · {date}",
+            "other": "Plan · {status}"
+        },
+        "off": "OFF",
+        "more": "+{n} more",
+        "hint": "Dashed pieces are drafts waiting for you; faded ones are already posted. Click a piece to edit it, or a day to see it and approve its week.",
+        "nothingOnDay": "Nothing on this day. {link}",
+        "makePost": "Make a post",
+        "weekWaiting": "Week of {from} – {to}: {n} waiting for approval · {cr} cr",
+        "weekNone": "Week of {from} – {to}: nothing waiting for approval",
+        "approving": "Approving…",
+        "approveWeekCr": "Approve week · {cr} cr",
+        "approve": {
+            "title": "Approve {n} piece for {from} – {to}? | Approve {n} pieces for {from} – {to}?",
+            "body": "They go out on their days. You can still edit or skip any of them before then.",
+            "cost": "{n} credits · you have {left}",
+            "free": "Free · no credits",
+            "confirm": "Approve week",
+            "done": "{n} approved · they’ll go out on their days"
+        },
+        "receipt": {
+            "head": "Credit receipt",
+            "nothingIn": "nothing in {month} yet",
+            "toApprove": "still to approve",
+            "left": "credits left now",
+            "price": "price this month",
+            "fixed": "{price} · fixed",
+            "counts": "{posted} posted · {scheduled} approved or scheduled · {waiting} waiting"
+        },
+        "monthOcc": {
+            "head": "Occasions this month",
+            "all": "All",
+            "empty": "No occasions in this month",
+            "planned": "{n} planned",
+            "nothingPlanned": "nothing planned"
+        },
+        "kind": {
+            "festival": "Festival",
+            "local": "Local event",
+            "season": "Season",
+            "national": "National day",
+            "moment": "Moment",
+            "other": "Occasion"
+        },
+        "occ": {
+            "eyebrow": "OCCASIONS",
+            "title": "What’s coming, and how to sell around it",
+            "lead": "Festivals, seasons and moments for {city}, scored for a {category} shop. Plan pieces before, on and after each day T.",
+            "yourCity": "your city",
+            "local": "local",
+            "window60": "60 days",
+            "window120": "4 months",
+            "next60": "Next 60 days",
+            "next120": "Next 4 months",
+            "filter": {
+                "all": "All",
+                "festivals": "Festivals",
+                "seasons": "Seasons & local",
+                "moments": "Moments"
+            },
+            "fit": {
+                "strong": "Strong fit",
+                "some": "Some fit",
+                "low": "Low fit"
+            },
+            "now": "NOW",
+            "onNowTill": "on now · till {date}",
+            "onNowLeft": "on now · {n} day left | on now · {n} days left",
+            "inPlan": "In plan · {n}",
+            "count": "{n} occasion | {n} occasions",
+            "emptyText": "Nothing of this kind coming up",
+            "emptyHint": "Try another filter or a longer window.",
+            "pick": "Pick an occasion",
+            "tWhen": "T = {when}",
+            "crPlanned": "{n} cr planned",
+            "when": "when",
+            "fitShop": "fit for your shop",
+            "calendar": "calendar",
+            "allIndia": "All India",
+            "piecesPlanned": "pieces planned",
+            "axisAria": "Pieces around day T",
+            "nothingPlanned": "Nothing planned around this day yet",
+            "col": {
+                "day": "Day",
+                "date": "Date",
+                "piece": "Piece",
+                "where": "Where",
+                "credits": "Credits",
+                "status": "Status"
+            },
+            "stage": {
+                "awareness": "Awareness",
+                "trust": "Trust",
+                "buying": "Buying",
+                "return": "Coming back"
+            },
+            "note": "“Last call” runs only if the offer truly continues. No selling around sad news, no political or religious debate.",
+            "planIt": "Plan it",
+            "makePost": "Make a post"
+        }
+    }
+}

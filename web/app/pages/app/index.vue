@@ -1,385 +1,650 @@
 <script setup lang="ts">
-// Home: today at a glance from GET dashboard — ready posts, the week's chats, what needs the
-// owner, and the occasions coming up.
-definePageMeta({ layout: 'app', title: 'Home' });
+// Home: what the owner should do today (GET today), then a short look at the website, new
+// enquiries, reviews and this week's posts. Real data only; empty cards invite the next step.
+definePageMeta({ layout: 'app', title: 'common.nav.home' });
+
+type Todo = { key: string; kind: string; title: string; detail: string; count: number; action: { label: string; to: string }; tone: 'urgent' | 'normal' | 'done' };
+type Today = {
+    greeting_name: string;
+    date: string;
+    todo: Todo[];
+    week: { enquiries: number; calls: number; chats: number; views: number; new_contacts: number };
+    site: { url: string; published: boolean; views_7d: number };
+    next_occasion: { name: string; date: string; days: number } | null;
+};
 
 const auth = useAuth();
 const api = useApi();
 const toast = useToast();
-const { confirm } = useConfirm();
-const { data, pending, error, refresh } = useApiData<any>('dashboard', 'dashboard');
+const { t, locale } = useI18n();
+const origin = useRequestURL().origin;
 
-// The time in the eyebrow: taken once on the server so the client hydrates the same text.
-const nowIso = useState('home-now', () => new Date().toISOString());
-onMounted(() => (nowIso.value = new Date().toISOString()));
+const { data, pending, error, refresh } = useApiData<Today>('home-today', 'today', { watch: [locale] });
 
-const g = computed(() => data.value?.greeting);
-const eyebrow = computed(() => (g.value ? eyebrowDate(g.value.date) : eyebrowDate(new Date())));
-const place = computed(() => [g.value?.city?.toUpperCase(), time(nowIso.value)].filter(Boolean).join(' · '));
+// The side cards load on their own so the to-do list shows first; each fails quietly.
+const enq = useApiData<any>('home-enquiries', 'enquiries', { query: () => ({ status: 'new', per_page: 5 }), lazy: true, watch: [locale] });
+const fb = useApiData<any>('home-feedback', 'feedback', { query: () => ({ per_page: 5 }), lazy: true });
+const weekFrom = isoDate();
+const weekTo = isoDate(new Date(Date.now() + 6 * 864e5));
+const posts = useApiData<any>('home-week-posts', 'content', { query: () => ({ from: weekFrom, to: weekTo, limit: 30 }), lazy: true });
 
-// Header: review next month's plan when one is waiting, else open the calendar.
-const planNeed = computed(() => (data.value?.needs_you || []).find((n: any) => n.kind === 'plan'));
-const reviewLabel = computed(() => (planNeed.value ? 'Review ' + String(planNeed.value.title).replace(/\s*plan$/i, '') : 'Open calendar'));
-const reviewTo = computed(() => planNeed.value?.link || '/app/calendar');
-
-// Credits strip + KPIs.
-const credits = computed(() => auth.account?.credits);
-const onTicks = computed(() => (credits.value?.total ? Math.round((credits.value.left / credits.value.total) * 50) : 0));
-const ticks = computed(() => Array.from({ length: 50 }, (_, i) => ({ c: i < onTicks.value ? 'on' : '', d: (0.15 + i * 0.012).toFixed(3) + 's' })));
-const KPI_LABEL: Record<string, string> = { views: 'Saw it', chats: 'Chats', calls: 'Calls', qr_scans: 'QR used' };
-const kpis = computed(() =>
-    (data.value?.kpis || []).map((k: any) => ({
-        key: k.key,
-        l: KPI_LABEL[k.key] || k.key,
-        v: num(k.value),
-        d: k.change == null ? null : pct(k.change),
-    })),
-);
-
-// 01 · Today's ready posts. The language switch filters by the languages these posts are in.
-const ready = computed<any[]>(() => data.value?.ready || []);
-const langs = computed(() => [...new Set(ready.value.map((x) => x.language))]);
-const lang = ref<string | null>(null);
-const shown = computed(() => (lang.value ? ready.value.filter((x) => x.language === lang.value) : ready.value));
-const allFree = computed(() => ready.value.length > 0 && ready.value.every((x) => !x.credits));
-const busy = ref<number | null>(null);
-
-const channelsText = (item: any) => (item.channels || []).map((c: string) => CHANNEL_LABEL[c] || c).join(', ');
-
-function replaceItem(item: any) {
-    // useAsyncData data is a shallow ref: replace the object so the page re-renders.
-    if (!data.value) return;
-    const posted = (list: any[]) => list.filter((x) => x.status === 'posted').length;
-    const ready = data.value.ready.map((x: any) => (x.id === item.id ? item : x));
-    const delta = posted(ready) - posted(data.value.ready);
-    data.value = { ...data.value, ready, posted_today: Math.max(0, (data.value.posted_today || 0) + delta) };
-}
-
-function moneyError(e: any) {
-    if (e.code === 'insufficient_credits') {
-        toast.error(e.message, { label: 'Top up', run: () => navigateTo('/app/settings?tab=billing') });
-    } else {
-        toast.error(e.message);
-    }
-}
-
-async function postNow(item: any) {
-    if (item.credits > 0) {
-        const left = credits.value?.left ?? 0;
-        const ok = await confirm({
-            title: `Post “${item.title}” now?`,
-            body: `Goes to ${channelsText(item)}.`,
-            cost: `${item.credits} credits · ${left - item.credits} left after`,
-            confirm: 'Post now',
-        });
-        if (!ok) return;
-    }
-    busy.value = item.id;
-    try {
-        const res = await api<any>(`content/${item.id}/publish`, { method: 'POST', body: { channels: item.channels } });
-        auth.set(res.account);
-        replaceItem(res.item);
-        toast.ok(`${item.title} → ${channelsText(res.item)}`, { label: 'Undo', run: () => undo(res.item) });
-    } catch (e: any) {
-        moneyError(e);
-    } finally {
-        busy.value = null;
-    }
-}
-
-async function undo(item: any) {
-    try {
-        const res = await api<any>(`content/${item.id}/unpublish`, { method: 'POST' });
-        auth.set(res.account);
-        replaceItem(res.item);
-        toast.info('Undone · back in today’s ready posts');
-    } catch (e: any) {
-        toast.error(e.message);
-    }
-}
-
-// 02 · Chats per day.
-const days = computed(() => {
-    const rows = data.value?.chats_per_day || [];
-    const max = Math.max(0, ...rows.map((r: any) => r.chats));
-    return rows.map((r: any, i: number) => {
-        const top = max > 0 && r.chats === max;
-        return {
-            key: r.date,
-            n: weekday(r.date, 'narrow'),
-            title: `${day(r.date)} · ${num(r.chats)} chats · ${num(r.views)} saw it`,
-            v: num(r.chats),
-            h: max ? Math.max(2, Math.round((r.chats / max) * 112)) + 'px' : '2px',
-            c: top ? '#F2A007' : '#0F172A',
-            tc: top ? '#0F172A' : '#64748B',
-            dl: 0.3 + i * 0.06 + 's',
-        };
-    });
+const shop = computed(() => auth.shop);
+const name = computed(() => data.value?.greeting_name || auth.user?.first_name || '');
+const dateLine = computed(() => {
+    const d = data.value?.date ? new Date(data.value.date + 'T12:00:00') : new Date();
+    return d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 });
-const noChats = computed(() => (data.value?.chats_per_day || []).every((r: any) => !r.chats));
-const ins = computed(() => data.value?.insights || {});
 
-// 03 · Needs you.
-const needs = computed<any[]>(() => data.value?.needs_you || []);
-const NEED_DOT: Record<string, string> = { plan: 'camp', batch: 'video', winback: 'post', photos: 'free' };
-const batchShown = ref(false);
-const approving = ref(false);
-
-async function approveBatch(n: any) {
-    const ids = (n.items || []).map((x: any) => x.id);
-    if (!ids.length) return;
-    const cost = n.credits || 0;
-    const left = credits.value?.left ?? 0;
-    const ok = await confirm({
-        title: `Approve ${ids.length} pieces?`,
-        body: 'Each one goes out on its own day. You can still edit or skip any of them before then.',
-        cost: cost ? `${cost} credits · ${left - cost} left after` : 'No credits needed',
-        confirm: `Approve ${ids.length}`,
-    });
-    if (!ok) return;
-    approving.value = true;
-    try {
-        const res = await api<any>('content/approve-batch', { method: 'POST', body: { ids } });
-        auth.set(res.account);
-        toast.ok(`${res.items?.length ?? ids.length} pieces approved for this week`);
-        batchShown.value = false;
-        await refresh();
-    } catch (e: any) {
-        moneyError(e);
-    } finally {
-        approving.value = false;
-    }
-}
-
-const batchDate = (v: string | null) => {
-    if (!v) return '—';
-    const x = new Date(v);
-    return (weekday(x) + ' ' + x.getDate()).toUpperCase();
+// ---------- what to do today ----------
+const ICON: Record<string, string> = {
+    chat: 'M4 20l1.3-3.9A8 8 0 1 1 8 19z',
+    phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+    share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+    gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.2C7 7 9 7 12 7zM12 7c1.5-3 5-3.5 5-1.2C17 7 15 7 12 7z',
+    flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+    star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z',
+    globe: 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+    calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+    check: 'M5 12.5l4.5 4.5L19 7.5',
+    plus: 'M12 5v14M5 12h14',
+    open: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    arrow: 'M9 5l7 7-7 7',
+};
+const KIND: Record<string, { icon: string; color: string }> = {
+    enquiries_new: { icon: 'chat', color: 'wa' },
+    follow_ups: { icon: 'phone', color: 'blue' },
+    posts_ready: { icon: 'share', color: 'acc' },
+    birthdays: { icon: 'gift', color: 'rose' },
+    festival: { icon: 'flag', color: 'amber' },
+    feedback_low: { icon: 'star', color: 'rose' },
+    site_incomplete: { icon: 'globe', color: 'violet' },
+    plan_month: { icon: 'calendar', color: 'blue' },
+    ask_reviews: { icon: 'star', color: 'green' },
 };
 
-// 04 · Coming up.
-const KIND_DOT: Record<string, string> = { festival: 'video', local: 'camp', season: 'camp', national: 'free', moment: 'post' };
-const KIND_LABEL: Record<string, string> = { festival: 'Festival', local: 'Local event', season: 'Season', national: 'National day', moment: 'Moment' };
-const occ = computed(() =>
-    (data.value?.coming_up || []).slice(0, 6).map((o: any) => {
-        const st = o.planned_items > 0 ? ['In plan', 'st ok'] : o.relevance >= 0.7 ? ['Suggested', 'st acc'] : ['Free post', 'st'];
-        const when = o.days_away <= 0 ? `on till ${day(o.ends_on)}` : relative(o.starts_on);
-        const planned = o.planned_items > 0 ? ` · ${o.planned_items} planned` : '';
-        return {
-            id: o.id,
-            d: o.days_away <= 0 ? 'NOW' : day(o.starts_on).toUpperCase(),
-            k: KIND_DOT[o.kind] || 'post',
-            n: o.name,
-            s: `${KIND_LABEL[o.kind] || 'Occasion'} · ${when}${planned}`,
-            st: st[0],
-            sc: st[1],
-        };
-    }),
-);
+const newEnquiries = computed<any[]>(() => enq.data.value?.data || []);
+const fbSummary = computed(() => fb.data.value?.summary || null);
+
+const todos = computed<Todo[]>(() => {
+    const list = [...(data.value?.todo || [])];
+    // A gentle extra when the day is light: ask happy customers for a review (from real feedback counts).
+    const open = list.filter((x) => x.tone !== 'done').length;
+    if (data.value && fbSummary.value && fbSummary.value.last_30d < 3 && !list.some((x) => x.kind === 'feedback_low') && open < 4) {
+        list.push({
+            key: 'ask_reviews',
+            kind: 'ask_reviews',
+            title: t('home.today.askReviews.title'),
+            detail: t('home.today.askReviews.detail'),
+            count: 0,
+            action: { label: t('home.today.askReviews.action'), to: '/app/reviews' },
+            tone: 'normal',
+        });
+    }
+    return list;
+});
+const openTodos = computed(() => todos.value.filter((x) => x.tone !== 'done'));
+const urgent = computed(() => todos.value.filter((x) => x.tone === 'urgent').length);
+const status = computed(() => {
+    if (!data.value) return pending.value ? t('home.today.status.loading') : '';
+    if (urgent.value) return t('home.today.status.urgent', { n: urgent.value }, urgent.value);
+    if (openTodos.value.length) return t('home.today.status.open', { n: openTodos.value.length }, openTodos.value.length);
+    return t('home.today.status.allDone');
+});
+
+const SHOWN = 4;
+const showAll = ref(false);
+const visibleTodos = computed(() => (showAll.value ? todos.value : todos.value.slice(0, SHOWN)));
+
+// One new enquiry: the card's button opens WhatsApp straight to that person.
+const singleEnquiry = (x: Todo) => (x.kind === 'enquiries_new' && x.count === 1 && newEnquiries.value[0]?.whatsapp_link ? newEnquiries.value[0] : null);
+const btnClass = (x: Todo) => (x.tone === 'done' ? 'bs' : x.kind === 'enquiries_new' ? 'wa' : x.tone === 'urgent' ? 'bp' : 'soft');
+
+async function setEnquiry(e: any, status: 'replied' | 'new') {
+    try {
+        await api(`enquiries/${e.id}`, { method: 'PATCH', body: { status } });
+        await Promise.all([refresh(), enq.refresh()]);
+        if (status === 'replied') toast.ok(t('home.today.replied', { name: e.name }), { label: t('home.today.undo'), run: () => setEnquiry(e, 'new') });
+    } catch (err: any) {
+        toast.error(err.message);
+    }
+}
+function replied(e: any) {
+    // The chat opens in a new tab; mark the enquiry as answered so it leaves the list.
+    setTimeout(() => setEnquiry(e, 'replied'), 400);
+}
+
+// ---------- website ----------
+const site = computed(() => data.value?.site);
+const siteLink = computed(() => (site.value?.url ? origin + site.value.url : ''));
+const siteShort = computed(() => siteLink.value.replace(/^https?:\/\//, ''));
+const taps = computed(() => (data.value ? data.value.week.calls + data.value.week.chats : 0));
+const shareWa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(t('home.today.site.shareText', { name: shop.value?.name || '', url: siteLink.value })));
+async function copyLink() {
+    try {
+        await navigator.clipboard.writeText(siteLink.value);
+        toast.ok(t('home.today.site.copied'));
+    } catch {
+        toast.info(siteLink.value);
+    }
+}
+
+// ---------- reviews ----------
+const reviews = computed<any[]>(() => (fb.data.value?.data || []).slice(0, 2));
+const starRow = (r: number) => [1, 2, 3, 4, 5].map((i) => i <= Math.round(r));
+
+// ---------- this week's posts ----------
+const weekPosts = computed<any[]>(() => (posts.data.value?.data || []).filter((x: any) => x.status !== 'skipped'));
+const nextPost = computed(() => {
+    const now = Date.now();
+    return weekPosts.value.find((x) => x.status !== 'posted' && new Date(x.scheduled_at).getTime() >= now - 12 * 36e5) || weekPosts.value[0] || null;
+});
+const POST_PILL: Record<string, string> = { draft: 'amber', ready: 'green', approved: 'blue', scheduled: 'blue', posted: 'green' };
+const postWhen = (v: string) => {
+    const d = new Date(v);
+    const isToday = isoDate(d) === isoDate();
+    return (isToday ? t('home.today.post.today') : d.toLocaleDateString(dateLocale(), { weekday: 'long' })) + ' · ' + time(d);
+};
+const occasion = computed(() => {
+    const o = data.value?.next_occasion;
+    if (!o || o.days > 30) return '';
+    if (o.days <= 0) return t('home.today.post.occasionToday', { name: o.name });
+    if (o.days === 1) return t('home.today.post.occasionTomorrow', { name: o.name });
+    return t('home.today.post.occasionSoon', { name: o.name, n: o.days });
+});
 </script>
 
 <template>
-    <div class="wrap">
-        <div class="rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
-            <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 400px; min-width: 0">
-                <span class="eyb"><b>{{ eyebrow }}</b>·<span>{{ place }}</span></span>
-                <h1 class="h-lg">Namaste, {{ g?.name || auth.user?.first_name }} ji</h1>
-                <p v-if="g?.summary" class="ts muted">{{ g.summary }}</p>
-                <p v-else-if="pending" class="ts muted">Getting today ready…</p>
-            </div>
-            <NuxtLink class="btn bs" :to="reviewTo">{{ reviewLabel }}</NuxtLink>
-            <NuxtLink class="btn bp" to="/app/create"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create</NuxtLink>
+    <div class="o-page wide hm">
+        <header class="hm-head rise">
+            <span class="hm-shop">
+                <span class="hm-shop__mark">{{ shop?.initials }}</span>
+                <span>{{ shop?.name }}</span>
+                <span class="hm-dot" aria-hidden="true"></span>
+                <span>{{ dateLine }}</span>
+            </span>
+            <h1 class="o-title">{{ t('home.today.hello', { name }) }}</h1>
+            <p class="o-sub" :class="{ 'hm-urgent': urgent }">{{ status }}</p>
+        </header>
+
+        <div v-if="error && !data" class="o-card pad hm-error" role="alert">
+            <span class="o-bub rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg></span>
+            <p class="o-text grow">{{ t('home.today.failed') }}</p>
+            <button type="button" class="btn md bs" @click="refresh()">{{ t('common.load.retry') }}</button>
         </div>
 
-        <LoadState v-if="error" :error="error" @retry="refresh" />
+        <div v-else class="hm-cols">
+            <div class="hm-col">
+                <!-- What to do today -->
+                <section class="o-sec rise d1" :aria-label="t('home.today.todoHead')">
+                    <div class="o-sec__head"><h2 class="o-h2">{{ t('home.today.todoHead') }}</h2></div>
 
-        <template v-else>
-            <div class="strip rise d1">
-                <div>
-                    <span class="lm">Credits left</span>
-                    <span><span class="num">{{ num(credits?.left ?? 0) }}</span><span class="muted"> / {{ num(credits?.total ?? 0) }}</span></span>
-                    <div class="ticks sm"><i v-for="(k, i) in ticks" :key="i" :class="k.c" :style="{ animationDelay: k.d }"></i></div>
-                </div>
-                <template v-if="kpis.length">
-                    <div v-for="k in kpis" :key="k.key">
-                        <span class="lm">{{ k.l }}</span>
-                        <span class="num">{{ k.v }}</span>
-                        <span v-if="k.d" class="tx muted"><b style="color: #0f172a; font-weight: 500">{{ k.d }}</b> vs last week</span>
-                        <span v-else class="tx muted">no data last week</span>
+                    <template v-if="pending && !data">
+                        <div v-for="i in 3" :key="i" class="o-card td"><span class="o-skel" style="width: 42px; height: 42px"></span><span class="grow" style="display: flex; flex-direction: column; gap: 8px"><span class="o-skel" style="height: 16px; width: 55%"></span><span class="o-skel" style="height: 12px; width: 80%"></span></span></div>
+                    </template>
+
+                    <div v-else-if="!todos.length" class="o-card o-empty">
+                        <span class="o-bub green"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.check"></path></svg></span>
+                        <h3 class="o-h3">{{ t('home.today.allClear.title') }}</h3>
+                        <p class="o-small">{{ t('home.today.allClear.text') }}</p>
+                        <NuxtLink class="btn xl bp" to="/app/create"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.plus"></path></svg>{{ t('home.today.allClear.action') }}</NuxtLink>
                     </div>
-                </template>
-                <template v-else-if="pending">
-                    <div v-for="i in 4" :key="i"><span class="lm">&nbsp;</span><span class="hsk" style="width: 60%; height: 22px"></span><span class="hsk" style="width: 80%"></span></div>
-                </template>
+
+                    <template v-else>
+                        <article v-for="x in visibleTodos" :key="x.key" class="o-card td" :class="['tone-' + x.tone, 'k-' + (KIND[x.kind]?.color || 'slate')]">
+                            <span class="o-bub" :class="x.tone === 'done' ? 'green' : KIND[x.kind]?.color">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON[x.tone === 'done' ? 'check' : KIND[x.kind]?.icon || 'arrow']"></path></svg>
+                            </span>
+                            <div class="td__main">
+                                <span v-if="x.tone === 'urgent'" class="o-pill rose dot td__now">{{ t('home.today.nowTag') }}</span>
+                                <h3 class="o-h3">{{ x.title }}</h3>
+                                <p v-if="x.detail" class="o-small">{{ x.detail }}</p>
+                            </div>
+                            <a v-if="singleEnquiry(x)" class="btn xl wa td__btn" :href="singleEnquiry(x).whatsapp_link" target="_blank" rel="noopener" @click="replied(singleEnquiry(x))">
+                                <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.chat"></path></svg>{{ t('home.today.replyWa') }}
+                            </a>
+                            <NuxtLink v-else class="btn xl td__btn" :class="btnClass(x)" :to="x.action.to">{{ x.action.label }}</NuxtLink>
+                        </article>
+                        <button v-if="todos.length > SHOWN" type="button" class="btn md bg hm-more" @click="showAll = !showAll">
+                            {{ showAll ? t('home.today.showLess') : t('home.today.showMore', { n: todos.length - SHOWN }) }}
+                        </button>
+                    </template>
+                </section>
+
+                <!-- This week's posts -->
+                <section class="o-card hc rise d3">
+                    <div class="hc__head">
+                        <span class="o-bub sm acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4.5-4.5L13 15l2.5-2.5L20 17M15 9h.01"></path></svg></span>
+                        <h2 class="o-h3 grow">{{ t('home.today.post.head') }}</h2>
+                        <span v-if="weekPosts.length" class="o-small">{{ t('home.today.post.count', { n: weekPosts.length }) }}</span>
+                    </div>
+                    <div v-if="posts.pending.value && !posts.data.value" class="hc__body"><span class="o-skel" style="height: 120px"></span></div>
+                    <div v-else-if="nextPost" class="hc__body hp">
+                        <NuxtLink class="hp__card" :to="`/app/studio/editor?id=${nextPost.id}`" :aria-label="nextPost.hook || nextPost.title">
+                            <PostCard :item="nextPost" ratio="4:5" short style="font-size: 6.2px" />
+                        </NuxtLink>
+                        <div class="hp__main">
+                            <span class="o-pill dot" :class="POST_PILL[nextPost.status]">{{ t('home.today.post.status.' + nextPost.status) }}</span>
+                            <p class="o-h3 hp__hook" :lang="nextPost.language">{{ nextPost.hook || nextPost.title }}</p>
+                            <p class="o-small">{{ nextPost.type_label }} · {{ postWhen(nextPost.scheduled_at) }}</p>
+                            <p v-if="occasion" class="o-small hp__occ">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" class="i s"><path :d="ICON.flag"></path></svg>{{ occasion }}
+                            </p>
+                            <NuxtLink class="btn md soft hp__btn" to="/app/posts">{{ t('home.today.post.see') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.arrow"></path></svg></NuxtLink>
+                        </div>
+                    </div>
+                    <div v-else class="hc__body hc__empty">
+                        <p class="o-text"><b>{{ t('home.today.post.emptyTitle') }}</b></p>
+                        <p class="o-small">{{ occasion ? occasion + ' · ' : '' }}{{ t('home.today.post.emptyText') }}</p>
+                        <NuxtLink class="btn md bp" to="/app/create"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.plus"></path></svg>{{ t('home.today.post.make') }}</NuxtLink>
+                    </div>
+                </section>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
-                <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-                    <section class="panel rise d2">
-                        <div class="ph">
-                            <span class="eyb"><b>01</b>·<span>Today’s ready posts</span></span><span v-if="allFree" class="tag dk">FREE</span><span class="sp"></span>
-                            <div v-if="langs.length > 1" class="seg" role="group" aria-label="Show posts in">
-                                <button type="button" :class="lang === null ? 'on' : ''" @click="lang = null">All</button>
-                                <button v-for="c in langs" :key="c" type="button" :class="lang === c ? 'on' : ''" @click="lang = c">{{ LANG_LABEL[c] || c }}</button>
-                            </div>
-                            <span v-else-if="langs.length === 1" class="tag">{{ LANG_LABEL[langs[0]] || langs[0] }}</span>
+            <div class="hm-col">
+                <!-- Website -->
+                <section class="o-card hc rise d2">
+                    <div class="hc__head">
+                        <span class="o-bub sm violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.globe"></path></svg></span>
+                        <h2 class="o-h3 grow">{{ t('home.today.site.head') }}</h2>
+                        <span v-if="site" class="o-pill dot" :class="site.published ? 'green' : 'amber'">{{ site.published ? t('home.today.site.live') : t('home.today.site.notLive') }}</span>
+                    </div>
+                    <div v-if="!site" class="hc__body"><span class="o-skel" style="height: 64px"></span></div>
+                    <div v-else-if="site.published" class="hc__body">
+                        <a class="hs__url" :href="site.url" target="_blank" rel="noopener">{{ siteShort }}<svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.open"></path></svg></a>
+                        <div v-if="site.views_7d || taps" class="hs__stats">
+                            <div><b>{{ num(site.views_7d) }}</b><span>{{ t('home.today.site.visits') }}</span></div>
+                            <div><b>{{ num(taps) }}</b><span>{{ t('home.today.site.taps') }}</span></div>
                         </div>
-                        <LoadState :pending="pending && !data" :empty="!ready.length" :rows="4" empty-text="Nothing is waiting for today" :empty-hint="data?.posted_today ? `${data.posted_today} posted today already. Make one more, or line up tomorrow in the calendar.` : 'Make a post now, or let Auto mode line up the week.'">
-                            <template #empty>
-                                <div style="display: flex; gap: 8px; flex-wrap: wrap">
-                                    <NuxtLink class="btn bp sm" to="/app/create">Create a post</NuxtLink>
-                                    <NuxtLink class="btn bs sm" to="/app/studio/auto">Open Auto mode</NuxtLink>
-                                </div>
-                            </template>
-                            <div class="pb ready-posts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 14px">
-                                <div v-for="x in shown" :key="x.id" class="pc hov">
-                                    <PostCard :item="x" style="font-size: 9.4px" />
-                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
-                                        <span class="h-sm" style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" :title="x.title">{{ x.title }}</span>
-                                        <span class="tag" style="flex-shrink: 0">trust {{ x.trust_score }}</span>
-                                    </div>
-                                    <span v-if="x.why" class="tx muted">{{ x.why }}</span>
-                                    <div style="display: flex; gap: 6px; margin-top: auto">
-                                        <button v-if="x.status !== 'posted'" type="button" class="btn bp sm" style="flex: 1" :disabled="busy === x.id" @click="postNow(x)">{{ busy === x.id ? 'Posting…' : 'Post now' }}</button>
-                                        <span v-else class="btn bs sm" style="flex: 1; cursor: default"><span class="st ok">Posted · {{ x.channels?.length || 0 }} {{ x.channels?.length === 1 ? 'channel' : 'channels' }}</span></span>
-                                        <NuxtLink class="btn bs sm" :to="`/app/studio/editor?id=${x.id}`">Edit</NuxtLink>
-                                    </div>
-                                </div>
-                            </div>
-                        </LoadState>
-                    </section>
-
-                    <section class="panel rise d3">
-                        <div class="ph">
-                            <span class="eyb"><b>02</b>·<span>This week · chats per day</span></span><span class="sp"></span>
-                            <NuxtLink class="btn bg sm" to="/app/results">All results<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
+                        <p v-else class="o-small">{{ t('home.today.site.noVisits') }}</p>
+                        <div class="o-actions">
+                            <a class="btn md wa grow" :href="shareWa" target="_blank" rel="noopener"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.chat"></path></svg>{{ t('home.today.site.share') }}</a>
+                            <button type="button" class="btn md soft ib-md" :aria-label="t('home.today.site.copy')" :title="t('home.today.site.copy')" @click="copyLink"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.copy"></path></svg></button>
                         </div>
-                        <LoadState :pending="pending && !data" :rows="4">
-                            <div class="pb" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end">
-                                <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-                                    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 150px">
-                                        <div v-for="d in days" :key="d.key" :title="d.title" style="display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end">
-                                            <span class="mono" :style="{ color: d.tc }">{{ d.v }}</span>
-                                            <span class="gy" :style="{ width: '100%', height: d.h, background: d.c, borderRadius: '4px 4px 0 0', animationDelay: d.dl }"></span>
-                                            <span class="mono muted">{{ d.n }}</span>
-                                        </div>
-                                    </div>
-                                    <span v-if="noChats" class="tx muted">No chats counted this week yet. They show up here as people message you from your posts.</span>
-                                </div>
-                                <div class="receipt" style="flex: 1 1 220px; min-width: 0">
-                                    <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">best day</span><span>{{ ins.best_day || '—' }}</span></div>
-                                    <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">best time</span><span>{{ ins.best_time || '—' }}</span></div>
-                                    <div class="ln" style="border-bottom: 1px solid #e2e8f0"><span class="muted">best hook</span><span>{{ ins.best_hook ? `“${ins.best_hook}”` : '—' }}</span></div>
-                                    <div class="ln"><span class="muted">cost per chat</span><span>{{ ins.cost_per_chat_paise ? inr(ins.cost_per_chat_paise) + ' · ads' : '—' }}</span></div>
-                                </div>
+                    </div>
+                    <div v-else class="hc__body">
+                        <p class="o-small">{{ t('home.today.site.notLiveText') }}</p>
+                        <NuxtLink class="btn md bp" to="/app/website" style="align-self: flex-start">{{ t('home.today.site.finish') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.arrow"></path></svg></NuxtLink>
+                    </div>
+                </section>
+
+                <!-- New enquiries -->
+                <section class="o-card hc rise d3">
+                    <div class="hc__head">
+                        <span class="o-bub sm wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.chat"></path></svg></span>
+                        <h2 class="o-h3 grow">{{ t('home.today.enq.head') }}</h2>
+                        <span v-if="newEnquiries.length" class="o-count">{{ enq.data.value?.summary?.new ?? newEnquiries.length }}</span>
+                    </div>
+                    <div v-if="enq.pending.value && !enq.data.value" class="hc__body"><span class="o-skel" style="height: 48px"></span></div>
+                    <div v-else-if="enq.error.value" class="hc__body hc__empty">
+                        <p class="o-small">{{ t('home.today.enq.failed') }}</p>
+                        <button type="button" class="btn md soft" @click="enq.refresh()">{{ t('common.load.retry') }}</button>
+                    </div>
+                    <div v-else-if="newEnquiries.length" class="o-list">
+                        <div v-for="e in newEnquiries.slice(0, 3)" :key="e.id" class="o-item he">
+                            <span class="o-av sm">{{ (e.name || '?').trim().charAt(0).toUpperCase() }}</span>
+                            <div class="o-item__main">
+                                <span class="o-item__title">{{ e.name }}</span>
+                                <span class="o-item__sub">{{ e.message || e.product?.name || t('home.today.enq.noMessage') }} · {{ relative(e.created_at) }}</span>
                             </div>
-                        </LoadState>
-                    </section>
-                </div>
+                            <a v-if="e.whatsapp_link" class="btn wa-soft he__wa" :href="e.whatsapp_link" target="_blank" rel="noopener" :aria-label="t('home.today.enq.replyTo', { name: e.name })" :title="t('home.today.enq.replyTo', { name: e.name })" @click="replied(e)">
+                                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.chat"></path></svg>
+                            </a>
+                        </div>
+                        <NuxtLink class="hc__foot" to="/app/customers?tab=enquiries">{{ t('home.today.enq.all') }}<svg class="o-chev" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.arrow"></path></svg></NuxtLink>
+                    </div>
+                    <div v-else class="hc__body hc__empty">
+                        <p class="o-text"><b>{{ t('home.today.enq.emptyTitle') }}</b></p>
+                        <p class="o-small">{{ data?.week?.enquiries ? t('home.today.enq.weekDone', { n: data.week.enquiries }, data.week.enquiries) : t('home.today.enq.emptyText') }}</p>
+                    </div>
+                </section>
 
-                <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-                    <section class="panel rise d3">
-                        <div class="ph"><span class="eyb"><b>03</b>·<span>Needs you</span></span><span class="sp"></span><span v-if="data" class="mono muted">{{ needs.length }} open</span></div>
-                        <LoadState :pending="pending && !data" :empty="!needs.length" empty-text="All clear" empty-hint="Nothing needs you right now. New plans, batches and win-back ideas show up here.">
-                            <template v-for="(n, i) in needs" :key="n.kind + i">
-                                <template v-if="n.kind === 'batch'">
-                                    <button type="button" class="row" :aria-expanded="batchShown" @click="batchShown = !batchShown">
-                                        <span class="ty video"></span><span class="grow"><span class="h-sm" style="display: block">{{ n.title }}</span><span class="tx muted">{{ n.detail }}</span></span>
-                                        <span v-if="n.badge" class="st warn">{{ n.badge }}</span>
-                                        <svg v-if="batchShown" class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
-                                        <svg v-else class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-                                    </button>
-                                    <div v-if="batchShown" class="fade" style="padding: 4px 18px 14px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 2px">
-                                        <NuxtLink v-for="b in n.items || []" :key="b.id" :to="`/app/studio/editor?id=${b.id}`" class="bt-row">
-                                            <span class="mono muted">{{ batchDate(b.scheduled_at) }}</span><span :class="['ty', typeDot(b.type)]"></span><span class="ts" style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.title }}</span><span class="mono">{{ b.credits }} cr</span>
-                                        </NuxtLink>
-                                        <button v-if="n.items?.length" type="button" class="btn bp sm" style="margin-top: 8px; align-self: flex-start" :disabled="approving" @click="approveBatch(n)">
-                                            {{ approving ? 'Approving…' : `Approve ${n.items.length} · ${n.credits || 0} credits` }}
-                                        </button>
-                                    </div>
-                                </template>
-                                <NuxtLink v-else class="row" :to="n.link || '/app'">
-                                    <span :class="['ty', NEED_DOT[n.kind] || 'post']"></span><span class="grow"><span class="h-sm" style="display: block">{{ n.title }}</span><span class="tx muted">{{ n.detail }}</span></span>
-                                    <span v-if="n.badge" class="st warn">{{ n.badge }}</span>
-                                    <svg v-else class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
-                                </NuxtLink>
-                            </template>
-                        </LoadState>
-                    </section>
-
-                    <section class="panel rise d4">
-                        <div class="ph"><span class="eyb"><b>04</b>·<span>Coming up</span></span><span class="sp"></span><NuxtLink class="btn bg sm" to="/app/occasions">Calendar</NuxtLink></div>
-                        <LoadState :pending="pending && !data" :empty="!occ.length" empty-text="No occasions in the next few months" empty-hint="Add your own shop days on the Occasions page.">
-                            <NuxtLink v-for="o in occ" :key="o.id" class="tl" to="/app/occasions">
-                                <span class="mono muted">{{ o.d }}</span><span :class="['ty', o.k]"></span>
-                                <span style="min-width: 0"><span class="ts" style="font-weight: 500; display: block">{{ o.n }}</span><span class="tx muted">{{ o.s }}</span></span>
-                                <span :class="o.sc">{{ o.st }}</span>
-                            </NuxtLink>
-                        </LoadState>
-                    </section>
-                </div>
+                <!-- Reviews -->
+                <section class="o-card hc rise d4">
+                    <div class="hc__head">
+                        <span class="o-bub sm amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.star"></path></svg></span>
+                        <h2 class="o-h3 grow">{{ t('home.today.rev.head') }}</h2>
+                        <span v-if="fbSummary?.count" class="hr__avg"><b>{{ Number(fbSummary.average).toFixed(1) }}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.star"></path></svg><span class="o-small">{{ t('home.today.rev.count', { n: fbSummary.count }, fbSummary.count) }}</span></span>
+                    </div>
+                    <div v-if="fb.pending.value && !fb.data.value" class="hc__body"><span class="o-skel" style="height: 48px"></span></div>
+                    <div v-else-if="reviews.length" class="o-list">
+                        <div v-for="r in reviews" :key="r.id" class="o-item hr">
+                            <div class="o-item__main">
+                                <span class="hr__stars" :aria-label="t('home.today.rev.stars', { n: r.rating })">
+                                    <svg v-for="(on, i) in starRow(r.rating)" :key="i" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path :d="ICON.star"></path></svg>
+                                </span>
+                                <span class="o-item__sub hr__text">{{ r.comment ? '“' + r.comment + '”' : t('home.today.rev.noComment') }}</span>
+                                <span class="o-small">{{ r.name || r.customer?.name || t('home.today.rev.someone') }} · {{ relative(r.created_at) }}</span>
+                            </div>
+                        </div>
+                        <NuxtLink class="hc__foot" to="/app/reviews">{{ t('home.today.rev.all') }}<svg class="o-chev" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.arrow"></path></svg></NuxtLink>
+                    </div>
+                    <div v-else class="hc__body hc__empty">
+                        <p class="o-text"><b>{{ t('home.today.rev.emptyTitle') }}</b></p>
+                        <p class="o-small">{{ t('home.today.rev.emptyText') }}</p>
+                        <NuxtLink class="btn md soft" to="/app/reviews">{{ t('home.today.rev.action') }}</NuxtLink>
+                    </div>
+                </section>
             </div>
-        </template>
+        </div>
     </div>
 </template>
 
 <style scoped>
-.pc {
+.hm-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.hm-shop {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font: 500 14px/1.3 var(--f);
+    color: var(--ink-3);
+}
+.hm-shop__mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font: 600 11px/1 var(--f);
+}
+.hm-shop > span:nth-child(2) {
+    color: var(--ink-2);
+    font-weight: 600;
+}
+.hm-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink-4);
+}
+.hm-urgent {
+    color: var(--o-rose);
+    font-weight: 500;
+}
+.hm-error {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.hm-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+.hm-col {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+/* to-do cards */
+.td {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+}
+.td.tone-urgent::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--o-rose);
+}
+.td.tone-done {
+    background: #fbfdfb;
+}
+.td__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+}
+.td__now {
+    height: 22px;
+    font-size: 11.5px;
+    margin-bottom: 2px;
+}
+.td__main .o-small {
+    overflow-wrap: anywhere;
+}
+.td__btn {
+    flex-shrink: 0;
+    min-width: 150px;
+}
+.hm-more {
+    align-self: flex-start;
+}
+
+/* small cards */
+.hc {
+    display: flex;
+    flex-direction: column;
+}
+.hc__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 4px;
+}
+.hc__body {
+    padding: 12px 20px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    min-width: 0;
 }
-.tl {
-    display: grid;
-    grid-template-columns: 64px 14px minmax(0, 1fr) auto;
-    gap: 10px;
-    align-items: center;
-    padding: 11px 18px;
-    text-decoration: none;
-    color: #0f172a;
-    transition: background 0.15s;
-}
-.tl:hover {
-    background: #f8fafc;
-}
-.bt-row {
-    display: grid;
-    grid-template-columns: 58px 12px minmax(0, 1fr) auto;
+.hc__empty {
+    align-items: flex-start;
     gap: 8px;
+}
+.hc__empty .btn {
+    margin-top: 6px;
+}
+.hc > .o-list {
+    margin-top: 8px;
+}
+.hc__foot {
+    display: flex;
     align-items: center;
-    padding: 6px 0;
-    color: #0f172a;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-top: 1px solid var(--line);
+    font: 600 14px/1 var(--f);
+    color: var(--ink-2);
     text-decoration: none;
 }
-.bt-row:hover .ts {
-    text-decoration: underline;
+.hc__foot:hover {
+    background: #fafbfc;
+    color: var(--ink);
 }
-.hsk {
-    display: block;
-    height: 12px;
-    border-radius: 6px;
-    background: #eef2f7;
-    animation: breathe 1.6s ease-in-out infinite;
+.ib-md {
+    width: 44px;
+    padding: 0;
+    flex-shrink: 0;
+}
+.o-actions .grow {
+    flex: 1;
 }
 
-/* Phones: ready posts scroll sideways as in the Mobile v2 home. */
+/* website */
+.hs__url {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 14px/1.35 var(--f);
+    color: var(--o-blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.hs__url:hover {
+    text-decoration: underline;
+}
+.hs__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.hs__stats > div {
+    background: var(--o-slate-bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.hs__stats b {
+    font: 650 24px/1 var(--fp);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.hs__stats span {
+    font: 500 12.5px/1.3 var(--f);
+    color: var(--ink-3);
+}
+
+/* enquiries */
+.he {
+    min-height: 64px;
+    padding: 10px 20px;
+}
+.he__wa {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+/* reviews */
+.hr__avg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.hr__avg b {
+    font: 650 16px/1 var(--f);
+}
+.hr__avg svg {
+    width: 15px;
+    height: 15px;
+    fill: #f2a007;
+    stroke: #f2a007;
+    margin-right: 4px;
+}
+.hr {
+    padding: 12px 20px;
+}
+.hr__stars {
+    display: inline-flex;
+    gap: 2px;
+}
+.hr__stars svg {
+    width: 15px;
+    height: 15px;
+    fill: var(--line);
+    stroke: none;
+}
+.hr__stars svg.on {
+    fill: #f2a007;
+}
+.hr__text {
+    color: var(--ink-2);
+}
+
+/* this week's post */
+.hp {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+}
+.hp__card {
+    flex: 0 0 120px;
+    width: 120px;
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    transition: transform 0.2s var(--ease);
+}
+.hp__card:hover {
+    transform: translateY(-2px);
+}
+.hp__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.hp__hook {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.hp__occ {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--o-amber);
+    font-weight: 500;
+}
+.hp__btn {
+    margin-top: 4px;
+}
+
+@media (max-width: 1099px) {
+    .hm-cols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @media (max-width: 599px) {
-    .ready-posts {
-        display: flex !important;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
+    .td {
+        flex-wrap: wrap;
+        padding: 16px;
+        gap: 12px 14px;
+        align-items: flex-start;
     }
-    .ready-posts::-webkit-scrollbar {
-        display: none;
+    .td__btn {
+        width: 100%;
+        min-width: 0;
     }
-    .ready-posts > * {
-        flex: 0 0 68%;
-        scroll-snap-align: start;
+    .hc__head {
+        padding: 14px 16px 2px;
+    }
+    .hc__body {
+        padding: 12px 16px 16px;
+    }
+    .he,
+    .hr {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .hc__foot {
+        padding: 0 16px;
+    }
+    .hp__card {
+        flex-basis: 104px;
+        width: 104px;
     }
 }
 </style>

@@ -1,0 +1,244 @@
+{
+    "public": {
+        "tagline": "The World Should See You",
+        "nav": {
+            "pricing": "Pricing",
+            "signIn": "Sign in"
+        },
+        "cta": {
+            "dashboard": "Open dashboard",
+            "finishSetup": "Finish setup",
+            "getStarted": "Get started",
+            "startFree": "Start free",
+            "seePricing": "See pricing"
+        },
+        "hero": {
+            "eyebrow": "For shops in Bharat's towns and cities",
+            "sub": "Plan the month, make posts and reels in your language, run WhatsApp and Meta from one place, and see who actually walked in.",
+            "paidFrom": "paid from {price} a month",
+            "freeAndPaid": "Free plan forever · paid from {price} a month"
+        },
+        "mock": {
+            "window": "Dikho - your shop",
+            "synced": "Synced",
+            "greeting": "Namaste ji, today's posts are ready",
+            "monthPlan": "{month} plan · ready to review",
+            "needsYou": "Needs you",
+            "weddingReel": "Wedding season reel",
+            "lapsed": "Regulars who stopped coming",
+            "winBack": "Win-back"
+        },
+        "cr": "{n} cr",
+        "crPerMonth": "{n} cr / month",
+        "perMonth": "/month",
+        "perDay": "Less than ₹{n} a day",
+        "simplePlans": "Simple monthly plans",
+        "comparePlans": "Compare plans",
+        "plansEmpty": "Plans are not available right now.",
+        "plansEmptyHint": "Please check back in a little while.",
+        "how": {
+            "eyebrow": "How it works",
+            "title": "Your marketing desk, four steps"
+        },
+        "steps": {
+            "shop": {
+                "t": "Tell us about your shop",
+                "d": "Category, town, language, WhatsApp number and your usual offers. That is your brand kit, set once."
+            },
+            "plan": {
+                "t": "We plan your month",
+                "d": "Festivals in your region, salary week, wedding season, offers, reels and win-back messages, laid out on a calendar with a credit receipt."
+            },
+            "publish": {
+                "t": "Approve and publish",
+                "d": "Check three versions, see the trust check, then post to WhatsApp, Instagram and Meta from one place."
+            },
+            "results": {
+                "t": "See who walked in",
+                "d": "Results counts chats, calls and QR scans, not likes."
+            }
+        },
+        "credits": {
+            "eyebrow": "Credits and results",
+            "title": "Pay for what you make, see what it brought",
+            "body": "Every plan comes with credits that reset each month. A wallet pays for ads and WhatsApp messages at cost. Then Results counts the chats, calls and QR scans that came back, not likes.",
+            "buy": "What credits buy",
+            "planPerMonth": "{name} plan per month"
+        },
+        "format": {
+            "reel": "Reel",
+            "ad": "Ad",
+            "carousel": "Carousel",
+            "post": "Post",
+            "print": "Print design",
+            "waMessage": "WhatsApp message",
+            "postStatus": "Post or Status",
+            "sms": "SMS"
+        },
+        "places": {
+            "eyebrow": "Regional and language",
+            "title": "Made for your town, not for \"India\"",
+            "festivals": {
+                "t": "Your festivals, your dates",
+                "d": "Tulsi Vivah opens the Maharashtra wedding season. Sankranti comes in black and gold. Each month is planned around what your town actually celebrates."
+            },
+            "language": {
+                "t": "Your language, set properly",
+                "d": "मराठी, हिंदी and English written natively, never broken letters. More Indian languages are coming."
+            },
+            "rules": {
+                "t": "The right rules",
+                "d": "No deity images next to prices. No national flag in ads. A trust check flags a post before it goes out."
+            }
+        },
+        "faq": {
+            "eyebrow": "Questions",
+            "title": "Questions",
+            "guarantee": {
+                "q": "Do you guarantee customers?",
+                "a": "No, and nobody honest can. Every post is built the way local shops that get messages build theirs: a hook, a clear offer, your number and a reason to act today. The trust check flags anything that is missing one."
+            },
+            "credits": {
+                "q": "How do credits work?",
+                "a": "Each plan gives you credits every month. A post costs 2, an ad 6, a reel 15. Credits reset on the same date each month, and you can top up any time you run short."
+            },
+            "busy": {
+                "q": "What if I am busy and do not approve?",
+                "a": "Nothing goes out without you. Your plan waits on the Needs you list, and approving a day takes one tap."
+            },
+            "change": {
+                "q": "Can I change things?",
+                "a": "Words, offer, price, date, language and design are all editable before you publish."
+            },
+            "works": {
+                "q": "How do I know it works?",
+                "a": "The Results screen counts chats, calls and QR scans that came from your posts, so you see people, not likes."
+            },
+            "languages": {
+                "q": "Which languages?",
+                "a": "Marathi, Hindi and English now, with more on the way."
+            }
+        },
+        "pricing": {
+            "sub": "Pick a plan with monthly credits. Credits reset every month, and you can top up if you run short. Ads and WhatsApp messages are paid from a prepaid wallet at cost.",
+            "current": "Current",
+            "pickInSetup": "Pick in setup",
+            "yourPlan": "Your plan",
+            "chooseInSettings": "Choose in Settings",
+            "costTitle": "Every item shows its cost first",
+            "costBody": "Each item in your plan shows its credit cost before you approve it. Skipped items give their credits back. Results then counts the chats, calls and QR scans that came from it.",
+            "creditCosts": "Credit costs",
+            "example": "Example: 3 reels + 7 posts",
+            "manage": "Manage plan in Settings",
+            "backHome": "Back to home"
+        },
+        "landing": {
+            "nav": {
+                "how": "How it works",
+                "features": "What you get",
+                "examples": "Samples"
+            },
+            "hero": {
+                "pill": "For shops, clinics, salons and classes across India",
+                "title": "Customers find you. They message you. They come back.",
+                "sub": "Dikho gives your business a website, ready-to-share posts and WhatsApp messages in your language, so you can look after the shop and not the marketing.",
+                "start": "Start free",
+                "samples": "See sample websites"
+            },
+            "promise": {
+                "find": {
+                    "t": "Customers find you",
+                    "d": "A website made for your kind of business, with your address, hours, map and a tap-to-call button."
+                },
+                "message": {
+                    "t": "They message you",
+                    "d": "One tap to chat on WhatsApp or call. Every enquiry lands in one list, so nobody is forgotten."
+                },
+                "back": {
+                    "t": "They come back",
+                    "d": "Birthday wishes, festival offers and friendly follow-ups, ready to send to people who said yes."
+                }
+            },
+            "how": {
+                "title": "Up and running in three steps",
+                "s1": {
+                    "t": "Tell us about your business",
+                    "d": "Pick what you do, add your shop name, town and WhatsApp number. It only takes a few minutes."
+                },
+                "s2": {
+                    "t": "Your website and posts are ready",
+                    "d": "We set up a website for your kind of business and write posts and offers in your language. You can change anything."
+                },
+                "s3": {
+                    "t": "Share it and get messages",
+                    "d": "Send your link on WhatsApp, share your posts, and see enquiries, reviews and new customers in one place."
+                }
+            },
+            "features": {
+                "title": "Everything a local business needs, in one place",
+                "sub": "No marketing team, no designer, no learning curve.",
+                "website": {
+                    "t": "A website that works on every phone",
+                    "d": "Your products, services, timings, map and reviews, with buttons to chat or call. Live at your own link."
+                },
+                "customers": {
+                    "t": "Customers and enquiries",
+                    "d": "Every enquiry and every regular in one list. See who to call back today and who just got in touch."
+                },
+                "posts": {
+                    "t": "Posts every week",
+                    "d": "Ready-made posters and captions for your shop, festivals and offers, in English, हिन्दी or मराठी."
+                },
+                "messages": {
+                    "t": "Offers and messages",
+                    "d": "Wish birthdays, announce a festival offer or write to many customers at once, only to people who agreed to hear from you."
+                },
+                "reviews": {
+                    "t": "Reviews and feedback",
+                    "d": "Ask happy customers for feedback with one link, see what people really think and reply quickly."
+                }
+            },
+            "examples": {
+                "title": "A website made for your kind of business",
+                "sub": "These are live samples. Tap one to open it just as your customers would see it.",
+                "note": "Shop names and photos in the samples are for illustration.",
+                "open": "Open sample",
+                "rasoi": "Restaurant and sweets",
+                "circuit": "Mobile and electronics",
+                "care": "Clinic and medical",
+                "glow": "Salon and beauty",
+                "garage": "Garage and vehicles",
+                "kirana": "Grocery and daily needs"
+            },
+            "price": {
+                "sub": "Start free and move to a paid plan only when you want more.",
+                "plans": "See all plans",
+                "free": "Free",
+                "from": "from {price} a month"
+            },
+            "faq": {
+                "title": "Good to know",
+                "guarantee": {
+                    "q": "Will this get me customers?",
+                    "a": "Nobody honest can promise that. Dikho makes it easy for people to find you, message you and hear from you again, and you can see every enquiry that comes in."
+                },
+                "busy": {
+                    "q": "I am busy. How much work is it?",
+                    "a": "Setup takes a few minutes. After that, Dikho prepares things for you and nothing goes out without your say."
+                },
+                "languages": {
+                    "q": "Which languages can I use?",
+                    "a": "English, हिन्दी and मराठी, for the app, your website and your posts."
+                }
+            },
+            "final": {
+                "title": "The world should see you",
+                "sub": "Set up your website and your first posts today."
+            },
+            "footer": {
+                "privacy": "Privacy",
+                "terms": "Terms"
+            }
+        }
+    }
+}

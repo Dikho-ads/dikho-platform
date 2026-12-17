@@ -4,17 +4,16 @@ const emit = defineEmits<{ status: [[string, string]] }>();
 const api = useApi();
 const auth = useAuth();
 const toast = useToast();
+const { t, locale } = useI18n();
 
 const { data, pending, error, refresh } = useApiData<{ data: any[] }>('team', 'team');
 const members = computed(() => data.value?.data ?? []);
-watch(members, (m) => emit('status', ['st', m.length + (m.length === 1 ? ' person' : ' people')]), { immediate: true });
+watch([members, locale], ([m]) => emit('status', ['st', t('settings.team.count', m.length)]), { immediate: true });
 
-const ROLES: Record<string, [string, string]> = {
-    owner: ['Owner', 'Everything, including plan, wallet and team'],
-    manager: ['Manager', 'Make, approve and post, and see customers — can’t pay or change the plan'],
-    staff: ['Staff', 'Make and post — can’t approve, pay or change the plan'],
-};
-const PERM: Record<string, string> = { approve: 'approve posts', post: 'make and post', customers: 'customers' };
+const ROLES = computed<Record<string, [string, string]>>(() =>
+    Object.fromEntries(['owner', 'manager', 'staff'].map((r) => [r, [t(`settings.team.roles.${r}`), t(`settings.team.roleDesc.${r}`)]])),
+);
+const PERM_KEYS = ['approve', 'post', 'customers'];
 const isOwner = computed(() => auth.user?.role === 'owner');
 
 const phone = (p?: string | null) => (p && p.length === 10 ? p.slice(0, 5) + ' ' + p.slice(5) : p || '—');
@@ -29,16 +28,18 @@ const initials = (n: string) =>
 const rows = computed(() =>
     members.value.map((m) => {
         const you = m.role === 'owner' ? isOwner.value : m.phone && m.phone === auth.user?.phone;
-        const can = m.role === 'owner' ? ROLES.owner[1] : (m.permissions || []).map((p: string) => PERM[p] || p).join(', ') || ROLES[m.role]?.[1] || '—';
+        const roles = ROLES.value;
+        const can = m.role === 'owner' ? roles.owner![1] : (m.permissions || []).map((p: string) => (PERM_KEYS.includes(p) ? t(`settings.team.perms.${p}`) : p)).join(', ') || roles[m.role]?.[1] || '—';
+        const role = roles[m.role]?.[0] || m.role;
         return {
             id: m.id,
-            n: m.name + (you ? ' (you)' : ''),
+            n: you ? t('settings.team.you', { name: m.name }) : m.name,
             ini: initials(m.name),
             ph: phone(m.phone),
-            r: (ROLES[m.role]?.[0] || m.role) + (m.joined_at ? '' : ' · invited'),
+            r: m.joined_at ? role : t('settings.team.invitedRole', { role }),
             tc: m.role === 'owner' ? 'tag dk' : m.joined_at ? 'tag' : 'tag acc',
             can: can.charAt(0).toUpperCase() + can.slice(1),
-            when: m.joined_at ? 'joined ' + day(m.joined_at) : m.invited_at ? 'invited ' + day(m.invited_at) : '',
+            when: m.joined_at ? t('settings.team.joined', { date: day(m.joined_at) }) : m.invited_at ? t('settings.team.invitedOn', { date: day(m.invited_at) }) : '',
         };
     }),
 );
@@ -51,7 +52,7 @@ async function invite() {
     busy.value = true;
     try {
         const res = await api<{ data: any }>('team', { method: 'POST', body: { name: form.name.trim(), phone: form.phone.replace(/\D/g, '').slice(-10), role: form.role } });
-        toast.ok(`${res.data.name} added as ${ROLES[res.data.role]?.[0] ?? res.data.role}`);
+        toast.ok(t('settings.team.addedToast', { name: res.data.name, role: ROLES.value[res.data.role]?.[0] ?? res.data.role }));
         form.name = '';
         form.phone = '';
         refresh();
@@ -70,7 +71,7 @@ async function invite() {
         <div v-else class="tscroll">
             <table class="tbl">
                 <thead>
-                    <tr><th>Person</th><th>Phone</th><th>Role</th><th>Can</th></tr>
+                    <tr><th>{{ t('settings.team.colPerson') }}</th><th>{{ t('settings.team.colPhone') }}</th><th>{{ t('settings.team.colRole') }}</th><th>{{ t('settings.team.colCan') }}</th></tr>
                 </thead>
                 <tbody>
                     <tr v-for="m in rows" :key="m.id" style="cursor: default">
@@ -89,23 +90,23 @@ async function invite() {
         </div>
         <form v-if="isOwner" class="invite" novalidate @submit.prevent="invite">
             <div class="fld" style="flex: 1 1 200px">
-                <label class="lab" for="tn">Name</label><input id="tn" v-model="form.name" class="in" maxlength="80" autocomplete="off" />
+                <label class="lab" for="tn">{{ t('settings.team.name') }}</label><input id="tn" v-model="form.name" class="in" maxlength="80" autocomplete="off" />
                 <span v-if="errs.name" class="err">{{ errs.name }}</span>
             </div>
             <div class="fld" style="flex: 1 1 180px">
-                <label class="lab" for="tp">Mobile number</label><input id="tp" v-model="form.phone" class="in" inputmode="numeric" maxlength="14" placeholder="98200 00147" />
+                <label class="lab" for="tp">{{ t('settings.team.mobile') }}</label><input id="tp" v-model="form.phone" class="in" inputmode="numeric" maxlength="14" placeholder="98200 00147" />
                 <span v-if="errs.phone" class="err">{{ errs.phone }}</span>
             </div>
             <div class="fld">
-                <span class="lab">Role</span>
+                <span class="lab">{{ t('settings.team.colRole') }}</span>
                 <span class="seg"><button v-for="r in ['manager', 'staff']" :key="r" type="button" :class="form.role === r ? 'on' : ''" @click="form.role = r">{{ ROLES[r][0] }}</button></span>
                 <span v-if="errs.role" class="err">{{ errs.role }}</span>
             </div>
-            <button type="submit" class="btn bp" :disabled="busy">{{ busy ? 'Adding…' : 'Add to team' }}</button>
+            <button type="submit" class="btn bp" :disabled="busy">{{ busy ? t('settings.team.adding') : t('settings.team.add') }}</button>
         </form>
         <p class="tx muted" style="padding: 0 22px 18px">
-            <template v-if="isOwner">{{ ROLES[form.role][0] }}: {{ ROLES[form.role][1] }}. Invite messages are not sent yet in this build, so tell them yourself.</template>
-            <template v-else>Only the shop owner can add people.</template>
+            <template v-if="isOwner">{{ t('settings.team.roleNote', { role: ROLES[form.role]?.[0], desc: ROLES[form.role]?.[1] }) }}</template>
+            <template v-else>{{ t('settings.team.ownerOnly') }}</template>
         </p>
     </div>
 </template>

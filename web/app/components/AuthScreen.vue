@@ -9,66 +9,18 @@ const toast = useToast();
 const route = useRoute();
 const router = useRouter();
 
-type Copy = Record<string, string>;
-const LANGS: [string, string, Copy][] = [
-    ['EN', 'en', {
-        inTitle: 'Welcome back', inSub: "Sign in to manage your shop's marketing.",
-        upTitle: 'Create your Dikho account', upSub: 'Free to start. Set up your shop in about 3 minutes.',
-        name: 'Your name', namePh: 'Your full name', email: 'Email address', emailPh: 'you@example.com',
-        phone: 'WhatsApp number', phoneHint: 'For post reminders and customer chats. Never shared.',
-        agreeA: 'I agree to the', terms: 'Terms of Service', and: 'and', privacy: 'Privacy Policy',
-        cont: 'Continue', sending: 'Sending code…', codeTitle: 'Check your email', codeSub: 'We sent a 6-digit code to',
-        codeLabel: 'Verification code', verify: 'Verify and continue', verifying: 'Verifying…',
-        resendIn: 'Resend code in', resend: 'Resend code', resending: 'Sending…', otherEmail: 'Use a different email', back: 'Back', home: 'Home',
-        noAcc: "Don't have an account?", signUp: 'Sign up', haveAcc: 'Already have an account?', signIn: 'Sign in',
-        demoCode: 'Demo code', fill: 'Tap to fill', demo: 'Open the demo shop', demoHint: 'Signs in to the sample account with a demo code. Local build only.',
-        errName: 'Enter your name.', errEmail: 'Enter a valid email address.', errPhone: 'Enter a 10-digit mobile number.',
-        errAgree: 'Please accept the terms to continue.', errCode: 'Enter all 6 digits of the code.', errMany: 'Too many tries. Wait a minute and try again.',
-        sent: 'Code sent to', resent: 'New code sent',
-    }],
-    ['हिन्दी', 'hi', {
-        inTitle: 'फिर से स्वागत है', inSub: 'अपनी दुकान की मार्केटिंग संभालने के लिए साइन इन करें।',
-        upTitle: 'अपना Dikho अकाउंट बनाएं', upSub: 'शुरुआत मुफ़्त। करीब 3 मिनट में दुकान सेट करें।',
-        name: 'आपका नाम', namePh: 'आपका पूरा नाम', email: 'ईमेल पता', emailPh: 'you@example.com',
-        phone: 'WhatsApp नंबर', phoneHint: 'पोस्ट रिमाइंडर और ग्राहक चैट के लिए। किसी से शेयर नहीं होता।',
-        agreeA: 'मैं सहमत हूं', terms: 'सेवा की शर्तों', and: 'और', privacy: 'प्राइवेसी पॉलिसी',
-        cont: 'आगे बढ़ें', sending: 'कोड भेज रहे हैं…', codeTitle: 'अपना ईमेल देखें', codeSub: '6 अंकों का कोड भेजा गया',
-        codeLabel: 'वेरिफ़िकेशन कोड', verify: 'वेरिफ़ाई करें', verifying: 'वेरिफ़ाई हो रहा है…',
-        resendIn: 'कोड दोबारा भेजें', resend: 'कोड दोबारा भेजें', resending: 'भेज रहे हैं…', otherEmail: 'दूसरा ईमेल इस्तेमाल करें', back: 'वापस', home: 'होम',
-        noAcc: 'अकाउंट नहीं है?', signUp: 'साइन अप करें', haveAcc: 'पहले से अकाउंट है?', signIn: 'साइन इन करें',
-        demoCode: 'डेमो कोड', fill: 'भरें', demo: 'डेमो दुकान खोलें', demoHint: 'डेमो कोड से सैंपल अकाउंट में साइन इन। सिर्फ़ लोकल बिल्ड में।',
-        errName: 'अपना नाम लिखें।', errEmail: 'सही ईमेल पता लिखें।', errPhone: '10 अंकों का मोबाइल नंबर लिखें।',
-        errAgree: 'आगे बढ़ने के लिए शर्तें स्वीकार करें।', errCode: 'कोड के सभी 6 अंक लिखें।', errMany: 'बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।',
-        sent: 'कोड भेजा गया', resent: 'नया कोड भेजा गया',
-    }],
-    ['मराठी', 'mr', {
-        inTitle: 'पुन्हा स्वागत आहे', inSub: 'तुमच्या दुकानाचे मार्केटिंग सांभाळण्यासाठी साइन इन करा.',
-        upTitle: 'तुमचे Dikho खाते तयार करा', upSub: 'सुरुवात मोफत. सुमारे 3 मिनिटांत दुकान सेट करा.',
-        name: 'तुमचे नाव', namePh: 'तुमचे पूर्ण नाव', email: 'ईमेल पत्ता', emailPh: 'you@example.com',
-        phone: 'WhatsApp नंबर', phoneHint: 'पोस्ट रिमाइंडर आणि ग्राहकांच्या चॅटसाठी. कोणाशीही शेअर होत नाही.',
-        agreeA: 'मी सहमत आहे', terms: 'सेवा अटी', and: 'आणि', privacy: 'गोपनीयता धोरण',
-        cont: 'पुढे जा', sending: 'कोड पाठवत आहोत…', codeTitle: 'तुमचा ईमेल तपासा', codeSub: '6 अंकी कोड पाठवला आहे',
-        codeLabel: 'पडताळणी कोड', verify: 'पडताळणी करा', verifying: 'पडताळणी सुरू आहे…',
-        resendIn: 'कोड पुन्हा पाठवा', resend: 'कोड पुन्हा पाठवा', resending: 'पाठवत आहोत…', otherEmail: 'दुसरा ईमेल वापरा', back: 'मागे', home: 'होम',
-        noAcc: 'खाते नाही?', signUp: 'साइन अप करा', haveAcc: 'आधीच खाते आहे?', signIn: 'साइन इन करा',
-        demoCode: 'डेमो कोड', fill: 'भरा', demo: 'डेमो दुकान उघडा', demoHint: 'डेमो कोडने सॅम्पल खात्यात साइन इन. फक्त लोकल बिल्डमध्ये.',
-        errName: 'तुमचे नाव लिहा.', errEmail: 'योग्य ईमेल पत्ता लिहा.', errPhone: '10 अंकी मोबाइल नंबर लिहा.',
-        errAgree: 'पुढे जाण्यासाठी अटी स्वीकारा.', errCode: 'कोडचे सर्व 6 अंक लिहा.', errMany: 'खूप वेळा प्रयत्न झाला. एक मिनिट थांबून पुन्हा करा.',
-        sent: 'कोड पाठवला', resent: 'नवीन कोड पाठवला',
-    }],
-];
 
 // The sample account the demo shortcut signs in to (seeded locally; see API.md "Demo accounts").
 const DEMO_EMAIL = 'ramesh@saimobile.test';
 // Dev builds talk to a local API that returns debug codes; production never shows the shortcut.
 const showDemo = import.meta.dev;
 
-const lang = useState('auth-lang', () => 0);
 const isSignup = computed(() => props.mode === 'signup');
 // Form values survive the ?step=code navigation (same component instance on the same route).
 const name = useState('auth-name', () => '');
 const email = useState('auth-email', () => '');
 const phone = useState('auth-phone', () => '');
+const loginId = useState('auth-login-id', () => '');
 const agree = ref(false);
 const code = ref('');
 const secs = ref(30);
@@ -86,19 +38,27 @@ const purpose = ref<'login' | 'signup'>(props.mode);
 const serverErr = ref<Record<string, string>>({});
 const codeErr = ref('');
 
-const t = computed(() => LANGS[lang.value]![2]);
-const lc = computed(() => LANGS[lang.value]![1]);
+const { t, locale } = useI18n();
 const emailOk = computed(() => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.value.trim()));
 const nameOk = computed(() => name.value.trim().length >= 2);
 const phoneOk = computed(() => /^[6-9]\d{9}$/.test(phone.value));
-const step = computed(() => (route.query.step === 'code' && emailOk.value ? 'code' : 'form'));
+const loginChannel = computed<'email' | 'phone'>(() => (/^\d+$/.test(loginId.value) ? 'phone' : 'email'));
+const loginOk = computed(() =>
+    loginChannel.value === 'phone' ? /^[6-9]\d{9}$/.test(loginId.value) : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(loginId.value.trim()),
+);
+const codeTarget = computed(() => {
+    if (purpose.value === 'signup') return email.value.trim();
+    return loginChannel.value === 'phone' ? `+91 ${loginId.value.slice(0, 5)} ${loginId.value.slice(5)}` : loginId.value.trim();
+});
+const step = computed(() => (route.query.step === 'code' && (purpose.value === 'signup' ? emailOk.value : loginOk.value) ? 'code' : 'form'));
 const errs = computed(() => {
     const e: Record<string, string> = {};
     if (tried.value) {
-        if (isSignup.value && !nameOk.value) e.name = t.value.errName!;
-        if (!emailOk.value) e.email = t.value.errEmail!;
-        if (isSignup.value && !phoneOk.value) e.phone = t.value.errPhone!;
-        if (isSignup.value && !agree.value) e.agree = t.value.errAgree!;
+        if (isSignup.value && !nameOk.value) e.name = t('auth.errName');
+        if (isSignup.value && !emailOk.value) e.email = t('auth.errEmail');
+        if (!isSignup.value && !loginOk.value) e.login = t('auth.errLogin');
+        if (isSignup.value && !phoneOk.value) e.phone = t('auth.errPhone');
+        if (isSignup.value && !agree.value) e.agree = t('auth.errAgree');
     }
     for (const [k, v] of Object.entries(serverErr.value)) if (!e[k]) e[k] = v;
     return e;
@@ -107,7 +67,16 @@ const cells = computed(() => [0, 1, 2, 3, 4, 5].map((i) => ({ d: code.value[i] |
 const codeBad = computed(() => (codeTried.value && code.value.length !== 6) || !!codeErr.value);
 const switchQuery = computed(() => (typeof route.query.next === 'string' ? { next: route.query.next } : {}));
 
-watch([name, email, phone], () => (serverErr.value = {}));
+watch([name, email, phone, loginId], () => (serverErr.value = {}));
+
+watch(
+    () => props.mode,
+    (mode) => {
+        purpose.value = mode;
+        tried.value = false;
+        serverErr.value = {};
+    },
+);
 
 let bv: ReturnType<typeof setInterval> | null = null;
 onMounted(() => {
@@ -120,7 +89,7 @@ onBeforeUnmount(() => {
 });
 
 function message(e: ApiError) {
-    return e.status === 429 ? t.value.errMany! : e.message;
+    return e.status === 429 ? t('auth.errMany') : e.message;
 }
 
 function onCode(e: Event) {
@@ -136,17 +105,32 @@ function onPhone(e: Event) {
     el.value = phone.value;
 }
 
+/** Digits (with optional +, spaces or dashes) mean a mobile number shown after a fixed +91; anything else is an email. */
+function onLoginId(e: Event) {
+    const el = e.target as HTMLInputElement;
+    const raw = el.value;
+    if (/^[+\d\s-]+$/.test(raw) && /\d/.test(raw)) {
+        let digits = raw.replace(/\D/g, '');
+        if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+        else if (digits.length > 10 && digits.startsWith('0')) digits = digits.slice(1);
+        loginId.value = digits.slice(0, 10);
+        el.value = loginId.value;
+    } else {
+        loginId.value = raw;
+    }
+}
+
+function identityPayload(p: 'login' | 'signup') {
+    if (p === 'signup') return { email: email.value.trim(), name: name.value.trim(), phone: phone.value };
+    return loginChannel.value === 'phone' ? { phone: loginId.value } : { email: loginId.value.trim() };
+}
+
 function focusCode() {
     nextTick(() => document.getElementById('cd')?.focus());
 }
 
 async function sendCode(p: 'login' | 'signup') {
-    const payload: any = { email: email.value.trim(), purpose: p };
-    if (p === 'signup') {
-        payload.name = name.value.trim();
-        payload.phone = phone.value;
-    }
-    const res = await auth.requestCode(payload);
+    const res = await auth.requestCode({ ...identityPayload(p), purpose: p });
     purpose.value = p;
     debugCode.value = res.debug_code ?? null;
     secs.value = 30;
@@ -163,18 +147,23 @@ async function submitForm() {
     busy.value = true;
     try {
         await sendCode(props.mode);
-        toast.ok(`${t.value.sent} ${email.value.trim()}`);
+        toast.ok(`${t('auth.sent')} ${codeTarget.value}`);
         await router.push({ query: { ...route.query, step: 'code' } });
         focusCode();
     } catch (err) {
         const e = toApiError(err);
         const fe: Record<string, string> = {};
-        for (const k of ['name', 'email', 'phone']) if (e.field(k)) fe[k] = e.field(k)!;
+        for (const k of ['name', 'email', 'phone']) if (e.field(k)) fe[isSignup.value ? k : 'login'] = e.field(k)!;
         if (Object.keys(fe).length) serverErr.value = fe;
         else toast.error(message(e));
     } finally {
         busy.value = false;
     }
+}
+
+function leave() {
+    if (import.meta.client && window.history.state?.back) router.back();
+    else router.push('/');
 }
 
 function goBack() {
@@ -187,7 +176,7 @@ async function resend() {
     resending.value = true;
     try {
         await sendCode(purpose.value);
-        toast.ok(t.value.resent!);
+        toast.ok(t('auth.resent'));
         focusCode();
     } catch (err) {
         toast.error(message(toApiError(err)));
@@ -209,14 +198,10 @@ async function verify() {
     busy.value = true;
     codeErr.value = '';
     try {
-        const payload: any = { email: email.value.trim(), code: code.value, purpose: purpose.value };
-        if (purpose.value === 'signup') {
-            payload.name = name.value.trim();
-            payload.phone = phone.value;
-        }
-        const account = await auth.verify(payload);
+        const account = await auth.verify({ ...identityPayload(purpose.value), code: code.value, purpose: purpose.value });
         name.value = '';
         phone.value = '';
+        loginId.value = '';
         await goNext(account);
     } catch (err) {
         const e = toApiError(err);
@@ -232,7 +217,7 @@ async function demo() {
     if (demoBusy.value) return;
     demoBusy.value = true;
     try {
-        email.value = DEMO_EMAIL;
+        loginId.value = DEMO_EMAIL;
         serverErr.value = {};
         const res = await sendCode('login');
         await router.push({ query: { ...route.query, step: 'code' } });
@@ -273,115 +258,132 @@ async function goNext(account: any) {
                     @error="artPhoto = false" />
             </ClientOnly>
             <div class="login-art__grid" aria-hidden="true"></div>
-            <Logo class="login-art__mark" :name="false" :size="560" aria-hidden="true" />
+            <Logo class="login-art__mark" variant="square_transparent" :width="460" :height="460" aria-hidden="true" />
             <div class="login-top">
-                <span class="login-top__dot"></span>FOR LOCAL SHOPS · हिन्दी · मराठी · ENGLISH
+                <span class="login-top__dot"></span>{{ t('auth.artTop') }}
             </div>
             <ul class="login-chips" aria-hidden="true">
                 <li class="chip-card">
                     <span class="chip-card__ic chip-card__ic--acc"><svg class="i s" viewBox="0 0 24 24">
                             <path d="M4 5h16v14H4zM4 15l4.5-4.5 4 4 2.5-2.5L20 17"></path>
                         </svg></span>
-                    <span class="chip-card__tx"><b>दिवाली ऑफ़र · Post + Reel</b><span>Scheduled · Sat, 6:30
-                            PM</span></span>
+                    <span class="chip-card__tx"><b>{{ t('auth.chip1Title') }}</b><span>{{ t('auth.chip1Sub') }}</span></span>
                 </li>
                 <li class="chip-card chip-card--shift">
                     <span class="chip-card__ic chip-card__ic--ok"><svg class="i s" viewBox="0 0 24 24">
                             <path d="M4 12.5l5 5L20 6.5"></path>
                         </svg></span>
-                    <span class="chip-card__tx"><b>WhatsApp offer sent</b><span>214 customers within 3 km</span></span>
+                    <span class="chip-card__tx"><b>{{ t('auth.chip2Title') }}</b><span>{{ t('auth.chip2Sub') }}</span></span>
                 </li>
                 <li class="chip-card">
                     <span class="chip-card__ic chip-card__ic--sky"><svg class="i s" viewBox="0 0 24 24">
                             <path d="M4 19h16M7 16V10M12 16V6M17 16v-4"></path>
                         </svg></span>
-                    <span class="chip-card__tx"><b>23 enquiries this week</b><span>From the Diwali post</span></span>
+                    <span class="chip-card__tx"><b>{{ t('auth.chip3Title') }}</b><span>{{ t('auth.chip3Sub') }}</span></span>
                 </li>
             </ul>
             <div class="login-copy">
-                <span class="login-copy__title">The World Should See You</span>
-                <span class="login-copy__sub">Dikho makes your posts, ads and WhatsApp offers, sends them to people
-                    nearby, and shows what each one brought in - in Hindi, Marathi or English.</span>
+                <span class="login-copy__title">{{ t('auth.tagline') }}</span>
+                <span class="login-copy__sub">{{ t('auth.artSub') }}</span>
             </div>
         </aside>
 
         <div class="login-form">
             <div class="login-form__top">
-                <NuxtLink class="brand login-form__brand" style="padding: 0" to="/" aria-label="Dikho home">
-                    <Logo />
+                <NuxtLink class="brand login-form__brand" style="padding: 0" to="/" :aria-label="t('common.layout.homeAria')">
+                    <Logo variant="rectangle" width="auto" :height="28" />
                 </NuxtLink>
                 <span class="sp"></span>
-                <div class="seg" role="group" aria-label="Language">
-                    <button v-for="(l, i) in LANGS" :key="l[1]" type="button" :class="lang === i ? 'on' : ''"
-                        @click="lang = i">{{ l[0] }}</button>
-                </div>
+                <LanguageSwitch />
             </div>
             <!-- Phones only: the art panel is hidden, this short brand moment replaces it. -->
             <div class="m-hero">
-                <NuxtLink class="m-hero__logo" to="/" aria-label="Dikho home"><Logo :name="false" :size="60" /></NuxtLink>
-                <p class="m-hero__title">The World Should See You</p>
-                <p class="m-hero__sub">Posts, offers and WhatsApp for your shop - in Hindi, Marathi or English.</p>
+                <NuxtLink class="m-hero__logo" to="/" :aria-label="t('common.layout.homeAria')">
+                    <Logo variant="square" :width="60" :height="60" radius="24%" />
+                </NuxtLink>
+                <p class="m-hero__title">{{ t('auth.tagline') }}</p>
+                <p class="m-hero__sub">{{ t('auth.heroSub') }}</p>
             </div>
             <div class="login-form__center">
-                <div class="auth" :lang="lc">
+                <div class="auth" :lang="locale">
                     <!-- step 1: form -->
                     <form v-if="step === 'form'" :key="'f' + isSignup" class="rise auth__body" novalidate
                         @submit.prevent="submitForm">
-                        <NuxtLink class="auth__back" to="/"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true">
+                        <button type="button" class="auth__back" @click="leave"><svg class="i s" viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M19 12H5M11 6l-6 6 6 6"></path>
-                            </svg>{{ t.home }}</NuxtLink>
+                            </svg>{{ t('auth.back') }}</button>
                         <div class="auth__head">
-                            <h1 class="h-lg">{{ isSignup ? t.upTitle : t.inTitle }}</h1>
-                            <p class="ts muted">{{ isSignup ? t.upSub : t.inSub }}</p>
+                            <h1 class="h-lg">{{ isSignup ? t('auth.upTitle') : t('auth.inTitle') }}</h1>
+                            <p class="ts muted">{{ isSignup ? t('auth.upSub') : t('auth.inSub') }}</p>
                         </div>
                         <div v-if="isSignup" class="fld">
-                            <label class="lab" for="nm">{{ t.name }}</label>
+                            <label class="lab" for="nm">{{ t('auth.name') }}</label>
                             <input id="nm" v-model="name" class="in lg" :class="{ bad: errs.name }" type="text"
-                                autocomplete="name" :placeholder="t.namePh" :aria-invalid="!!errs.name" />
+                                autocomplete="name" :placeholder="t('auth.namePh')" :aria-invalid="!!errs.name" />
                             <span v-if="errs.name" class="err">{{ errs.name }}</span>
                         </div>
-                        <div class="fld">
-                            <label class="lab" for="em">{{ t.email }}</label>
+                        <div v-if="isSignup" class="fld">
+                            <label class="lab" for="em">{{ t('auth.email') }}</label>
                             <input id="em" v-model="email" class="in lg" :class="{ bad: errs.email }" type="email"
-                                autocomplete="email" inputmode="email" :placeholder="t.emailPh"
+                                autocomplete="email" inputmode="email" :placeholder="t('auth.emailPh')"
                                 :aria-invalid="!!errs.email" />
                             <span v-if="errs.email" class="err">
                                 {{ errs.email }}
-                                <NuxtLink v-if="serverErr.email && !isSignup && /create/i.test(serverErr.email)"
-                                    class="lnk" :to="{ path: '/signup', query: switchQuery }">{{ t.signUp }}</NuxtLink>
-                                <NuxtLink v-else-if="serverErr.email && isSignup && /sign in/i.test(serverErr.email)"
-                                    class="lnk" :to="{ path: '/login', query: switchQuery }">{{ t.signIn }}</NuxtLink>
+                                <NuxtLink v-if="serverErr.email && /sign in/i.test(serverErr.email)"
+                                    class="lnk" :to="{ path: '/login', query: switchQuery }">{{ t('auth.signIn') }}</NuxtLink>
+                            </span>
+                        </div>
+                        <div v-else class="fld">
+                            <label class="lab" for="lid">{{ t('auth.loginLabel') }}</label>
+                            <div class="iw">
+                                <span v-if="loginChannel === 'phone'" class="pre">+91</span>
+                                <input id="lid" class="in lg" :class="{ bad: errs.login }" type="text"
+                                    autocomplete="username" autocapitalize="off" spellcheck="false"
+                                    :inputmode="loginChannel === 'phone' ? 'numeric' : 'email'"
+                                    :placeholder="t('auth.loginPh')" :value="loginId" :aria-invalid="!!errs.login"
+                                    @input="onLoginId" />
+                            </div>
+                            <span v-if="errs.login" class="err">
+                                {{ errs.login }}
+                                <NuxtLink v-if="serverErr.login && /create/i.test(serverErr.login)" class="lnk"
+                                    :to="{ path: '/signup', query: switchQuery }">{{ t('auth.signUp') }}</NuxtLink>
                             </span>
                         </div>
                         <div v-if="isSignup" class="fld">
-                            <label class="lab" for="ph">{{ t.phone }}</label>
+                            <label class="lab" for="ph">{{ t('auth.phone') }}</label>
                             <div class="iw"><span class="pre">+91</span><input id="ph" class="in lg"
                                     :class="{ bad: errs.phone }" type="tel" inputmode="numeric"
                                     autocomplete="tel-national" placeholder="98765 43210" :value="phone"
                                     :aria-invalid="!!errs.phone" @input="onPhone" /></div>
                             <span v-if="errs.phone" class="err">{{ errs.phone }}</span>
-                            <span v-else class="hint">{{ t.phoneHint }}</span>
+                            <span v-else class="hint">{{ t('auth.phoneHint') }}</span>
                         </div>
                         <div v-if="isSignup" class="fld">
-                            <label class="agree"><input v-model="agree" type="checkbox" /><span>{{ t.agreeA }}
-                                    <b>{{ t.terms }}</b> {{ t.and }} <b>{{ t.privacy }}</b></span></label>
+                            <label class="agree"><input v-model="agree" type="checkbox" /><i18n-t keypath="auth.agree" tag="span" scope="global">
+                                    <template #terms><NuxtLink to="/terms" target="_blank">{{ t('auth.terms') }}</NuxtLink></template>
+                                    <template #privacy><NuxtLink to="/privacy" target="_blank">{{ t('auth.privacy') }}</NuxtLink></template>
+                                </i18n-t></label>
                             <span v-if="errs.agree" class="err">{{ errs.agree }}</span>
                         </div>
                         <button type="submit" class="btn bp lg full" :disabled="busy || demoBusy" :aria-busy="busy">
-                            <span v-if="busy" class="spinner" aria-hidden="true"></span>{{ busy ? t.sending : t.cont }}
+                            <span v-if="busy" class="spinner" aria-hidden="true"></span>{{ busy ? t('auth.sending') : t('auth.cont') }}
                         </button>
-                        <p v-if="isSignup" class="ts muted auth__switch">{{ t.haveAcc }} <NuxtLink class="lnk"
-                                :to="{ path: '/login', query: switchQuery }">{{ t.signIn }}</NuxtLink>
+                        <p v-if="isSignup" class="ts muted auth__switch">{{ t('auth.haveAcc') }} <NuxtLink class="lnk"
+                                :to="{ path: '/login', query: switchQuery }">{{ t('auth.signIn') }}</NuxtLink>
                         </p>
-                        <p v-else class="ts muted auth__switch">{{ t.noAcc }} <NuxtLink class="lnk"
-                                :to="{ path: '/signup', query: switchQuery }">{{ t.signUp }}</NuxtLink>
+                        <p v-else class="ts muted auth__switch">{{ t('auth.noAcc') }} <NuxtLink class="lnk"
+                                :to="{ path: '/signup', query: switchQuery }">{{ t('auth.signUp') }}</NuxtLink>
                         </p>
+                        <i18n-t v-if="!isSignup" keypath="auth.inAgree" tag="p" class="auth__legal" scope="global">
+                            <template #terms><NuxtLink to="/terms" target="_blank">{{ t('auth.terms') }}</NuxtLink></template>
+                            <template #privacy><NuxtLink to="/privacy" target="_blank">{{ t('auth.privacy') }}</NuxtLink></template>
+                        </i18n-t>
                         <div v-if="showDemo" class="demo">
                             <button type="button" class="btn bs full" :disabled="busy || demoBusy" @click="demo">
                                 <span v-if="demoBusy" class="spinner dark-spin"
-                                    aria-hidden="true"></span>{{ demoBusy ? t.sending : t.demo }}
+                                    aria-hidden="true"></span>{{ demoBusy ? t('auth.sending') : t('auth.demo') }}
                             </button>
-                            <span class="hint">{{ t.demoHint }}</span>
+                            <span class="hint">{{ t('auth.demoHint') }}</span>
                         </div>
                     </form>
 
@@ -390,38 +392,38 @@ async function goNext(account: any) {
                         <button type="button" class="auth__back" @click="goBack"><svg class="i s" viewBox="0 0 24 24"
                                 aria-hidden="true">
                                 <path d="M19 12H5M11 6l-6 6 6 6"></path>
-                            </svg>{{ t.back }}</button>
+                            </svg>{{ t('auth.back') }}</button>
                         <div class="auth__head">
-                            <h1 class="h-lg">{{ t.codeTitle }}</h1>
-                            <p class="ts muted">{{ t.codeSub }} <b
-                                    style="color: #0f172a; overflow-wrap: anywhere">{{ email.trim() }}</b></p>
+                            <h1 class="h-lg">{{ t('auth.codeTitle') }}</h1>
+                            <p class="ts muted">{{ t('auth.codeSub') }} <b
+                                    style="color: #0f172a; overflow-wrap: anywhere">{{ codeTarget }}</b></p>
                         </div>
                         <button v-if="debugCode" type="button" class="democode" :disabled="busy" @click="fillDemoCode">
-                            <span class="lm" style="font-family: var(--f)">{{ t.demoCode }}:</span>
+                            <span class="lm" style="font-family: var(--f)">{{ t('auth.demoCode') }}:</span>
                             <b class="mono" style="font-size: 15px; letter-spacing: 0.12em">{{ debugCode }}</b>
                             <span class="sp"></span>
-                            <span class="tx" style="font-weight: 500">{{ t.fill }}</span>
+                            <span class="tx" style="font-weight: 500">{{ t('auth.fill') }}</span>
                         </button>
                         <div class="fld">
-                            <label class="lab" for="cd">{{ t.codeLabel }}</label>
+                            <label class="lab" for="cd">{{ t('auth.codeLabel') }}</label>
                             <div class="otp" :class="{ bad: codeBad }">
                                 <span v-for="(c, i) in cells" :key="i" :class="c.cls">{{ c.d }}</span>
                                 <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                                     :value="code" :aria-invalid="codeBad" @input="onCode" />
                             </div>
                             <span v-if="codeErr" class="err">{{ codeErr }}</span>
-                            <span v-else-if="codeTried && code.length !== 6" class="err">{{ t.errCode }}</span>
+                            <span v-else-if="codeTried && code.length !== 6" class="err">{{ t('auth.errCode') }}</span>
                         </div>
                         <button type="submit" class="btn bp lg full" :disabled="busy" :aria-busy="busy">
                             <span v-if="busy" class="spinner"
-                                aria-hidden="true"></span>{{ busy ? t.verifying : t.verify }}
+                                aria-hidden="true"></span>{{ busy ? t('auth.verifying') : t('auth.verify') }}
                         </button>
                         <div class="auth__row">
-                            <span v-if="secs > 0" class="ts muted">{{ t.resendIn }}
+                            <span v-if="secs > 0" class="ts muted">{{ t('auth.resendIn') }}
                                 0:{{ String(secs).padStart(2, '0') }}</span>
                             <button v-else type="button" class="lnk ts" :disabled="resending"
-                                @click="resend">{{ resending ? t.resending : t.resend }}</button>
-                            <button type="button" class="lnk ts" @click="goBack">{{ t.otherEmail }}</button>
+                                @click="resend">{{ resending ? t('auth.resending') : t('auth.resend') }}</button>
+                            <button type="button" class="lnk ts" @click="goBack">{{ t('auth.otherEmail') }}</button>
                         </div>
                     </form>
                 </div>
@@ -545,8 +547,8 @@ async function goNext(account: any) {
 
 .login-art__mark {
     position: absolute;
-    right: -70px;
-    bottom: -90px;
+    right: -90px;
+    bottom: -80px;
     z-index: -1;
     opacity: 0.07;
     pointer-events: none;
@@ -692,6 +694,23 @@ async function goNext(account: any) {
 .login-form .seg {
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(8px);
+}
+
+@media (min-width: 900px) {
+    .auth-screen {
+        height: 100vh;
+        height: 100dvh;
+        flex-wrap: nowrap;
+    }
+
+    .login-art {
+        min-height: 0;
+    }
+
+    .login-form {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
 }
 
 @media (max-width: 1279px) {
@@ -986,9 +1005,20 @@ async function goNext(account: any) {
     cursor: pointer;
 }
 
-.agree b {
+.agree a,
+.auth__legal a {
     font-weight: 500;
     color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 3px;
+}
+
+.auth__legal {
+    margin: 0;
+    font: 400 12px/1.5 var(--f);
+    color: var(--ink-3);
+    text-align: center;
 }
 
 .agree input {
@@ -1088,11 +1118,11 @@ async function goNext(account: any) {
     animation-delay: 0.59s, 3.4s;
 }
 
-.login-copy > * {
+.login-copy>* {
     animation: rise 0.7s var(--ease) 0.55s both;
 }
 
-.login-copy > * + * {
+.login-copy>*+* {
     animation-delay: 0.65s;
 }
 
@@ -1218,6 +1248,7 @@ async function goNext(account: any) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .auth-screen *,
     .auth-screen *::before,
     .auth-screen *::after {

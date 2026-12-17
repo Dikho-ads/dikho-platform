@@ -28,10 +28,12 @@ setup_step, setup_complete, products?: [{id, name, price_paise, mrp_paise, offer
 Languages: `en` is shown as "Hinglish", `hi` "हिन्दी", `mr` "मराठी" (`LANG_LABEL`).
 
 ## Auth (no token)
-- `POST auth/request-code {email, purpose:'login'|'signup', name?, phone? (10 digits)}` → `{sent, email, expires_in, debug_code?}`.
+- `POST auth/request-code` → `{sent, channel:'email'|'phone', email?|phone?, expires_in, debug_code?}`.
+  Login: `{purpose:'login', email}` or `{purpose:'login', phone}` (10 digits, +91 implied; code goes by SMS).
+  Signup: `{purpose:'signup', email, name, phone}` (code goes to the email; phone must be unused).
   `debug_code` exists only in local/testing: show it on the page as "Demo code: 123456" so the demo works without email.
-  422 when login email has no account ("Create one instead") or signup email exists.
-- `POST auth/verify {email, code, purpose, name?, phone?}` → `{account}` (Nuxt sets the cookie). Signup creates the user and a shop
+  422 when the login email/phone has no account ("Create one instead") or the signup email/phone exists.
+- `POST auth/verify` with the same identity fields plus `code` → `{account}` (Nuxt sets the cookie). Signup creates the user and a shop
   named "<Name>'s shop" with `setup_complete:false`.
 - `POST auth/logout`. Use the store: `useAuth().requestCode()`, `.verify()`, `.logout()`.
 - `GET packages` → `[{id, name, price_paise, credits, blurb, features:[]}]` (shuruaat 0/10, dukaan 19900/150, badhao 49900/400, dost 199900/1000).
@@ -114,3 +116,118 @@ Studio: `GET studio` → `{brain [{key,label,done,link}], brain_percent, month {
 - `ramesh@saimobile.test` — Sai Mobile Point, College Road, Nashik (mobile, Dukaan).
 - `sunita@kalesweets.test` — Kale Sweets, Sadashiv Peth, Pune (sweets, Badhao).
 Sign in with the email; the 6-digit code is shown on the page in local mode.
+
+---
+
+# v2: business types, website, leads, feedback (2026-12-15)
+
+Source of truth for business types: `config/business.php` (service `App\Services\BusinessTypes`). A shop's
+`business_type` decides its website template, copy playbook, backend industry and schema.org type. `category` stays the
+playbook key (`mobile|kirana|sweets|salon|clinic|coaching|general`) for older code; never set it directly, it follows the type.
+
+## Shop additions
+Shop resource gains: `business_type`, `business_type_label`, `main_category`, `main_category_label`, `site_template` (effective
+template key), `site_url` (`/business/{slug}`), `site_published` (bool), `logo_url` (or null).
+`PATCH shop` and `POST shop/setup/{step}` accept `business_type` (a key from the catalog) and `site_template` (a template key);
+setting `business_type` also sets `main_category` and `category`.
+
+## Business types (token not needed)
+- `GET business-types` → `{groups:[{key, label, icon, template, types:[{key, label, template}]}], templates:[{key, name, for}]}` in the
+  request language (`Accept-Language`).
+- `POST shop/classify` (token) `{name, about?, city?}` → `{suggestions:[{type, label, group, group_label, template, confidence 0..1}],
+  source:'keywords'|'ai'}`. Instant keyword match first; when the keyword match is weak (<0.6) or `about` is longer than a few words, the
+  platform asks dikho-backend (`POST /api/v1/classify/business`, AI) with a 6-second limit and returns the AI answer when it comes.
+  Results are cached per text for a day. Always returns at least one suggestion (`other` as the last resort).
+
+## Photos (token)
+- `GET media?kind=` → `{data:[Media]}`; Media: `{id, kind:'logo'|'cover'|'photo'|'product', url, width, height, caption, sort}`.
+- `POST media` multipart `{file (jpg|png|webp, ≤ 8 MB), kind, caption?}` → `{data: Media}`. Images are resized to max 1600 px and
+  stored as JPEG/WebP on the public disk under `shops/{shop_id}/`. A `logo` upload also sets `shops.logo_path`; one `cover` per shop
+  (the newest wins).
+- `PATCH media/{id}` `{caption?, sort?}`; `DELETE media/{id}`.
+- URLs are relative (`/storage/shops/…`); the Nuxt server proxies `/storage/*` to Laravel.
+
+## Website (token)
+- `GET site` → `{data: SiteSettings, preview: PublicSite}`.
+- `PATCH site` with any of SiteSettings' editable fields → same shape.
+- `POST site/publish` / `POST site/unpublish` → same shape.
+SiteSettings: `{template, published, published_at, url, views_30d, tagline, about, highlights:[{title, text}], services:[{name, detail,
+price}], steps:[{title, text}], faqs:[{q, a}], brands:[string], hours:[{days, opens, closes, closed?}] (falls back to the shop's opens_at /
+closes_at / weekly_off), socials:{instagram, facebook, youtube, website}, google_review_url, maps_url, lat, lng, cover_id, gallery_ids:[ ],
+show_reviews:bool, show_prices:bool, enquiry_prompt}`. New shops get starter content for their type in their first language at setup
+complete (`App\Services\StarterSite`).
+
+## Public website (no token, throttled)
+- `GET public/sites/{slug}` → `PublicSite` (404 when the slug is unknown or the site is unpublished, unless `?preview=<signed>` is
+  valid). Records a page view in `daily_metrics` (channel `website`, `views`; `qr_scans` too when `?src=qr`).
+- `POST public/sites/{slug}/enquiries` `{name, phone (10 digits), message?, product_id?, source:'website'|'offer'|'qr', consent:bool,
+  birthday? (YYYY-MM-DD), page?, website (honeypot, must be empty)}` → `201 {ok:true}`. Finds or creates the customer by phone
+  (status `new`, consent recorded with text + source when `consent` is true), creates an enquiry, adds a notification for the owner.
+  Throttle 5 per minute per IP and 3 per hour per phone.
+- `POST public/sites/{slug}/feedback` `{rating 1..5, comment?, name?, phone?, source:'website'|'qr', website (honeypot)}` → `201 {ok:true,
+  google_review_url}`. The Google link is returned for every rating (no review gating).
+- `POST public/sites/{slug}/tap` `{kind:'call'|'whatsapp'|'directions'}` → `204`. Counts `calls` / `chats` in `daily_metrics` (channel
+  `website`).
+PublicSite:
+```
+{ slug, name, name_local, locale, languages, template,
+  type:{key, label, group, group_label, schema},
+  tagline, about, since_year, years, logo_url, cover_url,
+  contact:{phone, whatsapp, tel_link, whatsapp_link},              // whatsapp_link = https://wa.me/91XXXXXXXXXX?text=…
+  address:{line, area, city, pincode, landmark, lat, lng, maps_url, directions_url},
+  hours:[{days, time}], open_now:{open:bool, label} | null,          // label like "Open till 9:30 PM" / "Opens at 10:00 AM"
+  rating:{value, count, source} | null,
+  highlights:[{title, text}], services:[{name, detail, price}], steps:[{title, text}],
+  products:[{id, name, description, price, mrp, offer, image_url, category}],   // price/mrp are display strings ("₹1,499") or null
+  gallery:[{url, caption}], reviews:[{name, rating, text, when, source}], faqs:[{q, a}], brands:[string],
+  offer:{title, detail, ends_on} | null,
+  socials:{instagram, facebook, youtube, website},
+  google_review_url, feedback_url, enquiry_prompt, consent_text,
+  seo:{title, description, canonical, image} }
+```
+Rules every template follows: a section with no data is left out (never placeholders); header, hero and footer always show; the
+phone sticky bar shows when a phone or WhatsApp exists; prices only when given.
+
+## Contacts: leads and customers (token)
+Customers are the one contact list. New fields on Customer resource: `status` (`new|contacted|interested|won|lost`), `status_label`,
+`interest`, `last_contacted_at`, `follow_up_on`, `consent_source`, `opted_out` (bool), `tags`, `source_label`, `whatsapp_link`,
+`latest_enquiry: {id, message, source, created_at} | null`.
+- `GET customers` gains filters `status`, `source`, `follow_up` (`today|overdue`), `birthday` (`today|week|month`); `summary` gains
+  `statuses:{new, contacted, interested, won, lost}`, `enquiries_new`, `follow_ups_today`, `birthdays_today`.
+- `PATCH customers/{id}` accepts `status`, `interest`, `follow_up_on`, `notes`, `tags`, `birthday`, `whatsapp_consent`; setting status
+  `contacted` stamps `last_contacted_at`.
+- `POST customers/{id}/contacted` `{via:'call'|'whatsapp'}` → Customer (stamps `last_contacted_at`; a `new` lead becomes `contacted`).
+- `POST customers/import` `{rows:[{name, phone, birthday?, tags?}], consent:bool}` → `{created, updated, skipped}` (paste-a-list import).
+- `GET enquiries?status=new|replied|closed&source=` → paginated `{data:[Enquiry], meta, summary:{new, today, week}}`.
+  Enquiry: `{id, source, source_label, name, phone, message, status, created_at, handled_at, product:{id,name}|null,
+  customer:{id, name, status}|null, whatsapp_link, tel_link}`.
+- `PATCH enquiries/{id}` `{status}` → Enquiry (replied/closed stamps `handled_at`).
+
+## Feedback (token)
+- `GET feedback` → `{data:[Feedback], summary:{count, average, last_30d, unresolved}}`. Feedback: `{id, rating, comment, name, phone,
+  source, show_on_site, reply, resolved_at, created_at, customer:{id,name}|null}`.
+- `PATCH feedback/{id}` `{show_on_site?, reply?, resolved?}` → Feedback.
+- `GET feedback/links` → `{feedback_url, google_review_url, qr_url}` (the QR is an SVG served by the Nuxt app at `/qr?data=`).
+
+## Home (token): `GET today`
+The simplified Home. `{greeting_name, date, todo:[Todo], week:{enquiries, calls, chats, views, new_contacts}, site:{url, published,
+views_7d}, next_occasion:{name, date, days} | null}` where Todo is `{key, kind, title, detail, count, action:{label, to}, tone:'urgent'|'normal'|'done'}`.
+Kinds in priority order: `enquiries_new` (new enquiries to answer), `follow_ups` (leads to call back today), `posts_ready` (posts to
+share today), `birthdays` (customers with a birthday today), `festival` (an occasion within 10 days without an approved post),
+`feedback_low` (1–3 star feedback not resolved), `site_incomplete` (website missing photos/products/about), `plan_month` (next month
+not planned after the 20th).
+
+## Products (token; works during setup)
+- `GET products` → `{data:[Product]}` ordered by `sort`. Product: `{id, name, description, price_paise, mrp_paise, offer, category,
+  image_url, media_id, is_hero, sort}`.
+- `POST products` `{name, description?, price_paise?, mrp_paise?, offer?, media_id?, is_hero?}` → `{data: Product}` (max 60 per shop).
+- `PATCH products/{id}` any of those plus `sort` → `{data: Product}`; `DELETE products/{id}` → `204`.
+
+## Website preview
+`GET site` also returns `preview_url`: `/business/{slug}?preview=<signed token valid 1 day>` so the owner sees the site before it is
+published (the public endpoint accepts `preview` and then ignores the published flag, never counts views, and the page is noindex).
+`PATCH site` accepts `template` to switch template (any of the 14) and `published`.
+
+## Account summary additions
+`counts` gains `enquiries_new` (enquiries with status new) and `feedback_new` (feedback in the last 14 days with rating ≤ 3 and not
+resolved).

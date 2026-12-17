@@ -1,0 +1,66 @@
+<script setup lang="ts">
+// Editor step "Offer banner": one offer shown at the top of the website, with an optional last date.
+// Saves as PATCH site {offer: {title, detail, ends_on} | null}.
+const props = defineProps<{ settings: any; preview: any; open: boolean; save: (site: Record<string, any>) => Promise<boolean> }>();
+const emit = defineEmits<{ toggle: [] }>();
+const { t } = useI18n();
+
+const initial = () => {
+    const o = props.settings?.offer ?? props.preview?.offer ?? null;
+    return { on: !!o?.title, title: o?.title ?? '', detail: o?.detail ?? '', ends_on: o?.ends_on ?? '' };
+};
+const form = ref(initial());
+const base = ref(JSON.stringify(form.value));
+const dirty = computed(() => JSON.stringify(form.value) !== base.value);
+watch(
+    () => [props.settings, props.preview],
+    () => {
+        if (dirty.value) return;
+        form.value = initial();
+        base.value = JSON.stringify(form.value);
+    },
+);
+const today = new Date().toISOString().slice(0, 10);
+const expired = computed(() => !!form.value.ends_on && form.value.ends_on < today);
+
+const saving = ref(false);
+async function save() {
+    const f = form.value;
+    saving.value = true;
+    const ok = await props.save({ offer: f.on && f.title.trim() ? { title: f.title.trim(), detail: f.detail.trim() || null, ends_on: f.ends_on || null } : null });
+    saving.value = false;
+    if (ok) base.value = JSON.stringify(form.value);
+}
+</script>
+
+<template>
+    <WebsiteSection
+        :title="t('website.offer.title')"
+        :sub="form.on && form.title ? form.title : t('website.offer.sub')"
+        icon="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1zM17 8.5a5 5 0 0 1 0 7"
+        :open="props.open"
+        :done="form.on && !!form.title && !expired"
+        :dirty="dirty"
+        :saving="saving"
+        @toggle="emit('toggle')"
+        @save="save"
+    >
+        <WebsiteToggle v-model="form.on" :label="t('website.offer.show')" :hint="t('website.offer.showHint')" />
+        <template v-if="form.on">
+            <label class="o-field">
+                <span>{{ t('website.offer.headline') }}</span>
+                <input v-model="form.title" class="o-input" maxlength="80" :placeholder="t('website.offer.headlinePh')" />
+            </label>
+            <label class="o-field">
+                <span>{{ t('website.offer.detail') }}</span>
+                <input v-model="form.detail" class="o-input" maxlength="160" :placeholder="t('website.offer.detailPh')" />
+            </label>
+            <label class="o-field">
+                <span>{{ t('website.offer.ends') }}</span>
+                <input v-model="form.ends_on" type="date" class="o-input" :min="today" />
+                <span class="o-small hint">{{ t('website.offer.endsHint') }}</span>
+            </label>
+            <p v-if="expired" class="o-banner amber">{{ t('website.offer.expired') }}</p>
+        </template>
+    </WebsiteSection>
+</template>

@@ -27,7 +27,7 @@ p,h1,h2,h3{margin:0}
 .shop b{display:block;font-weight:600;font-size:13.5px;line-height:1.2}
 .shop span span{font-size:12px;color:var(--ink-3)}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:13.5px;transition:background .15s,color .15s}
+.nav a{display:flex;align-items:center;gap:11px;height:40px;padding:0 11px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:550;font-size:14.5px;transition:background .15s,color .15s}
 .nav a:hover{background:var(--sunk);color:var(--ink)}
 .nav a.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,23,42,.04)}
 .nav a .ct{margin-left:auto;font:500 11px/1 var(--fm);color:var(--ink-3)}
@@ -229,8 +229,8 @@ a.row:hover,button.row:hover{background:var(--bg)}
 /* ---------- shop creative previews (the shop's own brand kit, not app colours) ---------- */
 .pst{position:relative;overflow:hidden;border-radius:.6em;display:flex;flex-direction:column;background:var(--shop);color:#fff;font-family:var(--fp);font-size:10px;line-height:1.05}
 .pst.r916{aspect-ratio:9/16}.pst.r45{aspect-ratio:4/5}.pst.r11{aspect-ratio:1/1}
-.pst .pi{flex:1;min-height:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 6px,rgba(255,255,255,.04) 6px 12px);display:flex;align-items:flex-end;padding:.6em .7em;font:500 .85em/1.2 var(--fm);color:rgba(255,255,255,.8)}
-.pst.w .pi,.pst.y .pi{background:repeating-linear-gradient(135deg,rgba(29,58,138,.1) 0 6px,rgba(29,58,138,.03) 6px 12px);color:rgba(29,58,138,.75)}
+.pst .pi{flex:1;min-height:0;background:rgba(255,255,255,.08);display:flex;align-items:flex-end;padding:.6em .7em;font:500 .85em/1.2 var(--fm);color:rgba(255,255,255,.8)}
+.pst.w .pi,.pst.y .pi{background:rgba(29,58,138,.06);color:rgba(29,58,138,.75)}
 .pst .pad{padding:1em 1.1em .9em;display:flex;flex-direction:column;gap:.55em}
 .pst .hk{font-weight:700;font-size:2.15em;line-height:.98;font-stretch:82%;letter-spacing:-.01em}
 .pst .sub{font:500 1.05em/1.2 var(--f);opacity:.9}
@@ -243,7 +243,7 @@ a.row:hover,button.row:hover{background:var(--bg)}
 .pst.k{background:#141414}
 .pst.w{background:#fff;color:var(--shop)}.pst.w .ft{background:var(--shop);color:#fff}
 .pst .badge{position:absolute;top:.8em;left:.8em;background:#fff;color:var(--shop);font:600 .75em/1 var(--f);padding:.4em .6em;border-radius:99em}
-.ph-x{background:repeating-linear-gradient(135deg,#E2E8F0 0 6px,#F1F5F9 6px 12px);display:flex;align-items:flex-end;padding:6px 8px;font:500 10.5px/1.2 var(--fm);color:#475569}
+.ph-x{background:linear-gradient(150deg,#F1F5F9,#E2E8F0);display:flex;align-items:flex-end;padding:6px 8px;font:500 10.5px/1.2 var(--fm);color:#475569}
 
 /* documentation boards */
 .doc{background:var(--card);color:var(--ink);font:400 14px/1.55 var(--f);-webkit-font-smoothing:antialiased;box-sizing:border-box}
