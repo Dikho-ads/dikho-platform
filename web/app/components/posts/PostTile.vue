@@ -56,7 +56,8 @@ function relativeDay(v: string) {
             <span class="o-label">{{ when }}</span>
             <p v-if="caption" class="o-small pt-cap" :lang="item.language">{{ caption }}</p>
             <div class="pt-act">
-                <button v-if="mode === 'ready'" type="button" class="btn wa md full" :disabled="busy" @click="emit('share')">
+                <button v-if="mode === 'ready' && making" type="button" class="btn soft md full" disabled>{{ t('posts.makingShort') }}</button>
+                <button v-else-if="mode === 'ready'" type="button" class="btn wa md full" :disabled="busy" @click="emit('share')">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3M7 8l5-5 5 5"></path></svg>{{ t('posts.share.button') }}
                 </button>
                 <button v-else-if="mode === 'upcoming' && canPicture" type="button" class="btn bp md full" :disabled="busy" @click="emit('picture')">

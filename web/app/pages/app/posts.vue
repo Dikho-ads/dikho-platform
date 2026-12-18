@@ -18,14 +18,16 @@ const ACTIVE = ['draft', 'ready', 'approved', 'scheduled'];
 const { data, pending, error, refresh } = useApiData<any>('posts-content', 'content', { query: () => ({ type: SOCIAL.join(','), limit: 500 }) });
 const { data: occData } = useApiData<any>('posts-occasions', 'occasions', { lazy: true });
 
-const items = ref<any[]>([]);
+// The list comes straight from the loaded data (so the server and the browser draw the same page),
+// with any item changed on this page (shared, skipped, picture made) laid over it until the next load.
+const changed = ref<Record<number, any>>({});
+const items = computed<any[]>(() => (data.value?.data || []).map((x: any) => (changed.value[x.id] ? { ...x, ...changed.value[x.id] } : x)));
 watch(
-    () => data.value?.data,
-    (v) => (items.value = v ? [...v] : []),
-    { immediate: true },
+    () => data.value,
+    () => (changed.value = {}),
 );
 function replace(item: any) {
-    items.value = items.value.map((x) => (x.id === item.id ? { ...x, ...item } : x));
+    changed.value = { ...changed.value, [item.id]: item };
 }
 
 // Filter chips.
@@ -64,28 +66,16 @@ const festivals = computed<any[]>(() => {
         .map((o: any) => ({ ...o, label: o['name_' + locale.value] || o.name, when: o.starts_on + 'T09:00:00' }));
 });
 
-// Coming up grouped by day, festivals placed on their day.
-const groups = computed(() => {
-    const map = new Map<string, { key: string; label: string; posts: any[]; fests: any[] }>();
-    const add = (key: string) => {
-        if (!map.has(key)) map.set(key, { key, label: key ? dayLabel(key) : t('posts.noDate'), posts: [], fests: [] });
-        return map.get(key)!;
-    };
-    for (const it of upcoming.value) add(dayKey(it.scheduled_at)).posts.push(it);
-    for (const f of festivals.value) add(f.starts_on).fests.push(f);
-    return [...map.values()].sort((a, b) => (a.key || '9999').localeCompare(b.key || '9999'));
-});
-// Show the next few days first; the rest opens on request.
-const dayLimit = ref(5);
-const visibleGroups = computed(() => groups.value.slice(0, dayLimit.value));
-function dayLabel(key: string) {
-    const d = new Date(key + 'T00:00:00');
-    const days = Math.round((d.getTime() - startOfToday()) / 86400000);
-    if (days === 0) return t('posts.today');
-    if (days === 1) return t('posts.tomorrow');
-    return d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
-}
-const upcomingCount = computed(() => upcoming.value.length + festivals.value.length);
+// Coming up: posts and festivals in one grid by date (each card already says its day and time).
+const coming = computed(() =>
+    [
+        ...upcoming.value.map((it) => ({ key: 'p' + it.id, at: dayKey(it.scheduled_at) || '9999', post: it, fest: null as any })),
+        ...festivals.value.map((f) => ({ key: 'f' + f.id, at: f.starts_on, post: null as any, fest: f })),
+    ].sort((a, b) => a.at.localeCompare(b.at)),
+);
+// Show the next few first; the rest opens on request.
+const comingLimit = ref(8);
+const upcomingCount = computed(() => coming.value.length);
 
 // Credits a piece will use when it is shared (planned pieces are charged when they go out).
 const usesCredits = (it: any) => (it.status === 'draft' && it.source !== 'manual' ? it.credits || 0 : 0);
@@ -232,22 +222,21 @@ const nothing = computed(() => !pending.value && !items.value.length);
                     <h2 id="ps-up" class="o-h2">{{ t('posts.upcoming.title') }} <span v-if="upcomingCount" class="o-count mute">{{ upcomingCount }}</span></h2>
                     <NuxtLink class="btn bg md" to="/app/studio/plan">{{ t('posts.upcoming.plan') }}</NuxtLink>
                 </div>
-                <p v-if="!groups.length" class="o-small">{{ t('posts.upcoming.none') }}</p>
-                <div v-for="g in visibleGroups" :key="g.key" class="ps-day">
-                    <h3 class="o-label ps-day__head">{{ g.label }}</h3>
-                    <div class="o-grid ps-grid">
-                        <article v-for="f in g.fests" :key="'f' + f.id" class="o-card acc ps-fest">
+                <p v-if="!coming.length" class="o-small">{{ t('posts.upcoming.none') }}</p>
+                <div v-else class="o-grid ps-grid">
+                    <template v-for="c in coming.slice(0, comingLimit)" :key="c.key">
+                        <article v-if="c.fest" class="o-card acc ps-fest">
                             <span class="o-bub amber lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg></span>
-                            <span class="o-label">{{ t('posts.fest.label') }}</span>
-                            <p class="o-h3">{{ f.label }}</p>
-                            <p class="o-small">{{ f.days_away === 0 ? t('posts.fest.today') : t('posts.fest.inDays', { n: f.days_away }) }}</p>
-                            <NuxtLink class="btn bp md" style="margin-top: auto; justify-content: center" :to="{ path: '/app/create', query: { about: 'festival', occasion_id: f.id } }">{{ t('posts.fest.make') }}</NuxtLink>
+                            <span class="o-label">{{ t('posts.fest.label') }} · {{ day(c.fest.starts_on) }}</span>
+                            <p class="o-h3">{{ c.fest.label }}</p>
+                            <p class="o-small">{{ c.fest.days_away === 0 ? t('posts.fest.today') : t('posts.fest.inDays', { n: c.fest.days_away }) }}</p>
+                            <NuxtLink class="btn bp md" style="margin-top: auto; justify-content: center" :to="{ path: '/app/create', query: { about: 'festival', occasion_id: c.fest.id } }">{{ t('posts.fest.make') }}</NuxtLink>
                         </article>
-                        <PostsPostTile v-for="it in g.posts" :key="it.id" :item="it" mode="upcoming" :busy="busy[it.id]" @picture="makePicture(it)" @share="sharing = it" @skip="skip(it)" />
-                    </div>
+                        <PostsPostTile v-else :item="c.post" mode="upcoming" :busy="busy[c.post.id]" @picture="makePicture(c.post)" @share="sharing = c.post" @skip="skip(c.post)" />
+                    </template>
                 </div>
 
-                <button v-if="groups.length > dayLimit" type="button" class="btn bs md" style="align-self: center" @click="dayLimit += 7">{{ t('posts.upcoming.more', { n: groups.length - dayLimit }) }}</button>
+                <button v-if="coming.length > comingLimit" type="button" class="btn bs md" style="align-self: center" @click="comingLimit += 8">{{ t('posts.upcoming.more', { n: coming.length - comingLimit }) }}</button>
 
                 <details v-if="older.length" class="o-card ps-older">
                     <summary class="ps-older__sum">
@@ -300,19 +289,6 @@ const nothing = computed(() => !pending.value && !items.value.length);
     display: flex;
     align-items: center;
     gap: 14px;
-}
-.ps-day {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.ps-day + .ps-day {
-    margin-top: 6px;
-}
-.ps-day__head {
-    font-size: 14px;
-    color: var(--ink-2);
-    margin: 0;
 }
 .ps-fest {
     padding: 18px;

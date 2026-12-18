@@ -50,7 +50,7 @@
             "title": "Coming up",
             "plan": "Monthly plan",
             "none": "Nothing planned for the coming days.",
-            "more": "Show later days ({n} more)"
+            "more": "Show {n} more"
         },
         "fest": {
             "label": "Festival",

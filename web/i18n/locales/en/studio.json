@@ -4,10 +4,10 @@
         "free": "free",
         "saving": "Saving…",
         "stage": {
-            "awareness": { "name": "Pehchaan", "sub": "Awareness", "label": "Pehchaan · awareness" },
-            "trust": { "name": "Bharosa", "sub": "Trust", "label": "Bharosa · trust" },
-            "buying": { "name": "Kharidari", "sub": "Buying", "label": "Kharidari · buying" },
-            "return": { "name": "Wapsi", "sub": "Return", "label": "Wapsi · return" }
+            "awareness": { "name": "Get noticed", "sub": "New people", "label": "Get noticed · new people" },
+            "trust": { "name": "Trust", "sub": "Build trust", "label": "Trust · build trust" },
+            "buying": { "name": "Sales", "sub": "Get sales", "label": "Sales · get sales" },
+            "return": { "name": "Come back", "sub": "Bring them back", "label": "Come back · bring them back" }
         },
         "status": {
             "draft": "Draft",
@@ -18,12 +18,12 @@
             "skipped": "Skipped"
         },
         "angle": {
-            "offer": "Bachat",
-            "trust": "Bharosa",
-            "local": "Mohalla",
-            "newness": "Naya",
-            "festival": "Tyohaar",
-            "tip": "Jaankari"
+            "offer": "Offer",
+            "trust": "Trust",
+            "local": "Local",
+            "newness": "Something new",
+            "festival": "Festival",
+            "tip": "Useful tip"
         },
         "overview": {
             "eyebrow": "CONTENT STUDIO",
@@ -70,7 +70,7 @@
             "postedOf": "{a} of {b} posted",
             "mixEmpty": "Nothing made this month yet",
             "mixEmptyHint": "Open the auto board or make a post to get started.",
-            "funnel": "Funnel · grahak ka safar",
+            "funnel": "From new people to regulars",
             "formats": "Formats",
             "makeNow": "Make something now · {n} formats",
             "makeNowHint": "Every format comes in your language, with your colours, link and QR.",
@@ -78,7 +78,7 @@
                 "post": "Feed",
                 "status": "WhatsApp Status",
                 "carousel": "Swipe-through",
-                "reel": "Hook to CTA",
+                "reel": "Catch the eye, then ask",
                 "ad": "Copy + creative",
                 "whatsapp": "Template + buttons",
                 "google_post": "Offer on your listing",
@@ -168,9 +168,9 @@
             "nPieces": "{n} piece | {n} pieces",
             "approveWeek": "Approve {n} · {cr} cr",
             "col": {
-                "awareness": { "sub": "Awareness", "d": "New people learn the shop exists" },
+                "awareness": { "sub": "New people", "d": "New people learn the shop exists" },
                 "trust": { "sub": "Trust", "d": "Proof, tips and the shop’s story" },
-                "buying": { "sub": "Buying", "d": "Offers with a reason to come now" },
+                "buying": { "sub": "Sales", "d": "Offers with a reason to come now" },
                 "return": { "sub": "Coming back", "d": "Check-ins, wishes, reviews" }
             },
             "nothingThisWeek": "Nothing this week.",
@@ -294,8 +294,8 @@
                 "offer": "offer",
                 "product": "product",
                 "occasion": "occasion",
-                "angle": "angle",
-                "stage": "stage",
+                "angle": "About",
+                "stage": "Goal",
                 "credits": "credits"
             },
             "angle": {
@@ -326,7 +326,7 @@
             "wordsHead": "Words",
             "locked": "Already posted, so the words are locked. Make a new post to change them.",
             "field": {
-                "hook": "Hook · pehli line",
+                "hook": "First line",
                 "subline": "Second line · offer",
                 "terms": "Terms · deadline",
                 "cta": "Button",

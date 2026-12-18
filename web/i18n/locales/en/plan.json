@@ -9,7 +9,7 @@
             "leads": { "tag": "LEADS", "title": "WhatsApp enquiries", "sub": "Chats and calls", "unit": "enquiries / month", "unitShort": "enquiries" },
             "repeat": { "tag": "REPEAT", "title": "Old customers back", "sub": "Win-back and wishes", "unit": "customers back / month", "unitShort": "customers back" },
             "launch": { "tag": "LAUNCH", "title": "Launch something", "sub": "New stock or service", "unit": "enquiries for the launch", "unitShort": "enquiries for the launch" },
-            "awareness": { "tag": "AWARENESS", "title": "Get known", "sub": "New areas hear of you", "unit": "people reached / month", "unitShort": "people reached" }
+            "awareness": { "tag": "GET NOTICED", "title": "Get known", "sub": "New areas hear of you", "unit": "people reached / month", "unitShort": "people reached" }
         },
         "audience": {
             "families": "Families",
@@ -165,7 +165,7 @@
             "seePieces": "See the {n} pieces",
             "ideaLines": "The idea in {n} lines",
             "strategy": "strategy",
-            "funnel": "Funnel · grahak ka safar",
+            "funnel": "From new people to regulars",
             "funnelCount": "{label} · {n} pieces",
             "channels": "Channels",
             "colFormat": "Format",
