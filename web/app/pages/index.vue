@@ -808,10 +808,17 @@ const I = {
 /* plans */
 .lp-plans {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
-    max-width: 1040px;
+    max-width: 1100px;
     margin: 0 auto;
+}
+/* The landing shows the three cheapest plans: three across, or one column; never 2 + 1. */
+@media (max-width: 899px) {
+    .lp-plans {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
 }
 .pl-card {
     display: flex;

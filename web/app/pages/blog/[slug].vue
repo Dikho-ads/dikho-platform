@@ -91,7 +91,7 @@ useHead(() => {
                 <div class="ba-body" :lang="guide.body_language" v-html="guide.body_html"></div>
             </article>
 
-            <BlogCta class="ba-cta" />
+            <LandingCtaBand class="ba-cta" :title="t('public.blog.cta.title')" :sub="t('public.blog.cta.sub')" />
 
             <section v-if="more.length" class="ba-in ba-more">
                 <h2 class="ba-more__title">{{ t('public.blog.more') }}</h2>

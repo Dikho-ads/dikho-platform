@@ -1,6 +1,9 @@
 <script setup lang="ts">
-// Closing band on the blog pages: what Dikho does, and the way in.
+// Closing band for public pages (blog, pricing): one line on what Dikho does, the main button and one other link.
+const props = defineProps<{ title: string; sub: string; secondaryTo?: string; secondaryLabel?: string }>();
 const { t } = useI18n();
+const otherTo = computed(() => props.secondaryTo ?? '/pricing');
+const otherLabel = computed(() => props.secondaryLabel ?? t('public.nav.pricing'));
 const auth = useAuth();
 const ctaTo = computed(() => (auth.signedIn ? (auth.setupDone ? '/app' : '/setup') : '/signup'));
 const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta.dashboard') : t('public.cta.finishSetup')) : t('public.landing.hero.start')));
@@ -10,12 +13,12 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
     <section class="bct">
         <div class="bct__box">
             <div class="bct__copy">
-                <h2 class="bct__title">{{ t('public.blog.cta.title') }}</h2>
-                <p class="bct__sub">{{ t('public.blog.cta.sub') }}</p>
+                <h2 class="bct__title">{{ title }}</h2>
+                <p class="bct__sub">{{ sub }}</p>
             </div>
             <div class="bct__actions">
                 <NuxtLink class="bct__btn is-main" :to="ctaTo">{{ ctaLabel }}</NuxtLink>
-                <NuxtLink class="bct__btn" to="/pricing">{{ t('public.nav.pricing') }}</NuxtLink>
+                <NuxtLink class="bct__btn" :to="otherTo">{{ otherLabel }}</NuxtLink>
             </div>
         </div>
     </section>

@@ -60,7 +60,7 @@ useHead(() => ({
                 </LoadState>
             </section>
 
-            <BlogCta class="bl-cta" />
+            <LandingCtaBand class="bl-cta" :title="t('public.blog.cta.title')" :sub="t('public.blog.cta.sub')" />
         </main>
 
         <LandingFooter />
