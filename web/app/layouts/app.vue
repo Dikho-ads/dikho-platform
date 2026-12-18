@@ -380,6 +380,20 @@ function signOut() {
     .side .ct {
         display: none;
     }
+    /* On the icon rail the "needs you" count sits on the icon's corner, so the icon stays centred. */
+    .side .nav a {
+        position: relative;
+    }
+    .side .nav .ct.hot {
+        position: absolute;
+        top: 1px;
+        right: -3px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        font-size: 10px;
+        box-shadow: 0 0 0 2px var(--bg);
+    }
     .side .brand {
         padding: 0;
     }

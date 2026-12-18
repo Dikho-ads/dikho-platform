@@ -612,7 +612,7 @@ const occasion = computed(() => {
     margin-top: 4px;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1023px) {
     .hm-cols {
         grid-template-columns: minmax(0, 1fr);
     }
