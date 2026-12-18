@@ -25,7 +25,7 @@ const year = new Date().getFullYear();
 <style scoped>
 .lf {
     border-top: 1px solid rgba(15, 23, 42, 0.08);
-    background: #fffdf8;
+    background: #fff;
 }
 .lf__in {
     max-width: 1180px;

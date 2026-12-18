@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// Public landing page for Dikho: promise, three steps, the five things it does, live sample websites,
-// a pricing teaser and a few honest answers. Prices come from GET packages; samples are live /preview pages.
-type Pkg = { id: string; name: string; price_paise: number; credits: number };
+// Public landing page. Every product picture on it is the real app at work with a sample shop,
+// drawn live in code (components/landing/Demo*), and the website samples are live /preview pages.
+// No made-up customer counts, testimonials or posters. Plans come from GET packages.
+type Pkg = { id: string; name: string; price_paise: number; credits: number; blurb?: string; features?: string[] };
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 useHead(() => ({ title: t('public.tagline'), titleTemplate: 'Dikho · %s' }));
 
 const auth = useAuth();
@@ -12,120 +13,209 @@ const { data: packages } = useApiData<Pkg[]>('packages', 'packages', { lazy: tru
 const ctaTo = computed(() => (auth.signedIn ? (auth.setupDone ? '/app' : '/setup') : '/signup'));
 const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta.dashboard') : t('public.cta.finishSetup')) : t('public.landing.hero.start')));
 
-const list = computed(() => packages.value ?? []);
-const free = computed(() => list.value.find((p) => p.price_paise === 0) ?? null);
-const firstPaid = computed(() => list.value.filter((p) => p.price_paise > 0).sort((a, b) => a.price_paise - b.price_paise)[0] ?? null);
+const plans = computed(() => [...(packages.value ?? [])].sort((a, b) => a.price_paise - b.price_paise).slice(0, 3));
+const free = computed(() => plans.value.find((p) => p.price_paise === 0) ?? null);
+const firstPaid = computed(() => plans.value.find((p) => p.price_paise > 0) ?? null);
+const planCta = (p: Pkg) => (auth.signedIn ? ctaLabel.value : p.price_paise ? t('public.cta.getStarted') : t('public.cta.startFree'));
 
-const promise = [
-    { id: 'find', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5' },
-    { id: 'message', icon: 'M4 20l1.3-3.9A8 8 0 1 1 8 19z' },
-    { id: 'back', icon: 'M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5' },
-];
-const features = [
-    { id: 'website', icon: 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', tone: 'violet' },
-    { id: 'customers', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4.5-6.5', tone: 'wa' },
-    { id: 'posts', icon: 'M4 5h16v14H4zM4 15l4.5-4.5L13 15l2.5-2.5L20 17M15 9h.01', tone: 'acc' },
-    { id: 'messages', icon: 'M4 6h16v12H4zM4 7l8 6 8-6', tone: 'rose' },
-    { id: 'reviews', icon: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z', tone: 'amber' },
-];
-const samples = ['rasoi', 'circuit', 'care', 'glow', 'garage', 'kirana'];
-const { locale } = useI18n();
-const sampleLang = computed(() => (locale.value === 'hi' || locale.value === 'mr' ? locale.value : null));
+const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
+// The headline is three short sentences in English; each gets its own line.
+const titleLines = computed(() => t('public.landing.hero.title').split(/(?<=[.।!?])\s+/));
+const sampleLang = computed(() => (deva.value ? locale.value : null));
+
+const facts = computed(() => [
+    { n: '14', t: t('public.landing.facts.designs') },
+    { n: '3', t: t('public.landing.facts.langs') },
+    { n: '₹0', t: t('public.landing.facts.free') },
+    { n: '24×7', t: t('public.landing.facts.open') },
+]);
+
+const TEMPLATES = ['circuit', 'kirana', 'rasoi', 'glow', 'care', 'dukaan', 'vidya', 'garage', 'fit', 'stay', 'build', 'counsel', 'krishi', 'forge'];
+const rail = ref<HTMLElement | null>(null);
+function slide(dir: 1 | -1) {
+    rail.value?.scrollBy({ left: dir * Math.min(rail.value.clientWidth * 0.8, 760), behavior: 'smooth' });
+}
+
 const faqs = ['guarantee', 'busy', 'languages'];
+const I = {
+    check: 'M5 12.5l4.5 4.5L19 7.5',
+    arrowL: 'M15 5l-7 7 7 7',
+    arrowR: 'M9 5l7 7-7 7',
+    chat: 'M4 20l1.3-3.9A8 8 0 1 1 8 19z',
+    image: 'M4 5h16v14H4zM4 15l4.5-4.5L13 15l2.5-2.5L20 17M15 9h.01',
+    star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z',
+    gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.2C7 7 9 7 12 7zM12 7c1.5-3 5-3.5 5-1.2C17 7 15 7 12 7z',
+    globe: 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+};
 </script>
 
 <template>
-    <div class="lp">
+    <div class="lp" :class="{ deva }">
         <LandingHeader sections />
 
         <!-- Hero -->
         <section class="lp-hero">
-            <div class="lp-in lp-hero__grid">
-                <div class="lp-hero__copy rise">
-                    <span class="lp-pill">{{ t('public.landing.hero.pill') }}</span>
-                    <h1 class="lp-h1">{{ t('public.landing.hero.title') }}</h1>
-                    <p class="lp-lead">{{ t('public.landing.hero.sub') }}</p>
-                    <div class="lp-cta">
-                        <NuxtLink class="btn xl bp" :to="ctaTo">{{ ctaLabel }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
-                        <a class="btn xl bs" href="#examples">{{ t('public.landing.hero.samples') }}</a>
-                    </div>
-                    <p v-if="free && firstPaid" class="lp-note">{{ t('public.hero.freeAndPaid', { price: inr(firstPaid.price_paise) }) }}</p>
+            <div class="lp-in lp-hero__copy">
+                <span class="lp-badge"><i aria-hidden="true"></i>{{ t('public.hero.eyebrow') }}</span>
+                <h1 class="lp-h1"><span v-for="(line, i) in titleLines" :key="i">{{ line }}</span></h1>
+                <p class="lp-lead">{{ t('public.landing.hero.sub') }}</p>
+                <div class="lp-cta">
+                    <NuxtLink class="lp-btn primary" :to="ctaTo">{{ ctaLabel }}</NuxtLink>
+                    <a class="lp-btn ghost" href="#websites">{{ t('public.landing.hero.samples') }}</a>
                 </div>
-                <div class="lp-hero__vis rise d2" aria-hidden="true">
-                    <div class="lp-hero__phone back"><LandingSitePreview template="rasoi" :width="210" eager :lang="sampleLang" /></div>
-                    <div class="lp-hero__phone front"><LandingSitePreview template="circuit" :width="250" eager :lang="sampleLang" /></div>
+                <ul class="lp-checks">
+                    <li v-for="k in ['lang', 'wa', 'time']" :key="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.check" /></svg>{{ t(`public.landing.hero.facts.${k}`) }}</li>
+                </ul>
+            </div>
+            <div class="lp-in lp-in--wide">
+                <LandingHeroShowcase />
+            </div>
+        </section>
+
+        <!-- Facts -->
+        <section class="lp-facts" :aria-label="t('public.tagline')">
+            <div class="lp-in lp-facts__row">
+                <div v-for="f in facts" :key="f.n" class="lp-fact">
+                    <b>{{ f.n }}</b>
+                    <span>{{ f.t }}</span>
                 </div>
             </div>
         </section>
 
-        <!-- Promise -->
-        <section class="lp-sec tint">
-            <div class="lp-in lp-promise">
-                <div v-for="(p, i) in promise" :key="p.id" class="lp-promise__item rise" :class="'d' + (i + 1)">
-                    <span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="p.icon"></path></svg></span>
-                    <h2 class="lp-h3">{{ t(`public.landing.promise.${p.id}.t`) }}</h2>
-                    <p class="lp-p">{{ t(`public.landing.promise.${p.id}.d`) }}</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- How it works -->
-        <section id="how" class="lp-sec">
+        <!-- What it does -->
+        <section id="features" class="lp-sec">
             <div class="lp-in">
-                <h2 class="lp-h2">{{ t('public.landing.how.title') }}</h2>
-                <ol class="lp-steps">
-                    <li v-for="n in 3" :key="n" class="lp-step">
-                        <span class="lp-step__n">{{ n }}</span>
-                        <h3 class="lp-h3">{{ t(`public.landing.how.s${n}.t`) }}</h3>
-                        <p class="lp-p">{{ t(`public.landing.how.s${n}.d`) }}</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- Five things -->
-        <section id="features" class="lp-sec tint">
-            <div class="lp-in">
-                <h2 class="lp-h2">{{ t('public.landing.features.title') }}</h2>
-                <p class="lp-lead2">{{ t('public.landing.features.sub') }}</p>
-                <div class="lp-feat">
-                    <article v-for="f in features" :key="f.id" class="lp-card">
-                        <span class="lp-ico" :class="f.tone"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="f.icon"></path></svg></span>
-                        <h3 class="lp-h3">{{ t(`public.landing.features.${f.id}.t`) }}</h3>
-                        <p class="lp-p">{{ t(`public.landing.features.${f.id}.d`) }}</p>
+                <header class="lp-head">
+                    <h2 class="lp-h2">{{ t('public.landing.features.title') }}</h2>
+                    <p class="lp-sub">{{ t('public.landing.features.sub') }}</p>
+                </header>
+                <div class="lp-bento">
+                    <article class="bt bt--enq">
+                        <div class="bt__txt">
+                            <span class="bt__ico wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.chat" /></svg></span>
+                            <h3 class="lp-h3">{{ t('public.landing.story.enq.t') }}</h3>
+                            <p class="lp-p">{{ t('public.landing.story.enq.d') }}</p>
+                        </div>
+                        <div class="bt__demo"><LandingDemoInbox /></div>
+                    </article>
+                    <article class="bt bt--posts">
+                        <div class="bt__txt">
+                            <span class="bt__ico acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.image" /></svg></span>
+                            <h3 class="lp-h3">{{ t('public.landing.story.posts.t') }}</h3>
+                            <p class="lp-p">{{ t('public.landing.story.posts.d') }}</p>
+                        </div>
+                        <div class="bt__demo center"><LandingDemoPostLangs :width="236" /></div>
+                    </article>
+                    <article class="bt bt--rev">
+                        <div class="bt__txt">
+                            <span class="bt__ico amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.star" /></svg></span>
+                            <h3 class="lp-h3">{{ t('public.landing.story.reviews.t') }}</h3>
+                            <p class="lp-p">{{ t('public.landing.story.reviews.d') }}</p>
+                        </div>
+                        <div class="bt__demo"><LandingDemoReviews /></div>
+                    </article>
+                    <article class="bt bt--wish">
+                        <div class="bt__txt">
+                            <span class="bt__ico rose"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.gift" /></svg></span>
+                            <h3 class="lp-h3">{{ t('public.landing.story.wishes.t') }}</h3>
+                            <p class="lp-p">{{ t('public.landing.story.wishes.d') }}</p>
+                        </div>
+                        <div class="bt__demo"><LandingDemoWishes /></div>
+                    </article>
+                    <article class="bt bt--site">
+                        <div class="bt__txt">
+                            <span class="bt__ico violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.globe" /></svg></span>
+                            <h3 class="lp-h3">{{ t('public.landing.story.site.t') }}</h3>
+                            <p class="lp-p">{{ t('public.landing.story.site.d') }}</p>
+                            <a class="lp-link" href="#websites">{{ t('public.landing.hero.samples') }}</a>
+                        </div>
+                        <div class="bt__phones" aria-hidden="true">
+                            <LandingSitePreview template="kirana" :width="178" :lang="sampleLang" tour />
+                            <LandingSitePreview template="circuit" :width="198" :lang="sampleLang" tour class="mid" />
+                            <LandingSitePreview template="glow" :width="178" :lang="sampleLang" tour />
+                        </div>
                     </article>
                 </div>
             </div>
         </section>
 
-        <!-- Live samples -->
-        <section id="examples" class="lp-sec">
+        <!-- How it works -->
+        <section id="how" class="lp-sec tint">
             <div class="lp-in">
-                <h2 class="lp-h2">{{ t('public.landing.examples.title') }}</h2>
-                <p class="lp-lead2">{{ t('public.landing.examples.sub') }}</p>
-                <div class="lp-samples">
-                    <NuxtLink v-for="k in samples" :key="k" :to="`/preview/${k}`" class="lp-sample" :aria-label="`${t('public.landing.examples.open')}: ${t(`public.landing.examples.${k}`)}`">
-                        <span class="lp-sample__ph"><LandingSitePreview :template="k" :width="228" :frame="false" :lang="sampleLang" /></span>
-                        <span class="lp-sample__name">{{ t(`public.landing.examples.${k}`) }}</span>
-                        <span class="lp-sample__open">{{ t('public.landing.examples.open') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-                    </NuxtLink>
-                </div>
-                <p class="lp-small">{{ t('public.landing.examples.note') }}</p>
+                <header class="lp-head">
+                    <h2 class="lp-h2">{{ t('public.landing.steps.title') }}</h2>
+                    <p class="lp-sub">{{ t('public.landing.steps.sub') }}</p>
+                </header>
+                <ol class="lp-steps">
+                    <li class="lp-step">
+                        <div class="lp-step__demo"><LandingDemoSetup /></div>
+                        <span class="lp-step__n">1</span>
+                        <h3 class="lp-h3">{{ t('public.landing.story.setup.t') }}</h3>
+                        <p class="lp-p">{{ t('public.landing.story.setup.d') }}</p>
+                    </li>
+                    <li class="lp-step">
+                        <div class="lp-step__demo lp-step__demo--site" aria-hidden="true">
+                            <LandingSitePreview template="circuit" :width="150" :height="720" :lang="sampleLang" tour />
+                            <span class="lp-step__live"><i></i>{{ t('public.landing.screen.site.live') }}</span>
+                        </div>
+                        <span class="lp-step__n">2</span>
+                        <h3 class="lp-h3">{{ t('public.landing.story.site.t') }}</h3>
+                        <p class="lp-p">{{ t('public.landing.story.site.d') }}</p>
+                    </li>
+                    <li class="lp-step">
+                        <div class="lp-step__demo"><LandingDemoShare /></div>
+                        <span class="lp-step__n">3</span>
+                        <h3 class="lp-h3">{{ t('public.landing.steps.share.t') }}</h3>
+                        <p class="lp-p">{{ t('public.landing.steps.share.d') }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
-        <!-- Pricing teaser -->
+        <!-- Website designs -->
+        <section id="websites" class="lp-sec">
+            <div class="lp-in">
+                <header class="lp-head lp-head--row">
+                    <div>
+                        <h2 class="lp-h2">{{ t('public.landing.examples.title') }}</h2>
+                        <p class="lp-sub">{{ t('public.landing.examples.sub') }}</p>
+                    </div>
+                    <div class="lp-arrows">
+                        <button type="button" :aria-label="t('public.landing.examples.prev')" @click="slide(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.arrowL" /></svg></button>
+                        <button type="button" :aria-label="t('public.landing.examples.next')" @click="slide(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.arrowR" /></svg></button>
+                    </div>
+                </header>
+            </div>
+            <div ref="rail" class="lp-rail">
+                <NuxtLink v-for="k in TEMPLATES" :key="k" :to="`/preview/${k}${sampleLang ? '?lang=' + sampleLang : ''}`" class="lp-tpl" :aria-label="`${t('public.landing.examples.open')}: ${t(`public.landing.examples.${k}`)}`">
+                    <LandingSitePreview :template="k" :width="214" :lang="sampleLang" />
+                    <span class="lp-tpl__name">{{ t(`public.landing.examples.${k}`) }}</span>
+                    <span class="lp-tpl__open">{{ t('public.landing.examples.open') }}</span>
+                </NuxtLink>
+            </div>
+            <div class="lp-in"><p class="lp-small">{{ t('public.landing.examples.note') }}</p></div>
+        </section>
+
+        <!-- Pricing -->
         <section class="lp-sec tint">
-            <div class="lp-in lp-price">
-                <div>
-                    <h2 class="lp-h2">{{ t('public.perDay', { n: firstPaid ? Math.ceil(firstPaid.price_paise / 100 / 30) : 7 }) }}</h2>
-                    <p class="lp-lead2" style="margin-bottom: 0">{{ t('public.landing.price.sub') }}</p>
+            <div class="lp-in">
+                <header class="lp-head">
+                    <h2 class="lp-h2">{{ t('public.landing.price.title') }}</h2>
+                    <p class="lp-sub">{{ firstPaid ? t('public.perDay', { n: Math.ceil(firstPaid.price_paise / 100 / 30) }) + '. ' : '' }}{{ t('public.landing.price.sub') }}</p>
+                </header>
+                <div class="lp-plans">
+                    <article v-for="p in plans" :key="p.id" class="pl-card" :class="{ paid: p.price_paise > 0 }">
+                        <h3 class="pl-card__name">{{ p.name }}</h3>
+                        <p class="pl-card__price"><b>{{ p.price_paise ? inr(p.price_paise) : '₹0' }}</b><span>/ {{ t('public.landing.price.month') }}</span></p>
+                        <p class="pl-card__cr">{{ t('public.landing.price.credits', { n: p.credits }) }}</p>
+                        <p v-if="p.blurb" class="lp-p pl-card__blurb">{{ p.blurb }}</p>
+                        <ul v-if="p.features?.length" class="pl-card__list">
+                            <li v-for="(f, i) in p.features.slice(0, 4)" :key="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="I.check" /></svg>{{ f }}</li>
+                        </ul>
+                        <NuxtLink class="lp-btn" :class="p.price_paise ? 'primary' : 'ghost'" :to="ctaTo">{{ planCta(p) }}</NuxtLink>
+                    </article>
                 </div>
-                <div class="lp-price__box">
-                    <div v-if="free" class="lp-price__row"><b>{{ t('public.landing.price.free') }}</b><span>₹0</span></div>
-                    <div v-if="firstPaid" class="lp-price__row"><b>{{ firstPaid.name }}</b><span>{{ t('public.landing.price.from', { price: inr(firstPaid.price_paise) }) }}</span></div>
-                    <NuxtLink class="btn xl bp" to="/pricing">{{ t('public.landing.price.plans') }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
-                </div>
+                <p class="lp-center"><NuxtLink class="lp-link" to="/pricing">{{ t('public.landing.price.plans') }}</NuxtLink></p>
             </div>
         </section>
 
@@ -133,19 +223,27 @@ const faqs = ['guarantee', 'busy', 'languages'];
         <section class="lp-sec">
             <div class="lp-in lp-faq">
                 <h2 class="lp-h2">{{ t('public.landing.faq.title') }}</h2>
-                <details v-for="id in faqs" :key="id" class="lp-q">
-                    <summary>{{ t(`public.landing.faq.${id}.q`) }}</summary>
-                    <p class="lp-p">{{ t(`public.landing.faq.${id}.a`) }}</p>
-                </details>
+                <div>
+                    <details v-for="id in faqs" :key="id" class="lp-q">
+                        <summary>{{ t(`public.landing.faq.${id}.q`) }}</summary>
+                        <p class="lp-p">{{ t(`public.landing.faq.${id}.a`) }}</p>
+                    </details>
+                </div>
             </div>
         </section>
 
         <!-- Final call -->
         <section class="lp-final">
-            <div class="lp-in lp-final__in">
-                <h2 class="lp-h2 inv">{{ t('public.landing.final.title') }}</h2>
-                <p class="lp-lead2 inv">{{ t('public.landing.final.sub') }}</p>
-                <NuxtLink class="btn xl acc" :to="ctaTo">{{ ctaLabel }}<svg class="i s arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></NuxtLink>
+            <div class="lp-in">
+                <div class="lp-final__box">
+                    <h2 class="lp-h2 inv">{{ t('public.landing.final.title') }}</h2>
+                    <p class="lp-sub inv">{{ t('public.landing.final.sub') }}</p>
+                    <div class="lp-cta center">
+                        <NuxtLink class="lp-btn acc" :to="ctaTo">{{ ctaLabel }}</NuxtLink>
+                        <NuxtLink class="lp-btn onblue" to="/pricing">{{ t('public.nav.pricing') }}</NuxtLink>
+                    </div>
+                    <p v-if="free && firstPaid" class="lp-small inv">{{ t('public.hero.freeAndPaid', { price: inr(firstPaid.price_paise) }) }}</p>
+                </div>
             </div>
         </section>
 
@@ -155,107 +253,858 @@ const faqs = ['guarantee', 'busy', 'languages'];
 
 <style scoped>
 .lp {
+    --blue: #1d3a8a;
+    --yellow: #ffd23f;
+    --tint: #f6f8fc;
     min-height: 100vh;
-    background: #fffdf8;
+    background: #fff;
     color: var(--ink);
     font: 400 16px/1.6 var(--f);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
-.lp-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-.lp-sec { padding: 72px 0; scroll-margin-top: 64px; }
-.lp-sec.tint { background: #fbf6ea; }
-.lp-h1 { font: 600 clamp(36px, 5.4vw, 60px)/1.06 var(--f); letter-spacing: -0.04em; text-wrap: balance; }
-.lp-h2 { font: 600 clamp(26px, 3.6vw, 38px)/1.15 var(--f); letter-spacing: -0.03em; text-wrap: balance; }
-.lp-h3 { font: 600 19px/1.3 var(--f); letter-spacing: -0.015em; }
-.lp-p { color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
-.lp-lead { font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 520px; }
-.lp-lead2 { font-size: 17px; color: var(--ink-2); margin: 10px 0 36px; max-width: 620px; }
-.lp-small { margin-top: 22px; font-size: 13.5px; color: var(--ink-3); }
-
-.lp-hero { padding: 48px 0 64px; background: radial-gradient(900px 420px at 85% 0%, #fdeec6 0%, rgba(255, 253, 248, 0) 70%); }
-.lp-hero__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
-.lp-hero__copy { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-.lp-pill { padding: 7px 14px; border-radius: 99px; background: var(--acc-soft); color: var(--acc-ink); font: 600 13.5px/1.3 var(--f); }
-.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.lp-note { font-size: 14px; color: var(--ink-3); }
-.lp-hero__vis { position: relative; height: 560px; }
-.lp-hero__phone { position: absolute; }
-.lp-hero__phone.front { right: 36px; top: 10px; z-index: 2; }
-.lp-hero__phone.back { right: 300px; top: 70px; opacity: 0.96; }
-
-.lp-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--ink); }
-.lp-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.lp-ico.violet { background: #efeafe; color: #6d3fd6; box-shadow: none; }
-.lp-ico.wa { background: #e2f6e9; color: #15803d; box-shadow: none; }
-.lp-ico.acc { background: var(--acc-soft); color: var(--acc-ink); box-shadow: none; }
-.lp-ico.rose { background: #fde8ec; color: #be123c; box-shadow: none; }
-.lp-ico.amber { background: #fdf0d2; color: #b45309; box-shadow: none; }
-
-.lp-promise { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
-.lp-promise__item { display: flex; flex-direction: column; gap: 10px; }
-.lp-promise__item .lp-ico { background: var(--ink); color: #fff; box-shadow: none; margin-bottom: 4px; }
-
-.lp-steps { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: s; }
-.lp-step { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 26px 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.lp-step__n { width: 38px; height: 38px; border-radius: 50%; background: var(--acc); color: var(--ink); display: grid; place-items: center; font: 700 17px/1 var(--f); margin-bottom: 6px; }
-
-.lp-feat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
-.lp-card { grid-column: span 2; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.lp-card:nth-child(n + 4) { grid-column: span 3; }
-.lp-card .lp-ico { margin-bottom: 4px; }
-
-.lp-samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; justify-items: center; }
-.lp-sample { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: inherit; }
-.lp-sample__ph { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(15, 23, 42, 0.4); height: 320px; position: relative; transition: transform 0.25s var(--ease), box-shadow 0.25s; }
-.lp-sample__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 82%, #fffdf8 100%); pointer-events: none; }
-.lp-sample:hover .lp-sample__ph { transform: translateY(-4px); }
-.lp-sample__name { margin-top: 10px; font: 600 17px/1.3 var(--f); }
-.lp-sample__open { display: inline-flex; align-items: center; gap: 6px; font: 600 14px/1 var(--f); color: var(--acc-ink); }
-.lp-sample:hover .arr { transform: translateX(3px); }
-
-.lp-price { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
-.lp-price__box { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.lp-price__row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); font-size: 16px; }
-.lp-price__row span { color: var(--ink-2); }
-
-.lp-faq { max-width: 780px; }
-.lp-q { border-bottom: 1px solid var(--line); padding: 4px 0; }
-.lp-q:first-of-type { margin-top: 24px; border-top: 1px solid var(--line); }
-.lp-q summary { cursor: pointer; padding: 16px 0; font: 600 17px/1.4 var(--f); list-style: none; display: flex; justify-content: space-between; gap: 16px; min-height: 48px; align-items: center; }
-.lp-q summary::-webkit-details-marker { display: none; }
-.lp-q summary::after { content: '+'; font: 400 24px/1 var(--f); color: var(--ink-3); }
-.lp-q[open] summary::after { content: '–'; }
-.lp-q .lp-p { padding: 0 0 18px; max-width: 680px; }
-
-.lp-final { background: var(--ink); color: #fff; padding: 72px 0; }
-.lp-final__in { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.lp-final .lp-lead2 { color: #cbd5e1; margin-bottom: 28px; }
-.inv { color: #fff; }
-.btn.acc { background: var(--acc); color: var(--ink); font-weight: 600; }
-.btn.acc:hover { background: #ffb41f; }
-
-@media (max-width: 1023px) {
-    .lp-hero__grid { grid-template-columns: 1fr; }
-    .lp-hero__vis { height: 480px; max-width: 520px; width: 100%; margin: 0 auto; }
-    .lp-hero__phone.front { right: auto; left: 50%; margin-left: -20px; }
-    .lp-hero__phone.back { right: auto; left: 0; }
-    .lp-samples { grid-template-columns: repeat(2, 1fr); }
-    .lp-price { grid-template-columns: 1fr; gap: 24px; }
+.lp-in {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
 }
+.lp-in--wide {
+    max-width: 1280px;
+}
+.lp-sec {
+    padding: 104px 0;
+    scroll-margin-top: 64px;
+}
+.lp-sec.tint {
+    background: var(--tint);
+}
+
+/* type */
+.lp-h1 {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font: 700 clamp(40px, 6.2vw, 76px)/1.04 var(--fp);
+    font-stretch: 98%;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+}
+.lp-h2 {
+    margin: 0;
+    font: 700 clamp(30px, 4vw, 48px)/1.1 var(--fp);
+    font-stretch: 98%;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+}
+.lp-h3 {
+    margin: 0;
+    font: 650 19px/1.3 var(--f);
+    letter-spacing: -0.01em;
+}
+.lp-p {
+    margin: 0;
+    color: #475569;
+    font-size: 15.5px;
+    line-height: 1.6;
+}
+.lp-lead {
+    margin: 0;
+    max-width: 620px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: #475569;
+    text-wrap: pretty;
+}
+.lp-sub {
+    margin: 14px 0 0;
+    max-width: 620px;
+    font-size: 17.5px;
+    line-height: 1.6;
+    color: #475569;
+}
+.lp-small {
+    margin: 22px 0 0;
+    font-size: 13.5px;
+    color: #64748b;
+}
+.deva .lp-h1 {
+    line-height: 1.18;
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+}
+.deva .lp-h2 {
+    line-height: 1.25;
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+}
+.inv {
+    color: #fff;
+}
+.lp-sub.inv {
+    color: #cbd5e1;
+}
+
+/* buttons */
+.lp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 26px;
+    border-radius: 14px;
+    font: 600 16px/1 var(--f);
+    text-decoration: none;
+    transition:
+        background 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
+}
+.lp-btn:active {
+    transform: translateY(1px);
+}
+.lp-btn.primary {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.6);
+}
+.lp-btn.primary:hover {
+    background: var(--blue);
+}
+.lp-btn.ghost {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+}
+.lp-btn.ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+.lp-btn.acc {
+    background: var(--acc);
+    color: var(--ink);
+}
+.lp-btn.acc:hover {
+    background: #ffb41f;
+}
+.lp-btn.onblue {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.lp-btn.onblue:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.lp-btn:focus-visible,
+.lp-link:focus-visible,
+.lp-tpl:focus-visible,
+.lp-arrows button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+.lp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 15px/1.3 var(--f);
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+}
+.lp-link:hover {
+    color: var(--ink);
+}
+
+/* hero */
+.lp-hero {
+    padding: 56px 0 24px;
+    background:
+        radial-gradient(800px 360px at 50% -80px, rgba(242, 160, 7, 0.14), transparent 70%),
+        radial-gradient(700px 400px at 10% 0%, rgba(29, 58, 138, 0.08), transparent 70%);
+}
+.lp-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+    margin-bottom: 52px;
+}
+.lp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px #e2e8f0,
+        0 6px 14px -10px rgba(15, 23, 42, 0.3);
+    font: 550 14px/1.3 var(--f);
+    color: #334155;
+}
+.lp-badge i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--acc);
+    box-shadow: 0 0 0 4px rgba(242, 160, 7, 0.2);
+}
+.lp-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+.lp-checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    font-size: 14.5px;
+    color: #475569;
+}
+.lp-checks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.lp-checks svg,
+.pl-card__list svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* facts */
+.lp-facts {
+    padding: 56px 0 8px;
+}
+.lp-facts__row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+.lp-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 28px;
+    border-left: 1px solid #e2e8f0;
+}
+.lp-fact:first-child {
+    border-left: 0;
+    padding-left: 0;
+}
+.lp-fact b {
+    font: 700 52px/1 var(--fp);
+    letter-spacing: -0.03em;
+    color: var(--blue);
+}
+.lp-fact span {
+    font-size: 15px;
+    line-height: 1.45;
+    color: #475569;
+    max-width: 24ch;
+}
+
+/* section heads */
+.lp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 52px;
+}
+.lp-head .lp-sub {
+    margin-left: auto;
+    margin-right: auto;
+}
+.lp-head--row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-align: left;
+    gap: 24px;
+    margin-bottom: 36px;
+}
+.lp-head--row .lp-sub {
+    margin-left: 0;
+}
+
+/* bento */
+.lp-bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+}
+.bt {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px;
+    border-radius: 26px;
+    background: var(--tint);
+    box-shadow: inset 0 0 0 1px #e8edf5;
+    overflow: hidden;
+}
+.bt__txt {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+}
+.bt__ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+}
+.bt__ico svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.bt__ico.wa {
+    background: #dcfce7;
+    color: #15803d;
+}
+.bt__ico.acc {
+    background: #fef3dc;
+    color: #8a5300;
+}
+.bt__ico.amber {
+    background: #fdf0d2;
+    color: #b45309;
+}
+.bt__ico.rose {
+    background: #ffe4e6;
+    color: #be123c;
+}
+.bt__ico.violet {
+    background: #efeafe;
+    color: #6d3fd6;
+}
+.bt__demo {
+    margin-top: auto;
+}
+.bt__demo.center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bt--enq {
+    grid-column: span 4;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+}
+.bt--enq .bt__txt {
+    flex: 0 0 34%;
+}
+.bt--enq .bt__demo {
+    flex: 1;
+    margin: 0;
+}
+.bt--posts {
+    grid-column: span 2;
+    grid-row: span 2;
+    background:
+        radial-gradient(80% 50% at 50% 100%, rgba(29, 58, 138, 0.1), transparent 70%),
+        var(--tint);
+}
+.bt--rev,
+.bt--wish {
+    grid-column: span 2;
+}
+.bt--site {
+    grid-column: span 6;
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+    min-height: 420px;
+    background:
+        radial-gradient(60% 80% at 80% 50%, rgba(242, 160, 7, 0.12), transparent 70%),
+        var(--tint);
+}
+.bt--site .bt__txt {
+    flex: 0 0 32%;
+}
+.bt--site .lp-link {
+    margin-top: 6px;
+}
+.bt__phones {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 26px;
+    margin-bottom: -150px;
+    margin-top: 10px;
+}
+.bt__phones .mid {
+    transform: translateY(-34px);
+}
+
+/* steps */
+.lp-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+.lp-step {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 18px 28px;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px #e8edf5,
+        0 24px 40px -36px rgba(15, 23, 42, 0.35);
+}
+.lp-step__demo {
+    height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--tint);
+}
+.lp-step__demo--site {
+    position: relative;
+    align-items: flex-start;
+    overflow: hidden;
+    padding-top: 22px;
+}
+.lp-step__live {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px #e2e8f0,
+        0 12px 24px -14px rgba(15, 23, 42, 0.4);
+    font: 600 13px/1.2 var(--f);
+}
+.lp-step__live i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+}
+.lp-step__n {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--blue);
+    color: var(--yellow);
+    font: 700 15px/1 var(--fp);
+    margin-left: 10px;
+}
+.lp-step .lp-h3,
+.lp-step .lp-p {
+    padding: 0 10px;
+}
+
+/* website rail */
+.lp-arrows {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.lp-arrows button {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+    color: var(--ink);
+    cursor: pointer;
+}
+.lp-arrows button:hover {
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+.lp-arrows svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.lp-rail {
+    display: flex;
+    gap: 28px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 12px max(24px, calc((100vw - 1152px) / 2)) 24px;
+    scroll-padding: 0 max(24px, calc((100vw - 1152px) / 2));
+    scrollbar-width: none;
+}
+.lp-rail::-webkit-scrollbar {
+    display: none;
+}
+.lp-tpl {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    text-decoration: none;
+    color: inherit;
+}
+.lp-tpl__name {
+    margin-top: 14px;
+    font: 600 16px/1.3 var(--f);
+}
+.lp-tpl__open {
+    font: 600 14px/1.3 var(--f);
+    color: var(--blue);
+}
+.lp-tpl:hover .lp-tpl__open {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* plans */
+.lp-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 1040px;
+    margin: 0 auto;
+}
+.pl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e8f0;
+}
+.pl-card__name {
+    margin: 0;
+    font: 650 18px/1.3 var(--f);
+}
+.pl-card__price {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+.pl-card__price b {
+    font: 700 44px/1 var(--fp);
+    letter-spacing: -0.03em;
+}
+.pl-card__price span {
+    color: #64748b;
+    font-size: 15px;
+}
+.pl-card__cr {
+    margin: 0;
+    font: 600 14px/1.3 var(--f);
+    color: #8a5300;
+}
+.pl-card__blurb {
+    font-size: 14.5px;
+}
+.pl-card__list {
+    list-style: none;
+    margin: 6px 0 10px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14.5px;
+    color: #334155;
+}
+.pl-card__list li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+}
+.pl-card .lp-btn {
+    margin-top: auto;
+    height: 48px;
+}
+.lp-center {
+    margin: 30px 0 0;
+    text-align: center;
+}
+
+/* faq */
+.lp-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 48px;
+    align-items: start;
+}
+.lp-q {
+    border-bottom: 1px solid #e2e8f0;
+}
+.lp-q:first-child {
+    border-top: 1px solid #e2e8f0;
+}
+.lp-q summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+    padding: 14px 0;
+    font: 600 17.5px/1.4 var(--f);
+}
+.lp-q summary::-webkit-details-marker {
+    display: none;
+}
+.lp-q summary::after {
+    content: '';
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background:
+        linear-gradient(var(--ink), var(--ink)) center / 12px 2px no-repeat,
+        linear-gradient(var(--ink), var(--ink)) center / 2px 12px no-repeat,
+        #eef2f7;
+    transition: transform 0.25s var(--ease);
+}
+.lp-q[open] summary::after {
+    background:
+        linear-gradient(var(--ink), var(--ink)) center / 12px 2px no-repeat,
+        #eef2f7;
+}
+.lp-q summary:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+.lp-q .lp-p {
+    padding: 0 40px 22px 0;
+}
+
+/* final */
+.lp-final {
+    padding: 24px 0 96px;
+}
+.lp-final__box {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 84px 32px;
+    border-radius: 32px;
+    background:
+        radial-gradient(60% 80% at 50% 120%, rgba(242, 160, 7, 0.35), transparent 70%),
+        radial-gradient(50% 60% at 0% 0%, rgba(59, 130, 246, 0.3), transparent 70%),
+        linear-gradient(160deg, #1d3a8a, #0f172a 70%);
+}
+.lp-final__box .lp-h2 {
+    color: var(--yellow);
+    font-size: clamp(34px, 5vw, 60px);
+}
+.lp-cta.center {
+    margin-top: 30px;
+}
+.lp-final .lp-small {
+    color: #94a3b8;
+}
+
+@media (max-width: 1199px) {
+    .bt__phones > :last-child {
+        display: none;
+    }
+}
+/* tablet */
+@media (max-width: 1023px) {
+    .lp-sec {
+        padding: 80px 0;
+    }
+    .lp-facts__row {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 28px;
+    }
+    .lp-fact:nth-child(3) {
+        border-left: 0;
+        padding-left: 0;
+    }
+    .lp-bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bt--enq,
+    .bt--site {
+        grid-column: span 2;
+    }
+    .bt--posts {
+        grid-column: span 1;
+        grid-row: span 2;
+    }
+    .bt--rev,
+    .bt--wish {
+        grid-column: span 1;
+    }
+    .bt--enq {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .bt--site {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .bt__phones {
+        margin-bottom: -170px;
+    }
+    .lp-steps {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 560px;
+        margin: 0 auto;
+    }
+    .lp-faq {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+/* phones */
 @media (max-width: 767px) {
-    .lp-sec { padding: 52px 0; }
-    .lp-in { padding: 0 18px; }
-    .lp-hero { padding: 28px 0 44px; }
-    .lp-lead { font-size: 16.5px; }
-    .lp-cta .btn { flex: 1 1 100%; }
-    .lp-hero__vis { height: 400px; }
-    .lp-hero__phone.front { margin-left: -10px; }
-    .lp-hero__phone.back { display: none; }
-    .lp-promise, .lp-steps { grid-template-columns: 1fr; gap: 20px; }
-    .lp-feat { grid-template-columns: 1fr; }
-    .lp-card, .lp-card:nth-child(n + 4) { grid-column: auto; }
-    .lp-samples { grid-template-columns: 1fr; }
-    .lp-sample__ph { width: 228px; }
+    .lp-in {
+        padding: 0 18px;
+    }
+    .lp-sec {
+        padding: 64px 0;
+    }
+    .lp-hero {
+        padding: 32px 0 12px;
+    }
+    .lp-hero__copy {
+        gap: 18px;
+        margin-bottom: 32px;
+    }
+    .lp-lead {
+        font-size: 17px;
+    }
+    .lp-cta {
+        width: 100%;
+    }
+    .lp-cta .lp-btn {
+        flex: 1 1 100%;
+    }
+    .lp-checks {
+        flex-direction: column;
+        align-items: flex-start;
+        align-self: stretch;
+        padding-left: 4px;
+    }
+    .lp-facts {
+        padding-top: 40px;
+    }
+    .lp-fact {
+        padding: 4px 14px;
+    }
+    .lp-fact:nth-child(odd) {
+        border-left: 0;
+        padding-left: 0;
+    }
+    .lp-fact b {
+        font-size: 40px;
+    }
+    .lp-fact span {
+        font-size: 14px;
+    }
+    .lp-head {
+        margin-bottom: 32px;
+        align-items: flex-start;
+        text-align: left;
+    }
+    .lp-head .lp-sub {
+        margin-left: 0;
+    }
+    .lp-head--row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .lp-bento {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .bt,
+    .bt--enq,
+    .bt--site,
+    .bt--posts,
+    .bt--rev,
+    .bt--wish {
+        grid-column: auto;
+        grid-row: auto;
+        padding: 22px 18px;
+        border-radius: 22px;
+    }
+    .bt__phones {
+        gap: 14px;
+        margin-bottom: -190px;
+    }
+    .bt__phones > :first-child,
+    .bt__phones > :last-child {
+        display: none;
+    }
+    .bt__phones .mid {
+        transform: none;
+    }
+    .lp-step__demo {
+        height: auto;
+        min-height: 300px;
+    }
+    .lp-rail {
+        gap: 16px;
+        padding: 8px 18px 20px;
+        scroll-padding: 0 18px;
+    }
+    .lp-final {
+        padding: 8px 0 64px;
+    }
+    .lp-final__box {
+        padding: 56px 22px;
+        border-radius: 26px;
+    }
 }
 </style>

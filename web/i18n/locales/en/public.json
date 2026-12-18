@@ -135,86 +135,47 @@
         "landing": {
             "nav": {
                 "how": "How it works",
-                "features": "What you get",
-                "examples": "Samples"
+                "websites": "Website designs"
             },
             "hero": {
-                "pill": "For shops, clinics, salons and classes across India",
                 "title": "Customers find you. They message you. They come back.",
                 "sub": "Dikho gives your business a website, ready-to-share posts and WhatsApp messages in your language, so you can look after the shop and not the marketing.",
                 "start": "Start free",
-                "samples": "See sample websites"
-            },
-            "promise": {
-                "find": {
-                    "t": "Customers find you",
-                    "d": "A website made for your kind of business, with your address, hours, map and a tap-to-call button."
-                },
-                "message": {
-                    "t": "They message you",
-                    "d": "One tap to chat on WhatsApp or call. Every enquiry lands in one list, so nobody is forgotten."
-                },
-                "back": {
-                    "t": "They come back",
-                    "d": "Birthday wishes, festival offers and friendly follow-ups, ready to send to people who said yes."
-                }
-            },
-            "how": {
-                "title": "Up and running in three steps",
-                "s1": {
-                    "t": "Tell us about your business",
-                    "d": "Pick what you do, add your shop name, town and WhatsApp number. It only takes a few minutes."
-                },
-                "s2": {
-                    "t": "Your website and posts are ready",
-                    "d": "We set up a website for your kind of business and write posts and offers in your language. You can change anything."
-                },
-                "s3": {
-                    "t": "Share it and get messages",
-                    "d": "Send your link on WhatsApp, share your posts, and see enquiries, reviews and new customers in one place."
-                }
-            },
-            "features": {
-                "title": "Everything a local business needs, in one place",
-                "sub": "No marketing team, no designer, no learning curve.",
-                "website": {
-                    "t": "A website that works on every phone",
-                    "d": "Your products, services, timings, map and reviews, with buttons to chat or call. Live at your own link."
-                },
-                "customers": {
-                    "t": "Customers and enquiries",
-                    "d": "Every enquiry and every regular in one list. See who to call back today and who just got in touch."
-                },
-                "posts": {
-                    "t": "Posts every week",
-                    "d": "Ready-made posters and captions for your shop, festivals and offers, in English, हिन्दी or मराठी."
-                },
-                "messages": {
-                    "t": "Offers and messages",
-                    "d": "Wish birthdays, announce a festival offer or write to many customers at once, only to people who agreed to hear from you."
-                },
-                "reviews": {
-                    "t": "Reviews and feedback",
-                    "d": "Ask happy customers for feedback with one link, see what people really think and reply quickly."
+                "samples": "See sample websites",
+                "facts": {
+                    "lang": "English, हिन्दी and मराठी",
+                    "wa": "Your own WhatsApp number",
+                    "time": "Ready in a few minutes"
                 }
             },
             "examples": {
                 "title": "A website made for your kind of business",
-                "sub": "These are live samples. Tap one to open it just as your customers would see it.",
+                "sub": "14 designs, one for each kind of business. These are live samples: tap one to see it the way your customers will.",
                 "note": "Shop names and photos in the samples are for illustration.",
                 "open": "Open sample",
-                "rasoi": "Restaurant and sweets",
+                "rasoi": "Food and sweets",
                 "circuit": "Mobile and electronics",
-                "care": "Clinic and medical",
-                "glow": "Salon and beauty",
-                "garage": "Garage and vehicles",
-                "kirana": "Grocery and daily needs"
+                "care": "Health and medical",
+                "glow": "Beauty and salon",
+                "garage": "Vehicles and garage",
+                "kirana": "Grocery and daily needs",
+                "prev": "Previous designs",
+                "next": "More designs",
+                "dukaan": "Clothes, shoes and shopping",
+                "vidya": "Education and classes",
+                "fit": "Fitness and sports",
+                "stay": "Hotels, halls and travel",
+                "build": "Home and construction",
+                "counsel": "Professional services",
+                "krishi": "Farming and agriculture",
+                "forge": "Manufacturing and wholesale"
             },
             "price": {
                 "sub": "Start free and move to a paid plan only when you want more.",
                 "plans": "See all plans",
-                "free": "Free",
-                "from": "from {price} a month"
+                "title": "Plans that fit a shop’s budget",
+                "month": "a month",
+                "credits": "{n} credits a month"
             },
             "faq": {
                 "title": "Good to know",
@@ -238,6 +199,142 @@
             "footer": {
                 "privacy": "Privacy",
                 "terms": "Terms"
+            },
+            "demo": {
+                "sample": "Sample shop",
+                "stage": "A sample shop using Dikho through the day",
+                "signName": "Sai Mobile Point",
+                "signSub": "Mobile sales and repair, Nashik",
+                "home": "Home",
+                "hello": "Namaste, Ramesh ji",
+                "left": "{n} thing for today | {n} things for today",
+                "allDone": "All done for today",
+                "toast": "New enquiry from your website",
+                "now": "now",
+                "enqTitle": "Priya asked a question",
+                "enqMsg": "Is the Galaxy A15 available on EMI?",
+                "reply": "Reply on WhatsApp",
+                "replied": "Replied to Priya",
+                "postTitle": "Today’s post is ready",
+                "share": "Share",
+                "shared": "Shared to WhatsApp status",
+                "revTitle": "Meera left a 5★ review",
+                "revText": "Best price in Nashik, and they set up the phone for my mother.",
+                "showOnSite": "Show on website",
+                "revDone": "Review added to your website",
+                "site": "Your website",
+                "live": "Live",
+                "visits": "visits this week",
+                "scene": {
+                    "enquiry": "Enquiries",
+                    "post": "Posts",
+                    "review": "Reviews",
+                    "site": "Website"
+                },
+                "cap": {
+                    "enquiry": "A customer asks on your website. You answer on WhatsApp in one tap.",
+                    "post": "Today’s post is already made for your shop. Check it and share it.",
+                    "review": "A happy customer leaves a review. Put it on your website for others to see.",
+                    "site": "Your website keeps bringing people in while you run the shop."
+                },
+                "pause": "Pause",
+                "play": "Play",
+                "revName": "Meera",
+                "weekEnq": "enquiries this week",
+                "weekTaps": "calls and chats"
+            },
+            "story": {
+                "setup": {
+                    "t": "Tell us what you do",
+                    "d": "Type your shop’s name and what you sell, in any language. Dikho works out your kind of business and sets everything up for it."
+                },
+                "site": {
+                    "t": "Your website goes live",
+                    "d": "A website made for your kind of business, with your timings, map, products and a WhatsApp button. Share the link or the QR code anywhere."
+                },
+                "enq": {
+                    "t": "Every enquiry in one list",
+                    "d": "Questions from your website and offer pages land in one place with the person’s number. Reply on WhatsApp or call in one tap, and see who to call back today."
+                },
+                "posts": {
+                    "t": "Posts ready every week",
+                    "d": "Offers, new arrivals and festival wishes, made in your shop’s colours and your customer’s language. Check it, then share."
+                },
+                "reviews": {
+                    "t": "Reviews that bring new customers",
+                    "d": "Ask for feedback with one link. Every review comes to your app, you can reply to each one, and you choose which ones show on your website."
+                },
+                "wishes": {
+                    "t": "Wishes and offers to people who said yes",
+                    "d": "Birthday wishes, festival greetings and offers go only to customers who agreed to hear from you."
+                }
+            },
+            "screen": {
+                "setup": {
+                    "name": "Shop name",
+                    "q": "What does your business do?",
+                    "typed": "mobile phones, covers and repairs",
+                    "found": "Your kind of business",
+                    "pick1": "Mobile phone shop",
+                    "pick2": "Phone repair",
+                    "pick3": "Electronics store",
+                    "next": "Make my website"
+                },
+                "site": {
+                    "live": "Your website is live"
+                },
+                "enq": {
+                    "tabNew": "New",
+                    "tabFollow": "Follow up",
+                    "tabAll": "All",
+                    "anil": "Anil",
+                    "anilMsg": "Do you have a screen guard for iPhone 13?",
+                    "priya": "Priya",
+                    "rahul": "Rahul",
+                    "rahulMsg": "Exchange offer for my old Redmi?",
+                    "sneha": "Sneha",
+                    "snehaMsg": "Price of boAt earbuds?",
+                    "website": "Website",
+                    "offer": "Offer page",
+                    "today": "today",
+                    "yesterday": "yesterday",
+                    "replied": "Replied"
+                },
+                "rev": {
+                    "avg": "from {n} reviews",
+                    "onSite": "On your website"
+                },
+                "wish": {
+                    "head": "Birthdays today",
+                    "msg": "Happy birthday, {name}! A small gift is waiting for you at Sai Mobile Point.",
+                    "send": "Send wishes",
+                    "sent": "Sent",
+                    "no": "Said no to messages",
+                    "vikas": "Vikas",
+                    "pooja": "Pooja",
+                    "imran": "Imran"
+                },
+                "share": {
+                    "msg": "Our shop is online now. See this week’s offers and send us a question here:"
+                }
+            },
+            "features": {
+                "title": "Everything your shop needs, working together",
+                "sub": "Each tile below is the real app at work, shown with a sample shop."
+            },
+            "steps": {
+                "title": "Set up once. Dikho keeps working.",
+                "sub": "Three steps and a few minutes. No designer, no marketing team.",
+                "share": {
+                    "t": "Share it and get messages",
+                    "d": "Send your link on WhatsApp and put the QR code on the counter. Questions come straight to your app, with the person’s number."
+                }
+            },
+            "facts": {
+                "designs": "website designs, one for each kind of business",
+                "langs": "languages for the app, your website and your posts",
+                "free": "to start, on a free plan that stays free",
+                "open": "your website stays open, even when the shutter is down"
             }
         }
     }

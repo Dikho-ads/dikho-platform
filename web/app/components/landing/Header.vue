@@ -14,7 +14,7 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
             <NuxtLink to="/" class="lh__logo" :aria-label="t('common.layout.homeAria')"><Logo variant="square" :width="34" :height="34" radius="24%" show-label /></NuxtLink>
             <nav class="lh__nav" :aria-label="t('common.layout.main')">
                 <a v-if="sections" href="#how">{{ t('public.landing.nav.how') }}</a>
-                <a v-if="sections" href="#features">{{ t('public.landing.nav.features') }}</a>
+                <a v-if="sections" href="#websites">{{ t('public.landing.nav.websites') }}</a>
                 <NuxtLink to="/pricing">{{ t('public.nav.pricing') }}</NuxtLink>
             </nav>
             <span class="lh__sp"></span>
@@ -30,7 +30,7 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(255, 253, 248, 0.88);
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
@@ -76,8 +76,9 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
         gap: 8px;
         flex-wrap: wrap;
     }
+    /* Owners come back on their phones, so "Sign in" stays in the bar, just tighter. */
     .lh__signin {
-        display: none;
+        padding: 0 10px;
     }
     .lh__lang {
         order: 3;
