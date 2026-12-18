@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 // The signed-in account as the API's AccountSummary returns it (GET /me): user, shop, package,
 // credits, wallet and nav counts. Any API response that carries `account` refreshes it via set().
 export type Account = {
-    user: { id: number; name: string; first_name: string; initials: string; email: string; phone: string | null; role: string | null; role_label: string | null };
+    user: { id: number; name: string; first_name: string; initials: string; email: string; phone: string | null; role: string | null; role_label: string | null; is_admin?: boolean };
     shop: any | null;
     package: { id: string; name: string; price_paise: number; credits: number } | null;
     credits: { left: number; used: number; total: number; percent_left: number; resets_on: string } | null;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Top bar for the public pages (landing, pricing): logo, a couple of links, language, sign in and the main button.
+// Top bar for the public pages (landing, pricing, blog): logo, a couple of links, language, sign in and the main button.
 withDefaults(defineProps<{ sections?: boolean }>(), { sections: false });
 
 const { t } = useI18n();
@@ -13,9 +13,10 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
         <div class="lh__in">
             <NuxtLink to="/" class="lh__logo" :aria-label="t('common.layout.homeAria')"><Logo variant="square" :width="34" :height="34" radius="24%" show-label /></NuxtLink>
             <nav class="lh__nav" :aria-label="t('common.layout.main')">
-                <a v-if="sections" href="#how">{{ t('public.landing.nav.how') }}</a>
-                <a v-if="sections" href="#websites">{{ t('public.landing.nav.websites') }}</a>
+                <a v-if="sections" class="lh__anchor" href="#how">{{ t('public.landing.nav.how') }}</a>
+                <a v-if="sections" class="lh__anchor" href="#websites">{{ t('public.landing.nav.websites') }}</a>
                 <NuxtLink to="/pricing">{{ t('public.nav.pricing') }}</NuxtLink>
+                <NuxtLink to="/blog">{{ t('public.nav.blog') }}</NuxtLink>
             </nav>
             <span class="lh__sp"></span>
             <LanguageSwitch class="lh__lang" />
@@ -57,6 +58,7 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
     font: 500 14.5px/1 var(--f);
     color: var(--ink-2);
     text-decoration: none;
+    white-space: nowrap;
 }
 .lh__nav a:hover {
     background: rgba(15, 23, 42, 0.05);
@@ -64,6 +66,12 @@ const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta
 }
 .lh__sp {
     flex: 1;
+}
+/* In-page section links need the room; Pricing and Guides stay. */
+@media (max-width: 1099px) {
+    .lh__anchor {
+        display: none;
+    }
 }
 @media (max-width: 899px) {
     .lh__nav {

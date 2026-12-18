@@ -236,8 +236,10 @@ async function demo() {
 
 async function goNext(account: any) {
     const setupDone = !!account?.shop?.setup_complete;
-    if (purpose.value === 'signup' || !setupDone) return navigateTo('/setup', { replace: true });
     const next = route.query.next;
+    // Admin pages (e.g. the blog editor) do not need a shop.
+    if (purpose.value === 'login' && typeof next === 'string' && next.startsWith('/admin')) return navigateTo(next, { replace: true });
+    if (purpose.value === 'signup' || !setupDone) return navigateTo('/setup', { replace: true });
     return navigateTo(typeof next === 'string' && next.startsWith('/app') ? next : '/app', { replace: true });
 }
 </script>

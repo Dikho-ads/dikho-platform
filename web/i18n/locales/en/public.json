@@ -3,7 +3,8 @@
         "tagline": "The World Should See You",
         "nav": {
             "pricing": "Pricing",
-            "signIn": "Sign in"
+            "signIn": "Sign in",
+            "blog": "Guides"
         },
         "cta": {
             "dashboard": "Open dashboard",
@@ -335,6 +336,76 @@
                 "langs": "languages for the app, your website and your posts",
                 "free": "to start, on a free plan that stays free",
                 "open": "your website stays open, even when the shutter is down"
+            }
+        },
+        "blog": {
+            "title": "Guides for local businesses",
+            "sub": "Simple, practical guides to get found online, get more messages and bring customers back.",
+            "minutes": "{n} min read",
+            "read": "Read the guide",
+            "all": "All guides",
+            "more": "More guides",
+            "empty": "New guides are on the way.",
+            "notFound": "We could not find this guide.",
+            "inEnglish": "This guide is in English for now.",
+            "cta": {
+                "title": "Let Dikho do this for you",
+                "sub": "Your website, posts and enquiries in one place, in your language."
+            },
+            "topic": {
+                "google": "Google",
+                "whatsapp": "WhatsApp",
+                "reviews": "Reviews",
+                "festivals": "Festivals",
+                "marketing": "Marketing",
+                "general": "Tips"
+            }
+        },
+        "admin": {
+            "title": "Blog guides",
+            "new": "New guide",
+            "view": "View blog",
+            "noAccess": "Only Dikho admins can open this page.",
+            "goHome": "Go to the home page",
+            "empty": "No guides yet. Write the first one.",
+            "status": {
+                "draft": "Draft",
+                "published": "Published"
+            },
+            "updated": "Updated {date}",
+            "f": {
+                "slug": "Web address",
+                "slugHint": "Small letters, numbers and dashes, like google-maps-guide",
+                "topic": "Topic",
+                "minutes": "Reading time (minutes)",
+                "minutesHint": "Leave empty to count it from the English text.",
+                "title": "Title",
+                "summary": "Short summary",
+                "body": "Guide text",
+                "bodyHint": "Markdown: ## for headings, - for lists, **bold**, *italic*.",
+                "required": "English is required.",
+                "fallback": "Readers see the English text where a language is empty."
+            },
+            "write": "Write",
+            "preview": "Preview",
+            "save": "Save draft",
+            "saveChanges": "Save changes",
+            "publish": "Publish",
+            "unpublish": "Move to draft",
+            "delete": "Delete",
+            "saved": "Saved",
+            "nowPublished": "Published on the blog",
+            "nowDraft": "Moved back to draft",
+            "deleted": "Guide deleted",
+            "confirmDelete": {
+                "title": "Delete this guide?",
+                "body": "It disappears from the blog and cannot be brought back."
+            },
+            "open": "Open on the blog",
+            "leave": {
+                "title": "Leave without saving?",
+                "body": "Your changes to this guide will be lost.",
+                "confirm": "Leave"
             }
         }
     }

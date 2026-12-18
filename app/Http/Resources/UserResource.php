@@ -31,6 +31,7 @@ class UserResource extends JsonResource
             'locale' => $this->locale,
             'role' => $role,
             'role_label' => $role ? __('role.'.$role) : null,
+            'is_admin' => (bool) $this->is_admin,
         ];
     }
 }

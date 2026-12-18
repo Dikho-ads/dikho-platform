@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\AdminBlogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BackendWebhookController;
 use App\Http\Controllers\Api\BillingController;
+use App\Http\Controllers\Api\BlogController;
 use App\Http\Controllers\Api\BusinessTypeController;
 use App\Http\Controllers\Api\CampaignController;
 use App\Http\Controllers\Api\ContentController;
@@ -36,6 +38,12 @@ Route::prefix('v1')->name('api.')->group(function () {
 
     Route::get('business-types', [BusinessTypeController::class, 'index'])->name('business-types');
 
+    // The public blog: guides for business owners, open to everyone.
+    Route::middleware('throttle:public-site')->group(function () {
+        Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
+        Route::get('blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]{1,120}')->name('blog.show');
+    });
+
     // Business websites: open to everyone, no token.
     Route::prefix('public/sites/{slug}')->where(['slug' => '[a-z0-9-]{1,120}'])->name('public.sites.')->group(function () {
         Route::middleware('throttle:public-site')->group(function () {
@@ -51,6 +59,16 @@ Route::prefix('v1')->name('api.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
+
+        // Dikho admins write the blog.
+        Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+            Route::get('blog-posts', [AdminBlogController::class, 'index'])->name('blog.index');
+            Route::post('blog-posts', [AdminBlogController::class, 'store'])->name('blog.store');
+            Route::post('blog-posts/preview', [AdminBlogController::class, 'preview'])->name('blog.preview');
+            Route::get('blog-posts/{id}', [AdminBlogController::class, 'show'])->whereNumber('id')->name('blog.show');
+            Route::patch('blog-posts/{id}', [AdminBlogController::class, 'update'])->whereNumber('id')->name('blog.update');
+            Route::delete('blog-posts/{id}', [AdminBlogController::class, 'destroy'])->whereNumber('id')->name('blog.destroy');
+        });
 
         // Setup: the shop exists but may not be finished.
         Route::middleware('shop')->group(function () {

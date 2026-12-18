@@ -13,6 +13,7 @@ const year = new Date().getFullYear();
             <span class="lf__sp"></span>
             <nav class="lf__nav" :aria-label="t('common.layout.main')">
                 <NuxtLink to="/pricing">{{ t('public.nav.pricing') }}</NuxtLink>
+                <NuxtLink to="/blog">{{ t('public.nav.blog') }}</NuxtLink>
                 <NuxtLink v-if="!auth.signedIn" to="/login">{{ t('public.nav.signIn') }}</NuxtLink>
                 <NuxtLink to="/privacy">{{ t('public.landing.footer.privacy') }}</NuxtLink>
                 <NuxtLink to="/terms">{{ t('public.landing.footer.terms') }}</NuxtLink>

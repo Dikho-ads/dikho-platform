@@ -10,12 +10,12 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Packages and occasions are reference data every environment needs; the demo shops are for
-     * local and staging only.
+     * Packages, occasions and the first blog guides are data every environment needs; the demo
+     * shops are for local and staging only.
      */
     public function run(): void
     {
-        $this->call([PackageSeeder::class, OccasionSeeder::class]);
+        $this->call([PackageSeeder::class, OccasionSeeder::class, BlogPostSeeder::class]);
 
         if (! app()->isProduction()) {
             $this->call(DemoShopSeeder::class);
