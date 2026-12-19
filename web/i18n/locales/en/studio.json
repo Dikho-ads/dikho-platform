@@ -524,7 +524,8 @@
                 "templateAlt": "The design being made",
                 "template": "Dikho picked this design",
                 "slow": "This is taking longer than usual. You can leave; we will tell you when it is ready.",
-                "queued": "Waiting for a free spot. It starts in a moment."
+                "queued": "Waiting for a free spot. It starts in a moment.",
+                "unreachable": "Dikho's design service is not answering right now. Your post is safe; we keep checking."
             },
             "adv": {
                 "tools": "Editing tools",

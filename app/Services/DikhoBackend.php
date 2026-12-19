@@ -259,6 +259,17 @@ class DikhoBackend
     {
         $base = parse_url((string) config('services.dikho_backend.url')) ?: [];
         $target = parse_url($url) ?: [];
+
+        // dikho-backend writes its own address into picture links (its APP_URL: a LAN address, localhost, …), which
+        // need not match how this app reaches it. An http link to its /storage/ files is fetched from the address
+        // configured here instead of being refused; https links (a CDN) are left as they are.
+        $path = (string) ($target['path'] ?? '');
+        $sameHost = strtolower((string) ($target['host'] ?? '')) === strtolower((string) ($base['host'] ?? ''))
+            && ($target['port'] ?? null) === ($base['port'] ?? null);
+        if (! $sameHost && strtolower((string) ($target['scheme'] ?? '')) === 'http' && str_starts_with($path, '/storage/') && ! str_contains($path, '..') && ($base['host'] ?? '') !== '') {
+            $url = rtrim((string) config('services.dikho_backend.url'), '/').$path.(isset($target['query']) ? '?'.$target['query'] : '');
+            $target = parse_url($url) ?: [];
+        }
         $baseScheme = strtolower((string) ($base['scheme'] ?? ''));
         $targetScheme = strtolower((string) ($target['scheme'] ?? ''));
         $basePort = $base['port'] ?? ($baseScheme === 'https' ? 443 : 80);

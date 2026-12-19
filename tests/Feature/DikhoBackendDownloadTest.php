@@ -48,6 +48,23 @@ class DikhoBackendDownloadTest extends TestCase
         app(DikhoBackend::class)->download('http://other.test/poster.png');
     }
 
+    public function test_a_backend_picture_link_with_another_address_is_fetched_from_the_configured_backend(): void
+    {
+        config([
+            'services.dikho_backend.url' => 'http://backend.test',
+            'services.dikho_backend.token' => 'platform-service-token',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake(['backend.test/storage/creatives/*' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png'])]);
+
+        $image = app(DikhoBackend::class)->download('http://10.49.248.2:8200/storage/creatives/cr_1/d1-r1.png');
+
+        $this->assertSame(['body' => 'PNGDATA', 'type' => 'image/png'], $image);
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'http://backend.test/storage/creatives/cr_1/d1-r1.png'
+            && $request->hasHeader('Authorization', 'Bearer platform-service-token'));
+        Http::assertSentCount(1);
+    }
+
     public function test_does_not_follow_backend_image_redirects(): void
     {
         config([

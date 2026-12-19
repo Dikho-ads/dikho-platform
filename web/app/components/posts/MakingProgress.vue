@@ -20,6 +20,8 @@ const template = ref<{ id: string; url: string | null } | null>(null);
 let started = Date.now();
 const seconds = ref(0);
 const queued = ref(false);
+// The design service did not answer the last few checks: say so (the checks go on).
+const misses = ref(0);
 const reached = computed(() => Math.max(0, steps.value.indexOf(stage.value)));
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -29,6 +31,7 @@ async function tick() {
     if (stopped) return;
     try {
         const res = await api<any>(`content/${props.itemId}/design/progress`);
+        misses.value = 0;
         const p = res.data || {};
         if (p.status && p.status !== 'making') {
             stopped = true;
@@ -41,6 +44,7 @@ async function tick() {
         if (p.template?.url) template.value = p.template;
     } catch {
         // the next round tries again
+        misses.value += 1;
     }
     timer = setTimeout(tick, 2000);
 }
@@ -75,6 +79,7 @@ const elapsed = computed(() => (seconds.value < 60 ? t('studio.editor.progress.s
                 <figcaption>{{ t('studio.editor.progress.template') }}</figcaption>
             </figure>
         </div>
+        <p v-if="misses >= 3" class="mp-slow">{{ t('studio.editor.progress.unreachable') }}</p>
         <p v-if="queued" class="mp-slow">{{ t('studio.editor.progress.queued') }}</p>
         <p v-if="seconds > 150" class="mp-slow">{{ t('studio.editor.progress.slow') }}</p>
     </div>

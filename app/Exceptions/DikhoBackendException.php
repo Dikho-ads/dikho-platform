@@ -39,6 +39,8 @@ class DikhoBackendException extends RuntimeException
         return response()->json([
             'message' => __('Designs are not available right now. Try again in a few minutes.'),
             'code' => 'backend_unavailable',
+            // What actually went wrong, on a developer's machine only.
+            ...(config('app.debug') ? ['detail' => $this->getMessage()] : []),
         ], 503);
     }
 }
