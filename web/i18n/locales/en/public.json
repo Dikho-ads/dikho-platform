@@ -72,9 +72,10 @@
             "carousel": "Carousel",
             "post": "Post",
             "print": "Print design",
-            "waMessage": "WhatsApp message",
+            "waMessage": "WhatsApp message, per person",
             "postStatus": "Post or Status",
-            "sms": "SMS"
+            "sms": "SMS, per person",
+            "offer": "WhatsApp offer design"
         },
         "places": {
             "eyebrow": "Regional and language",
@@ -121,7 +122,7 @@
             }
         },
         "pricing": {
-            "sub": "Pick a plan with monthly credits. Credits reset every month, and you can top up if you run short. Ads and WhatsApp messages are paid from a prepaid wallet at cost.",
+            "sub": "Each business picks its own plan. Credits pay for posts and messages, reset every month, and you can top up if you run short.",
             "current": "Current",
             "pickInSetup": "Pick in setup",
             "yourPlan": "Your plan",
@@ -129,7 +130,7 @@
             "costTitle": "Every item shows its cost first",
             "costBody": "Each item in your plan shows its credit cost before you approve it. Skipped items give their credits back. Results then counts the chats, calls and QR scans that came from it.",
             "creditCosts": "Credit costs",
-            "example": "Example: 3 reels + 7 posts",
+            "example": "Example: 10 posts + an offer to 50 customers",
             "manage": "Manage plan in Settings",
             "backHome": "Back to home"
         },

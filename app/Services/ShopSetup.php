@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\PlanLimitException;
 use App\Jobs\GenerateSiteCopy;
 use App\Models\Package;
 use App\Models\Shop;
@@ -15,6 +16,9 @@ use Illuminate\Support\Str;
  */
 class ShopSetup
 {
+    /** Accounts a business can link. Ads are not part of Dikho for now. */
+    public const CONNECTIONS = ['whatsapp', 'instagram', 'facebook', 'google', 'upi'];
+
     public function __construct(private CreditService $credits, private StarterContent $starter, private StarterSite $site, private BusinessTypes $types) {}
 
     public function createFor(User $user, string $name, ?string $whatsapp = null): Shop
@@ -47,6 +51,10 @@ class ShopSetup
             return $shop;
         }
 
+        if ($shop->isOnFreePlan() && $this->ownsAnotherFreeBusiness($shop)) {
+            throw PlanLimitException::freeBusinessTaken();
+        }
+
         DB::transaction(function () use ($shop): void {
             $package = Package::query()->findOrFail($shop->package_id);
 
@@ -56,9 +64,12 @@ class ShopSetup
                 'period_start' => now()->startOfDay(),
                 'period_end' => now()->addMonth()->startOfDay(),
             ]);
-            $this->credits->grant($shop, $package->credits, 'plan_grant', "{$package->name} plan · monthly credits");
+            // The Free plan has no monthly credits: its 7 free posts belong to the owner's account.
+            if ($package->credits > 0) {
+                $this->credits->grant($shop, $package->credits, 'plan_grant', "{$package->name} plan · monthly credits");
+            }
 
-            foreach (['whatsapp', 'instagram', 'facebook', 'google', 'meta_ads', 'upi'] as $provider) {
+            foreach (self::CONNECTIONS as $provider) {
                 $shop->connections()->firstOrCreate(['provider' => $provider], [
                     'status' => $provider === 'whatsapp' && $shop->whatsapp ? 'pending' : 'not_linked',
                     'account' => $provider === 'whatsapp' ? $shop->whatsapp : null,
@@ -92,6 +103,19 @@ class ShopSetup
      * Gives the shop a business type when setup did not pick one, then fills its website with starter text
      * (and asks the AI for better text in the background).
      */
+    /**
+     * Whether the owner already has a finished business on the Free plan (only one is allowed).
+     */
+    public function ownsAnotherFreeBusiness(Shop $shop): bool
+    {
+        return Shop::query()
+            ->where('owner_id', $shop->owner_id)
+            ->whereKeyNot($shop->id)
+            ->where('package_id', Package::FREE)
+            ->whereNotNull('setup_completed_at')
+            ->exists();
+    }
+
     private function prepareWebsite(Shop $shop): void
     {
         if (! $shop->business_type) {

@@ -117,7 +117,7 @@ const planMonth = computed(() => (plan.value ? `${monthName(plan.value.month + '
 const running = computed(() => [
     { k: t('common.nav.workflows'), st: t('studio.overview.nLive', { n: counts.value.workflows_active ?? 0 }), live: !!counts.value.workflows_active, t: t('studio.overview.run.workflowsTitle'), a: t('studio.overview.run.switchedOn'), av: t('studio.overview.nOf', { a: num(counts.value.workflows_active), b: num(counts.value.workflows) }), b: t('studio.overview.run.setUp'), bv: num(counts.value.workflows), to: '/app/studio/workflows' },
     { k: t('common.nav.campaigns'), st: t('studio.overview.nLive', { n: counts.value.campaigns_live ?? 0 }), live: !!counts.value.campaigns_live, t: t('studio.overview.run.campaignsTitle'), a: t('studio.overview.run.runningNow'), av: num(counts.value.campaigns_live), b: t('studio.overview.creditsLeft'), bv: num(credits.value?.left), to: '/app/studio/campaigns' },
-    { k: t('common.nav.messages'), st: t('studio.overview.nMessages', counts.value.messages ?? 0), live: !!counts.value.messages, t: t('studio.overview.run.messagesTitle'), a: t('studio.overview.run.messages'), av: num(counts.value.messages), b: t('studio.overview.run.wallet'), bv: inr(account.value?.wallet_paise), to: '/app/studio/messages' },
+    { k: t('common.nav.messages'), st: t('studio.overview.nMessages', counts.value.messages ?? 0), live: !!counts.value.messages, t: t('studio.overview.run.messagesTitle'), a: t('studio.overview.run.messages'), av: num(counts.value.messages), b: t('studio.overview.run.credits'), bv: num(account.value?.credits?.left ?? 0), to: '/app/studio/messages' },
 ]);
 const FLOW: [string, string][] = [
     ['knows', '#E2E8F0'],

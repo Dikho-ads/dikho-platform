@@ -9,6 +9,28 @@ export type Account = {
     credits: { left: number; used: number; total: number; percent_left: number; resets_on: string } | null;
     wallet_paise: number;
     counts: { auto_pending: number; workflows_active: number; campaigns_live: number; notifications_unread: number } | null;
+    /** The account's role in the current business and what it may change (see App\\Models\\ShopRole). */
+    role: 'owner' | 'manager' | 'staff' | null;
+    abilities: Ability[];
+    /** Free plan: view-only, with 7 free posts per account. free_taken: another owned business already uses Free. */
+    plan: { is_free: boolean; free_posts: { total: number; left: number } | null; free_taken: boolean } | null;
+    /** How many businesses this account can open. */
+    businesses: number;
+};
+
+export type Ability = 'customers' | 'posts' | 'messages' | 'website' | 'business' | 'team' | 'billing';
+
+export type Business = {
+    id: number;
+    name: string;
+    initials: string;
+    place: string | null;
+    logo_url: string | null;
+    package: { id: string; name: string; is_free: boolean } | null;
+    role: string | null;
+    role_label: string | null;
+    setup_complete: boolean;
+    current: boolean;
 };
 
 export const useAuth = defineStore('auth', {
@@ -19,6 +41,10 @@ export const useAuth = defineStore('auth', {
         user: (s) => s.account?.user ?? null,
         shop: (s) => s.account?.shop ?? null,
         setupDone: (s) => !!s.account?.shop?.setup_complete,
+        isFree: (s) => !!s.account?.plan?.is_free,
+        freePostsLeft: (s) => s.account?.plan?.free_posts?.left ?? 0,
+        /** Whether the account's role in this business may change things of this kind. */
+        can: (s) => (ability: Ability) => !!s.account?.abilities?.includes(ability),
     },
 
     actions: {
@@ -49,6 +75,20 @@ export const useAuth = defineStore('auth', {
             this.account = res.account;
             this.loaded = true;
             return res.account;
+        },
+        /**
+         * Opens another business. Every screen's data belongs to one business, so the app reloads
+         * fully rather than risk showing the previous business's cached data.
+         */
+        async switchBusiness(id: number) {
+            const res = await useApi()<{ account: Account }>(`businesses/${id}/switch`, { method: 'POST' });
+            this.account = res.account;
+            await reloadNuxtApp({ path: res.account.shop?.setup_complete ? '/app' : '/setup', force: true });
+        },
+        async addBusiness(name: string) {
+            const res = await useApi()<{ account: Account }>('businesses', { method: 'POST', body: { name } });
+            this.account = res.account;
+            await reloadNuxtApp({ path: '/setup', force: true });
         },
         async logout() {
             await useApi()('auth/logout', { method: 'POST' }).catch(() => null);

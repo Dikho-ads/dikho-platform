@@ -77,10 +77,30 @@ const isOn = (item: NavItem) => (item.exact ? route.path === item.to : under(ite
 const title = computed(() => (route.meta.title ? t(route.meta.title as string) : ''));
 const shop = computed(() => auth.shop);
 const credits = computed(() => auth.account?.credits);
-const creditsWidth = computed(() => (credits.value?.percent_left ?? 0) + '%');
-const resetsOn = computed(() => (credits.value ? day(credits.value.resets_on) : ''));
-const wallet = computed(() => inr(auth.account?.wallet_paise ?? 0));
 const packageName = computed(() => auth.account?.package?.name ?? '');
+const NuxtLink = resolveComponent('NuxtLink');
+// The balance under the nav: free posts on the Free plan, credits on paid plans.
+const balance = computed(() => {
+    const free = auth.account?.plan?.free_posts;
+    if (auth.isFree && free) {
+        return {
+            label: t('common.layout.freePosts'),
+            left: free.left,
+            total: free.total,
+            width: Math.round((free.left / Math.max(1, free.total)) * 100) + '%',
+            note: t('common.layout.freeNote'),
+            title: t('common.layout.freePostsTitle', { left: free.left, total: free.total }),
+        };
+    }
+    return {
+        label: t('common.layout.credits'),
+        left: credits.value?.left ?? 0,
+        total: credits.value?.total ?? 0,
+        width: (credits.value?.percent_left ?? 0) + '%',
+        note: credits.value ? t('common.layout.resets', { date: day(credits.value.resets_on) }) : '',
+        title: t('common.layout.creditsTitle', { left: credits.value?.left ?? 0, total: credits.value?.total ?? 0 }),
+    };
+});
 
 useHead(() => ({ title: title.value ? `${title.value} · ${shop.value?.short_name ?? ''}` : shop.value?.name }));
 
@@ -128,11 +148,7 @@ function signOut() {
     <div class="app">
         <aside class="side">
             <NuxtLink class="brand" to="/app" :aria-label="t('common.layout.homeAria')"><Logo variant="square" :width="32" :height="32" radius="24%" show-label /></NuxtLink>
-            <NuxtLink class="shop" to="/app/settings" :aria-label="t('common.layout.shopSettings')" :title="shop?.name">
-                <span class="mt sm">{{ shop?.initials }}</span>
-                <span class="grow lbl"><b>{{ shop?.name }}</b><span>{{ shop?.city || shop?.category_label }} · {{ packageName }}</span></span>
-                <svg class="i s lbl" viewBox="0 0 24 24" aria-hidden="true" style="color: #94a3b8"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg>
-            </NuxtLink>
+            <BusinessMenu />
             <nav class="nav" :aria-label="t('common.layout.main')">
                 <template v-for="(g, gi) in groups" :key="gi">
                     <button v-if="g.tools" type="button" class="navh navh--btn" :aria-expanded="toolsShown" @click="toolsOpen = !toolsShown">
@@ -153,14 +169,14 @@ function signOut() {
                 </NuxtLink>
             </nav>
             <span class="sp"></span>
-            <NuxtLink to="/app/settings?tab=billing" class="panel credits" :title="t('common.layout.creditsTitle', { left: credits?.left ?? 0, total: credits?.total ?? 0 })">
+            <component :is="auth.can('billing') ? NuxtLink : 'div'" :to="auth.can('billing') ? '/app/settings?tab=billing' : undefined" class="panel credits" :title="balance.title">
                 <span class="credits__top">
-                    <span class="cr-l lbl">{{ t('common.layout.credits') }}</span>
-                    <span class="mono"><b style="font-weight: 600">{{ credits?.left ?? 0 }}</b><span class="muted lbl"> / {{ credits?.total ?? 0 }}</span></span>
+                    <span class="cr-l lbl">{{ balance.label }}</span>
+                    <span class="mono"><b style="font-weight: 600">{{ balance.left }}</b><span class="muted lbl"> / {{ balance.total }}</span></span>
                 </span>
-                <span class="bar-t"><i :style="{ width: creditsWidth, background: '#F2A007' }"></i></span>
-                <span class="tx muted lbl">{{ t('common.layout.resets', { date: resetsOn, wallet }) }}</span>
-            </NuxtLink>
+                <span class="bar-t"><i :style="{ width: balance.width, background: '#F2A007' }"></i></span>
+                <span class="tx muted lbl">{{ balance.note }}</span>
+            </component>
             <div class="me">
                 <span class="av">{{ auth.user?.initials }}</span>
                 <span class="grow lbl">
@@ -207,6 +223,7 @@ function signOut() {
                 </div>
                 <button class="m-only av m-me" type="button" :aria-label="t('common.layout.openMenu')" @click="menuOpen = true">{{ auth.user?.initials }}</button>
             </header>
+            <FreePlanBar />
             <slot />
         </div>
 
@@ -230,14 +247,18 @@ function signOut() {
                         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICON.close"></path></svg>
                     </button>
                 </div>
-                <NuxtLink to="/app/settings?tab=billing" class="panel credits credits--sheet">
+                <details class="sheet__biz">
+                    <summary>{{ t('common.business.switchOrAdd') }}</summary>
+                    <BusinessMenu inline />
+                </details>
+                <component :is="auth.can('billing') ? NuxtLink : 'div'" :to="auth.can('billing') ? '/app/settings?tab=billing' : undefined" class="panel credits credits--sheet">
                     <span class="credits__top">
-                        <span class="cr-l">{{ t('common.layout.credits') }}</span>
-                        <span class="mono"><b style="font-weight: 600">{{ credits?.left ?? 0 }}</b><span class="muted"> / {{ credits?.total ?? 0 }}</span></span>
+                        <span class="cr-l">{{ balance.label }}</span>
+                        <span class="mono"><b style="font-weight: 600">{{ balance.left }}</b><span class="muted"> / {{ balance.total }}</span></span>
                     </span>
-                    <span class="bar-t"><i :style="{ width: creditsWidth, background: '#F2A007' }"></i></span>
-                    <span class="tx muted">{{ t('common.layout.resets', { date: resetsOn, wallet }) }}</span>
-                </NuxtLink>
+                    <span class="bar-t"><i :style="{ width: balance.width, background: '#F2A007' }"></i></span>
+                    <span class="tx muted">{{ balance.note }}</span>
+                </component>
                 <nav class="nav sheet__nav" :aria-label="t('common.layout.allSections')">
                     <template v-for="(g, gi) in groups" :key="gi">
                         <span v-if="g.head" class="navh" style="margin-top: 10px">{{ g.head }}</span>
@@ -410,7 +431,7 @@ function signOut() {
     .side .brand :deep(.dk-logo__label) {
         display: none;
     }
-    .side .shop {
+    .side :deep(.shop) {
         width: 44px;
         justify-content: center;
         padding: 7px;
@@ -579,6 +600,23 @@ function signOut() {
         display: flex;
         align-items: center;
         gap: 10px;
+    }
+    .sheet__biz {
+        margin-top: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0 8px;
+    }
+    .sheet__biz summary {
+        height: 42px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font: 500 13.5px/1 var(--f);
+        color: var(--ink-2);
+    }
+    .sheet__biz[open] {
+        padding-bottom: 8px;
     }
     .sheet__nav a {
         height: 44px;

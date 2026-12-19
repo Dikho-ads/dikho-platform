@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['id', 'name', 'price_paise', 'credits', 'blurb', 'features', 'sort'])]
 class Package extends Model
 {
+    /** The Free plan: view-only, with 7 free posts per account and no monthly credits. */
+    public const FREE = 'shuruaat';
+
     public $incrementing = false;
 
     protected $keyType = 'string';
@@ -27,6 +30,11 @@ class Package extends Model
      *
      * @return array<string, mixed>
      */
+    public function isFree(): bool
+    {
+        return $this->id === self::FREE;
+    }
+
     public function presented(): array
     {
         return ['blurb' => __((string) $this->blurb), 'features' => array_map(fn (string $feature): string => __($feature), $this->features ?? [])] + $this->toArray();

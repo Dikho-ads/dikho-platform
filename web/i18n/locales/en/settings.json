@@ -5,11 +5,11 @@
         "upiNote": "Recorded as paid by UPI. No payment gateway is connected in this build, so no money moves.",
         "tabs": {
             "billing": "Plan & credits",
-            "wallet": "Wallet",
             "team": "Team",
             "channels": "Connections",
-            "shop": "Shop & brand",
-            "account": "Account"
+            "shop": "Business details",
+            "account": "Account",
+            "brand": "Brand"
         },
         "account": {
             "signedIn": "Signed in",
@@ -84,7 +84,11 @@
                 "fri": "Friday",
                 "sat": "Saturday",
                 "sun": "Sunday"
-            }
+            },
+            "readOnly": "Only the owner or a manager can change these details.",
+            "brand": "Brand",
+            "brandHint": "Logo, colours, look, voice and tagline",
+            "openBrand": "Open brand"
         },
         "billing": {
             "statusLine": "{status} · {name}",
@@ -121,7 +125,6 @@
             "gatewayNote": "No payment gateway is connected in this build yet. Top-ups and plan changes are recorded as UPI payments for testing; no money moves.",
             "costsTitle": "What each thing costs · any mix, same price",
             "priceListFailed": "Could not load the price list.",
-            "walletNote": "Ad spend and WhatsApp fees never use credits — they come from the wallet at cost.",
             "history": "Credit history",
             "noHistory": "No credits used or added yet.",
             "colDate": "Date",
@@ -140,34 +143,14 @@
             "downToast": "{name} starts on {date}",
             "buyTitle": "Buy {n} credits?",
             "buyCost": "{price} · {n} credits · {from} → {to} left",
-            "buyToast": "{n} credits added · {price} paid by UPI"
-        },
-        "wallet": {
-            "status": "Balance {amount}",
-            "title": "Wallet balance",
-            "hint": "Only for Meta ad spend and WhatsApp and SMS fees, passed through at cost.",
-            "amountAria": "Amount",
-            "amountInput": "Amount in rupees",
-            "adding": "Adding…",
-            "add": "Add by UPI",
-            "gatewayNote": "No payment gateway is connected in this build yet. Top-ups are recorded as UPI payments for testing; no money moves.",
-            "empty": "No wallet activity yet. Add money to run Meta ads and send WhatsApp offers.",
-            "colDate": "Date",
-            "colWhat": "What",
-            "colDetail": "Detail",
-            "colAmount": "Amount",
-            "colBalance": "Balance",
-            "min": "The smallest top-up is ₹100.",
-            "max": "The largest top-up is ₹50,000 at a time.",
-            "confirmTitle": "Add {amount} to the wallet?",
-            "confirm": "Add {amount}",
-            "added": "{amount} added to the wallet · paid by UPI",
-            "reasons": {
-                "topup": "Added by UPI",
-                "meta_ad": "Meta ads",
-                "whatsapp": "WhatsApp messages",
-                "sms": "SMS",
-                "refund": "Refund"
+            "buyToast": "{n} credits added · {price} paid by UPI",
+            "freeTaken": "Your other business uses Free",
+            "freePostsLeft": "{n} of {total} free posts left",
+            "freeExplain": "The Free plan shows everything and lets you make 7 posts. Choose a plan to send messages, publish your website and get monthly credits.",
+            "messagesNote": "Messages use credits too: 1 credit for each person a WhatsApp message or SMS reaches.",
+            "perPerson": {
+                "whatsapp": "WhatsApp message, per person",
+                "sms": "SMS, per person"
             }
         },
         "channels": {
@@ -190,10 +173,9 @@
             "unlinked": "{name} unlinked",
             "providers": {
                 "whatsapp": { "name": "WhatsApp Business", "desc": "Status, broadcasts and replies" },
-                "instagram": { "name": "Instagram", "desc": "Posts and reels on your business account" },
+                "instagram": { "name": "Instagram", "desc": "Posts on your business account" },
                 "facebook": { "name": "Facebook Page", "desc": "Posts on your shop’s page", "placeholder": "Your page name" },
                 "google": { "name": "Google Business Profile", "desc": "Offer posts on your Google listing", "placeholder": "Shop name, area" },
-                "meta_ads": { "name": "Meta ads", "desc": "Click-to-WhatsApp ads paid from the wallet", "placeholder": "Ad account name" },
                 "upi": { "name": "UPI AutoPay", "desc": "Pay the monthly plan automatically" }
             }
         },
@@ -205,14 +187,9 @@
                 "staff": "Staff"
             },
             "roleDesc": {
-                "owner": "Everything, including plan, wallet and team",
-                "manager": "Make, approve and post, and see customers — can’t pay or change the plan",
-                "staff": "Make and post — can’t approve, pay or change the plan"
-            },
-            "perms": {
-                "approve": "approve posts",
-                "post": "make and post",
-                "customers": "customers"
+                "owner": "Everything, including the plan, billing and the team",
+                "manager": "Posts, messages, website, customers and business details — not billing or the team",
+                "staff": "Customers, enquiries and reviews; can see everything else"
             },
             "you": "{name} (you)",
             "invitedRole": "{role} · invited",
@@ -227,8 +204,118 @@
             "adding": "Adding…",
             "add": "Add to team",
             "addedToast": "{name} added as {role}",
-            "roleNote": "{role}: {desc}. Invite messages are not sent yet in this build, so tell them yourself.",
-            "ownerOnly": "Only the shop owner can add people."
+            "roleNote": "{role}: {desc}. They join when this number signs in or makes an account.",
+            "ownerOnly": "Only the owner can add or change people.",
+            "freeNote": "Choose a plan to add your team.",
+            "colActions": "Change",
+            "roleAria": "Role for {name}",
+            "roleChanged": "{name} is now {role}",
+            "remove": "Remove",
+            "removed": "{name} removed",
+            "removeConfirm": {
+                "title": "Remove {name} from the team?",
+                "body": "They lose access to this business at once. You can add them again later."
+            }
+        },
+        "brand": {
+            "statusSet": "Brand set",
+            "statusMissing": "Add your logo and colours",
+            "readOnly": "Only the owner or a manager can change the brand.",
+            "intro": "Your logo, colours and voice go on every post, your website and your review page.",
+            "logo": {
+                "title": "Logo",
+                "hint": "PNG, JPG or WebP, up to 8 MB. A square logo works best.",
+                "upload": "Upload logo",
+                "change": "Change logo",
+                "remove": "Remove",
+                "uploading": "Uploading…",
+                "added": "Logo saved",
+                "removed": "Logo removed",
+                "wrongType": "Use a PNG, JPG or WebP image.",
+                "tooBig": "This file is bigger than 8 MB.",
+                "removeTitle": "Remove the logo?",
+                "removeBody": "Posts and your website will show your business name instead."
+            },
+            "colors": {
+                "title": "Colours",
+                "main": "Main colour",
+                "second": "Second colour",
+                "hexAria": "Colour code",
+                "fromLogo": "Use my logo's colours",
+                "fromLogoDone": "Colours taken from your logo",
+                "fromLogoFail": "Could not read colours from this logo. Pick them yourself.",
+                "presets": "or start from",
+                "presetAria": "Colours {a} and {b}"
+            },
+            "feel": {
+                "title": "Look",
+                "hint": "How your posts and website feel.",
+                "options": {
+                    "classic": {
+                        "n": "Classic",
+                        "d": "Traditional and trusted"
+                    },
+                    "modern": {
+                        "n": "Modern",
+                        "d": "Clean and simple"
+                    },
+                    "bold": {
+                        "n": "Bold",
+                        "d": "Big and loud, made for offers"
+                    },
+                    "friendly": {
+                        "n": "Friendly",
+                        "d": "Warm and cheerful"
+                    },
+                    "premium": {
+                        "n": "Premium",
+                        "d": "Rich and refined"
+                    }
+                }
+            },
+            "voice": {
+                "title": "Voice",
+                "hint": "How your posts and messages talk to customers.",
+                "options": {
+                    "friendly": {
+                        "n": "Friendly",
+                        "ex": "Come in, the new stock just arrived!"
+                    },
+                    "respectful": {
+                        "n": "Respectful",
+                        "ex": "We'd be glad to welcome you this week."
+                    },
+                    "professional": {
+                        "n": "Professional",
+                        "ex": "New stock is available from today. Visit us or message for details."
+                    },
+                    "playful": {
+                        "n": "Playful",
+                        "ex": "Guess what just landed? Come and see!"
+                    }
+                }
+            },
+            "tagline": {
+                "title": "Tagline",
+                "hint": "A short line under your name, up to 80 letters.",
+                "ph": "Trusted since 1998"
+            },
+            "preview": {
+                "title": "Preview",
+                "note": "A sample post in your brand. Real posts use your own offers and photos."
+            },
+            "sample": {
+                "kicker": "This week only",
+                "offer": "Festive offer",
+                "sub": "Something special for our customers",
+                "cta": "Message us on WhatsApp"
+            },
+            "save": "Save brand",
+            "saving": "Saving…",
+            "saved": "Brand saved",
+            "unsaved": "Unsaved changes",
+            "allSaved": "All saved",
+            "undo": "Undo"
         }
     }
 }

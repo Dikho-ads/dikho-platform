@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Messages: GET messages (list, audiences with counts per channel, rates). Compose a WhatsApp or
 // SMS message, save it as a draft (POST messages / PATCH messages/{id}), then send now or
-// schedule (POST messages/{id}/schedule), which charges the wallet after a confirm.
+// schedule (POST messages/{id}/schedule), which spends credits (per person reached) after a confirm.
 definePageMeta({ layout: 'app', title: 'common.nav.messages' });
 
 const api = useApi();
@@ -27,13 +27,14 @@ type Msg = {
     read: number;
     replies: number;
     cost_paise: number;
+    credits: number;
 };
 
 // Awaited so the first draft is picked on the server too (no hydration flip).
-const { data, pending, error, refresh } = await useApiData<{ data: Msg[]; audiences: any[]; rates_paise: Record<string, number> }>('messages', 'messages');
+const { data, pending, error, refresh } = await useApiData<{ data: Msg[]; audiences: any[]; rates_credits: Record<string, number> }>('messages', 'messages');
 const list = computed(() => data.value?.data ?? []);
 const audiences = computed(() => data.value?.audiences ?? []);
-const rates = computed(() => data.value?.rates_paise ?? {});
+const rates = computed(() => data.value?.rates_credits ?? {});
 
 // A few real first names (people who said yes) for the preview; client-only, not needed for SSR.
 const { data: people } = useAsyncData('messages:preview-people', () => api<any>('customers', { query: { consent: 1, per_page: 5 } }), { server: false, lazy: true });
@@ -95,8 +96,8 @@ const audience = computed(() => audiences.value.find((a) => a.key === form.stage
 const n = computed(() => (readOnly.value ? selected.value!.recipients : audience.value ? audience.value[form.channel] : 0));
 const leftOut = computed(() => (audience.value && form.channel === 'whatsapp' ? audience.value.sms - audience.value.whatsapp : 0));
 const rate = computed(() => rates.value[form.channel] ?? 0);
-const cost = computed(() => (readOnly.value ? selected.value!.cost_paise : n.value * rate.value));
-const wallet = computed(() => auth.account?.wallet_paise ?? 0);
+const cost = computed(() => (readOnly.value ? selected.value!.credits : n.value * rate.value));
+const creditsLeft = computed(() => auth.account?.credits?.left ?? 0);
 
 // ---- body helpers ----
 const dev = computed(() => /[ऀ-ॿ]/.test(form.body));
@@ -188,14 +189,13 @@ async function send() {
             toast.error(t('messaging.messages.nobody', { group: audience.value?.label ?? t('messaging.messages.thisGroup'), what: m.channel === 'whatsapp' ? t('messaging.messages.whatsappOffers') : 'SMS' }));
             return;
         }
-        const rateTxt = inr(rates.value[m.channel] ?? 0, { paise: true });
         const whenTxt = eyebrowDate(at.value) + ' · ' + time(at.value);
         const ok = await confirm({
             title: when.value === 'now' ? t('messaging.messages.confirmSendTitle', { name: m.name, n: num(m.recipients) }) : t('messaging.messages.confirmScheduleTitle', { name: m.name, when: whenTxt }),
             body:
                 (when.value === 'now' ? t('messaging.messages.confirmNowBody') : t('messaging.messages.confirmLaterBody')) +
                 (m.channel === 'whatsapp' && leftOut.value ? ' ' + t('messaging.messages.confirmLeftOut', { n: num(leftOut.value) }) : ''),
-            cost: t('messaging.messages.confirmCost', { n: num(m.recipients), rate: rateTxt, total: inr(m.cost_paise, { paise: true }), wallet: inr(wallet.value, { paise: true }) }),
+            cost: t('messaging.messages.confirmCost', { n: num(m.recipients), total: num(m.credits), left: num(creditsLeft.value) }),
             confirm: when.value === 'now' ? t('messaging.messages.sendNow') : t('messaging.messages.schedule'),
         });
         if (!ok) return;
@@ -205,14 +205,14 @@ async function send() {
         });
         auth.set(res.account);
         if (data.value) data.value = { ...data.value, data: list.value.map((x) => (x.id === res.data.id ? res.data : x)) };
-        toast.ok(t(when.value === 'now' ? 'messaging.messages.sendingTo' : 'messaging.messages.scheduledFor', { n: num(res.data.recipients), cost: inr(res.data.cost_paise, { paise: true }) }));
+        toast.ok(t(when.value === 'now' ? 'messaging.messages.sendingTo' : 'messaging.messages.scheduledFor', { n: num(res.data.recipients), cost: num(res.data.credits) }));
         refresh();
     } catch (e: any) {
-        if (e.code === 'insufficient_wallet') {
-            toast.error(t('messaging.messages.lowWallet', { needed: inr(e.data?.needed, { paise: true }), available: inr(e.data?.available, { paise: true }) }), {
-                label: t('messaging.messages.addMoney'),
-                run: () => navigateTo('/app/settings?tab=wallet'),
-            });
+        if (e.code === 'insufficient_credits') {
+            toast.error(
+                t('messaging.messages.lowCredits', { needed: num(e.data?.needed), available: num(e.data?.available) }),
+                auth.can('billing') ? { label: t('messaging.messages.buyCredits'), run: () => navigateTo('/app/settings?tab=billing') } : undefined,
+            );
         } else if (e.field?.('scheduled_at')) errs.value = { scheduled_at: e.field('scheduled_at') };
         else toast.error(e.message);
     } finally {
@@ -231,7 +231,7 @@ const whenLabel = (m: Msg) =>
 const metaLabel = (m: Msg) =>
     m.status === 'sent'
         ? t('messaging.messages.metaSent', { delivered: num(m.delivered), read: num(m.read), replies: num(m.replies) })
-        : t('messaging.messages.metaPeople', { n: num(m.recipients), cost: inr(m.cost_paise, { paise: true }) });
+        : t('messaging.messages.metaPeople', { n: num(m.recipients), cost: t('messaging.messages.credits', { n: num(m.credits ?? 0) }) });
 const audienceLabel = (m: Msg) =>
     m.audience?.customer_ids ? t('messaging.messages.picked') : (audiences.value.find((a) => a.key === (m.audience?.stage ?? 'all'))?.label ?? t('messaging.messages.allCustomers'));
 const pvTime = computed(() => {
@@ -282,7 +282,7 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                             <div class="ln"><span class="muted">{{ t('messaging.messages.rChannel') }}</span><span>{{ selected.channel === 'sms' ? 'SMS' : 'WhatsApp' }} · {{ LANG_LABEL[selected.language || 'en'] || selected.language }}</span></div>
                             <div class="ln"><span class="muted">{{ t('messaging.messages.rWho') }}</span><span>{{ audienceLabel(selected) }}</span></div>
                             <div class="ln"><span class="muted">{{ selected.sent_at ? t('messaging.messages.rSent') : t('messaging.messages.rGoesOut') }}</span><span>{{ pvTime || '—' }}</span></div>
-                            <div class="ln"><span class="muted">{{ t('messaging.messages.rPaid') }}</span><span>{{ inr(selected.cost_paise, { paise: true }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.rPaid') }}</span><span>{{ t('messaging.messages.credits', { n: num(selected.credits ?? 0) }) }}</span></div>
                         </div>
                         <p class="tx muted">{{ selected.status === 'sent' ? t('messaging.messages.lockedSent') : t('messaging.messages.lockedScheduled') }} <button type="button" class="btn bg sm" @click="newMessage">{{ t('messaging.messages.writeNew') }}</button></p>
                     </div>
@@ -379,8 +379,8 @@ const pvButtons = computed(() => (readOnly.value ? (selected.value!.buttons ?? [
                             <span v-if="errs.scheduled_at" class="err">{{ errs.scheduled_at }}</span>
                         </div>
                         <div class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 4px">
-                            <div class="ln"><span class="muted">{{ num(n) }} × {{ inr(rate, { paise: true }) }} {{ isSms ? 'SMS' : 'WhatsApp' }}</span><span>{{ inr(cost, { paise: true }) }}</span></div>
-                            <div class="ln"><span class="muted">{{ t('messaging.messages.walletAfter') }}</span><span :style="wallet < cost ? 'color: #B91C1C' : ''">{{ inr(wallet - cost, { paise: true }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ num(n) }} × {{ t('messaging.messages.credits', { n: rate }) }} · {{ isSms ? 'SMS' : 'WhatsApp' }}</span><span>{{ t('messaging.messages.credits', { n: num(cost) }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.messages.creditsAfter') }}</span><span :style="creditsLeft < cost ? 'color: #B91C1C' : ''">{{ num(creditsLeft - cost) }}</span></div>
                         </div>
                         <div style="display: flex; gap: 8px">
                             <button type="button" class="btn bs" :disabled="busy !== null || (!!sel && !dirty)" @click="onSave">{{ busy === 'save' ? t('messaging.shared.saving') : sel && !dirty ? t('messaging.shared.saved') : t('messaging.messages.saveDraft') }}</button>

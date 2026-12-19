@@ -9,7 +9,8 @@ const RANGE_KEYS = ['week', 'last_week', 'month'] as const;
 const RANGES = computed(() =>
     RANGE_KEYS.map((key) => ({ key, n: t(`home.results.range.${key}`), vs: t(key === 'month' ? 'home.results.vsMonth' : 'home.results.vsWeek') })),
 );
-const KPI_KEYS = ['views', 'chats', 'calls', 'qr_scans', 'offer_codes', 'ad_spend_paise'];
+// Dikho runs no ads for now, so ad spend is not a headline number.
+const KPI_KEYS = ['views', 'chats', 'calls', 'qr_scans', 'offer_codes'];
 const ANGLES = ['offer', 'trust', 'local', 'newness', 'festival', 'tip'];
 const angleLabel = (angle: string | null) => (angle && ANGLES.includes(angle) ? t(`home.results.angle.${angle}`) : angle || '—');
 const shade = ['#F1F5F9', '#CBD5E1', '#94A3B8', '#475569', '#0F172A'];
@@ -290,7 +291,8 @@ function exportCsv() {
                         </div>
                     </div>
                 </section>
-                <section class="panel rise d5">
+                <!-- Ads: only for businesses that ran ads before Dikho stopped offering them. -->
+                <section v-if="ads?.spend_paise" class="panel rise d5">
                     <div class="ph">
                         <span class="eyb"><b>05</b>·<span>{{ t('home.results.ads.head') }}</span></span><span class="sp"></span>
                         <span :class="ads?.spend_paise ? 'st ok' : 'st'">{{ ads?.spend_paise ? t('home.results.ads.spent') : t('home.results.ads.noAds') }}</span>

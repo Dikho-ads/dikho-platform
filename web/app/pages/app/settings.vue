@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Settings: one panel with tabs (?tab=billing|wallet|team|channels|shop|account). Each tab is its
-// own component that loads only its data: SettingsBilling, SettingsWallet, SettingsTeam,
-// SettingsChannels, SettingsShop. The account tab (sign out) lives here.
+// Settings for the current business: one panel with tabs (?tab=shop|brand|billing|team|channels|account).
+// Each tab is its own component that loads only its data: SettingsShop, SettingsBrand,
+// SettingsBilling (owner only), SettingsTeam, SettingsChannels. The account tab (sign out) lives here.
 definePageMeta({ layout: 'app', title: 'common.nav.settings' });
 
 const route = useRoute();
@@ -9,18 +9,20 @@ const router = useRouter();
 const auth = useAuth();
 const { t } = useI18n();
 
-const TABS = computed(() => [
-    { key: 'billing', n: t('settings.tabs.billing'), icon: 'M4 6h16v12H4zM4 10h16' },
-    { key: 'wallet', n: t('settings.tabs.wallet'), icon: 'M3 6h18v14H3zM3 10h18M16 15h2' },
-    { key: 'team', n: t('settings.tabs.team'), icon: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8' },
-    { key: 'channels', n: t('settings.tabs.channels'), icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
-    { key: 'shop', n: t('settings.tabs.shop'), icon: 'M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0z' },
-    { key: 'account', n: t('settings.tabs.account'), icon: 'M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z' },
-]);
+const TABS = computed(() =>
+    [
+        { key: 'shop', n: t('settings.tabs.shop'), icon: 'M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0z' },
+        { key: 'brand', n: t('settings.tabs.brand'), icon: 'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6h2.2A3.6 3.6 0 0 0 20 11.4C20 6.8 16.4 3 12 3zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01' },
+        auth.can('billing') ? { key: 'billing', n: t('settings.tabs.billing'), icon: 'M4 6h16v12H4zM4 10h16' } : null,
+        { key: 'team', n: t('settings.tabs.team'), icon: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8' },
+        { key: 'channels', n: t('settings.tabs.channels'), icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+        { key: 'account', n: t('settings.tabs.account'), icon: 'M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z' },
+    ].filter((x): x is { key: string; n: string; icon: string } => x !== null),
+);
 
 const tab = computed(() => {
     const key = route.query.tab;
-    return TABS.value.some((x) => x.key === key) ? (key as string) : 'billing';
+    return TABS.value.some((x) => x.key === key) ? (key as string) : 'shop';
 });
 const current = computed(() => TABS.value.find((x) => x.key === tab.value)!);
 function go(key: string) {
@@ -59,11 +61,11 @@ async function signOut() {
                     <ClientOnly v-else><span v-if="status[1]" :class="status[0]">{{ status[1] }}</span></ClientOnly>
                 </div>
 
-                <SettingsBilling v-if="tab === 'billing'" @status="status = $event" />
-                <SettingsWallet v-else-if="tab === 'wallet'" @status="status = $event" />
+                <SettingsShop v-if="tab === 'shop'" @status="status = $event" />
+                <SettingsBrand v-else-if="tab === 'brand'" @status="status = $event" />
+                <SettingsBilling v-else-if="tab === 'billing'" @status="status = $event" />
                 <SettingsTeam v-else-if="tab === 'team'" @status="status = $event" />
                 <SettingsChannels v-else-if="tab === 'channels'" @status="status = $event" />
-                <SettingsShop v-else-if="tab === 'shop'" @status="status = $event" />
                 <div v-else class="fade">
                     <div class="srow">
                         <span style="display: flex; gap: 12px; align-items: center; min-width: 0">

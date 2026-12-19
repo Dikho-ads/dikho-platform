@@ -353,8 +353,11 @@ async function approve() {
                     <section class="panel rise d3">
                         <div class="ph"><span class="eyb"><b>05</b>·<span>{{ t('plan.result.budget') }}</span></span><span class="sp"></span><span class="tag cr">{{ t('plan.result.creditsTag', { used: num(plan.credits_budget), total: num(isApproved ? auth.account?.credits?.total : left) }) }}</span></div>
                         <div class="pb receipt">
-                            <div v-for="w in wallet" :key="w.n" class="ln"><span class="muted">{{ w.n }}</span><span>{{ w.v }}</span></div>
-                            <div class="ln tot"><span>{{ t('plan.result.walletSetAside') }}</span><span>{{ inr(plan.wallet_budget_paise) }}</span></div>
+                            <template v-if="plan.wallet_budget_paise > 0">
+                                <!-- Plans made before Dikho stopped running ads still show the money they set aside. -->
+                                <div v-for="w in wallet" :key="w.n" class="ln"><span class="muted">{{ w.n }}</span><span>{{ w.v }}</span></div>
+                                <div class="ln tot"><span>{{ t('plan.result.walletSetAside') }}</span><span>{{ inr(plan.wallet_budget_paise) }}</span></div>
+                            </template>
                             <template v-if="!isApproved">
                                 <div class="ln"><span class="muted">{{ t('plan.result.needCredits') }}</span><span>{{ items.length - freeCount }}</span></div>
                                 <div class="ln"><span class="muted">{{ t('plan.result.freePieces') }}</span><span>{{ freeCount }}</span></div>

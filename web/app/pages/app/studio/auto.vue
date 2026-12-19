@@ -21,9 +21,7 @@ const kindOf = (it: any) => KIND[it.type] ?? 'visual';
 const F: [string, (it: any) => boolean][] = [
     ['all', () => true],
     ['visual', (it) => kindOf(it) === 'visual'],
-    ['video', (it) => kindOf(it) === 'video'],
     ['text', (it) => kindOf(it) === 'text'],
-    ['ads', (it) => kindOf(it) === 'ad'],
 ];
 const ST = ['awareness', 'trust', 'buying', 'return'];
 const THEME: Record<string, string> = { brand: '', light: 'w', dark: 'k', festive: 'y' };
@@ -109,7 +107,7 @@ const allCredits = computed(() => allDrafts.value.reduce((a, x) => a + (x.credit
 const approveTxt = computed(() => (allDrafts.value.length ? t('studio.auto.approveWaiting', { n: allDrafts.value.length }) : t('studio.auto.allApproved')));
 const left = computed(() => auth.account?.credits?.left ?? 0);
 
-const GROUPS: [string, string[]][] = [['posts', ['post', 'carousel', 'google_post', 'print']], ['status', ['status']], ['reels', ['reel']], ['messages', ['whatsapp', 'sms']], ['ads', ['ad']], ['replies', ['review_reply']]];
+const GROUPS: [string, string[]][] = [['posts', ['post', 'carousel', 'google_post', 'print']], ['status', ['status']], ['messages', ['whatsapp', 'sms']], ['replies', ['review_reply']]];
 const sum = computed(() => [{ l: t('studio.auto.sum.pieces'), v: queue.value.length }, ...GROUPS.map(([key, types]) => ({ l: t(`studio.auto.sum.${key}`), v: queue.value.filter((x) => types.includes(x.type)).length })).filter((g) => g.v)]);
 
 const occNames = computed(() => [...new Set(queue.value.map((x) => x.occasion?.name).filter(Boolean))]);
@@ -217,7 +215,7 @@ async function skip(it: any) {
             </aside>
             <section style="flex: 4 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
                 <div class="strip rise d2"><div v-for="k in sum" :key="k.l" style="padding: 12px 16px; gap: 4px"><span class="lm">{{ k.l }}</span><span class="num" style="font-size: 24px">{{ num(k.v) }}</span></div></div>
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><div class="tabs" style="border-bottom: 0; max-width: 100%; overflow-x: auto"><button v-for="f in filters" :key="f.n" type="button" :class="filter === f.i ? 'on' : ''" @click="filter = f.i">{{ f.n }}<span class="n">{{ f.c }}</span></button></div><span class="sp"></span><i18n-t keypath="studio.auto.toApprove" tag="span" class="tx muted" scope="global"><template #cr><b style="color: #0F172A">{{ allCredits }}</b></template><template #left>{{ num(left) }}</template><template #wallet>{{ inr(auth.account?.wallet_paise) }}</template></i18n-t></div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><div class="tabs" style="border-bottom: 0; max-width: 100%; overflow-x: auto"><button v-for="f in filters" :key="f.n" type="button" :class="filter === f.i ? 'on' : ''" @click="filter = f.i">{{ f.n }}<span class="n">{{ f.c }}</span></button></div><span class="sp"></span><i18n-t keypath="studio.auto.toApprove" tag="span" class="tx muted" scope="global"><template #cr><b style="color: #0F172A">{{ allCredits }}</b></template><template #left>{{ num(left) }}</template></i18n-t></div>
                 <LoadState :pending="pending" :error="error" :empty="!visible.length" :rows="6" :empty-text="queue.length ? t('studio.auto.emptyKind') : t('studio.auto.emptyQueue')" :empty-hint="queue.length ? t('studio.auto.emptyKindHint') : t('studio.auto.emptyQueueHint')" @retry="refresh">
                     <template #empty><NuxtLink v-if="!queue.length" class="btn bp sm" to="/app/create">{{ t('studio.auto.makePost') }}</NuxtLink></template>
                     <div v-for="w in weeks" :key="w.ws" class="wk">

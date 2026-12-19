@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AccountSummary;
+use App\Services\EmailAddress;
+use App\Services\FreePosts;
 use App\Services\LoginCodeService;
 use App\Services\ShopSetup;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +33,11 @@ class AuthController extends Controller
         }
 
         if ($data['purpose'] === 'signup') {
-            if ($exists) {
+            if (EmailAddress::isDisposable($identifier)) {
+                throw ValidationException::withMessages(['email' => __('Use your regular email. Temporary email addresses cannot make an account.')]);
+            }
+
+            if ($exists || User::query()->where('email_key', EmailAddress::key($identifier))->exists()) {
                 throw ValidationException::withMessages(['email' => __('An account already uses this email. Sign in instead.')]);
             }
 
@@ -52,7 +58,7 @@ class AuthController extends Controller
         ], fn ($value): bool => $value !== null));
     }
 
-    public function verify(Request $request, ShopSetup $setup): JsonResponse
+    public function verify(Request $request, ShopSetup $setup, FreePosts $freePosts): JsonResponse
     {
         $data = $request->validate([
             ...$this->identityRules($request),
@@ -69,18 +75,27 @@ class AuthController extends Controller
             ? DB::transaction(function () use ($data, $identifier, $setup): User {
                 $user = User::query()->firstOrCreate(['email' => $identifier], [
                     'name' => trim($data['name']),
+                    'email_key' => EmailAddress::key($identifier),
                     'phone' => $data['phone'],
                     'locale' => 'en',
                 ]);
                 $user->forceFill(['email_verified_at' => now()])->save();
 
-                if (! $user->ownedShop()->exists()) {
-                    $setup->createFor($user, trim($data['name']).'’s shop', '+91 '.substr($data['phone'], 0, 5).' '.substr($data['phone'], 5));
+                // Someone invited to a team lands in that business; everyone else gets their own.
+                if ($user->acceptInvitations() === 0 && ! $user->ownedShop()->exists()) {
+                    $shop = $setup->createFor($user, trim($data['name']).'’s shop', '+91 '.substr($data['phone'], 0, 5).' '.substr($data['phone'], 5));
+                    $user->switchTo($shop);
                 }
 
                 return $user;
             })
             : $this->findUser($channel, $identifier) ?? throw ValidationException::withMessages([$channel => __('No account found. Create one instead.')]);
+
+        if ($data['purpose'] === 'signup') {
+            $freePosts->grantFor($user, $request->header('X-Device-Id'), $request->ip());
+        } else {
+            $user->acceptInvitations();
+        }
 
         $token = $user->createToken('web', ['*'], now()->addDays(30))->plainTextToken;
 

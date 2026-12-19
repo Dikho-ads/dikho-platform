@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\PlanLimitException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ContentItemResource;
 use App\Models\ContentItem;
@@ -12,6 +13,7 @@ use App\Models\Shop;
 use App\Services\AccountSummary;
 use App\Services\CopyWriter;
 use App\Services\CreditService;
+use App\Services\FreePosts;
 use App\Services\Playbooks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 
 class ContentController extends Controller
 {
-    public function __construct(private CreditService $credits, private CopyWriter $writer, private AccountSummary $summary) {}
+    public function __construct(private CreditService $credits, private CopyWriter $writer, private AccountSummary $summary, private FreePosts $freePosts) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -100,7 +102,7 @@ class ContentController extends Controller
     {
         $shop = $this->shop($request);
         $data = $request->validate([
-            'type' => ['required', Rule::in(array_keys(Playbooks::FORMATS))],
+            'type' => ['required', Rule::in(Playbooks::MAKEABLE)],
             'language' => ['nullable', Rule::in(array_keys(Playbooks::LANGUAGES))],
             'angle' => ['nullable', Rule::in(array_keys(Playbooks::ANGLES))],
             'offer' => ['nullable', 'string', 'max:120'],
@@ -109,6 +111,16 @@ class ContentController extends Controller
             'brief' => ['nullable', 'string', 'max:500'],
             'scheduled_at' => ['nullable', 'date'],
         ]);
+
+        // On the Free plan, check the allowance before any writing work is done.
+        if ($shop->isOnFreePlan()) {
+            if (! in_array($data['type'], FreePosts::FORMATS, true)) {
+                throw PlanLimitException::freeFormat();
+            }
+            if ($this->freePosts->left($shop->owner) <= 0) {
+                throw PlanLimitException::freePostsUsed();
+            }
+        }
 
         $language = $data['language'] ?? ($shop->languages[0] ?? 'en');
         $occasion = isset($data['occasion_id']) ? Occasion::query()->find($data['occasion_id']) : null;
@@ -255,9 +267,13 @@ class ContentController extends Controller
         }
 
         DB::transaction(function () use ($shop, $items, $change): void {
-            $due = array_sum(array_map(fn (ContentItem $i): int => max(0, $i->credits - $this->chargedFor($i)), $items));
-            if ($due > $shop->creditBalance()) {
-                throw new InsufficientBalanceException('credits', $due, $shop->creditBalance());
+            if ($shop->isOnFreePlan()) {
+                $this->freePosts->ensureEnough($shop, $items);
+            } else {
+                $due = array_sum(array_map(fn (ContentItem $i): int => max(0, $i->credits - $this->chargedFor($i)), $items));
+                if ($due > $shop->creditBalance()) {
+                    throw new InsufficientBalanceException('credits', $due, $shop->creditBalance());
+                }
             }
 
             foreach ($items as $item) {
@@ -268,8 +284,17 @@ class ContentController extends Controller
         });
     }
 
+    /**
+     * Pays for a piece once: with credits, or on the Free plan with one of the account's free posts.
+     */
     private function charge(Shop $shop, ContentItem $item): void
     {
+        if ($shop->isOnFreePlan()) {
+            $this->freePosts->use($shop, $item, request()->header('X-Device-Id'), request()->ip());
+
+            return;
+        }
+
         $due = $item->credits - $this->chargedFor($item);
         if ($due > 0) {
             $this->credits->spend($shop, $due, Playbooks::formatLabel($item->type).' · '.$item->title, $item);

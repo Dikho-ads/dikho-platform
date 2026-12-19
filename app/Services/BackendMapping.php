@@ -89,7 +89,11 @@ final class BackendMapping
             'language' => $languages[0],
             'tagline' => filled($brand['tagline'] ?? null) ? (string) $brand['tagline'] : null,
             'colors' => $colors ?: null,
-            'tone' => filled($brand['feel'] ?? null) ? (string) $brand['feel'] : null,
+            // How posts should speak, then how they should look (Settings › Brand).
+            'tone' => implode('; ', array_filter([
+                filled($brand['voice'] ?? null) ? 'voice: '.$brand['voice'] : null,
+                filled($brand['feel'] ?? null) ? 'look: '.mb_strtolower((string) $brand['feel']) : null,
+            ])) ?: null,
             'logoUrl' => $shop->logo_path ? Storage::disk('public')->url($shop->logo_path) : null,
             'products' => $shop->products->map(fn (Product $p): array => [
                 'name' => $p->name,

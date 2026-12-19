@@ -11,7 +11,7 @@ use App\Models\User;
  */
 class AccountSummary
 {
-    public function __construct(private CreditService $credits) {}
+    public function __construct(private CreditService $credits, private FreePosts $freePosts, private ShopSetup $setup) {}
 
     /**
      * @return array<string, mixed>
@@ -20,8 +20,10 @@ class AccountSummary
     {
         $shop = $user->currentShop();
 
+        $businesses = $user->accessibleShops()->count();
+
         if ($shop === null) {
-            return ['user' => new UserResource($user), 'shop' => null, 'package' => null, 'credits' => null, 'wallet_paise' => 0, 'counts' => null];
+            return ['user' => new UserResource($user), 'shop' => null, 'package' => null, 'credits' => null, 'wallet_paise' => 0, 'counts' => null, 'role' => null, 'abilities' => [], 'plan' => null, 'businesses' => $businesses];
         }
 
         $shop->loadMissing('package', 'subscription');
@@ -30,6 +32,8 @@ class AccountSummary
         $used = $this->credits->usedThisPeriod($shop);
         $total = max($left + $used, $package?->credits ?? 0);
         $resetsOn = $shop->subscription?->period_end ?? now()->addMonth()->startOfMonth();
+        $role = $shop->roleFor($user);
+        $isFree = $shop->isOnFreePlan();
 
         return [
             'user' => new UserResource($user),
@@ -48,6 +52,16 @@ class AccountSummary
                 'resets_on' => $resetsOn->toDateString(),
             ],
             'wallet_paise' => $shop->walletBalancePaise(),
+            'role' => $role?->value,
+            'abilities' => $role?->abilities() ?? [],
+            'plan' => [
+                'is_free' => $isFree,
+                // The 7 free posts belong to the owner's account, whichever business uses them.
+                'free_posts' => $isFree ? ['total' => FreePosts::LIMIT, 'left' => $this->freePosts->left($shop->owner)] : null,
+                // While setting up another business, Free is not available when the owner already uses it.
+                'free_taken' => ! $shop->isSetupComplete() && $this->setup->ownsAnotherFreeBusiness($shop),
+            ],
+            'businesses' => $businesses,
             'counts' => [
                 'auto_pending' => $shop->contentItems()->where('source', 'auto')->whereIn('status', ['draft', 'ready'])->where('scheduled_at', '>=', now()->startOfDay())->count(),
                 'workflows_active' => $shop->workflows()->where('active', true)->count(),

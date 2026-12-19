@@ -3,7 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ShopMember;
+use App\Models\ShopRole;
+use App\Models\User;
+use App\Services\CreditService;
+use App\Services\FreePosts;
 use App\Services\Playbooks;
+use App\Services\ShopSetup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,26 +21,78 @@ class AccountController extends Controller
 {
     public function team(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->shop($request)->members()->orderByRaw("CASE role WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END")->get(['id', 'name', 'phone', 'role', 'permissions', 'invited_at', 'joined_at'])]);
+        $members = $this->shop($request)->members()
+            ->orderByRaw("CASE role WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END")
+            ->orderBy('name')
+            ->get(['id', 'user_id', 'name', 'phone', 'role', 'invited_at', 'joined_at']);
+
+        return response()->json(['data' => $members->map(fn (ShopMember $member): array => $member->only(['id', 'name', 'phone', 'role', 'invited_at', 'joined_at']) + [
+            'role_label' => ShopRole::tryFrom($member->role)?->label(),
+            'is_you' => $member->user_id === $request->user()->id,
+        ])]);
     }
 
+    /**
+     * Invites someone by mobile number. If an account already uses that number it joins at once;
+     * otherwise it joins when that number signs up or signs in.
+     */
     public function invite(Request $request): JsonResponse
     {
         $shop = $this->shop($request);
-        abort_unless($shop->owner_id === $request->user()->id, 403, 'Only the owner can invite people.');
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'phone' => ['required', 'digits:10', 'regex:/^[6-9]/'],
-            'role' => ['required', Rule::in(['manager', 'staff'])],
+            'phone' => ['required', 'digits:10', 'regex:/^[6-9]/', Rule::unique('shop_members', 'phone')->where('shop_id', $shop->id)],
+            'role' => ['required', Rule::in([ShopRole::Manager->value, ShopRole::Staff->value])],
+        ], ['phone.unique' => __('This number is already in your team.')]);
+
+        $existing = User::query()->where('phone', $data['phone'])->first();
+        abort_if($existing?->id === $shop->owner_id, 422, __('This number is already in your team.'));
+
+        $member = $shop->members()->create($data + [
+            'invited_at' => now(),
+            'user_id' => $existing?->id,
+            'joined_at' => $existing ? now() : null,
         ]);
-        $member = $shop->members()->create($data + ['invited_at' => now(), 'permissions' => $data['role'] === 'manager' ? ['approve', 'post', 'customers'] : ['post']]);
 
         return response()->json(['data' => $member], 201);
     }
 
+    public function updateMember(Request $request, int $id): JsonResponse
+    {
+        $member = $this->teamMember($request, $id);
+        $data = $request->validate(['role' => ['required', Rule::in([ShopRole::Manager->value, ShopRole::Staff->value])]]);
+        $member->update($data);
+
+        return response()->json(['data' => $member]);
+    }
+
+    public function removeMember(Request $request, int $id): JsonResponse
+    {
+        $member = $this->teamMember($request, $id);
+        $shop = $this->shop($request);
+
+        if ($member->user_id) {
+            User::query()->whereKey($member->user_id)->where('current_shop_id', $shop->id)->update(['current_shop_id' => null]);
+        }
+        $member->delete();
+
+        return response()->json(null, 204);
+    }
+
+    /**
+     * A team member other than the owner (the owner's row cannot be changed or removed).
+     */
+    private function teamMember(Request $request, int $id): ShopMember
+    {
+        $member = $this->shop($request)->members()->findOrFail($id);
+        abort_if($member->role === ShopRole::Owner->value, 422, __('The owner cannot be changed or removed.'));
+
+        return $member;
+    }
+
     public function connections(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->shop($request)->connections()->orderBy('id')->get(['id', 'provider', 'status', 'account', 'connected_at'])]);
+        return response()->json(['data' => $this->shop($request)->connections()->whereIn('provider', ShopSetup::CONNECTIONS)->orderBy('id')->get(['id', 'provider', 'status', 'account', 'connected_at'])]);
     }
 
     /**
@@ -43,7 +101,7 @@ class AccountController extends Controller
      */
     public function updateConnection(Request $request, string $provider): JsonResponse
     {
-        abort_unless(in_array($provider, ['whatsapp', 'instagram', 'facebook', 'google', 'meta_ads', 'upi'], true), 404);
+        abort_unless(in_array($provider, ShopSetup::CONNECTIONS, true), 404);
         $data = $request->validate(['account' => ['nullable', 'string', 'max:120'], 'disconnect' => ['sometimes', 'boolean']]);
         $connection = $this->shop($request)->connections()->firstOrCreate(['provider' => $provider], ['status' => 'not_linked']);
         $connection->update(! empty($data['disconnect'])
@@ -109,7 +167,10 @@ class AccountController extends Controller
                 'workflows' => $shop->workflows()->count(),
                 'campaigns_live' => $shop->campaigns()->where('status', 'live')->count(),
             ],
-            'formats' => collect(Playbooks::FORMATS)->map(fn (array $f, string $k): array => ['type' => $k, 'label' => Playbooks::formatLabel($k)] + $f)->values(),
+            // Only what can be made today (no reels or ads); Free businesses make posts and statuses.
+            'formats' => collect(Playbooks::FORMATS)->only(Playbooks::MAKEABLE)->map(fn (array $f, string $k): array => ['type' => $k, 'label' => Playbooks::formatLabel($k)] + $f)->values(),
+            'free_formats' => FreePosts::FORMATS,
+            'message_credits' => CreditService::MESSAGE_CREDITS,
             'languages' => collect(Playbooks::LANGUAGES)->map(fn (string $label, string $k): array => ['code' => $k, 'label' => $label])->values(),
         ]);
     }

@@ -115,6 +115,12 @@
         "toast": {
             "done": "Your website and first posts are ready",
             "saved": "Saved. You can finish later."
+        },
+        "plan": {
+            "title": "Plan for this business",
+            "price": "{price} a month",
+            "credits": "{n} credits a month",
+            "why": "Your other business already uses the Free plan, and only one can."
         }
     }
 }

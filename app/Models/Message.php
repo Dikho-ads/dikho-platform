@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['shop_id', 'campaign_id', 'channel', 'name', 'template', 'language', 'body', 'buttons', 'audience', 'status', 'scheduled_at', 'sent_at', 'recipients', 'delivered', 'read', 'replies', 'cost_paise'])]
+#[Fillable(['shop_id', 'campaign_id', 'channel', 'name', 'template', 'language', 'body', 'buttons', 'audience', 'status', 'scheduled_at', 'sent_at', 'recipients', 'credits', 'delivered', 'read', 'replies', 'cost_paise'])]
 class Message extends Model
 {
     /**

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// Settings › Shop & brand: GET shop (with products), PATCH shop with only the changed fields and
-// inline field errors. The business type is picked with the BusinessTypePicker (in a sheet); it
-// decides the website design suggestion and post ideas. Products are edited on the Website page.
+// Settings › Business details: GET shop (with products), PATCH shop with only the changed fields and
+// inline field errors. Read-only for roles without the "business" ability. The brand (logo,
+// colours, look, voice, tagline) has its own tab, SettingsBrand. The business type is picked with
+// the BusinessTypePicker (in a sheet); it decides the website design suggestion and post ideas.
+// Products are edited on the Website page.
 const emit = defineEmits<{ status: [[string, string]] }>();
 const api = useApi();
 const auth = useAuth();
@@ -19,14 +21,14 @@ const LANGS = ['en', 'hi', 'mr'];
 const TEXT_FIELDS = ['name', 'name_local', 'business_type', 'city', 'area', 'address', 'landmark', 'pincode', 'whatsapp', 'phone', 'opens_at', 'closes_at', 'weekly_off', 'goal'] as const;
 const NUM_FIELDS = ['since_year', 'delivery_km'] as const;
 
-const form = reactive<Record<string, any>>({ languages: [], tagline: '' });
+const form = reactive<Record<string, any>>({ languages: [] });
+const canEdit = computed(() => auth.can('business'));
 function reset() {
     const s = shop.value;
     if (!s) return;
     for (const f of TEXT_FIELDS) form[f] = s[f] ?? '';
     for (const f of NUM_FIELDS) form[f] = s[f] ?? '';
     form.languages = [...(s.languages ?? [])];
-    form.tagline = s.brand?.tagline ?? '';
 }
 watch(shop, reset, { immediate: true });
 watch(
@@ -50,7 +52,6 @@ const changes = computed(() => {
         if (v !== (s[f] ?? null)) out[f] = v;
     }
     if ([...form.languages].sort().join() !== [...(s.languages ?? [])].sort().join()) out.languages = LANGS.filter((l) => form.languages.includes(l));
-    if ((form.tagline.trim() || null) !== (s.brand?.tagline || null)) out.brand = { ...(s.brand ?? {}), tagline: form.tagline.trim() || null };
     if (out.name === null) out.name = '';
     return out;
 });
@@ -62,13 +63,13 @@ const { data: catalog } = useAsyncData<Catalog>(() => `business-types:${locale.v
 const typeInfo = computed(() => {
     const key = form.business_type;
     for (const g of catalog.value?.groups ?? []) {
-        const x = g.types.find((y) => y.key === key);
+        const x = g.types?.find((y) => y.key === key);
         if (x) return { label: x.label, group_label: g.label, icon: g.icon, template: x.template };
     }
     if (key && key === shop.value?.business_type) return { label: shop.value.business_type_label ?? key, group_label: shop.value.main_category_label ?? '', icon: null, template: shop.value.site_template ?? '' };
     return null;
 });
-const templateName = (key?: string | null) => catalog.value?.templates.find((x) => x.key === key)?.name ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : '');
+const templateName = (key?: string | null) => catalog.value?.templates?.find((x) => x.key === key)?.name ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : '');
 const typeChanged = computed(() => !!form.business_type && form.business_type !== (shop.value?.business_type ?? ''));
 const picking = ref(false);
 function onPick(key: string) {
@@ -107,6 +108,8 @@ async function save() {
     <div class="fade">
         <LoadState v-if="!shop" :pending="pending" :error="error" :rows="8" @retry="refresh" />
         <form v-else novalidate @submit.prevent="save">
+            <p v-if="!canEdit" class="tx muted ro-note">{{ t('settings.shop.readOnly') }}</p>
+            <fieldset class="ro" :disabled="!canEdit">
             <div class="srow">
                 <span style="min-width: 0">
                     <span class="lm">{{ t('settings.shop.shop') }}</span>
@@ -206,21 +209,11 @@ async function save() {
             </div>
 
             <div class="srow">
-                <span style="min-width: 0; display: flex; flex-direction: column; gap: 6px">
-                    <label class="lm" for="s-tag">{{ t('settings.shop.tagline') }}</label>
-                    <input id="s-tag" v-model="form.tagline" class="in" maxlength="80" style="max-width: 420px" />
-                    <span v-if="errs.brand" class="err">{{ errs.brand }}</span>
+                <span style="min-width: 0">
+                    <span class="lm">{{ t('settings.shop.brand') }}</span>
+                    <span class="tx muted" style="display: block; margin-top: 4px">{{ t('settings.shop.brandHint') }}</span>
                 </span>
-                <span class="mono muted">{{ shop.brand?.feel || '' }}</span>
-            </div>
-            <div v-if="shop.brand?.colors?.length" class="srow">
-                <span>
-                    <span class="lm">{{ t('settings.shop.colours') }}</span>
-                    <span style="display: flex; gap: 6px; margin-top: 8px">
-                        <span v-for="c in shop.brand.colors" :key="c" :style="{ width: '28px', height: '28px', borderRadius: '7px', background: c, boxShadow: 'inset 0 0 0 1px #E2E8F0' }"></span>
-                    </span>
-                </span>
-                <span class="mono muted" style="overflow-wrap: anywhere">{{ shop.brand.colors.join(' · ') }}</span>
+                <NuxtLink class="btn bs sm" to="/app/settings?tab=brand">{{ t('settings.shop.openBrand') }}</NuxtLink>
             </div>
             <div class="srow">
                 <span style="min-width: 0">
@@ -233,7 +226,8 @@ async function save() {
                 <NuxtLink class="btn bs sm" to="/app/website">{{ t('settings.shop.editProducts') }}</NuxtLink>
             </div>
 
-            <div class="savebar">
+            </fieldset>
+            <div v-if="canEdit" class="savebar">
                 <span class="tx muted">{{ dirty ? t('settings.shop.unsaved') : t('settings.shop.allSaved') }}</span><span class="sp"></span>
                 <button type="button" class="btn bg" :disabled="!dirty || busy" @click="reset(); errs = {}">{{ t('settings.shop.undo') }}</button>
                 <button type="submit" class="btn bp" :disabled="!dirty || busy">{{ busy ? t('settings.shop.saving') : t('settings.shop.save') }}</button>
@@ -260,6 +254,15 @@ async function save() {
 </template>
 
 <style scoped>
+.ro {
+    display: contents;
+}
+.ro-note {
+    margin: 0;
+    padding: 12px 22px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
 .bt-main {
     display: flex;
     align-items: flex-start;

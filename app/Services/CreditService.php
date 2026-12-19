@@ -14,6 +14,19 @@ use Illuminate\Support\Facades\DB;
  */
 class CreditService
 {
+    /**
+     * Credits per person a message reaches. Messages are paid with credits like posts, so one
+     * balance covers everything a business does.
+     *
+     * @var array<string, int>
+     */
+    public const MESSAGE_CREDITS = ['whatsapp' => 1, 'sms' => 1];
+
+    public static function messageCredits(string $channel, int $recipients): int
+    {
+        return $recipients * (self::MESSAGE_CREDITS[$channel] ?? 1);
+    }
+
     public function balance(Shop $shop): int
     {
         return $shop->creditBalance();
@@ -37,6 +50,16 @@ class CreditService
     /**
      * Credits used since the start of the current billing period.
      */
+    /**
+     * Removes credits that ran out at the end of a plan month (they never go below zero).
+     */
+    public function expire(Shop $shop, int $credits, string $description): ?CreditTransaction
+    {
+        $credits = min(abs($credits), $shop->creditBalance());
+
+        return $credits > 0 ? $this->write($shop, -$credits, 'expire', $description, null) : null;
+    }
+
     public function usedThisPeriod(Shop $shop): int
     {
         $start = $shop->subscription?->period_start ?? now()->startOfMonth();

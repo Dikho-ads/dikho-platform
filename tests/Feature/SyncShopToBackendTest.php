@@ -44,7 +44,7 @@ class SyncShopToBackendTest extends TestCase
                 && $request['address'] === 'Shop 4, Main Road, Near the temple'
                 && $request['colors'] === ['#7A1414']
                 && $request['tagline'] === 'Since 1998'
-                && $request['tone'] === 'Classic'
+                && $request['tone'] === 'look: classic'
                 && str_ends_with((string) $request['logoUrl'], '/storage/logos/kale.png')
                 && $request['products'] === [['name' => 'Kaju katli', 'price' => '₹1,200', 'mrp' => null, 'offer' => '₹1,200 / kg', 'isHero' => true]]
                 && $request['autoCreatives'] === true;

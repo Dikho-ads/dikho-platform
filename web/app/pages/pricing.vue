@@ -23,17 +23,18 @@ const ctaLabel = (p: Pkg) => {
 const firstPaid = computed(() => list.value.filter((p) => p.price_paise > 0).sort((a, b) => a.price_paise - b.price_paise)[0] ?? null);
 const perDay = computed(() => (firstPaid.value ? Math.ceil(firstPaid.value.price_paise / 100 / 30) : null));
 
+// What credits buy (App\\Services\\Playbooks::FORMATS and CreditService::MESSAGE_CREDITS).
 const credits = computed(() => [
-    { t: t('public.format.reel'), n: 15 },
-    { t: t('public.format.ad'), n: 6 },
     { t: t('public.format.carousel'), n: 5 },
     { t: t('public.format.print'), n: 4 },
-    { t: t('public.format.waMessage'), n: 3 },
+    { t: t('public.format.offer'), n: 3 },
     { t: t('public.format.postStatus'), n: 2 },
+    { t: t('public.format.waMessage'), n: 1 },
     { t: t('public.format.sms'), n: 1 },
 ]);
-const maxCost = 15;
-const example = 3 * 15 + 7 * 2;
+const maxCost = 5;
+// 10 posts, plus one WhatsApp offer sent to 50 customers.
+const example = 10 * 2 + 50 * 1;
 </script>
 
 <template>

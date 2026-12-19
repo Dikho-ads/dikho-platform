@@ -53,7 +53,7 @@ const GOAL_LABEL_EN: Record<string, string> = { footfall: 'More walk-ins', leads
 const G = computed(() =>
     GOAL_KEYS.map((k) => ({ key: k, tag: t(`plan.goals.${k}.tag`), title: t(`plan.goals.${k}.title`), sub: t(`plan.goals.${k}.sub`), unit: t(`plan.goals.${k}.unit`), unitShort: t(`plan.goals.${k}.unitShort`) })),
 );
-const CH = ['whatsapp_status', 'instagram', 'facebook', 'google', 'broadcast', 'sms', 'meta_ad', 'print'];
+const CH = ['whatsapp_status', 'instagram', 'facebook', 'google', 'broadcast', 'sms', 'print'];
 const chName = (k: string) => t(`plan.brief.channels.${k}`);
 const SCALES = [
     ['formal_apnapan', 'formal', 'apnapan'],
@@ -79,7 +79,6 @@ const shopAud: string[] = shop.value?.audience?.types ?? [];
 const products: string[] = (shop.value?.products ?? []).map((p: any) => p.name);
 const heroes: string[] = (shop.value?.products ?? []).filter((p: any) => p.is_hero).map((p: any) => p.name);
 const left = computed(() => auth.account?.credits?.left ?? 0);
-const walletBalance = computed(() => Math.floor((auth.account?.wallet_paise ?? 0) / 100));
 
 // Notes carry the free-text parts of the brief; split them back when copying an earlier brief.
 function splitNotes(text: string) {
@@ -107,7 +106,6 @@ const prods = ref<string[]>(brief.products ?? (heroes.length ? heroes : products
 const occ = ref<string[]>(brief.occasions ?? []);
 const occTouched = ref(!!brief.occasions);
 const credits = ref<number>(Math.min(brief.credits ?? 140, left.value));
-const wallet = ref<number>(brief.wallet_paise != null ? Math.round(brief.wallet_paise / 100) : Math.min(3000, Math.floor(walletBalance.value / 500) * 500));
 const chOff = ref<string[]>(
     Array.isArray(brief.channels) ? CH.filter((k) => !brief.channels.some((x: any) => x.key === k)) : ['print'],
 );
@@ -193,12 +191,6 @@ function setScale(i: number, e: Event) {
 const unit = computed(() => G.value[goal.value]!.unit);
 const mult = computed(() => (nowEnq.value && target.value ? Math.round((target.value / nowEnq.value) * 10) / 10 : 0));
 const stretch = computed(() => goal.value === 1 && mult.value >= 3);
-const walletMax = computed(() => Math.max(10000, Math.ceil(walletBalance.value / 500) * 500, wallet.value));
-const walletNote = computed(() =>
-    wallet.value === 0
-        ? t('plan.brief.walletNone')
-        : t('plan.brief.walletSplit', { meta: rupees(Math.round(wallet.value * 0.8)), whatsapp: rupees(Math.round(wallet.value * 0.15)), sms: rupees(Math.round(wallet.value * 0.05)) }),
-);
 const ready = computed(() => {
     const filled = [nowEnq.value != null ? 1 : 0, target.value ? 1 : 0, aud.value.length ? 1 : 0, areas.value.length ? 1 : 0, langs.value.length ? 1 : 0, prods.value.length ? 1 : 0, occSel.value.length ? 1 : 0, credits.value > 0 ? 1 : 0];
     return Math.round((filled.reduce((a, b) => a + b, 0) / filled.length) * 100);
@@ -218,7 +210,6 @@ const summary = computed(() => [
     { k: 'where', v: t('plan.summary.areasOf', { n: areas.value.length, city: shop.value?.city ?? '' }, areas.value.length) },
     { k: 'when', v: monthLong.value },
     { k: 'credits', v: t('plan.brief.nOfTotal', { n: num(credits.value), total: num(left.value) }) },
-    { k: 'wallet', v: rupees(wallet.value) },
     { k: 'channels', v: t('plan.brief.nOfTotal', { n: CH.length - chOff.value.length, total: CH.length }) },
 ]);
 
@@ -284,7 +275,8 @@ async function make() {
                 channels: CH.filter((k) => chanOn(k)).map((k) => ({ key: k, level: CH_FREQ[ch[k] ?? 1] })),
                 tone: { ...Object.fromEntries(SCALES.map(([k], i) => [k, sc.value[i]])), always: always.value, never: never.value },
                 credits: credits.value,
-                wallet_paise: wallet.value * 100,
+                // Dikho runs no ads, so a plan sets no money aside.
+                wallet_paise: 0,
                 notes: notes() || undefined,
             },
         });
@@ -439,13 +431,6 @@ async function make() {
                             </i18n-t>
                             <span v-else class="hint">{{ t('plan.brief.creditsHint') }}</span>
                             <span v-if="errors.credits" class="err">{{ errors.credits }}</span>
-                        </div>
-                        <div class="fld">
-                            <span style="display: flex; justify-content: space-between"><label class="lab" for="wl">{{ t('plan.brief.wallet') }}</label><span class="mono">{{ rupees(wallet) }}</span></span>
-                            <input id="wl" v-model.number="wallet" type="range" min="0" :max="walletMax" step="500" :aria-label="t('plan.brief.walletAria')" />
-                            <span class="hint">{{ walletNote }}</span>
-                            <span class="hint">{{ t(wallet > walletBalance ? 'plan.brief.walletBalanceLow' : 'plan.brief.walletBalance', { amount: rupees(walletBalance) }) }}</span>
-                            <span v-if="errors.wallet_paise" class="err">{{ errors.wallet_paise }}</span>
                         </div>
                     </section>
 

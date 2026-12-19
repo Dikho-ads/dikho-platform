@@ -31,6 +31,7 @@ class ShopController extends Controller
     public function update(Request $request): ShopResource
     {
         $shop = $this->shop($request);
+        $this->normaliseBrand($request);
         // Package changes go through billing so they are charged and logged.
         $rules = $this->rules();
         unset($rules['package_id']);
@@ -47,6 +48,7 @@ class ShopController extends Controller
     {
         abort_unless($step >= 1 && $step <= 10, 404);
         $shop = $this->shop($request);
+        $this->normaliseBrand($request);
 
         $data = $request->validate($this->rules() + [
             'products' => ['sometimes', 'array', 'max:8'],
@@ -93,6 +95,17 @@ class ShopController extends Controller
     }
 
     /**
+     * Older shops saved the brand feel capitalised ("Bold"); keys are lowercase now.
+     */
+    private function normaliseBrand(Request $request): void
+    {
+        $brand = $request->input('brand');
+        if (is_array($brand) && is_string($brand['feel'] ?? null)) {
+            $request->merge(['brand' => ['feel' => mb_strtolower($brand['feel'])] + $brand]);
+        }
+    }
+
+    /**
      * A business type brings its group and playbook category with it, so they never disagree.
      *
      * @param  array<string, mixed>  $data
@@ -130,7 +143,14 @@ class ShopController extends Controller
             'delivery_km' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:50'],
             'goal' => ['sometimes', 'nullable', 'string', 'max:60'],
             'audience' => ['sometimes', 'nullable', 'array'],
+            // Brand identity (Settings › Brand): used by the website and by every post and message.
             'brand' => ['sometimes', 'nullable', 'array'],
+            'brand.colors' => ['sometimes', 'array', 'max:3'],
+            'brand.colors.*' => ['string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'brand.feel' => ['sometimes', 'nullable', Rule::in(Shop::BRAND_FEELS)],
+            'brand.voice' => ['sometimes', 'nullable', Rule::in(Shop::BRAND_VOICES)],
+            'brand.tagline' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'brand.about' => ['sometimes', 'nullable', 'string', 'max:500'],
             'package_id' => ['sometimes', Rule::exists('packages', 'id')],
         ];
     }

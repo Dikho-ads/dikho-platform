@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsurePaidPlan;
+use App\Http\Middleware\EnsureShopAbility;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ResolveShop;
 use App\Http\Middleware\SetLocaleFromHeader;
@@ -16,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['shop' => ResolveShop::class, 'admin' => EnsureUserIsAdmin::class]);
+        $middleware->alias(['shop' => ResolveShop::class, 'admin' => EnsureUserIsAdmin::class, 'can.shop' => EnsureShopAbility::class, 'paid' => EnsurePaidPlan::class]);
         $middleware->api(prepend: [SetLocaleFromHeader::class]);
         // The Nuxt server proxies browser calls; trust it so rate limits see the real client IP.
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));

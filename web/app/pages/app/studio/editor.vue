@@ -220,12 +220,11 @@ const CHANNELS = [
     { id: 'facebook', m: 'FB' },
     { id: 'google', m: 'GB' },
     { id: 'broadcast', m: 'WB' },
-    { id: 'meta_ad', m: 'AD' },
 ];
 const chans = computed(() => {
     const on = it.value?.channels || [];
     // Show the usual four, plus any of the paid ones this piece already uses.
-    return CHANNELS.filter((c) => !['broadcast', 'meta_ad'].includes(c.id) || on.includes(c.id)).map((c) => ({ ...c, n: t(`studio.editor.channel.${c.id}`), sw: 'sw' + (on.includes(c.id) ? ' on' : '') }));
+    return CHANNELS.filter((c) => c.id !== 'broadcast' || on.includes(c.id)).map((c) => ({ ...c, n: t(`studio.editor.channel.${c.id}`), sw: 'sw' + (on.includes(c.id) ? ' on' : '') }));
 });
 function toggleCh(cid: string) {
     const on: string[] = it.value?.channels || [];

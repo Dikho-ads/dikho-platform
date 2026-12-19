@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Create or edit a campaign: name, goal, offer, dates, wallet budget and an optional occasion
+// Create or edit a campaign: name, goal, offer, dates and an optional occasion (no ad budget: Dikho runs no ads)
 // (picking one fills the name and dates). Emits `saved` with the API's campaign.
 const props = defineProps<{ campaign?: any | null }>();
 const emit = defineEmits<{ saved: [campaign: any]; cancel: [] }>();
@@ -111,12 +111,6 @@ async function save() {
                 <label class="lab" for="cf-to">{{ t('messaging.form.ends') }}</label>
                 <input id="cf-to" v-model="form.ends_on" type="date" class="in" :min="form.starts_on" />
                 <span v-if="errors.ends_on" class="err">{{ errors.ends_on }}</span>
-            </div>
-            <div class="fld">
-                <label class="lab" for="cf-budget">{{ t('messaging.form.budget') }}</label>
-                <div class="iw"><span class="pre">₹</span><input id="cf-budget" v-model.number="form.budget" type="number" min="0" step="100" class="in" inputmode="numeric" /></div>
-                <span v-if="errors.budget" class="err">{{ errors.budget }}</span>
-                <span v-else class="hint">{{ t('messaging.form.budgetHint') }}</span>
             </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end">

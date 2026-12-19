@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Shop;
 use App\Services\AccountSummary;
-use App\Services\WalletService;
+use App\Services\CreditService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +24,7 @@ class MessageController extends Controller
         return response()->json([
             'data' => $messages,
             'audiences' => $this->audiences($shop),
-            'rates_paise' => ['whatsapp' => WalletService::WHATSAPP_PAISE, 'sms' => WalletService::SMS_PAISE],
+            'rates_credits' => CreditService::MESSAGE_CREDITS,
         ]);
     }
 
@@ -34,7 +34,7 @@ class MessageController extends Controller
         $data = $request->validate($this->rules());
         $recipients = $this->audienceQuery($shop, $data['channel'], $data['audience'] ?? ['stage' => 'all'])->count();
 
-        $message = $shop->messages()->create($data + ['status' => 'draft', 'recipients' => $recipients, 'cost_paise' => app(WalletService::class)->costPaise($data['channel'], $recipients)]);
+        $message = $shop->messages()->create($data + ['status' => 'draft', 'recipients' => $recipients, 'credits' => CreditService::messageCredits($data['channel'], $recipients)]);
 
         return response()->json(['data' => $message], 201);
     }
@@ -47,7 +47,7 @@ class MessageController extends Controller
         $data = $request->validate(array_map(fn (array $r): array => array_map(fn ($x) => $x === 'required' ? 'sometimes' : $x, $r), $this->rules()));
         $message->fill($data);
         $message->recipients = $this->audienceQuery($shop, $message->channel, $message->audience ?? ['stage' => 'all'])->count();
-        $message->cost_paise = app(WalletService::class)->costPaise($message->channel, $message->recipients);
+        $message->credits = CreditService::messageCredits($message->channel, $message->recipients);
         $message->save();
 
         return response()->json(['data' => $message]);
@@ -57,7 +57,7 @@ class MessageController extends Controller
      * Schedules a message and holds its cost from the wallet now, so a short wallet is caught
      * before the send time rather than during it.
      */
-    public function schedule(Request $request, int $id, WalletService $wallet, AccountSummary $summary): JsonResponse
+    public function schedule(Request $request, int $id, CreditService $credits, AccountSummary $summary): JsonResponse
     {
         $shop = $this->shop($request);
         $message = $shop->messages()->findOrFail($id);
@@ -65,8 +65,8 @@ class MessageController extends Controller
         $data = $request->validate(['scheduled_at' => ['nullable', 'date', 'after_or_equal:now']]);
         abort_if($message->recipients === 0, 422, __('Nobody in this audience can receive :channel messages.', ['channel' => $message->channel === 'sms' ? 'SMS' : 'WhatsApp']));
 
-        DB::transaction(function () use ($shop, $message, $wallet, $data): void {
-            $wallet->charge($shop, $message->cost_paise, $message->channel, $message->name.' · '.$message->recipients.' people', $message);
+        DB::transaction(function () use ($shop, $message, $credits, $data): void {
+            $credits->spend($shop, $message->credits, $message->name.' · '.$message->recipients.' people', $message);
             $message->update(['status' => 'scheduled', 'scheduled_at' => $this->localTime($data['scheduled_at'] ?? null) ?? now()]);
         });
 

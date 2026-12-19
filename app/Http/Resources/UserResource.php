@@ -16,10 +16,7 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $shop = $this->currentShop();
-        $role = $shop && $shop->owner_id === $this->id
-            ? 'owner'
-            : ($shop ? $this->memberships()->where('shop_id', $shop->id)->value('role') : null);
+        $role = $this->currentShop()?->roleFor($this->resource)?->value;
 
         return [
             'id' => $this->id,

@@ -147,6 +147,14 @@ final class Playbooks
     ];
 
     /**
+     * Formats an owner can make today. Reels and ads stay in FORMATS only so older pieces still
+     * show their label; Dikho does not make videos or run ads for now.
+     *
+     * @var list<string>
+     */
+    public const MAKEABLE = ['post', 'status', 'carousel', 'whatsapp', 'google_post', 'print', 'sms', 'review_reply'];
+
+    /**
      * @return array<string, array<string, string>|list<string>>
      */
     public static function category(string $category): array

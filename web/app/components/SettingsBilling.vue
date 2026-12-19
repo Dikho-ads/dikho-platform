@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Settings › Plan & credits: GET billing (package, period, credit history), change package
-// (POST billing/package), buy a credit pack (POST credits/topup). Credit costs per format come
-// from GET studio. No payment gateway is wired yet, so nothing is actually charged.
+// Settings › Plan & credits (owner only): GET billing (package, period, credit history), change
+// package (POST billing/package), buy a credit pack (POST credits/topup, paid plans only). Credit
+// costs per format and per message come from GET studio. Free shows its free posts instead of
+// credits. No payment gateway is wired yet, so nothing is actually charged.
 const emit = defineEmits<{ status: [[string, string]] }>();
 const api = useApi();
 const auth = useAuth();
@@ -21,6 +22,12 @@ const current = computed(() => packages.value.find((p) => p.id === (sub.value?.p
 const packs = computed<any[]>(() => data.value?.credit_packs ?? []);
 const history = computed<any[]>(() => data.value?.credit_history ?? []);
 const formats = computed<any[]>(() => (studio.value?.formats ?? []).slice().sort((a: any, b: any) => a.credits - b.credits));
+const messageCredits = computed<Record<string, number>>(() => studio.value?.message_credits ?? {});
+const isFree = computed(() => auth.isFree);
+const freePosts = computed(() => auth.account?.plan?.free_posts ?? null);
+// Free cannot be picked when another of the owner's businesses already uses it.
+const freeTaken = computed(() => !!data.value?.free_taken);
+const unavailable = (p: any) => p.price_paise === 0 && freeTaken.value && p.id !== current.value?.id;
 
 const STATUS_KEYS = ['active', 'cancelled', 'past_due'];
 watch(
@@ -41,10 +48,10 @@ const ticks = computed(() => {
 });
 
 // ---- change package ----
-const showPlans = ref(false);
+const showPlans = ref(auth.isFree);
 const busy = ref<string | null>(null);
 async function pickPlan(p: any) {
-    if (!current.value || p.id === current.value.id) return;
+    if (!current.value || p.id === current.value.id || unavailable(p)) return;
     const up = p.price_paise > current.value.price_paise;
     const end = sub.value?.period_end ? day(sub.value.period_end) : t('settings.billing.renewal');
     const added = num(p.credits - current.value.credits);
@@ -114,9 +121,9 @@ async function buy() {
                 <span style="display: flex; gap: 12px; align-items: center; min-width: 0">
                     <span class="mt">{{ (pkg?.name || '').slice(0, 2).toUpperCase() }}</span>
                     <span style="min-width: 0">
-                        <span class="h-sm" style="display: block">{{ pkg?.name }} · {{ pkg?.price_paise ? t('settings.billing.perMonth', { price: inr(pkg.price_paise) }) : t('settings.billing.freeLower') }}</span>
+                        <span class="h-sm" style="display: block">{{ pkg?.name }}<template v-if="pkg?.price_paise"> · {{ t('settings.billing.perMonth', { price: inr(pkg.price_paise) }) }}</template></span>
                         <span class="tx muted">
-                            {{ t('settings.billing.creditsMonth', { n: num(pkg?.credits) }) }}<template v-if="sub"> · {{ t('settings.billing.thisPeriod', { start: day(sub.period_start), end: day(sub.period_end) }) }} · {{ sub.autopay ? t('settings.billing.autopay') : t('settings.billing.renews', { date: day(sub.period_end) }) }}</template>
+                            {{ isFree ? t('settings.billing.freePostsLeft', { n: freePosts?.left ?? 0, total: freePosts?.total ?? 7 }) : t('settings.billing.creditsMonth', { n: num(pkg?.credits) }) }}<template v-if="sub && !isFree"> · {{ t('settings.billing.thisPeriod', { start: day(sub.period_start), end: day(sub.period_end) }) }} · {{ sub.autopay ? t('settings.billing.autopay') : t('settings.billing.renews', { date: day(sub.period_end) }) }}</template>
                         </span>
                         <span v-if="nextPkg" class="tx" style="display: block; color: #8a5300">{{ t('settings.billing.movesTo', { name: nextPkg.name, date: day(sub.period_end) }) }}</span>
                     </span>
@@ -130,24 +137,32 @@ async function buy() {
                         :key="p.id"
                         type="button"
                         :class="'plan' + (p.id === current?.id ? ' on' : '')"
-                        :disabled="p.id === current?.id || busy === 'plan'"
+                        :disabled="p.id === current?.id || busy === 'plan' || unavailable(p)"
                         @click="pickPlan(p)"
                     >
                         <span style="display: flex; justify-content: space-between; gap: 8px"><b>{{ p.name }}</b><span class="mono">{{ p.price_paise ? inr(p.price_paise) : t('settings.billing.free') }}</span></span>
-                        <span class="tx muted">{{ p.blurb }} · {{ t('settings.billing.credits', { n: num(p.credits) }) }}</span>
-                        <span class="tx" style="font-weight: 500">{{ p.id === current?.id ? t('settings.billing.yourPlan') : p.price_paise > (current?.price_paise ?? 0) ? t('settings.billing.upgradeNow') : t('settings.billing.switchAtRenewal') }}</span>
+                        <span class="tx muted">{{ p.blurb }}<template v-if="p.credits"> · {{ t('settings.billing.credits', { n: num(p.credits) }) }}</template></span>
+                        <span class="tx" style="font-weight: 500">
+                            {{ p.id === current?.id ? t('settings.billing.yourPlan') : unavailable(p) ? t('settings.billing.freeTaken') : p.price_paise > (current?.price_paise ?? 0) ? t('settings.billing.upgradeNow') : t('settings.billing.switchAtRenewal') }}
+                        </span>
                     </button>
                 </div>
                 <span class="tx muted">{{ sub ? t('settings.billing.plansNoteOn', { date: day(sub.period_end) }) : t('settings.billing.plansNote') }}</span>
             </div>
-            <div class="srow">
+            <div v-if="isFree && freePosts" class="srow">
+                <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                    <span class="h-sm">{{ t('settings.billing.freePostsLeft', { n: freePosts.left, total: freePosts.total }) }}</span>
+                    <span class="tx muted">{{ t('settings.billing.freeExplain') }}</span>
+                </span>
+            </div>
+            <div v-if="!isFree" class="srow">
                 <span style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
                     <span><span class="h-sm">{{ t('settings.billing.creditsLeft', { n: num(credits?.left) }) }}</span><span class="tx muted">{{ ' ' + t('settings.billing.ofTotal', { total: num(credits?.total), date: credits ? day(credits.resets_on) : '' }) }}</span></span>
                     <span class="ticks" style="max-width: 560px"><i v-for="(k, i) in ticks" :key="i" :class="k.c" :style="{ animationDelay: k.d }"></i></span>
                 </span>
                 <span class="mono muted">{{ t('settings.billing.used', { n: num(credits?.used) }) }}</span>
             </div>
-            <div class="srow">
+            <div v-if="!isFree" class="srow">
                 <span>
                     <span class="h-sm" style="display: block">{{ t('settings.billing.topUp') }}</span>
                     <span class="tx muted">{{ pack ? t('settings.billing.topUpPack', { n: num(pack.credits), price: inr(pack.price_paise) }) : t('settings.billing.topUpHint') }}</span>
@@ -168,8 +183,11 @@ async function buy() {
                 <p v-else-if="studioErr" class="tx muted">{{ t('settings.billing.priceListFailed') }}</p>
                 <div v-else style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); column-gap: 28px" class="receipt">
                     <div v-for="f in formats" :key="f.type" class="ln" style="border-bottom: 1px dashed #e2e8f0"><span>{{ f.label }}</span><span>{{ f.credits ? t('settings.billing.cr', { n: f.credits }) : t('settings.billing.freeLower') }}</span></div>
+                    <div v-for="(n, ch) in messageCredits" :key="ch" class="ln" style="border-bottom: 1px dashed #e2e8f0">
+                        <span>{{ t(`settings.billing.perPerson.${ch}`) }}</span><span>{{ t('settings.billing.cr', { n }) }}</span>
+                    </div>
                 </div>
-                <p class="tx muted">{{ t('settings.billing.walletNote') }}</p>
+                <p class="tx muted">{{ t('settings.billing.messagesNote') }}</p>
             </div>
             <div style="border-top: 1px solid #e2e8f0">
                 <div style="padding: 14px 22px 6px"><span class="lm">{{ t('settings.billing.history') }}</span></div>

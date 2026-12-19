@@ -20,7 +20,7 @@ class StarterContent
         ['angle' => 'local', 'type' => 'status', 'time' => '09:00'],
         ['angle' => 'newness', 'type' => 'post', 'time' => '19:00'],
         ['angle' => 'tip', 'type' => 'carousel', 'time' => '18:00'],
-        ['angle' => 'offer', 'type' => 'reel', 'time' => '19:30'],
+        ['angle' => 'offer', 'type' => 'post', 'time' => '19:30'],
         ['angle' => 'local', 'type' => 'google_post', 'time' => '10:00'],
     ];
 

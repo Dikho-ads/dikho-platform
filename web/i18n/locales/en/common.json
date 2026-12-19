@@ -34,11 +34,10 @@
         },
         "layout": {
             "homeAria": "Dikho home",
-            "shopSettings": "Shop settings",
             "main": "Main",
             "credits": "Credits",
             "creditsTitle": "Credits {left} / {total}",
-            "resets": "Resets {date} · wallet {wallet}",
+            "resets": "Resets {date}",
             "signOut": "Sign out",
             "searchPlaceholder": "Search customers by name or number",
             "searchAria": "Search customers",
@@ -50,7 +49,10 @@
             "menu": "Menu",
             "sections": "Sections",
             "allSections": "All sections",
-            "makePost": "Make a post"
+            "makePost": "Make a post",
+            "freePosts": "Free posts",
+            "freeNote": "Choose a plan to use everything",
+            "freePostsTitle": "Free posts {left} / {total}"
         },
         "language": "Language",
         "load": {
@@ -99,6 +101,28 @@
         "toast": {
             "done": "Done",
             "problem": "Problem"
+        },
+        "business": {
+            "openMenu": "Switch or add a business",
+            "switchOrAdd": "Switch or add a business",
+            "title": "Your businesses",
+            "notSetUp": "Setup not finished",
+            "settings": "Business settings",
+            "details": "Business details",
+            "add": "Add a business",
+            "name": "Business name",
+            "nameShort": "Write at least 2 letters.",
+            "addHint": "It gets its own setup and its own plan.",
+            "addCta": "Add and set up",
+            "adding": "Adding…",
+            "cancel": "Cancel"
+        },
+        "plan": {
+            "free": "Free",
+            "bar": "You can look around everything and make {n} more posts for free.",
+            "barUsed": "Your free posts are used. Choose a plan to keep going.",
+            "seePlans": "See plans",
+            "askOwner": "Ask the owner to choose a plan."
         }
     }
 }

@@ -20,7 +20,7 @@ class CreditSpendTest extends TestCase
     {
         parent::setUp();
         $this->seed(PackageSeeder::class);
-        $this->shop = app(ShopSetup::class)->complete(Shop::factory()->create(['package_id' => 'shuruaat']));
+        $this->shop = app(ShopSetup::class)->complete(Shop::factory()->create(['package_id' => 'dukaan']));
         Sanctum::actingAs($this->shop->owner);
     }
 
@@ -28,19 +28,19 @@ class CreditSpendTest extends TestCase
     {
         $item = ContentItem::factory()->for($this->shop)->create(['credits' => 4, 'type' => 'print']);
 
-        $this->postJson("/api/v1/content/{$item->id}/approve")->assertOk()->assertJsonPath('account.credits.left', 6);
-        $this->postJson("/api/v1/content/{$item->id}/publish")->assertOk()->assertJsonPath('account.credits.left', 6);
+        $this->postJson("/api/v1/content/{$item->id}/approve")->assertOk()->assertJsonPath('account.credits.left', 146);
+        $this->postJson("/api/v1/content/{$item->id}/publish")->assertOk()->assertJsonPath('account.credits.left', 146);
         $this->assertSame('posted', $item->refresh()->status);
     }
 
     public function test_cannot_spend_more_credits_than_left(): void
     {
-        $item = ContentItem::factory()->for($this->shop)->create(['credits' => 15]);
+        $item = ContentItem::factory()->for($this->shop)->create(['credits' => 200]);
 
         $this->postJson("/api/v1/content/{$item->id}/approve")
             ->assertStatus(402)
             ->assertJsonPath('code', 'insufficient_credits')
-            ->assertJsonPath('available', 10);
+            ->assertJsonPath('available', 150);
         $this->assertSame('draft', $item->refresh()->status);
     }
 
@@ -49,7 +49,7 @@ class CreditSpendTest extends TestCase
         $item = ContentItem::factory()->for($this->shop)->create(['credits' => 6, 'type' => 'ad']);
         $this->postJson("/api/v1/content/{$item->id}/approve")->assertOk();
 
-        $this->postJson("/api/v1/content/{$item->id}/skip")->assertOk()->assertJsonPath('account.credits.left', 10);
+        $this->postJson("/api/v1/content/{$item->id}/skip")->assertOk()->assertJsonPath('account.credits.left', 150);
     }
 
     public function test_scheduling_with_a_utc_time_keeps_the_real_moment(): void
@@ -62,17 +62,18 @@ class CreditSpendTest extends TestCase
         $this->assertSame('19:30', $item->refresh()->scheduled_at->format('H:i'));
     }
 
-    public function test_message_cost_comes_from_wallet(): void
+    public function test_messages_are_paid_with_credits_per_person_reached(): void
     {
         $this->shop->customers()->createMany([
             ['name' => 'Priya Joshi', 'phone' => '9810000001', 'stage' => 'regular', 'whatsapp_consent' => true],
             ['name' => 'Amol More', 'phone' => '9810000002', 'stage' => 'regular', 'whatsapp_consent' => false],
         ]);
-        $id = $this->postJson('/api/v1/messages', ['channel' => 'whatsapp', 'name' => 'Weekend', 'body' => 'Offer'])->assertCreated()->assertJsonPath('data.recipients', 1)->json('data.id');
+        $id = $this->postJson('/api/v1/messages', ['channel' => 'whatsapp', 'name' => 'Weekend', 'body' => 'Offer'])
+            ->assertCreated()
+            ->assertJsonPath('data.recipients', 1)
+            ->assertJsonPath('data.credits', 1)
+            ->json('data.id');
 
-        $this->postJson("/api/v1/messages/{$id}/schedule")->assertStatus(402)->assertJsonPath('code', 'insufficient_wallet');
-
-        $this->postJson('/api/v1/wallet/topup', ['amount_paise' => 10000])->assertOk()->assertJsonPath('account.wallet_paise', 10000);
-        $this->postJson("/api/v1/messages/{$id}/schedule")->assertOk()->assertJsonPath('account.wallet_paise', 10000 - 86);
+        $this->postJson("/api/v1/messages/{$id}/schedule")->assertOk()->assertJsonPath('account.credits.left', 149);
     }
 }

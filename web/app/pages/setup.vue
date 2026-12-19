@@ -35,6 +35,17 @@ const step = ref(0);
 const saving = ref(false);
 const errs = ref<Record<string, string>>({});
 const filled = ref(false);
+
+// Only one of an owner's businesses can be on Free. When another one already is, this business
+// picks a paid plan before setup finishes (the cheapest is chosen to start).
+type Pkg = { id: string; name: string; price_paise: number; credits: number; blurb: string };
+const freeTaken = computed(() => !!auth.account?.plan?.free_taken);
+const { data: packages } = useApiData<Pkg[]>('packages', 'packages', { lazy: true });
+const paidPlans = computed(() => (packages.value ?? []).filter((p) => p.price_paise > 0).sort((a, b) => a.price_paise - b.price_paise));
+const plan = ref<string | null>(null);
+watch(paidPlans, (list) => {
+    if (!plan.value && list.length) plan.value = list[0]!.id;
+}, { immediate: true });
 /** The owner chose the type (or it was saved before): a new guess must not replace it. */
 const manual = ref(false);
 
@@ -189,7 +200,7 @@ async function completeSetup(): Promise<boolean> {
     if (complete.value) return true;
     saving.value = true;
     try {
-        const account = await api<any>('shop/setup/complete', { method: 'POST', body: {} });
+        const account = await api<any>('shop/setup/complete', { method: 'POST', body: freeTaken.value && plan.value ? { package_id: plan.value } : {} });
         auth.set(account);
         if (account?.shop) shopRes.value = { data: { ...shopRes.value?.data, ...account.shop } };
         return true;
@@ -326,6 +337,17 @@ function useExample(key: string) {
                         <span v-if="errs.languages" class="err">{{ errs.languages }}</span>
                         <span v-else class="o-small">{{ t('setup.contact.languageHint') }}</span>
                     </div>
+                    <div v-if="freeTaken && !complete" class="o-field">
+                        <span>{{ t('setup.plan.title') }}</span>
+                        <div class="su-plans" role="radiogroup" :aria-label="t('setup.plan.title')">
+                            <button v-for="p in paidPlans" :key="p.id" type="button" role="radio" class="su-plan" :class="{ on: plan === p.id }" :aria-checked="plan === p.id" @click="plan = p.id">
+                                <b>{{ p.name }}</b>
+                                <span class="mono">{{ t('setup.plan.price', { price: inr(p.price_paise) }) }}</span>
+                                <span class="o-small">{{ t('setup.plan.credits', { n: num(p.credits) }) }}</span>
+                            </button>
+                        </div>
+                        <span class="o-small">{{ t('setup.plan.why') }}</span>
+                    </div>
                     <button type="submit" hidden></button>
                 </form>
 
@@ -348,6 +370,32 @@ function useExample(key: string) {
 </template>
 
 <style scoped>
+.su-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+}
+.su-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.su-plan.on {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+.su-plan:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
 .su {
     min-height: 100vh;
     background: var(--o-page-bg);

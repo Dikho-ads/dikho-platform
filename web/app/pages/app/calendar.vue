@@ -42,7 +42,7 @@ const today = isoDate();
 const wd = computed(() => Array.from({ length: 7 }, (_, i) => weekday(new Date(2024, 0, 1 + i))));
 const OFF_KEY = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const offIdx = computed(() => OFF_KEY.indexOf(auth.shop?.weekly_off ?? ''));
-const legend = computed(() => ['video', 'post', 'ad', 'camp', 'free'].map((k) => [k, t(`calendar.legend.${k}`)]));
+const legend = computed(() => ['post', 'camp', 'free'].map((k) => [k, t(`calendar.legend.${k}`)]));
 const dayOf = (it: any) => (it.scheduled_at || '').slice(0, 10);
 const crTxt = (it: any) => (it.credits ? t('calendar.cr', { n: it.credits }) : t('calendar.free'));
 const dotFor = (it: any) => (it.credits ? typeDot(it.type) : 'free');
@@ -115,7 +115,8 @@ const dayItems = computed(() => byDay.value[selDay.value] ?? []);
 const dayOcc = computed(() => occasions.value.filter((o) => o.starts_on <= selDay.value && o.ends_on >= selDay.value));
 
 // Receipt: what the month's pieces cost, by kind.
-const kinds = ['video', 'post', 'ad', 'camp', 'free'];
+// "video" and "ad" only appear for pieces made before Dikho stopped making them.
+const kinds = ['post', 'camp', 'free', 'video', 'ad'];
 const live = computed(() => items.value.filter((it) => it.status !== 'skipped'));
 const ledger = computed(() => kinds.map((k) => {
     const xs = live.value.filter((it) => dotFor(it) === k);

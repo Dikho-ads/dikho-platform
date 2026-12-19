@@ -29,7 +29,7 @@
             "eyebrow": "CONTENT STUDIO",
             "eyebrowSub": "कंटेंट स्टूडियो",
             "title": "Your shop’s content, made every day",
-            "intro": "AI writes and designs posts, reels, messages and ads from what it knows about {shop} — in {langs}. You decide what goes out.",
+            "intro": "AI writes and designs posts, statuses and messages from what it knows about {shop} — in {langs}. You decide what goes out.",
             "yourLanguage": "your language",
             "quickCreate": "Quick create",
             "openToday": "Open today’s content",
@@ -43,7 +43,7 @@
             "creditsLeft": "credits left",
             "nOf": "{a} of {b}",
             "openAuto": "Open auto board",
-            "reel": "reel",
+            "reel": "status",
             "modeB": "MODE B",
             "planTitle": "Plan mode · अपना प्लान",
             "planText": "Tell us how you market today and what you want next — goal, budget, audience, tone. AI writes the strategy, calendar and every piece; you change anything.",
@@ -96,7 +96,7 @@
                 "runningNow": "running now",
                 "messagesTitle": "WhatsApp & SMS to your customers",
                 "messages": "messages",
-                "wallet": "wallet"
+                "credits": "credits left"
             },
             "flowHead": "How every piece travels — and why every result is counted",
             "flow": {
@@ -144,19 +144,16 @@
                 "pieces": "Pieces",
                 "posts": "Posts",
                 "status": "Status",
-                "reels": "Reels",
                 "messages": "WhatsApp + SMS",
-                "ads": "Ads",
                 "replies": "Replies"
             },
             "filter": {
                 "all": "All",
                 "visual": "Visual",
                 "video": "Video",
-                "text": "Text",
-                "ads": "Ads"
+                "text": "Text"
             },
-            "toApprove": "To approve {cr} cr of {left} left · wallet {wallet}",
+            "toApprove": "To approve {cr} cr of {left} left",
             "emptyKind": "Nothing of this kind in the queue",
             "emptyKindHint": "Pick another tab.",
             "emptyQueue": "The auto queue is empty",

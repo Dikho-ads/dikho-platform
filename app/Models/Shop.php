@@ -24,6 +24,12 @@ class Shop extends Model
     /** @use HasFactory<ShopFactory> */
     use HasFactory;
 
+    /** How the brand looks (Settings › Brand). Used to style posts and the website. */
+    public const BRAND_FEELS = ['classic', 'modern', 'bold', 'friendly', 'premium'];
+
+    /** How the brand speaks in posts and messages. */
+    public const BRAND_VOICES = ['friendly', 'respectful', 'professional', 'playful'];
+
     public const CATEGORIES = [
         'mobile' => 'Mobile & electronics',
         'kirana' => 'Kirana & general store',
@@ -207,6 +213,29 @@ class Shop extends Model
     public function feedback(): HasMany
     {
         return $this->hasMany(Feedback::class);
+    }
+
+    public function isOnFreePlan(): bool
+    {
+        return $this->package_id === Package::FREE;
+    }
+
+    /**
+     * The account's role in this business, or null when it has no access.
+     */
+    public function roleFor(?User $user): ?ShopRole
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        if ($this->owner_id === $user->id) {
+            return ShopRole::Owner;
+        }
+
+        $role = $this->members()->where('user_id', $user->id)->whereNotNull('joined_at')->value('role');
+
+        return $role ? ShopRole::tryFrom($role) : null;
     }
 
     public function isSitePublished(): bool

@@ -6,6 +6,9 @@ export function useToast() {
     const toasts = useState<Toast[]>('toasts', () => []);
 
     function show(text: string, opts: { tone?: Toast['tone']; action?: Toast['action']; ms?: number } = {}) {
+        // The same message twice (e.g. the API helper and the page both report it) shows once.
+        const same = toasts.value.find((t) => t.text === text);
+        if (same) return same.id;
         const id = Date.now() + Math.random();
         toasts.value = [...toasts.value.slice(-2), { id, text, tone: opts.tone ?? 'ok', action: opts.action }];
         if (import.meta.client) setTimeout(() => dismiss(id), opts.ms ?? (opts.action ? 6000 : 3600));

@@ -7,8 +7,8 @@ use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
 use App\Models\Shop;
 use App\Services\AccountSummary;
+use App\Services\CreditService;
 use App\Services\LeadService;
-use App\Services\WalletService;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\Eloquent\Builder;
@@ -255,10 +255,10 @@ class CustomerController extends Controller
     }
 
     /**
-     * Sends a personal WhatsApp offer to each chosen customer who gave consent. Paid from the
-     * wallet at Meta's rate; customers without consent are skipped and reported back.
+     * Sends a personal WhatsApp offer to each chosen customer who gave consent. Paid with credits
+     * (per person reached); customers without consent are skipped and reported back.
      */
-    public function winBack(Request $request, WalletService $wallet, AccountSummary $summary): JsonResponse
+    public function winBack(Request $request, CreditService $credits, AccountSummary $summary): JsonResponse
     {
         $shop = $this->shop($request);
         $data = $request->validate([
@@ -271,8 +271,8 @@ class CustomerController extends Controller
         $reachable = $customers->where('whatsapp_consent', true);
         abort_if($reachable->isEmpty(), 422, __('None of these customers agreed to WhatsApp messages.'));
 
-        $message = DB::transaction(function () use ($shop, $reachable, $wallet, $data) {
-            $cost = $wallet->costPaise('whatsapp', $reachable->count());
+        $message = DB::transaction(function () use ($shop, $reachable, $credits, $data) {
+            $cost = CreditService::messageCredits('whatsapp', $reachable->count());
             $message = $shop->messages()->create([
                 'channel' => 'whatsapp',
                 'name' => 'Win-back · '.$reachable->count().' customers',
@@ -283,9 +283,9 @@ class CustomerController extends Controller
                 'status' => 'sending',
                 'scheduled_at' => now(),
                 'recipients' => $reachable->count(),
-                'cost_paise' => $cost,
+                'credits' => $cost,
             ]);
-            $wallet->charge($shop, $cost, 'whatsapp', $message->name, $message);
+            $credits->spend($shop, $cost, $message->name, $message);
 
             return $message;
         });
@@ -294,7 +294,7 @@ class CustomerController extends Controller
             'message_id' => $message->id,
             'sent_to' => $reachable->count(),
             'skipped_no_consent' => $customers->count() - $reachable->count(),
-            'cost_paise' => $message->cost_paise,
+            'credits' => $message->credits,
             'account' => $summary->for($request->user()),
         ]);
     }

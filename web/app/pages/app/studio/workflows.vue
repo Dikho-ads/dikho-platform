@@ -20,7 +20,8 @@ const put = (w: Workflow) => {
 };
 
 // Per-message rates the wallet pays (API.md: WhatsApp 86 paise, SMS 25 paise).
-const RATES: Record<string, number> = { whatsapp: 86, sms: 25 };
+// Credits per message sent (App\\Services\\CreditService::MESSAGE_CREDITS).
+const RATES: Record<string, number> = { whatsapp: 1, sms: 1 };
 const K: Record<string, [string, string]> = { TRIGGER: ['#0F172A', '#fff'], WAIT: ['#F1F5F9', '#334155'], SEND: ['#FEF3DC', '#8A5300'], END: ['#F1F5F9', '#64748B'] };
 const TRIGGER_KEYS = ['new_customer', 'birthday', 'lapsed', 'after_purchase', 'missed_call'];
 const triggerLabel = (trigger: string) => (TRIGGER_KEYS.includes(trigger) ? t(`messaging.workflows.triggers.${trigger}`) : trigger.replace(/_/g, ' '));
@@ -277,7 +278,7 @@ const statLine = (w: Workflow) =>
                         <div class="receipt" style="border-top: 1px dashed #cbd5e1; padding-top: 4px">
                             <div class="ln"><span class="muted">{{ t('messaging.workflows.rChannel') }}</span><span>{{ step.action === 'sms' ? 'SMS' : t('messaging.workflows.whatsappYes') }}</span></div>
                             <div class="ln"><span class="muted">{{ t('messaging.workflows.rTiming') }}</span><span>{{ t('messaging.workflows.timingVal', { after: afterLabel(step.after) }) }}</span></div>
-                            <div class="ln"><span class="muted">{{ t('messaging.workflows.rCost') }}</span><span>{{ t('messaging.workflows.costVal', { rate: inr(RATES[step.action], { paise: true }) }) }}</span></div>
+                            <div class="ln"><span class="muted">{{ t('messaging.workflows.rCost') }}</span><span>{{ t('messaging.workflows.costVal', { n: RATES[step.action] ?? 1 }, RATES[step.action] ?? 1) }}</span></div>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap">
                             <button type="button" class="btn bp" :disabled="!dirty || busy" @click="saveSteps">{{ busy ? t('messaging.shared.saving') : dirty ? t('messaging.shared.saveChanges') : t('messaging.shared.saved') }}</button>

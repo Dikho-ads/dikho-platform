@@ -30,6 +30,9 @@ export function toApiError(error: any): ApiError {
     return new ApiError(message, status, data.errors || {}, data.code, data);
 }
 
+/** Error codes meaning "the business's plan does not allow this" (App\\Exceptions\\PlanLimitException). */
+const PLAN_CODES = ['plan_upgrade', 'free_posts_used', 'free_format', 'free_business_taken'];
+
 type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: any; query?: Record<string, any> };
 
 export function useApi() {
@@ -47,6 +50,15 @@ export function useApi() {
             }
             if (import.meta.client && err.code === 'setup_incomplete') {
                 await navigateTo('/setup');
+            }
+            // The plan does not allow this: say why and, for the owner, offer the plans.
+            if (import.meta.client && err.code && PLAN_CODES.includes(err.code)) {
+                const owner = useAuth().can('billing');
+                useToast().show(owner ? err.message : `${err.message} ${tr('common.plan.askOwner')}`, {
+                    tone: 'info',
+                    ms: 8000,
+                    action: owner ? { label: tr('common.plan.seePlans'), run: () => navigateTo('/app/settings?tab=billing') } : undefined,
+                });
             }
             throw err;
         }
