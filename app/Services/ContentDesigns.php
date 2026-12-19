@@ -519,7 +519,7 @@ class ContentDesigns
      */
     private function storeChoices(ContentItem $item, array $designs, string $chosenId, string $chosenPath): array
     {
-        $saved = collect((array) ($item->design_meta['choices'] ?? []))->filter('is_array')->keyBy('id');
+        $saved = collect((array) ($item->design_meta['choices'] ?? []))->filter(fn (mixed $choice): bool => is_array($choice))->keyBy('id');
         $choices = [];
         foreach ($designs as $design) {
             $id = (string) $design['designId'];

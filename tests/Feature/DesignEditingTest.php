@@ -32,6 +32,8 @@ class DesignEditingTest extends TestCase
         $this->shop = Shop::factory()->ready()->create();
         Sanctum::actingAs($this->shop->owner);
         $this->configureBackend();
+        // Creating another shop in a test syncs it to the backend; that is not what these tests are about.
+        Http::fake([self::BACKEND.'/api/v1/shops/*' => Http::response(['shop' => []], 200)]);
     }
 
     /**
