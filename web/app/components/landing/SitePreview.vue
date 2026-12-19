@@ -1,3 +1,25 @@
+<script lang="ts">
+// Each preview iframe boots the whole app, so only two load at a time, and none start before the
+// page around them is running. Otherwise a page with many previews (the landing page) keeps the
+// browser and the dev server busy, and the page's own links do not respond until they finish.
+let loadingNow = 0;
+const waiting: Array<() => void> = [];
+function acquire(start: () => void) {
+    if (loadingNow < 2) {
+        loadingNow++;
+        start();
+    } else waiting.push(start);
+}
+function releaseSlot() {
+    loadingNow = Math.max(0, loadingNow - 1);
+    const next = waiting.shift();
+    if (next) {
+        loadingNow++;
+        next();
+    }
+}
+</script>
+
 <script setup lang="ts">
 // A live, scaled-down phone view of a website template (/preview/<template>), not a screenshot.
 // With `tour`, the page scrolls slowly through its sections while it is on screen (not for people
@@ -15,6 +37,31 @@ const PHONE_W = 390;
 const scale = computed(() => props.width / PHONE_W);
 const src = computed(() => `/preview/${props.template}` + (props.lang && props.lang !== 'en' ? `?lang=${props.lang}` : ''));
 const loaded = ref(false);
+// The iframe is added only once the preview is close to view and a loading slot is free.
+const show = ref(false);
+let holding = false;
+let near: IntersectionObserver | null = null;
+let fallback: ReturnType<typeof setTimeout> | null = null;
+function begin() {
+    acquire(() => {
+        holding = true;
+        show.value = true;
+        // A preview that never reports "loaded" must not block the others.
+        fallback = setTimeout(done, 15000);
+    });
+}
+function done() {
+    if (fallback) clearTimeout(fallback);
+    fallback = null;
+    if (holding) {
+        holding = false;
+        releaseSlot();
+    }
+}
+function onFrameLoad() {
+    loaded.value = true;
+    done();
+}
 
 const box = ref<HTMLElement | null>(null);
 const frameEl = ref<HTMLIFrameElement | null>(null);
@@ -39,6 +86,19 @@ function run(on: boolean) {
     timer = on ? setInterval(step, 2800) : null;
 }
 onMounted(() => {
+    if (props.eager || !('IntersectionObserver' in window)) begin();
+    else {
+        near = new IntersectionObserver(
+            ([e]) => {
+                if (!e?.isIntersecting) return;
+                near?.disconnect();
+                near = null;
+                begin();
+            },
+            { rootMargin: '200px' },
+        );
+        if (box.value) near.observe(box.value);
+    }
     if (!props.tour || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     io = new IntersectionObserver(([e]) => run(!!e?.isIntersecting && loaded.value), { threshold: 0.4 });
     if (box.value) io.observe(box.value);
@@ -52,6 +112,8 @@ watch(loaded, (now) => {
 onBeforeUnmount(() => {
     run(false);
     io?.disconnect();
+    near?.disconnect();
+    done();
 });
 </script>
 
@@ -61,6 +123,7 @@ onBeforeUnmount(() => {
             <span class="lsp__bar"></span><span class="lsp__line w1"></span><span class="lsp__line w2"></span><span class="lsp__block"></span>
         </div>
         <iframe
+            v-if="show"
             ref="frameEl"
             :src="src"
             :title="template"
@@ -68,7 +131,7 @@ onBeforeUnmount(() => {
             tabindex="-1"
             scrolling="no"
             :style="{ width: PHONE_W + 'px', height: height + 'px', transform: `scale(${scale})` }"
-            @load="loaded = true"
+            @load="onFrameLoad"
         ></iframe>
     </div>
 </template>
