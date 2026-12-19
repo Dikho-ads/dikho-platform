@@ -27,11 +27,19 @@ const reached = computed(() => Math.max(0, steps.value.indexOf(stage.value)));
 let timer: ReturnType<typeof setTimeout> | null = null;
 let clock: ReturnType<typeof setInterval> | null = null;
 let stopped = false;
+// Asks every 2 s while things move; waits longer (up to 30 s) while the service does not answer, and not at all
+// while the tab is hidden.
+let delay = 2000;
+function schedule(ms: number) {
+    if (stopped) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(tick, ms);
+}
 async function tick() {
     if (stopped) return;
+    if (import.meta.client && document.visibilityState === 'hidden') return;
     try {
-        const res = await api<any>(`content/${props.itemId}/design/progress`);
-        misses.value = 0;
+        const res = await api<any>(`content/${props.itemId}/design/progress`, { timeout: 15000 });
         const p = res.data || {};
         if (p.status && p.status !== 'making') {
             stopped = true;
@@ -42,20 +50,35 @@ async function tick() {
         queued.value = !!p.queued;
         if (p.stage && steps.value.includes(p.stage)) stage.value = p.stage;
         if (p.template?.url) template.value = p.template;
+        if (p.unreachable) {
+            misses.value += 1;
+            delay = Math.min(30000, Math.max(delay * 2, (p.retry_after || 10) * 1000));
+        } else {
+            misses.value = 0;
+            delay = (p.retry_after || 2) * 1000;
+        }
     } catch {
-        // the next round tries again
         misses.value += 1;
+        delay = Math.min(30000, delay * 2);
     }
-    timer = setTimeout(tick, 2000);
+    schedule(delay);
+}
+function onVisible() {
+    if (document.visibilityState === 'visible') {
+        delay = 2000;
+        schedule(0);
+    }
 }
 onMounted(() => {
     tick();
     clock = setInterval(() => (seconds.value = Math.round((Date.now() - started) / 1000)), 1000);
+    document.addEventListener('visibilitychange', onVisible);
 });
 onBeforeUnmount(() => {
     stopped = true;
     if (timer) clearTimeout(timer);
     if (clock) clearInterval(clock);
+    document.removeEventListener('visibilitychange', onVisible);
 });
 const elapsed = computed(() => (seconds.value < 60 ? t('studio.editor.progress.seconds', { n: seconds.value }) : t('studio.editor.progress.minutes', { m: Math.floor(seconds.value / 60), s: seconds.value % 60 })));
 </script>
@@ -79,7 +102,7 @@ const elapsed = computed(() => (seconds.value < 60 ? t('studio.editor.progress.s
                 <figcaption>{{ t('studio.editor.progress.template') }}</figcaption>
             </figure>
         </div>
-        <p v-if="misses >= 3" class="mp-slow">{{ t('studio.editor.progress.unreachable') }}</p>
+        <p v-if="misses >= 2" class="mp-slow">{{ t('studio.editor.progress.unreachable') }}</p>
         <p v-if="queued" class="mp-slow">{{ t('studio.editor.progress.queued') }}</p>
         <p v-if="seconds > 150" class="mp-slow">{{ t('studio.editor.progress.slow') }}</p>
     </div>

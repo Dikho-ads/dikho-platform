@@ -22,6 +22,8 @@ export function laravel(event: H3Event) {
 
     return $fetch.create({
         baseURL: config.apiBase,
+        // Nothing the app asks Laravel should hang the page: give up after a minute.
+        timeout: 60000,
         headers: {
             Accept: 'application/json',
             'Accept-Language': getCookie(event, 'dikho_lang') || 'en',

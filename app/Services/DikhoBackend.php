@@ -130,9 +130,9 @@ class DikhoBackend
     /**
      * @return array<string, mixed>
      */
-    public function creative(string $id): array
+    public function creative(string $id, ?int $timeoutSeconds = null): array
     {
-        return $this->unwrap($this->send('get', 'creatives/'.rawurlencode($id), [], 'design status'), 'creative');
+        return $this->unwrap($this->send('get', 'creatives/'.rawurlencode($id), [], 'design status', $timeoutSeconds), 'creative');
     }
 
     /**
@@ -314,14 +314,17 @@ class DikhoBackend
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function send(string $method, string $path, array $data, string $what): array
+    private function send(string $method, string $path, array $data, string $what, ?int $timeoutSeconds = null): array
     {
         if (! $this->isConfigured()) {
             throw DikhoBackendException::notConfigured();
         }
 
         $request = $this->request();
-        if (in_array($method, ['get', 'put', 'delete'], true)) {
+        if ($timeoutSeconds !== null) {
+            // A short check (polling): one quick try, no retries.
+            $request = $request->connectTimeout(min(2, $timeoutSeconds))->timeout($timeoutSeconds);
+        } elseif (in_array($method, ['get', 'put', 'delete'], true)) {
             $request = $request->retry([200, 800], 0, fn ($e): bool => $e instanceof ConnectionException, throw: false);
         }
 

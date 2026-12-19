@@ -7,6 +7,8 @@ use App\Models\ContentItem;
 use App\Models\Occasion;
 use App\Models\Shop;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -16,6 +18,12 @@ use Illuminate\Support\Facades\Storage;
 class ContentDesigns
 {
     public const TIMEOUT_MINUTES = 30;
+
+    /** A post still not made after this long is given up (the backend's own job stops after 15 minutes). */
+    private const GIVE_UP_MINUTES = 20;
+
+    /** One quick status check per poll; the waiting screen asks again anyway. */
+    private const PROGRESS_TIMEOUT_SECONDS = 5;
 
     /** Photo kinds an owner can put on a design. */
     public const PHOTO_KINDS = ['photo', 'product', 'cover'];
@@ -178,13 +186,39 @@ class ContentDesigns
             return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'waiting', 'template' => null];
         }
 
-        $creative = $this->backend->creative((string) $item->design_creative_id);
+        $pending = (string) ($item->design_meta['pending'] ?? 'make');
         $since = filled($item->design_meta['requested_at'] ?? null) ? max(0, (int) CarbonImmutable::parse($item->design_meta['requested_at'])->diffInSeconds(now(), true)) : null;
-        if (in_array($creative['status'] ?? null, ['done', 'failed'], true)) {
-            // The news may not have arrived yet: take it now, so the screen moves on.
-            $item = $this->apply($creative, $item) ?? $item;
+        $known = (array) Cache::get(self::progressKey($item), []);
 
-            return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'failed', 'template' => null];
+        try {
+            $creative = $this->backend->creative((string) $item->design_creative_id, self::PROGRESS_TIMEOUT_SECONDS);
+            if (in_array($creative['status'] ?? null, ['done', 'failed'], true)) {
+                // The news may not have arrived yet: take it now, so the screen moves on.
+                $item = $this->apply($creative, $item) ?? $item;
+                Cache::forget(self::progressKey($item));
+
+                return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'failed', 'template' => null];
+            }
+        } catch (DikhoBackendException $e) {
+            if ($e->isNotFound()) {
+                $this->fail($item, 'The design was lost. Make it again.');
+
+                return ['status' => 'failed', 'stage' => 'failed', 'template' => null];
+            }
+            // Not answering (or the picture could not be fetched): say so, keep what was known, and give up in the end.
+            if (Cache::add('design-backend-down-logged', true, 60)) {
+                Log::warning("design progress for content {$item->id}: {$e->getMessage()}");
+            }
+            if ($since !== null && $since > self::GIVE_UP_MINUTES * 60) {
+                $this->fail($item, 'Making the post took too long. Try again.');
+
+                return ['status' => 'failed', 'stage' => 'failed', 'template' => null];
+            }
+
+            return [
+                'status' => 'making', 'queued' => false, 'unreachable' => true, 'retry_after' => 10, 'seconds' => $since,
+                'stage' => (string) ($known['stage'] ?? self::stage('', $pending)), 'template' => $known['template'] ?? null,
+            ];
         }
 
         [$step, $template] = array_pad(explode('@', (string) ($creative['step'] ?? ''), 2), 2, null);
@@ -193,13 +227,30 @@ class ContentDesigns
         }
         $template = is_string($template) && preg_match('/^[A-Za-z0-9_.-]{1,120}$/', $template) === 1 ? $template : null;
 
-        return [
+        if ($since !== null && $since > self::GIVE_UP_MINUTES * 60) {
+            $this->fail($item, 'Making the post took too long. Try again.');
+
+            return ['status' => 'failed', 'stage' => 'failed', 'template' => null];
+        }
+
+        $progress = [
             'status' => 'making',
             'queued' => ($creative['status'] ?? null) === 'queued',
+            'unreachable' => false,
+            'retry_after' => 2,
             'seconds' => $since,
-            'stage' => self::stage((string) $step, (string) ($item->design_meta['pending'] ?? 'make')),
+            'stage' => self::stage((string) $step, $pending),
             'template' => $template === null ? null : ['id' => $template, 'url' => $this->lookPreview($template) !== null ? $this->previewUrl($item, $template) : null],
         ];
+        // A refresh shows where it was, not the first step.
+        Cache::put(self::progressKey($item), ['stage' => $progress['stage'], 'template' => $progress['template']], now()->addHour());
+
+        return $progress;
+    }
+
+    private static function progressKey(ContentItem $item): string
+    {
+        return "design-progress:{$item->id}:".($item->design_meta['requested_at'] ?? '');
     }
 
     /**
@@ -661,9 +712,15 @@ class ContentDesigns
             }
         }
 
+        // A preview that could not be fetched is not asked for again for a while (polling must stay quick).
+        if (Cache::has("look-missing:{$templateId}")) {
+            return null;
+        }
         try {
             $image = $this->backend->templatePreview($templateId);
         } catch (DikhoBackendException) {
+            Cache::put("look-missing:{$templateId}", true, now()->addMinutes(10));
+
             return null;
         }
         $path = "looks/{$templateId}.{$this->extension($image['type'])}";

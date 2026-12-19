@@ -266,6 +266,28 @@ class DesignEditingTest extends TestCase
         $this->assertSame('ready', $item->refresh()->design_status);
     }
 
+    public function test_progress_stays_calm_when_the_backend_does_not_answer_and_gives_up_in_the_end(): void
+    {
+        $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post', 'design_status' => 'making', 'design_creative_id' => 'cr_1',
+            'design_meta' => ['pending' => 'make', 'requested_at' => now()->toIso8601String()]]);
+        Http::fake([self::BACKEND.'/api/v1/creatives/cr_1' => Http::sequence()
+            ->push(['creative' => ['id' => 'cr_1', 'status' => 'running', 'step' => 'search']])
+            ->push(['message' => 'down'], 502)
+            ->push(['message' => 'down'], 502)]);
+
+        $this->getJson("/api/v1/content/{$item->id}/design/progress")->assertOk()->assertJsonPath('data.stage', 'choosing');
+        $this->getJson("/api/v1/content/{$item->id}/design/progress")
+            ->assertOk()
+            ->assertJsonPath('data.unreachable', true)
+            ->assertJsonPath('data.stage', 'choosing')
+            ->assertJsonPath('data.retry_after', 10);
+        $this->assertSame('making', $item->refresh()->design_status);
+
+        $this->travel(21)->minutes();
+        $this->getJson("/api/v1/content/{$item->id}/design/progress")->assertOk()->assertJsonPath('data.status', 'failed');
+        $this->assertSame('failed', $item->refresh()->design_status);
+    }
+
     public function test_a_caption_that_arrives_after_the_design_is_added_to_the_post(): void
     {
         $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post', 'design_status' => 'making', 'design_creative_id' => 'cr_1']);

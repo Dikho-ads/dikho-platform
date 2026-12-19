@@ -33,7 +33,7 @@ export function toApiError(error: any): ApiError {
 /** Error codes meaning "the business's plan does not allow this" (App\\Exceptions\\PlanLimitException). */
 const PLAN_CODES = ['plan_upgrade', 'free_posts_used', 'free_format', 'free_business_taken'];
 
-type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: any; query?: Record<string, any> };
+type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: any; query?: Record<string, any>; timeout?: number };
 
 export function useApi() {
     // On the server, useRequestFetch forwards the visitor's cookies to our own /api routes.
@@ -41,7 +41,7 @@ export function useApi() {
 
     async function api<T = any>(path: string, options: Options = {}): Promise<T> {
         try {
-            return (await fetcher(`/api/${path.replace(/^\//, '')}`, options as any)) as T;
+            return (await fetcher(`/api/${path.replace(/^\//, '')}`, { timeout: 70000, ...options } as any)) as T;
         } catch (error) {
             const err = toApiError(error);
             if (import.meta.client && err.status === 401) {
