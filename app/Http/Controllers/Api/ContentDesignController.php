@@ -13,6 +13,8 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 use InvalidArgumentException;
 
 /**
@@ -165,6 +167,19 @@ class ContentDesignController extends Controller
         $this->ensureAiLeft($item);
 
         return $this->respond($this->designs->request($item, $data['template_id']));
+    }
+
+    /**
+     * A template's preview picture, for the waiting screen and the other looks.
+     */
+    public function template(Request $request, int $id, string $template): Response
+    {
+        $this->shop($request)->contentItems()->findOrFail($id);
+        $this->ensureConfigured();
+        $path = $this->designs->lookPreview($template);
+        abort_if($path === null, 404);
+
+        return Storage::disk('public')->response($path, null, ['Cache-Control' => 'private, max-age=3600']);
     }
 
     /**

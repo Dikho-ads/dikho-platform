@@ -160,7 +160,7 @@ class ContentDesigns
             }
             $path = $this->lookPreview($id);
             if ($path !== null) {
-                $looks[] = ['id' => $id, 'title' => (string) ($look['title'] ?? $id), 'url' => (string) parse_url(Storage::disk('public')->url($path), PHP_URL_PATH)];
+                $looks[] = ['id' => $id, 'title' => (string) ($look['title'] ?? $id), 'url' => $this->previewUrl($item, $id)];
             }
         }
 
@@ -195,7 +195,7 @@ class ContentDesigns
         return [
             'status' => 'making',
             'stage' => self::stage((string) $step, (string) ($item->design_meta['pending'] ?? 'make')),
-            'template' => $template === null ? null : ['id' => $template, 'url' => ($path = $this->lookPreview($template)) ? (string) parse_url(Storage::disk('public')->url($path), PHP_URL_PATH) : null],
+            'template' => $template === null ? null : ['id' => $template, 'url' => $this->lookPreview($template) !== null ? $this->previewUrl($item, $template) : null],
         ];
     }
 
@@ -636,9 +636,17 @@ class ContentDesigns
     }
 
     /**
+     * Where the browser gets a template's preview: through the API, so it never depends on the storage link.
+     */
+    private function previewUrl(ContentItem $item, string $templateId): string
+    {
+        return "/api/content/{$item->id}/design/template/".rawurlencode($templateId);
+    }
+
+    /**
      * A template's preview on the public disk; fetched again after a week. Null when it cannot be fetched.
      */
-    private function lookPreview(string $templateId): ?string
+    public function lookPreview(string $templateId): ?string
     {
         $disk = Storage::disk('public');
         foreach (['png', 'jpg', 'webp'] as $extension) {

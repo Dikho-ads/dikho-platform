@@ -141,6 +141,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 Route::post('content/{id}/design/restore', [ContentDesignController::class, 'restore'])->whereNumber('id')->name('content.design.restore');
                 Route::get('content/{id}/design/looks', [ContentDesignController::class, 'looks'])->whereNumber('id')->name('content.design.looks');
                 Route::post('content/{id}/design/look', [ContentDesignController::class, 'look'])->whereNumber('id')->name('content.design.look');
+                Route::get('content/{id}/design/template/{template}', [ContentDesignController::class, 'template'])->whereNumber('id')->where('template', '[A-Za-z0-9_.\-]{1,120}')->name('content.design.template');
                 Route::get('content/{id}/design/progress', [ContentDesignController::class, 'progress'])->whereNumber('id')->name('content.design.progress');
                 Route::post('content/{id}/design/canvas', [ContentDesignController::class, 'canvas'])->whereNumber('id')->name('content.design.canvas');
                 Route::post('content/{id}/design/sync', [ContentDesignController::class, 'sync'])->whereNumber('id')->name('content.design.sync');

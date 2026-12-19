@@ -228,7 +228,7 @@ class DesignEditingTest extends TestCase
         $this->getJson("/api/v1/content/{$item->id}/design/looks")
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0', ['id' => 'tpl-b', 'title' => 'Bright offer', 'url' => '/storage/looks/tpl-b.png']);
+            ->assertJsonPath('data.0', ['id' => 'tpl-b', 'title' => 'Bright offer', 'url' => "/api/content/{$item->id}/design/template/tpl-b"]);
         Storage::disk('public')->assertExists('looks/tpl-b.png');
 
         $this->postJson("/api/v1/content/{$item->id}/design/look", ['template_id' => 'tpl-b'])
@@ -257,13 +257,28 @@ class DesignEditingTest extends TestCase
         $this->getJson("/api/v1/content/{$item->id}/design/progress")
             ->assertOk()
             ->assertJsonPath('data.stage', 'writing')
-            ->assertJsonPath('data.template', ['id' => 'tpl-x', 'url' => '/storage/looks/tpl-x.png']);
+            ->assertJsonPath('data.template', ['id' => 'tpl-x', 'url' => "/api/content/{$item->id}/design/template/tpl-x"]);
         $this->getJson("/api/v1/content/{$item->id}/design/progress")
             ->assertOk()
             ->assertJsonPath('data.status', 'ready')
             ->assertJsonPath('data.stage', 'done')
             ->assertJsonPath('item.design.status', 'ready');
         $this->assertSame('ready', $item->refresh()->design_status);
+    }
+
+    public function test_a_template_preview_is_served_through_the_api_and_only_to_the_owner(): void
+    {
+        $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post']);
+        Http::fake([self::BACKEND.'/api/v1/templates/tpl-x/preview' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png'])]);
+
+        $this->get("/api/v1/content/{$item->id}/design/template/tpl-x")->assertOk()->assertHeader('Content-Type', 'image/png');
+        Storage::disk('public')->assertExists('looks/tpl-x.png');
+
+        Http::fake([self::BACKEND.'/api/v1/templates/tpl-gone/preview' => Http::response(['message' => 'missing'], 404)]);
+        $this->get("/api/v1/content/{$item->id}/design/template/tpl-gone")->assertNotFound();
+
+        $other = ContentItem::factory()->for(Shop::factory()->ready()->create())->create(['type' => 'post']);
+        $this->get("/api/v1/content/{$other->id}/design/template/tpl-x")->assertNotFound();
     }
 
     /**
