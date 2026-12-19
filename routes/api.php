@@ -134,6 +134,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 }
                 Route::post('content/{id}/design', [ContentDesignController::class, 'store'])->whereNumber('id')->name('content.design');
                 Route::post('content/{id}/design/edit', [ContentDesignController::class, 'edit'])->whereNumber('id')->name('content.design.edit');
+                Route::post('content/{id}/design/select', [ContentDesignController::class, 'select'])->whereNumber('id')->name('content.design.select');
             });
 
             // Billing: the owner only, on every plan (Free owners upgrade from here).

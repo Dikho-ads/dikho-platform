@@ -231,6 +231,20 @@ watch(
 onBeforeUnmount(() => pollTimer && clearTimeout(pollTimer));
 
 const design = computed(() => item.value?.design || {});
+const choices = computed<any[]>(() => design.value.meta?.choices || []);
+const choosing = ref(false);
+async function chooseDesign(designId: string) {
+    if (!item.value || choosing.value) return;
+    choosing.value = true;
+    try {
+        const res = await api<any>(`content/${item.value.id}/design/select`, { method: 'POST', body: { design_id: designId } });
+        item.value = res.item;
+    } catch (e: any) {
+        toast.error(e.message);
+    } finally {
+        choosing.value = false;
+    }
+}
 const pictureMaking = computed(() => design.value.status === 'making');
 const pictureReady = computed(() => design.value.status === 'ready' && !!design.value.url);
 const caption = computed(() => {
@@ -414,6 +428,10 @@ function again() {
                         <span class="grow">{{ t('create.result.pictureFailed') }}</span>
                         <button type="button" class="btn bs md" @click="makePicture">{{ t('create.result.tryAgain') }}</button>
                     </p>
+                    <div v-if="choices.length > 1 && item.status !== 'posted' && !pictureMaking" class="o-sec">
+                        <span class="o-label">{{ t('studio.editor.design.choose') }}</span>
+                        <PostsDesignChoices :choices="choices" :busy="choosing" @pick="chooseDesign" />
+                    </div>
                     <div v-if="caption" class="o-card pad cr-cap">
                         <span class="o-label">{{ t('create.result.words') }}</span>
                         <p class="o-text" :lang="item.language">{{ caption }}</p>

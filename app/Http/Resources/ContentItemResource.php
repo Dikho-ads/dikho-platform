@@ -63,8 +63,24 @@ class ContentItemResource extends JsonResource
                 'available' => BackendMapping::isVisual($this->type) && app(DikhoBackend::class)->isConfigured(),
                 'status' => $this->design_status,
                 'url' => $this->design_path ? parse_url(Storage::disk('public')->url($this->design_path), PHP_URL_PATH) : null,
-                'meta' => array_diff_key($this->design_meta ?? [], array_flip(['requested_at'])),
+                'meta' => array_diff_key($this->design_meta ?? [], array_flip(['requested_at', 'choices'])) + ['choices' => $this->designChoices()],
             ],
         ];
+    }
+
+    /**
+     * The design options with their pictures, for choosing between them (empty when only one design was made).
+     *
+     * @return list<array{id: string, url: string, template: string|null, score: int|float|null, selected: bool}>
+     */
+    private function designChoices(): array
+    {
+        return array_values(array_map(fn (array $c): array => [
+            'id' => $c['id'],
+            'url' => (string) parse_url(Storage::disk('public')->url($c['path']), PHP_URL_PATH),
+            'template' => $c['template'] ?? null,
+            'score' => $c['score'] ?? null,
+            'selected' => (bool) ($c['selected'] ?? false),
+        ], array_filter((array) ($this->design_meta['choices'] ?? []), fn ($c): bool => is_array($c) && isset($c['id'], $c['path']))));
     }
 }

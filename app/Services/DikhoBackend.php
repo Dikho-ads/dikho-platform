@@ -44,11 +44,24 @@ class DikhoBackend
     }
 
     /**
+     * @param  list<string>  $photos  public URLs of the owner's own photos (at most 6)
      * @return array<string, mixed>
      */
-    public function editCreative(string $id, string $instruction): array
+    public function editCreative(string $id, string $instruction, array $photos = []): array
     {
-        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/edit', ['instruction' => $instruction], 'design change'), 'creative');
+        $body = ['instruction' => $instruction] + ($photos === [] ? [] : ['photos' => array_values($photos)]);
+
+        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/edit', $body, 'design change'), 'creative');
+    }
+
+    /**
+     * Makes another of the design options the current one.
+     *
+     * @return array<string, mixed>
+     */
+    public function selectCreative(string $id, string $designId): array
+    {
+        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/select', ['designId' => $designId], 'design choice'), 'creative');
     }
 
     /**

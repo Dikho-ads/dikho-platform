@@ -40,9 +40,25 @@ class ContentDesigns
 
     public function edit(ContentItem $item, string $instruction): ContentItem
     {
-        $creative = $this->backend->editCreative((string) $item->design_creative_id, $instruction);
+        $item->loadMissing('shop');
+        $creative = $this->backend->editCreative((string) $item->design_creative_id, $instruction, BackendMapping::ownerPhotos($item));
 
         return $this->started($item, $creative, ['instruction' => $instruction]);
+    }
+
+    /**
+     * The owner likes another of the options better: asks the backend to make it the current design.
+     */
+    public function select(ContentItem $item, string $designId): ContentItem
+    {
+        $known = collect((array) ($item->design_meta['choices'] ?? []))->contains(fn ($c): bool => is_array($c) && ($c['id'] ?? null) === $designId);
+        if (! $known || blank($item->design_creative_id)) {
+            throw new \InvalidArgumentException('Unknown design option.');
+        }
+
+        $creative = $this->backend->selectCreative((string) $item->design_creative_id, $designId);
+
+        return $this->apply($creative, $item, notify: false) ?? $item;
     }
 
     /**
@@ -75,13 +91,14 @@ class ContentDesigns
             default => 'png',
         };
         $revision = max(1, (int) ($design['revision'] ?? 1));
-        $path = "designs/{$item->shop_id}/{$item->id}-{$revision}.{$extension}";
+        $options = $this->usableOptions($creative['options'] ?? null);
+        $designId = (string) ($design['designId'] ?? '');
+        $path = $this->designPath($item, $revision, $extension, count($options) > 1 ? $designId : null);
         $alreadyShown = $item->design_status === 'ready' && $item->design_path === $path;
 
         Storage::disk('public')->put($path, $image['body']);
-        if ($item->design_path && $item->design_path !== $path) {
-            Storage::disk('public')->delete($item->design_path);
-        }
+        $choices = count($options) > 1 ? $this->storeChoices($item, $options, $designId, $path, $revision) : [];
+        $this->deleteUnused($item, [$path, ...array_column($choices, 'path')]);
 
         $item->forceFill([
             'design_status' => 'ready',
@@ -96,7 +113,9 @@ class ContentDesigns
                 'needs_photo' => array_values(array_filter((array) ($design['needsPhoto'] ?? []), 'is_string')),
                 'post_copy' => $this->postCopy($creative['postCopy'] ?? null),
                 'reply' => is_string($creative['reply'] ?? null) ? $creative['reply'] : null,
-                'options' => count((array) ($creative['options'] ?? [])),
+                'options' => count($options),
+                'choices' => $choices,
+                'photo_ids' => array_values(array_filter((array) ($item->design_meta['photo_ids'] ?? []), 'is_int')),
             ],
         ])->save();
 
@@ -231,6 +250,76 @@ class ContentDesigns
         }
 
         return $item;
+    }
+
+    /**
+     * The design options that carry a design id and a picture.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function usableOptions(mixed $options): array
+    {
+        return array_values(array_filter((array) $options, fn ($o): bool => is_array($o) && filled($o['designId'] ?? null) && filled($o['imageUrl'] ?? null)));
+    }
+
+    private function designPath(ContentItem $item, int $revision, string $extension, ?string $designId): string
+    {
+        $key = $designId === null ? '' : '-'.substr(md5($designId), 0, 6);
+
+        return "designs/{$item->shop_id}/{$item->id}-{$revision}{$key}.{$extension}";
+    }
+
+    /**
+     * Saves the pictures of every option next to the chosen one, so the owner can compare them. An option whose
+     * picture cannot be fetched is left out; the chosen design never depends on it.
+     *
+     * @param  list<array<string, mixed>>  $options
+     * @return list<array{id: string, path: string, template: string|null, score: int|float|null, selected: bool}>
+     */
+    private function storeChoices(ContentItem $item, array $options, string $chosenId, string $chosenPath, int $revision): array
+    {
+        $choices = [];
+        foreach ($options as $option) {
+            $id = (string) $option['designId'];
+            $path = $chosenPath;
+            if ($id !== $chosenId) {
+                try {
+                    $image = $this->backend->download((string) $option['imageUrl']);
+                } catch (DikhoBackendException) {
+                    continue;
+                }
+                $extension = match ($image['type']) {
+                    'image/jpeg' => 'jpg',
+                    'image/webp' => 'webp',
+                    default => 'png',
+                };
+                $path = $this->designPath($item, $revision, $extension, $id);
+                Storage::disk('public')->put($path, $image['body']);
+            }
+            $qa = is_array($option['qa'] ?? null) ? ($option['qa']['score'] ?? null) : null;
+            $choices[] = [
+                'id' => $id,
+                'path' => $path,
+                'template' => is_array($option['template'] ?? null) ? ($option['template']['title'] ?? null) : null,
+                'score' => is_numeric($qa) ? $qa + 0 : null,
+                'selected' => $id === $chosenId,
+            ];
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Removes the pictures of the earlier design and options, except the ones still in use.
+     *
+     * @param  list<string>  $keep
+     */
+    private function deleteUnused(ContentItem $item, array $keep): void
+    {
+        $old = array_filter([$item->design_path, ...array_column((array) ($item->design_meta['choices'] ?? []), 'path')]);
+        foreach (array_diff(array_unique($old), $keep) as $path) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     private function fail(ContentItem $item, string $error, bool $notify = true): ContentItem

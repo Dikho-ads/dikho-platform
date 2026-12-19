@@ -361,6 +361,13 @@ const design = computed<any>(() => it.value?.design || {});
 const showDesign = ref(true);
 const designBusy = ref('');
 const change = ref('');
+const photoIds = ref<number[]>([]);
+watch(
+    () => it.value?.id,
+    () => (photoIds.value = [...(it.value?.design?.meta?.photo_ids || [])]),
+    { immediate: true },
+);
+const choices = computed<any[]>(() => design.value.meta?.choices || []);
 const DESIGN_CLS: Record<string, string> = { making: 'st acc', ready: 'st ok', failed: 'st warn' };
 const designCaption = computed(() => {
     const copy = design.value.meta?.post_copy;
@@ -402,7 +409,21 @@ async function makeDesign() {
     if (dirty.value && !(await save(true))) return;
     designBusy.value = 'make';
     try {
-        const res = await api<any>(`content/${it.value.id}/design`, { method: 'POST' });
+        const res = await api<any>(`content/${it.value.id}/design`, { method: 'POST', body: { photo_ids: photoIds.value } });
+        takeDesign(res.item.design);
+        showDesign.value = true;
+    } catch (e: any) {
+        toast.error(e.message);
+    } finally {
+        designBusy.value = '';
+    }
+}
+
+async function chooseDesign(designId: string) {
+    if (!it.value || designBusy.value) return;
+    designBusy.value = 'select';
+    try {
+        const res = await api<any>(`content/${it.value.id}/design/select`, { method: 'POST', body: { design_id: designId } });
         takeDesign(res.item.design);
         showDesign.value = true;
     } catch (e: any) {
@@ -630,6 +651,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                         <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
                             <template v-if="!design.status">
                                 <p class="tx muted">{{ t('studio.editor.design.intro') }}</p>
+                                <PostsPhotoPicker v-model="photoIds" :disabled="!!designBusy || locked" />
                                 <button type="button" class="btn bp sm" style="align-self: flex-start" :disabled="!!designBusy || locked" @click="makeDesign">{{ designBusy === 'make' ? t('studio.editor.design.starting') : t('studio.editor.design.make') }}</button>
                             </template>
                             <template v-else-if="design.status === 'making'">
@@ -644,6 +666,10 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                                         <button type="button" :class="!showDesign ? 'on' : ''" :aria-pressed="!showDesign" @click="showDesign = false">{{ t('studio.editor.design.sketch') }}</button>
                                     </div>
                                     <span v-if="design.meta?.template?.title" class="tx muted">{{ t('studio.editor.design.template', { title: design.meta.template.title }) }}</span>
+                                </div>
+                                <div v-if="choices.length > 1" class="fld">
+                                    <span class="lab">{{ t('studio.editor.design.choose') }}</span>
+                                    <PostsDesignChoices :choices="choices" :busy="!!designBusy || locked" @pick="chooseDesign" />
                                 </div>
                                 <i18n-t v-for="(c, i) in design.meta?.credits || []" :key="i" keypath="studio.editor.design.credit" tag="p" class="tx muted" scope="global">
                                     <template #name><a v-if="c.profile_url" class="lnk" :href="c.profile_url" target="_blank" rel="noopener noreferrer">{{ c.photographer || c.text }}</a><span v-else>{{ c.photographer || c.text }}</span></template>
@@ -662,6 +688,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                                         <button type="submit" class="btn bs sm" :disabled="locked || !!designBusy || change.trim().length < 2">{{ designBusy === 'edit' ? t('studio.editor.design.changing') : t('studio.editor.design.change') }}</button>
                                     </div>
                                 </form>
+                                <PostsPhotoPicker v-model="photoIds" :disabled="!!designBusy || locked" />
                                 <button type="button" class="btn bg sm" style="align-self: flex-start" :disabled="locked || !!designBusy" @click="makeDesign">{{ designBusy === 'make' ? t('studio.editor.design.starting') : t('studio.editor.design.again') }}</button>
                             </template>
                         </div>

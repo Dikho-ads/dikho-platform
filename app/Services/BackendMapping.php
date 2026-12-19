@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ContentItem;
+use App\Models\Media;
 use App\Models\Product;
 use App\Models\Shop;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,9 @@ final class BackendMapping
     public const VISUAL_TYPES = ['post', 'status', 'carousel', 'reel', 'ad', 'google_post', 'print'];
 
     public const REGION = 'maharashtra';
+
+    /** Most photos one design request may carry. */
+    public const MAX_PHOTOS = 4;
 
     /** Customer stages and how the AI reads them. */
     private const CUSTOMER_STAGES = ['new' => 'New customers', 'regular' => 'Regulars', 'at_risk' => 'Not seen for a while', 'lapsed' => 'Lapsed (stopped coming)'];
@@ -151,8 +155,28 @@ final class BackendMapping
             ],
             'language' => $item->language,
             'format' => self::format($item),
+            'variants' => (int) config('services.dikho_backend.design_variants', 3),
+            'photos' => self::ownerPhotos($item),
             'postCopy' => true,
-        ], fn ($value): bool => $value !== null);
+        ], fn ($value): bool => $value !== null && $value !== []);
+    }
+
+    /**
+     * Public URLs of the photos the owner chose for this post, so the design uses their own pictures.
+     *
+     * @return list<string>
+     */
+    public static function ownerPhotos(ContentItem $item): array
+    {
+        $ids = array_values(array_filter((array) ($item->design_meta['photo_ids'] ?? []), 'is_int'));
+        if ($ids === []) {
+            return [];
+        }
+
+        return $item->shop->media()->whereIn('id', $ids)->whereIn('kind', ['gallery', 'product', 'cover'])->orderBy('sort')->orderBy('id')->limit(self::MAX_PHOTOS)
+            ->get()
+            ->map(fn (Media $m): string => Storage::disk('public')->url($m->path))
+            ->all();
     }
 
     private static function rupees(?int $paise): ?string

@@ -25,12 +25,42 @@ class ContentDesignController extends Controller
 
     public function store(Request $request, int $id): JsonResponse
     {
+        $data = $request->validate([
+            'photo_ids' => ['nullable', 'array', 'max:'.BackendMapping::MAX_PHOTOS],
+            'photo_ids.*' => ['integer'],
+        ]);
         $item = $this->open($request, $id);
         abort_unless(BackendMapping::isVisual($item->type), 422, __('Designs are made for posts, statuses, reels, ads, Google posts and flyers.'));
         abort_if($item->design_status === 'making' && ! $this->stale($item), 409, __('A design is already being made for this piece.'));
         $this->ensureConfigured();
 
+        if (array_key_exists('photo_ids', $data)) {
+            $this->rememberPhotos($item, (array) $data['photo_ids']);
+        }
+
         return $this->respond($this->designs->request($item));
+    }
+
+    /**
+     * Chooses another of the options made for the piece. Nothing is charged.
+     */
+    public function select(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['design_id' => ['required', 'string', 'max:100']]);
+        $item = $this->open($request, $id);
+        abort_unless($item->design_status === 'ready', 422, __('Make a design first.'));
+        $this->ensureConfigured();
+
+        try {
+            $item = $this->designs->select($item, $data['design_id']);
+        } catch (\InvalidArgumentException) {
+            abort(422, __('This design cannot be changed. Make a new one.'));
+        } catch (DikhoBackendException $e) {
+            abort_if(in_array($e->status, [404, 409, 422], true), 422, __('This design cannot be changed. Make a new one.'));
+            throw $e;
+        }
+
+        return response()->json(['item' => new ContentItemResource($item->load('occasion', 'product'))]);
     }
 
     public function edit(Request $request, int $id): JsonResponse
@@ -48,6 +78,19 @@ class ContentDesignController extends Controller
         }
 
         return $this->respond($item);
+    }
+
+    /**
+     * Keeps the owner's own photos (their shop's gallery, product and cover photos) for this piece.
+     *
+     * @param  list<mixed>  $ids
+     */
+    private function rememberPhotos(ContentItem $item, array $ids): void
+    {
+        $own = $item->shop->media()->whereIn('id', array_map('intval', $ids))->whereIn('kind', ['gallery', 'product', 'cover'])->pluck('id')->all();
+        $meta = $item->design_meta ?? [];
+        $meta['photo_ids'] = array_values(array_map('intval', $own));
+        $item->forceFill(['design_meta' => $meta])->save();
     }
 
     private function open(Request $request, int $id): ContentItem

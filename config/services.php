@@ -33,6 +33,7 @@ return [
         'token' => env('DIKHO_BACKEND_TOKEN'),
         'webhook_secret' => env('DIKHO_BACKEND_WEBHOOK_SECRET'),
         'timeout' => (int) env('DIKHO_BACKEND_TIMEOUT', 15),
+        'design_variants' => max(1, min(3, (int) env('DIKHO_DESIGN_VARIANTS', 3))),
     ],
 
     'slack' => [
