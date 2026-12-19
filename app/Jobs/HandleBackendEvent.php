@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\BackendWebhookEvent;
+use App\Services\AreaPauses;
 use App\Services\ContentDesigns;
 use App\Services\ShopInsights;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -26,13 +27,15 @@ class HandleBackendEvent implements ShouldQueue
      */
     public function __construct(public BackendWebhookEvent $event, public string $type, public array $data) {}
 
-    public function handle(ContentDesigns $designs, ShopInsights $insights): void
+    public function handle(ContentDesigns $designs, ShopInsights $insights, AreaPauses $pauses): void
     {
         match ($this->type) {
             'creative.updated' => $designs->apply(is_array($this->data['creative'] ?? null) ? $this->data['creative'] : []),
             'suggestion.ready' => $designs->acceptSuggestion($this->data),
             'insights.ready' => $insights->store($this->data),
             'events.updated' => SyncOccasions::dispatch(),
+            'signals.pause' => $pauses->apply($this->data),
+            'signals.lifted' => $pauses->lift((string) ($this->data['key'] ?? '')),
             default => null,
         };
 

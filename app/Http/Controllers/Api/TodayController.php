@@ -107,7 +107,7 @@ class TodayController extends Controller
     private function posts(Shop $shop, CarbonImmutable $today): ?array
     {
         $day = [$today->startOfDay(), $today->endOfDay()];
-        $ready = $shop->contentItems()->where('status', 'ready')->whereBetween('scheduled_at', $day)->orderBy('scheduled_at')->get(['id', 'title', 'hook']);
+        $ready = $shop->contentItems()->where('status', 'ready')->notHeld()->whereBetween('scheduled_at', $day)->orderBy('scheduled_at')->get(['id', 'title', 'hook']);
         $posted = $shop->contentItems()->where('status', 'posted')->whereBetween('posted_at', $day)->count();
 
         if ($ready->isEmpty()) {

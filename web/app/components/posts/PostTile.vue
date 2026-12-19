@@ -11,6 +11,8 @@ const making = computed(() => design.value.status === 'making');
 const hasPicture = computed(() => design.value.status === 'ready' && !!design.value.url);
 const canPicture = computed(() => !!design.value.available && !hasPicture.value && !making.value);
 const isStory = computed(() => props.item?.type === 'status' || props.item?.ratio === '9:16');
+// Held while something sad or serious is happening in the area: say why, and keep sharing possible but quiet.
+const hold = computed(() => (props.mode === 'shared' ? null : props.item?.hold || null));
 
 const caption = computed(() => {
     const c = design.value.meta?.post_copy?.caption || props.item?.caption || props.item?.subline || '';
@@ -54,9 +56,14 @@ function relativeDay(v: string) {
         </div>
         <div class="pt-body">
             <span class="o-label">{{ when }}</span>
+            <div v-if="hold" class="pt-hold" role="note">
+                <strong>{{ t('posts.onHold', { date: day(hold.until) }) }}</strong>
+                <span v-if="hold.title">{{ hold.title }}<template v-if="hold.guidance"> — {{ hold.guidance }}</template></span>
+            </div>
             <p v-if="caption" class="o-small pt-cap" :lang="item.language">{{ caption }}</p>
             <div class="pt-act">
                 <button v-if="mode === 'ready' && making" type="button" class="btn soft md full" disabled>{{ t('posts.makingShort') }}</button>
+                <button v-else-if="mode !== 'shared' && hold && !making" type="button" class="btn soft md full" :disabled="busy" @click="emit('share')">{{ t('posts.shareAnyway') }}</button>
                 <button v-else-if="mode === 'ready'" type="button" class="btn wa md full" :disabled="busy" @click="emit('share')">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3M7 8l5-5 5 5"></path></svg>{{ t('posts.share.button') }}
                 </button>
@@ -76,6 +83,16 @@ function relativeDay(v: string) {
 </template>
 
 <style scoped>
+.pt-hold {
+    display: grid;
+    gap: 2px;
+    margin: 6px 0 2px;
+    padding: 8px 10px;
+    border-radius: var(--o-r-sm);
+    background: var(--o-slate-bg);
+    font-size: 13px;
+    line-height: 1.4;
+}
 .pt {
     display: flex;
     flex-direction: column;

@@ -25,6 +25,9 @@ final class BackendMapping
 
     public const REGION = 'maharashtra';
 
+    /** Customer stages and how the AI reads them. */
+    private const CUSTOMER_STAGES = ['new' => 'New customers', 'regular' => 'Regulars', 'at_risk' => 'Not seen for a while', 'lapsed' => 'Lapsed (stopped coming)'];
+
     private const RATIO_FORMATS = ['4:5' => 'portrait_4_5', '1:1' => 'square', '9:16' => 'story_9_16', 'A5' => 'a4_portrait'];
 
     public static function industry(string $category): string
@@ -104,8 +107,27 @@ final class BackendMapping
             ])->values()->all(),
             'goal' => $shop->goal,
             'audience' => $shop->audience ?: null,
+            'customers' => self::customers($shop),
             'autoCreatives' => $shop->isSetupComplete(),
         ];
+    }
+
+    /**
+     * How many customers the business has in each stage, so the AI knows who it is talking to.
+     *
+     * @return array{total: int, groups: list<array{key: string, label: string, count: int}>}
+     */
+    public static function customers(Shop $shop): array
+    {
+        $counts = $shop->customers()->selectRaw('stage, count(*) as total')->groupBy('stage')->pluck('total', 'stage');
+        $groups = [];
+        foreach (self::CUSTOMER_STAGES as $stage => $label) {
+            if ((int) ($counts[$stage] ?? 0) > 0) {
+                $groups[] = ['key' => $stage, 'label' => $label, 'count' => (int) $counts[$stage]];
+            }
+        }
+
+        return ['total' => (int) $counts->sum(), 'groups' => $groups];
     }
 
     /**

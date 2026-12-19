@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\PushShopMetrics;
+use App\Jobs\SyncShopToBackend;
 use App\Models\Shop;
 use App\Services\DikhoBackend;
 use Illuminate\Console\Attributes\Description;
@@ -26,6 +27,8 @@ class PushMetricsCommand extends Command
         Shop::query()->whereNotNull('setup_completed_at')->chunkById(200, function (Collection $shops) use (&$queued): void {
             foreach ($shops as $shop) {
                 PushShopMetrics::dispatch($shop);
+                // Customer counts change every day; the backend's shop context should follow.
+                SyncShopToBackend::dispatchFor($shop);
                 $queued++;
             }
         });

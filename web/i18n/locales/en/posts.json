@@ -26,6 +26,8 @@
         "skip": "Skip",
         "use": "Use it",
         "close": "Close",
+        "onHold": "On hold until {date}",
+        "shareAnyway": "Share anyway",
         "shareAgain": "Share again",
         "undo": "Undo",
         "topUp": "Top up",

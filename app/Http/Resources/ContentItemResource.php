@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\ContentItem;
+use App\Services\AreaPauses;
 use App\Services\BackendMapping;
 use App\Services\CopyWriter;
 use App\Services\DikhoBackend;
@@ -39,6 +40,7 @@ class ContentItemResource extends JsonResource
             'theme' => $this->theme,
             'photo_slot' => $this->photo_slot,
             'status' => $this->status,
+            'hold' => app(AreaPauses::class)->present($this->resource),
             'source' => $this->source,
             'scheduled_at' => $this->scheduled_at?->toIso8601String(),
             'posted_at' => $this->posted_at?->toIso8601String(),

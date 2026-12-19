@@ -11,6 +11,7 @@ use App\Models\CreditTransaction;
 use App\Models\Occasion;
 use App\Models\Shop;
 use App\Services\AccountSummary;
+use App\Services\AreaPauses;
 use App\Services\CopyWriter;
 use App\Services\CreditService;
 use App\Services\FreePosts;
@@ -24,7 +25,7 @@ use Illuminate\Validation\ValidationException;
 
 class ContentController extends Controller
 {
-    public function __construct(private CreditService $credits, private CopyWriter $writer, private AccountSummary $summary, private FreePosts $freePosts) {}
+    public function __construct(private CreditService $credits, private CopyWriter $writer, private AccountSummary $summary, private FreePosts $freePosts, private AreaPauses $pauses) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -280,6 +281,7 @@ class ContentController extends Controller
                 $this->charge($shop, $item);
                 $change($item);
                 $item->save();
+                $this->pauses->holdIfPaused($item);
             }
         });
     }
