@@ -266,6 +266,23 @@ class DesignEditingTest extends TestCase
         $this->assertSame('ready', $item->refresh()->design_status);
     }
 
+    public function test_a_caption_that_arrives_after_the_design_is_added_to_the_post(): void
+    {
+        $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post', 'design_status' => 'making', 'design_creative_id' => 'cr_1']);
+        $this->fakeImage('cr_1', 1);
+
+        $this->sendWebhook('creative.updated', ['creative' => $this->doneCreative('cr_1', 1, ['postCopy' => null])])->assertStatus(202);
+        $item->refresh();
+        $this->assertSame('ready', $item->design_status);
+        $this->assertNull($item->design_meta['post_copy']);
+
+        $this->sendWebhook('creative.updated', ['creative' => $this->doneCreative('cr_1', 1)])->assertStatus(202);
+        $item->refresh();
+        $this->assertSame('ready', $item->design_status);
+        $this->assertSame('Diwali offers are here!', $item->design_meta['post_copy']['caption']);
+        $this->assertSame(1, $item->design_meta['revision']);
+    }
+
     public function test_a_template_preview_is_served_through_the_api_and_only_to_the_owner(): void
     {
         $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post']);

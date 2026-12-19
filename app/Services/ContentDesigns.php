@@ -179,6 +179,7 @@ class ContentDesigns
         }
 
         $creative = $this->backend->creative((string) $item->design_creative_id);
+        $since = filled($item->design_meta['requested_at'] ?? null) ? max(0, (int) CarbonImmutable::parse($item->design_meta['requested_at'])->diffInSeconds(now(), true)) : null;
         if (in_array($creative['status'] ?? null, ['done', 'failed'], true)) {
             // The news may not have arrived yet: take it now, so the screen moves on.
             $item = $this->apply($creative, $item) ?? $item;
@@ -194,6 +195,8 @@ class ContentDesigns
 
         return [
             'status' => 'making',
+            'queued' => ($creative['status'] ?? null) === 'queued',
+            'seconds' => $since,
             'stage' => self::stage((string) $step, (string) ($item->design_meta['pending'] ?? 'make')),
             'template' => $template === null ? null : ['id' => $template, 'url' => $this->lookPreview($template) !== null ? $this->previewUrl($item, $template) : null],
         ];
@@ -231,7 +234,7 @@ class ContentDesigns
             in_array($step, ['stock', 'pick-photo'], true) => 'photos',
             $step === 'render' || str_starts_with($step, 'fit') || str_starts_with($step, 'shrink') => 'fitting',
             in_array($step, ['check', 'review'], true) => 'checking',
-            in_array($step, ['post-copy', 'store'], true) => 'caption',
+            in_array($step, ['post-copy', 'store'], true) => 'finishing',
             in_array($step, ['plan', 'apply'], true) => 'changing',
             in_array($step, ['changes', 'earlier', 'saved'], true) => 'saving',
             default => 'writing',
@@ -288,7 +291,9 @@ class ContentDesigns
 
         if ($sameDesign && (int) ($meta['revision'] ?? 0) === $revision && filled($item->design_path) && Storage::disk('public')->exists((string) $item->design_path)) {
             // Nothing new to show: a change that failed or changed nothing, or the same news twice.
-            $item->forceFill(['design_status' => 'ready', 'design_meta' => [...array_diff_key($meta, array_flip(['error', 'instruction'])), ...$settled]])->save();
+            // The caption is written after the design is handed over, so "the same news" may bring it.
+            $lateCopy = blank($meta['post_copy'] ?? null) ? $this->postCopy($creative['postCopy'] ?? null) : null;
+            $item->forceFill(['design_status' => 'ready', 'design_meta' => [...array_diff_key($meta, array_flip(['error', 'instruction'])), ...$settled, ...($lateCopy ? ['post_copy' => $lateCopy] : [])]])->save();
 
             return $item;
         }

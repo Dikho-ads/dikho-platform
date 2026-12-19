@@ -33,7 +33,7 @@ return [
         'token' => env('DIKHO_BACKEND_TOKEN'),
         'webhook_secret' => env('DIKHO_BACKEND_WEBHOOK_SECRET'),
         'timeout' => (int) env('DIKHO_BACKEND_TIMEOUT', 15),
-        'design_variants' => max(1, min(3, (int) env('DIKHO_DESIGN_VARIANTS', 3))),
+        'design_variants' => max(1, min(3, (int) env('DIKHO_DESIGN_VARIANTS', 1))),
         // AI design requests (new designs, AI changes, other looks) one post may make; the owner's own edits are free.
         'ai_requests_per_post' => max(1, (int) env('DIKHO_AI_REQUESTS_PER_POST', 12)),
         'ai_requests_per_post_free' => max(1, (int) env('DIKHO_AI_REQUESTS_PER_POST_FREE', 3)),

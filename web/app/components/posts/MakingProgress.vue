@@ -7,8 +7,8 @@ const { t } = useI18n();
 const api = useApi();
 
 const STAGES: Record<string, string[]> = {
-    make: ['reading', 'choosing', 'writing', 'photos', 'fitting', 'checking', 'caption'],
-    look: ['reading', 'writing', 'photos', 'fitting', 'checking', 'caption'],
+    make: ['reading', 'choosing', 'writing', 'photos', 'fitting', 'checking', 'finishing'],
+    look: ['reading', 'writing', 'photos', 'fitting', 'checking', 'finishing'],
     ai: ['reading', 'changing', 'fitting', 'checking'],
     own: ['saving', 'fitting'],
     restore: ['saving', 'fitting'],
@@ -16,8 +16,10 @@ const STAGES: Record<string, string[]> = {
 const steps = computed(() => STAGES[props.pending] || STAGES.make);
 const stage = ref(steps.value[0]);
 const template = ref<{ id: string; url: string | null } | null>(null);
-const started = Date.now();
+// Counted from when the post was asked for (the server says), so a refresh does not start the clock again.
+let started = Date.now();
 const seconds = ref(0);
+const queued = ref(false);
 const reached = computed(() => Math.max(0, steps.value.indexOf(stage.value)));
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -33,6 +35,8 @@ async function tick() {
             emit('done', res.item);
             return;
         }
+        if (typeof p.seconds === 'number') started = Date.now() - p.seconds * 1000;
+        queued.value = !!p.queued;
         if (p.stage && steps.value.includes(p.stage)) stage.value = p.stage;
         if (p.template?.url) template.value = p.template;
     } catch {
@@ -71,6 +75,7 @@ const elapsed = computed(() => (seconds.value < 60 ? t('studio.editor.progress.s
                 <figcaption>{{ t('studio.editor.progress.template') }}</figcaption>
             </figure>
         </div>
+        <p v-if="queued" class="mp-slow">{{ t('studio.editor.progress.queued') }}</p>
         <p v-if="seconds > 150" class="mp-slow">{{ t('studio.editor.progress.slow') }}</p>
     </div>
 </template>

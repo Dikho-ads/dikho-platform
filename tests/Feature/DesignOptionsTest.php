@@ -66,7 +66,8 @@ class DesignOptionsTest extends TestCase
 
         $this->postJson("/api/v1/content/{$item->id}/design", ['photo_ids' => [$mine->id, $logo->id, $other->id]])->assertStatus(202);
 
-        Http::assertSent(fn (Request $request): bool => $request['variants'] === 3
+        Http::assertSent(fn (Request $request): bool => $request['variants'] === 1
+            && $request['postCopyLater'] === true
             && $request['photos'] === [Storage::disk('public')->url('media/mine.jpg')]);
         $this->assertSame([$mine->id], $item->refresh()->design_meta['photo_ids']);
     }

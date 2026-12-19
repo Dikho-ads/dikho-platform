@@ -44,15 +44,18 @@ const adv = ref(false);
 onMounted(() => {
     try {
         adv.value = localStorage.getItem('dikho.editor.mode') === 'advanced';
+        advSeen.value = adv.value;
     } catch {
         // storage blocked: start in Simple
     }
 });
+// Both editors stay open behind the switch, so nothing typed or changed in one is lost when going to the other.
+const advSeen = ref(false);
 async function setMode(advanced: boolean) {
     if (advanced === adv.value) return;
-    if (!advanced && advancedRef.value?.dirty && !(await confirm({ title: t('studio.editor.adv.leaveTitle'), body: t('studio.editor.adv.leaveBody'), ok: t('studio.editor.adv.leave') }))) return;
     if (advanced && dirty.value && !(await save(true))) return;
     adv.value = advanced;
+    if (advanced) advSeen.value = true;
     try {
         localStorage.setItem('dikho.editor.mode', advanced ? 'advanced' : 'simple');
     } catch {
@@ -386,6 +389,40 @@ const takeDesign = (d: any) => {
     if (it.value) it.value = { ...it.value, design: d };
     if (d?.status !== 'ready') liveData.value = null;
 };
+// The caption (and hashtags) are written a little after the post is ready: pick them up when they arrive.
+let copyTimer: ReturnType<typeof setTimeout> | null = null;
+const stopCopyWatch = () => {
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = null;
+};
+watch(
+    () => [it.value?.id, design.value.status, design.value.meta?.post_copy ? 1 : 0, design.value.meta?.ready_at],
+    () => {
+        stopCopyWatch();
+        const item = it.value;
+        if (!import.meta.client || !item || design.value.status !== 'ready' || design.value.meta?.post_copy) return;
+        const readyAt = Date.parse(design.value.meta?.ready_at || '');
+        if (!readyAt || Date.now() - readyAt > 120000) return;
+        let tries = 0;
+        const poll = async () => {
+            tries += 1;
+            try {
+                const res = await api<any>(`content/${item.id}`);
+                if (it.value?.id === item.id && res.data?.design?.meta?.post_copy) {
+                    it.value = { ...it.value, design: res.data.design };
+                    return;
+                }
+            } catch {
+                // try again
+            }
+            if (tries < 20) copyTimer = setTimeout(poll, 4000);
+        };
+        copyTimer = setTimeout(poll, 3000);
+    },
+    { immediate: true },
+);
+onBeforeUnmount(stopCopyWatch);
+
 function onMade(item: any) {
     if (item && it.value && item.id === it.value.id) it.value = { ...it.value, design: item.design };
     liveData.value = null;
@@ -484,10 +521,9 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
             </div>
 
             <!-- Advanced: Creative Studio's editor, live -->
-            <div v-if="adv" class="rise d2" style="display: flex; flex-direction: column; gap: 14px">
-                <div v-if="design.status === 'making'" style="max-width: 520px">
-                    <PostsMakingProgress :key="`adv-${it.id}-${design.meta?.requested_at || ''}`" :item-id="it.id" :pending="design.meta?.pending || 'make'" @done="onMade" />
-                </div>
+            <div v-if="advSeen" class="rise d2" :class="{ 'adv-off': !adv }" :aria-hidden="!adv" style="display: flex; flex-direction: column; gap: 14px">
+                <!-- The Simple side shows the steps while a post is being made (and takes the result). -->
+                <p v-if="design.status === 'making'" class="tx muted">{{ t('studio.editor.progress.title.make') }}…</p>
                 <PostsAdvancedEditor v-else-if="design.status === 'ready' || (design.status === 'failed' && design.url)" ref="advancedRef" :key="`adv-ed-${it.id}-${design.meta?.revision || 0}-${design.meta?.design_id || ''}`" :item="it" :locked="locked" @design="takeDesign" />
                 <section v-else class="panel"><div class="pb" style="display: flex; flex-direction: column; gap: 10px">
                     <p class="tx">{{ design.available ? t('studio.editor.adv.noPost') : t('studio.editor.adv.notVisual') }}</p>
@@ -496,7 +532,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                 <p class="hint">{{ t('studio.editor.adv.simpleNote') }}</p>
             </div>
 
-            <div v-else style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <div v-show="!adv" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
                 <aside class="panel rise d2 ed-left">
                     <div class="ph"><span class="eyb"><b>01</b>·<span>{{ t('studio.editor.quickHead') }}</span></span></div>
                     <div class="pb" style="display: flex; flex-direction: column; gap: 16px">
@@ -707,6 +743,16 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
 </template>
 
 <style scoped>
+/* The hidden editor keeps its size (so its canvas stays fitted) but takes no room and cannot be reached. */
+.adv-off {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
 .ed-left {
     flex: 1 1 260px;
     max-width: 300px;

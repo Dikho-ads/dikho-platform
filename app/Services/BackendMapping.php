@@ -155,10 +155,11 @@ final class BackendMapping
             ],
             'language' => $item->language,
             'format' => self::format($item),
-            'variants' => (int) config('services.dikho_backend.design_variants', 3),
+            'variants' => (int) config('services.dikho_backend.design_variants', 1),
             'scheduledFor' => $item->scheduled_at?->toIso8601String(),
             'photos' => self::ownerPhotos($item),
             'postCopy' => true,
+            'postCopyLater' => true,
         ], fn ($value): bool => $value !== null && $value !== []);
     }
 
