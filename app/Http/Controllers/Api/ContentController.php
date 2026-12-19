@@ -138,7 +138,7 @@ class ContentController extends Controller
                 'angle' => $first['angle'],
                 'stage' => 'buying',
                 'language' => $language,
-                'title' => $data['brief'] ? str($data['brief'])->limit(60)->toString() : $format['label'],
+                'title' => filled($data['brief'] ?? null) ? str($data['brief'])->limit(60)->toString() : $format['label'],
                 'hook' => $first['hook'],
                 'subline' => $first['subline'],
                 'caption' => $first['caption'],
