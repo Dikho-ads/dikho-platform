@@ -190,24 +190,27 @@ class ContentDesigns
         $since = filled($item->design_meta['requested_at'] ?? null) ? max(0, (int) CarbonImmutable::parse($item->design_meta['requested_at'])->diffInSeconds(now(), true)) : null;
         $known = (array) Cache::get(self::progressKey($item), []);
 
+        $step = 'status';
         try {
             $creative = $this->backend->creative((string) $item->design_creative_id, self::PROGRESS_TIMEOUT_SECONDS);
             if (in_array($creative['status'] ?? null, ['done', 'failed'], true)) {
                 // The news may not have arrived yet: take it now, so the screen moves on.
+                $step = 'picture';
                 $item = $this->apply($creative, $item) ?? $item;
                 Cache::forget(self::progressKey($item));
 
                 return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'failed', 'template' => null];
             }
         } catch (DikhoBackendException $e) {
-            if ($e->isNotFound()) {
+            // only the post itself missing at the backend means it is lost (a missing picture file is not)
+            if ($e->isNotFound() && $step === 'status') {
                 $this->fail($item, 'The design was lost. Make it again.');
 
                 return ['status' => 'failed', 'stage' => 'failed', 'template' => null];
             }
             // Not answering (or the picture could not be fetched): say so, keep what was known, and give up in the end.
-            if (Cache::add('design-backend-down-logged', true, 60)) {
-                Log::warning("design progress for content {$item->id}: {$e->getMessage()}");
+            if (Cache::add("design-backend-down-logged:{$item->id}:{$step}", true, 60)) {
+                Log::warning("design progress for content {$item->id} ({$step}): {$e->getMessage()}");
             }
             if ($since !== null && $since > self::GIVE_UP_MINUTES * 60) {
                 $this->fail($item, 'Making the post took too long. Try again.');
@@ -217,6 +220,8 @@ class ContentDesigns
 
             return [
                 'status' => 'making', 'queued' => false, 'unreachable' => true, 'retry_after' => 10, 'seconds' => $since,
+                // what went wrong, on a developer's machine only
+                ...(config('app.debug') ? ['detail' => "{$step}: {$e->getMessage()}"] : []),
                 'stage' => (string) ($known['stage'] ?? self::stage('', $pending)), 'template' => $known['template'] ?? null,
             ];
         }
