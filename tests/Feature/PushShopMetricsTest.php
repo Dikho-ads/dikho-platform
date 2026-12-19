@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\PushShopMetrics;
+use App\Jobs\SyncShopToBackend;
 use App\Models\ContentItem;
 use App\Models\Shop;
 use Database\Seeders\PackageSeeder;
@@ -56,11 +57,13 @@ class PushShopMetricsTest extends TestCase
         $ready = Shop::factory()->ready()->create();
         Shop::factory()->create();
         $this->configureBackend();
-        Queue::fake([PushShopMetrics::class]);
+        Queue::fake([PushShopMetrics::class, SyncShopToBackend::class]);
 
         $this->artisan('dikho:push-metrics')->assertSuccessful();
 
         Queue::assertPushed(PushShopMetrics::class, 1);
+        Queue::assertPushed(SyncShopToBackend::class, 1);
+        Queue::assertPushed(SyncShopToBackend::class, fn (SyncShopToBackend $job): bool => $job->shop->is($ready));
         Queue::assertPushed(PushShopMetrics::class, fn (PushShopMetrics $job): bool => $job->shop->is($ready));
     }
 }
