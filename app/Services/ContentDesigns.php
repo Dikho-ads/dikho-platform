@@ -282,7 +282,7 @@ class ContentDesigns
             $step === '' || in_array($step, ['queued', 'starting', 'inputs', 'context', 'understand'], true) => in_array($pending, ['own', 'restore'], true) ? 'saving' : 'reading',
             in_array($step, ['search', 'select', 'find-format'], true) => 'choosing',
             str_starts_with($step, 'design:') || $step === 'write' => 'writing',
-            in_array($step, ['stock', 'pick-photo'], true) => 'photos',
+            in_array($step, ['stock', 'pick-photo'], true) || preg_match('/^(stock|picture|cutout):/', $step) === 1 => 'photos',
             $step === 'render' || str_starts_with($step, 'fit') || str_starts_with($step, 'shrink') => 'fitting',
             in_array($step, ['check', 'review'], true) => 'checking',
             in_array($step, ['post-copy', 'store'], true) => 'finishing',
