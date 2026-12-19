@@ -65,6 +65,25 @@ class DikhoBackendDownloadTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_a_picture_the_backend_does_not_serve_under_storage_is_fetched_through_its_api(): void
+    {
+        config([
+            'services.dikho_backend.url' => 'http://backend.test',
+            'services.dikho_backend.token' => 'platform-service-token',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake([
+            'backend.test/storage/creatives/*' => Http::response('Invalid signature.', 403),
+            'backend.test/api/v1/files/creatives/*' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png']),
+        ]);
+
+        $image = app(DikhoBackend::class)->download('http://backend.test/storage/creatives/cr_1/d1-r1.png');
+
+        $this->assertSame(['body' => 'PNGDATA', 'type' => 'image/png'], $image);
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'http://backend.test/api/v1/files/creatives/cr_1/d1-r1.png'
+            && $request->hasHeader('Authorization', 'Bearer platform-service-token'));
+    }
+
     public function test_does_not_follow_backend_image_redirects(): void
     {
         config([

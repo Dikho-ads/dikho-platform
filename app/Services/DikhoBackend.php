@@ -298,6 +298,18 @@ class DikhoBackend
             throw new DikhoBackendException("dikho-backend image: {$e->getMessage()}", null, $e);
         }
 
+        // the backend has no public/storage link (403 from its signed-file route, or 404): the same file through the API
+        $tPath = (string) ($target['path'] ?? '');
+        if ($sameOrigin && in_array($response->status(), [403, 404], true) && str_starts_with($tPath, '/storage/creatives/') && ! str_contains($tPath, '..')) {
+            try {
+                $response = Http::connectTimeout(3)->timeout(30)->withoutRedirecting()
+                    ->withToken((string) config('services.dikho_backend.token'))
+                    ->get(rtrim((string) config('services.dikho_backend.url'), '/').'/api/v1/files/'.substr($tPath, strlen('/storage/')));
+            } catch (ConnectionException $e) {
+                throw new DikhoBackendException("dikho-backend image: {$e->getMessage()}", null, $e);
+            }
+        }
+
         if (! $response->successful()) {
             throw DikhoBackendException::fromResponse('image', $response);
         }
