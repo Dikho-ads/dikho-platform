@@ -156,6 +156,7 @@ final class BackendMapping
             'language' => $item->language,
             'format' => self::format($item),
             'variants' => (int) config('services.dikho_backend.design_variants', 3),
+            'scheduledFor' => $item->scheduled_at?->toIso8601String(),
             'photos' => self::ownerPhotos($item),
             'postCopy' => true,
         ], fn ($value): bool => $value !== null && $value !== []);
@@ -173,7 +174,7 @@ final class BackendMapping
             return [];
         }
 
-        return $item->shop->media()->whereIn('id', $ids)->whereIn('kind', ['gallery', 'product', 'cover'])->orderBy('sort')->orderBy('id')->limit(self::MAX_PHOTOS)
+        return $item->shop->media()->whereIn('id', $ids)->whereIn('kind', ContentDesigns::PHOTO_KINDS)->orderBy('sort')->orderBy('id')->limit(self::MAX_PHOTOS)
             ->get()
             ->map(fn (Media $m): string => Storage::disk('public')->url($m->path))
             ->all();

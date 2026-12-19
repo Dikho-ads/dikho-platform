@@ -55,6 +55,69 @@ class DikhoBackend
     }
 
     /**
+     * The owner's own changes to a finished design, applied without AI.
+     *
+     * @param  array{texts?: array<string, string>, visible?: array<string, bool>, photos?: array<string, string>, restore?: int}  $changes
+     * @return array<string, mixed>
+     */
+    public function changeCreative(string $id, array $changes): array
+    {
+        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/change', $changes, 'design change'), 'creative');
+    }
+
+    /**
+     * A signed link to the design in Creative Studio's live editor (view or edit mode).
+     *
+     * @return array{url: string, viewUrl: string, editUrl: string, origin: string, expiresAt: string, designId: string}
+     */
+    public function creativeCanvas(string $id): array
+    {
+        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/canvas', [], 'live editor link'), 'canvas');
+    }
+
+    /**
+     * Takes over what the owner saved in the live editor.
+     *
+     * @return array<string, mixed>
+     */
+    public function syncCreative(string $id): array
+    {
+        return $this->unwrap($this->send('post', 'creatives/'.rawurlencode($id).'/sync', [], 'live editor save'), 'creative');
+    }
+
+    /**
+     * What the owner can change on a finished design: each text and photo slot with its value.
+     *
+     * @return array<string, mixed>
+     */
+    public function creativeFields(string $id): array
+    {
+        return $this->unwrap($this->send('get', 'creatives/'.rawurlencode($id).'/fields', [], 'design fields'), 'fields');
+    }
+
+    /**
+     * Other templates in the same format that suit the design.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function creativeLooks(string $id, int $limit = 6): array
+    {
+        $json = $this->send('get', 'creatives/'.rawurlencode($id).'/looks', ['limit' => $limit], 'other looks');
+
+        return array_values(array_filter((array) ($json['data'] ?? []), 'is_array'));
+    }
+
+    /**
+     * A template's preview picture.
+     *
+     * @return array{body: string, type: string}
+     */
+    public function templatePreview(string $templateId): array
+    {
+        return $this->download(rtrim((string) config('services.dikho_backend.url'), '/').'/api/v1/templates/'.rawurlencode($templateId).'/preview');
+    }
+
+    /**
      * Makes another of the design options the current one.
      *
      * @return array<string, mixed>

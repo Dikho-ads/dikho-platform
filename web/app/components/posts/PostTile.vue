@@ -11,6 +11,9 @@ const making = computed(() => design.value.status === 'making');
 const hasPicture = computed(() => design.value.status === 'ready' && !!design.value.url);
 const canPicture = computed(() => !!design.value.available && !hasPicture.value && !making.value);
 const isStory = computed(() => props.item?.type === 'status' || props.item?.ratio === '9:16');
+// Opening a post shows it in the editor; a post without a design is made there, each step live.
+const NuxtLink = resolveComponent('NuxtLink');
+const editLink = computed(() => `/app/studio/editor?id=${props.item?.id}`);
 // Held while something sad or serious is happening in the area: say why, and keep sharing possible but quiet.
 const hold = computed(() => (props.mode === 'shared' ? null : props.item?.hold || null));
 
@@ -46,14 +49,14 @@ function relativeDay(v: string) {
 
 <template>
     <article class="o-card pt" :class="{ story: isStory }">
-        <div class="pt-pic">
+        <component :is="mode === 'shared' ? 'div' : NuxtLink" class="pt-pic" :to="mode === 'shared' ? undefined : editLink" :aria-label="mode === 'shared' ? undefined : t('posts.edit')">
             <PostCard :item="item" image class="pt-card" />
             <span v-if="making" class="pt-making" role="status">
                 <span class="pt-spin" aria-hidden="true"></span>{{ t('posts.making') }}
             </span>
             <span class="o-pill pt-kind">{{ isStory ? t('posts.kind.story') : t('posts.kind.post') }}</span>
             <span v-if="item.occasion?.name" class="o-pill amber pt-fest">{{ item.occasion.name }}</span>
-        </div>
+        </component>
         <div class="pt-body">
             <span class="o-label">{{ when }}</span>
             <div v-if="hold" class="pt-hold" role="note">
@@ -62,19 +65,20 @@ function relativeDay(v: string) {
             </div>
             <p v-if="caption" class="o-small pt-cap" :lang="item.language">{{ caption }}</p>
             <div class="pt-act">
-                <button v-if="mode === 'ready' && making" type="button" class="btn soft md full" disabled>{{ t('posts.makingShort') }}</button>
+                <NuxtLink v-if="mode === 'ready' && making" class="btn soft md full" :to="editLink">{{ t('posts.makingShort') }}</NuxtLink>
                 <button v-else-if="mode !== 'shared' && hold && !making" type="button" class="btn soft md full" :disabled="busy" @click="emit('share')">{{ t('posts.shareAnyway') }}</button>
                 <button v-else-if="mode === 'ready'" type="button" class="btn wa md full" :disabled="busy" @click="emit('share')">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3M7 8l5-5 5 5"></path></svg>{{ t('posts.share.button') }}
                 </button>
-                <button v-else-if="mode === 'upcoming' && canPicture" type="button" class="btn bp md full" :disabled="busy" @click="emit('picture')">
+                <!-- Making happens in the editor, where every step shows live. -->
+                <NuxtLink v-else-if="mode === 'upcoming' && canPicture" class="btn bp md full" :to="editLink">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4.5-4.5L13 15l2.5-2.5L20 17"></path></svg>{{ t('posts.makePicture') }}
-                </button>
-                <button v-else-if="mode === 'upcoming' && making" type="button" class="btn soft md full" disabled>{{ t('posts.makingShort') }}</button>
+                </NuxtLink>
+                <NuxtLink v-else-if="mode === 'upcoming' && making" class="btn soft md full" :to="editLink">{{ t('posts.makingShort') }}</NuxtLink>
                 <button v-else-if="mode === 'upcoming'" type="button" class="btn wa md full" :disabled="busy" @click="emit('share')">{{ t('posts.share.button') }}</button>
                 <button v-else type="button" class="btn soft md full" @click="emit('share')">{{ t('posts.shareAgain') }}</button>
                 <div v-if="mode !== 'shared'" class="pt-more">
-                    <NuxtLink class="pt-link" :to="`/app/studio/editor?id=${item.id}`">{{ t('posts.edit') }}</NuxtLink>
+                    <NuxtLink class="pt-link" :to="editLink">{{ t('posts.edit') }}</NuxtLink>
                     <button type="button" class="pt-link" :disabled="busy" @click="emit('skip')">{{ t('posts.skip') }}</button>
                 </div>
             </div>
@@ -100,7 +104,10 @@ function relativeDay(v: string) {
 }
 .pt-pic {
     position: relative;
+    display: block;
     padding: 12px 12px 0;
+    color: inherit;
+    text-decoration: none;
 }
 .pt-card {
     width: 100%;

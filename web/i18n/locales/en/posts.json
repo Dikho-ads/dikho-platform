@@ -19,9 +19,9 @@
         "forDay": "{day}, {time}",
         "sharedOn": "Shared {date}",
         "sharedOnWhere": "Shared {date} on {where}",
-        "making": "Making the picture…",
-        "makingShort": "Picture on the way…",
-        "makePicture": "Make picture",
+        "making": "Making your post…",
+        "makingShort": "Making your post — tap to watch",
+        "makePicture": "Make post",
         "edit": "Edit",
         "skip": "Skip",
         "use": "Use it",
@@ -33,9 +33,9 @@
         "topUp": "Top up",
         "markedShared": "Marked as shared",
         "skipped": "Skipped. Any credits it used are back.",
-        "pictureStarted": "Making the picture. It shows up here in a minute or two.",
-        "pictureReady": "A picture is ready to share",
-        "pictureFailed": "A picture could not be made. Try again from the post.",
+        "pictureStarted": "Making your post. Open it to watch each step.",
+        "pictureReady": "A post is ready to share",
+        "pictureFailed": "A post could not be made. Try again from the post.",
         "channel": {
             "whatsapp_status": "WhatsApp Status",
             "broadcast": "WhatsApp",
@@ -46,7 +46,7 @@
         "ready": {
             "title": "Ready to share",
             "none": "Nothing waiting. Make a new post and it shows up here, ready to share.",
-            "noneHint": "Nothing ready yet. Tap “Make picture” on a post below to get it ready."
+            "noneHint": "Nothing ready yet. Tap “Make post” on a post below to get it ready."
         },
         "upcoming": {
             "title": "Coming up",

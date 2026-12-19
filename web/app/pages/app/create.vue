@@ -2,7 +2,8 @@
 // New post in two steps: 1) what it is about (offer, new product, festival wish, thank you, or
 // "just tell us", by voice where the browser can listen) → 2) post or story + language → Make.
 // POST content writes the words (spends the format's credits) and returns 3 wordings; then
-// POST content/{id}/design asks dikho-backend for the finished picture (free), polled until ready.
+// POST content/{id}/design makes the finished post on Creative Studio (dikho-backend), and the page shows each
+// step live (MakingProgress) until the post is ready.
 // Query: ?about=offer|product|festival|thanks|free, ?type=post|status, ?occasion_id, ?product_id.
 definePageMeta({ layout: 'app', title: 'common.nav.tabCreate' });
 
@@ -184,13 +185,11 @@ async function make() {
     }
 }
 
-// The finished picture (dikho-backend). Free; polled while it is being made.
+// The finished post (Creative Studio through dikho-backend). Each step shows live while it is made.
 const pictureError = ref('');
-const slow = ref(false);
 async function makePicture() {
     if (!item.value?.design?.available) return;
     pictureError.value = '';
-    slow.value = false;
     try {
         const res = await api<any>(`content/${item.value.id}/design`, { method: 'POST' });
         item.value = res.item;
@@ -198,37 +197,12 @@ async function makePicture() {
         pictureError.value = e.message || t('create.result.pictureFailed');
     }
 }
-let pollTimer: ReturnType<typeof setTimeout> | null = null;
-let pollStarted = 0;
-function poll() {
-    if (pollTimer) clearTimeout(pollTimer);
-    pollTimer = null;
-    if (!import.meta.client || item.value?.design?.status !== 'making') return;
-    if (!pollStarted) pollStarted = Date.now();
-    const id = item.value.id;
-    pollTimer = setTimeout(async () => {
-        try {
-            const res = await api<any>(`content/${id}`);
-            if (item.value?.id !== id) return;
-            item.value = res.data;
-            if (res.data.design?.status === 'ready') toast.ok(t('create.result.pictureReady'));
-            if (res.data.design?.status === 'failed') pictureError.value = t('create.result.pictureFailed');
-        } catch {
-            // the next round tries again
-        }
-        if (Date.now() - pollStarted > 4 * 60 * 1000) slow.value = true;
-        poll();
-    }, 4000);
+function onMade(made: any) {
+    if (!made || made.id !== item.value?.id) return;
+    item.value = made;
+    if (made.design?.status === 'ready') toast.ok(t('create.result.pictureReady'));
+    if (made.design?.status === 'failed') pictureError.value = t('create.result.pictureFailed');
 }
-watch(
-    () => item.value?.design?.status,
-    (s) => {
-        if (s !== 'making') pollStarted = 0;
-        poll();
-    },
-    { immediate: true },
-);
-onBeforeUnmount(() => pollTimer && clearTimeout(pollTimer));
 
 const design = computed(() => item.value?.design || {});
 const choices = computed<any[]>(() => design.value.meta?.choices || []);
@@ -419,9 +393,9 @@ function again() {
             </div>
 
             <div class="cr-result">
-                <div class="cr-pic" :class="{ story: item.type === 'status' }">
-                    <PostCard :item="item" image style="width: 100%; font-size: 11px" />
-                    <span v-if="pictureMaking" class="cr-making" role="status"><span class="cr-spin lg" aria-hidden="true"></span>{{ t('create.result.making') }}<span class="o-small" style="color: #e2e8f0">{{ slow ? t('create.result.slow') : t('create.result.makingHint') }}</span></span>
+                <div class="cr-pic" :class="{ story: item.type === 'status', making: pictureMaking }">
+                    <PostsMakingProgress v-if="pictureMaking" :key="`${item.id}-${design.meta?.requested_at || ''}`" :item-id="item.id" :pending="design.meta?.pending || 'make'" @done="onMade" />
+                    <PostCard v-else :item="item" image style="width: 100%; font-size: 11px" />
                 </div>
                 <div class="cr-side">
                     <p v-if="pictureError" class="o-banner amber" role="alert">
@@ -552,20 +526,10 @@ function again() {
 .cr-pic.story {
     max-width: 260px;
 }
-.cr-making {
-    position: absolute;
-    inset: 0;
-    border-radius: 0.9em;
-    background: rgba(15, 23, 42, 0.6);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 20px;
-    text-align: center;
-    font: 600 16px/1.3 var(--f);
+.cr-pic.making {
+    aspect-ratio: auto;
+    max-width: none;
+    min-width: min(100%, 320px);
 }
 .cr-side {
     display: flex;

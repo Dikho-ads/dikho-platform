@@ -17,12 +17,32 @@ class ContentDesigns
 {
     public const TIMEOUT_MINUTES = 30;
 
+    /** Photo kinds an owner can put on a design. */
+    public const PHOTO_KINDS = ['photo', 'product', 'cover'];
+
+    /** Earlier versions kept per design, to go back to. */
+    private const HISTORY = 6;
+
+    /** Words of a post and the design slot roles they belong in (first visible match, reading order). */
+    private const WORD_ROLES = [
+        'hook' => ['headline'],
+        'subline' => ['subheadline', 'offer_details'],
+        'cta' => ['cta'],
+        'terms' => ['disclaimer'],
+    ];
+
     public function __construct(private DikhoBackend $backend, private CopyWriter $writer, private OccasionSync $occasions) {}
 
-    public function request(ContentItem $item): ContentItem
+    /**
+     * A new AI design for the piece. With a template id: that template, one design ("try another look").
+     */
+    public function request(ContentItem $item, ?string $templateId = null): ContentItem
     {
         $item->loadMissing('shop.products', 'occasion', 'product');
         $payload = BackendMapping::designRequest($item);
+        if ($templateId !== null) {
+            $payload = ['templateId' => $templateId, 'variants' => 1] + $payload;
+        }
 
         try {
             $creative = $this->backend->createCreative($payload);
@@ -35,15 +55,187 @@ class ContentDesigns
             $creative = $this->backend->createCreative($payload);
         }
 
-        return $this->started($item, $creative, []);
+        return $this->started($item, $creative, ['pending' => $templateId === null ? 'make' : 'look']);
     }
 
+    /**
+     * A change described in words, made by the AI.
+     */
     public function edit(ContentItem $item, string $instruction): ContentItem
     {
         $item->loadMissing('shop');
         $creative = $this->backend->editCreative((string) $item->design_creative_id, $instruction, BackendMapping::ownerPhotos($item));
 
-        return $this->started($item, $creative, ['instruction' => $instruction]);
+        return $this->started($item, $creative, ['instruction' => $instruction, 'pending' => 'ai']);
+    }
+
+    /**
+     * How many more AI requests (new designs, AI changes, other looks) the piece may make. The owner's own edits are
+     * not counted. Free businesses get fewer.
+     */
+    public function aiRequestsLeft(ContentItem $item): int
+    {
+        $item->loadMissing('shop');
+        $limit = $item->shop?->isOnFreePlan()
+            ? (int) config('services.dikho_backend.ai_requests_per_post_free', 3)
+            : (int) config('services.dikho_backend.ai_requests_per_post', 12);
+
+        return max(0, $limit - (int) ($item->design_meta['ai_requests'] ?? 0));
+    }
+
+    /**
+     * What the owner can change on the current design (from dikho-backend), with the post's own photos to choose from.
+     *
+     * @return array<string, mixed>
+     */
+    public function fields(ContentItem $item): array
+    {
+        $fields = $this->backend->creativeFields((string) $item->design_creative_id);
+        $tooLong = (array) ($item->design_meta['too_long'] ?? []);
+
+        return [
+            'template' => $fields['template'] ?? null,
+            'language' => $fields['language'] ?? $item->language,
+            'fields' => array_values(array_map(fn (array $f): array => [...$f, 'too_long' => in_array($f['slot'] ?? null, $tooLong, true)],
+                array_filter((array) ($fields['fields'] ?? []), fn ($f): bool => is_array($f) && filled($f['slot'] ?? null)))),
+        ];
+    }
+
+    /**
+     * The owner's own changes to the design: texts and what is shown by slot, and the shop's own photos by slot.
+     *
+     * @param  array{texts?: array<string, string|null>, visible?: array<string, bool>, photo_ids?: array<string, int>}  $changes
+     */
+    public function change(ContentItem $item, array $changes): ContentItem
+    {
+        $item->loadMissing('shop');
+        $payload = array_filter([
+            'texts' => array_map(fn ($t): string => (string) $t, (array) ($changes['texts'] ?? [])),
+            'visible' => array_map(fn ($v): bool => (bool) $v, (array) ($changes['visible'] ?? [])),
+            'photos' => $this->photoUrls($item, (array) ($changes['photo_ids'] ?? [])),
+        ], fn (array $v): bool => $v !== []);
+        if ($payload === []) {
+            throw new \InvalidArgumentException('Nothing to change.');
+        }
+
+        return $this->started($item, $this->backend->changeCreative((string) $item->design_creative_id, $payload), ['pending' => 'own']);
+    }
+
+    /**
+     * Puts the post's current words (first line, second line, button, terms) on the design, where the design has a
+     * place for them. Null when the design already shows them.
+     */
+    public function syncWords(ContentItem $item): ?ContentItem
+    {
+        $texts = $this->wordChanges($item, (array) ($this->backend->creativeFields((string) $item->design_creative_id)['fields'] ?? []));
+
+        return $texts === [] ? null : $this->change($item, ['texts' => $texts]);
+    }
+
+    /**
+     * Goes back to an earlier version kept in the piece's history.
+     */
+    public function restore(ContentItem $item, int $revision): ContentItem
+    {
+        $known = collect((array) ($item->design_meta['history'] ?? []))->contains(fn ($h): bool => is_array($h) && (int) ($h['revision'] ?? 0) === $revision);
+        if (! $known) {
+            throw new \InvalidArgumentException('Unknown version.');
+        }
+
+        return $this->started($item, $this->backend->changeCreative((string) $item->design_creative_id, ['restore' => $revision]), ['pending' => 'restore', 'restoring' => $revision]);
+    }
+
+    /**
+     * Other templates in the design's format, with their preview pictures copied to the public disk (kept a week).
+     *
+     * @return list<array{id: string, title: string, url: string}>
+     */
+    public function looks(ContentItem $item): array
+    {
+        $looks = [];
+        foreach ($this->backend->creativeLooks((string) $item->design_creative_id) as $look) {
+            $id = (string) ($look['id'] ?? '');
+            if ($id === '' || preg_match('/^[A-Za-z0-9_.-]{1,120}$/', $id) !== 1) {
+                continue;
+            }
+            $path = $this->lookPreview($id);
+            if ($path !== null) {
+                $looks[] = ['id' => $id, 'title' => (string) ($look['title'] ?? $id), 'url' => (string) parse_url(Storage::disk('public')->url($path), PHP_URL_PATH)];
+            }
+        }
+
+        return $looks;
+    }
+
+    /**
+     * Where a design being made is: the stage in plain words and, while one design is made, its template.
+     *
+     * @return array{status: string, stage: string, template: array{id: string, url: string|null}|null}
+     */
+    public function progress(ContentItem $item): array
+    {
+        if ($item->design_status !== 'making' || blank($item->design_creative_id)) {
+            return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'waiting', 'template' => null];
+        }
+
+        $creative = $this->backend->creative((string) $item->design_creative_id);
+        if (in_array($creative['status'] ?? null, ['done', 'failed'], true)) {
+            // The news may not have arrived yet: take it now, so the screen moves on.
+            $item = $this->apply($creative, $item) ?? $item;
+
+            return ['status' => (string) $item->design_status, 'stage' => $item->design_status === 'ready' ? 'done' : 'failed', 'template' => null];
+        }
+
+        [$step, $template] = array_pad(explode('@', (string) ($creative['step'] ?? ''), 2), 2, null);
+        if (str_starts_with((string) $step, 'design:')) {
+            $template = substr((string) $step, 7);
+        }
+        $template = is_string($template) && preg_match('/^[A-Za-z0-9_.-]{1,120}$/', $template) === 1 ? $template : null;
+
+        return [
+            'status' => 'making',
+            'stage' => self::stage((string) $step, (string) ($item->design_meta['pending'] ?? 'make')),
+            'template' => $template === null ? null : ['id' => $template, 'url' => ($path = $this->lookPreview($template)) ? (string) parse_url(Storage::disk('public')->url($path), PHP_URL_PATH) : null],
+        ];
+    }
+
+    /**
+     * A signed link to the design in Creative Studio's live editor.
+     *
+     * @return array<string, mixed>
+     */
+    public function canvas(ContentItem $item): array
+    {
+        $link = $this->backend->creativeCanvas((string) $item->design_creative_id);
+
+        return array_intersect_key($link, array_flip(['viewUrl', 'editUrl', 'origin', 'expiresAt']));
+    }
+
+    /**
+     * After the owner saved in the live editor: the saved design becomes the piece's picture.
+     */
+    public function sync(ContentItem $item): ContentItem
+    {
+        return $this->started($item, $this->backend->syncCreative((string) $item->design_creative_id), ['pending' => 'own']);
+    }
+
+    /**
+     * A step of dikho-backend's work in words the owner understands.
+     */
+    public static function stage(string $step, string $pending = 'make'): string
+    {
+        return match (true) {
+            $step === '' || in_array($step, ['queued', 'starting', 'inputs', 'context', 'understand'], true) => in_array($pending, ['own', 'restore'], true) ? 'saving' : 'reading',
+            in_array($step, ['search', 'select', 'find-format'], true) => 'choosing',
+            str_starts_with($step, 'design:') || $step === 'write' => 'writing',
+            in_array($step, ['stock', 'pick-photo'], true) => 'photos',
+            $step === 'render' || str_starts_with($step, 'fit') || str_starts_with($step, 'shrink') => 'fitting',
+            in_array($step, ['check', 'review'], true) => 'checking',
+            in_array($step, ['post-copy', 'store'], true) => 'caption',
+            in_array($step, ['plan', 'apply'], true) => 'changing',
+            in_array($step, ['changes', 'earlier', 'saved'], true) => 'saving',
+            default => 'writing',
+        };
     }
 
     /**
@@ -62,7 +254,8 @@ class ContentDesigns
     }
 
     /**
-     * Applies a creative view from dikho-backend to the item it belongs to.
+     * Applies a creative view from dikho-backend to the item it belongs to. A new version keeps the one before it in
+     * the piece's history (same design only); a change that failed or changed nothing keeps the picture as it is.
      *
      * @param  array<string, mixed>  $creative
      */
@@ -84,21 +277,36 @@ class ContentDesigns
             return $item;
         }
 
-        $image = $this->backend->download((string) $design['imageUrl']);
-        $extension = match ($image['type']) {
-            'image/jpeg' => 'jpg',
-            'image/webp' => 'webp',
-            default => 'png',
-        };
-        $revision = max(1, (int) ($design['revision'] ?? 1));
-        $options = $this->usableOptions($creative['options'] ?? null);
+        $meta = $item->design_meta ?? [];
+        $runs = array_values(array_filter((array) ($creative['runs'] ?? []), 'is_array'));
+        $lastRun = $runs === [] ? [] : $runs[count($runs) - 1];
         $designId = (string) ($design['designId'] ?? '');
-        $path = $this->designPath($item, $revision, $extension, count($options) > 1 ? $designId : null);
-        $alreadyShown = $item->design_status === 'ready' && $item->design_path === $path;
+        $revision = max(1, (int) ($design['revision'] ?? 1));
+        $sameDesign = ($meta['creative_id'] ?? null) === $id && ($meta['design_id'] ?? null) === $designId;
+        $reply = is_string($creative['reply'] ?? null) ? $creative['reply'] : null;
+        $settled = ['pending' => null, 'restoring' => null, 'reply' => $reply, 'change_failed' => ($lastRun['status'] ?? null) === 'failed'];
+
+        if ($sameDesign && (int) ($meta['revision'] ?? 0) === $revision && filled($item->design_path) && Storage::disk('public')->exists((string) $item->design_path)) {
+            // Nothing new to show: a change that failed or changed nothing, or the same news twice.
+            $item->forceFill(['design_status' => 'ready', 'design_meta' => [...array_diff_key($meta, array_flip(['error', 'instruction'])), ...$settled]])->save();
+
+            return $item;
+        }
+
+        $image = $this->backend->download((string) $design['imageUrl']);
+        $extension = $this->extension($image['type']);
+        $designs = $this->usableDesigns([$design, ...(array) ($creative['options'] ?? [])]);
+        $path = $this->designPath($item, $revision, $extension, count($designs) > 1 ? $designId : null);
 
         Storage::disk('public')->put($path, $image['body']);
-        $choices = count($options) > 1 ? $this->storeChoices($item, $options, $designId, $path, $revision) : [];
-        $this->deleteUnused($item, [$path, ...array_column($choices, 'path')]);
+        $choices = count($designs) > 1 ? $this->storeChoices($item, $designs, $designId, $path) : [];
+        $history = $sameDesign ? $this->withEarlier($meta, (string) $item->design_path, $path) : [];
+        $this->deleteUnused($item, [$path, ...array_column($choices, 'path'), ...array_column($history, 'path')]);
+        $kind = $meta['pending'] ?? match ($lastRun['kind'] ?? null) {
+            'edit' => 'ai',
+            'manual' => 'own',
+            default => 'make',
+        };
 
         $item->forceFill([
             'design_status' => 'ready',
@@ -111,15 +319,24 @@ class ContentDesigns
                 'qa' => is_array($design['qa'] ?? null) ? array_intersect_key($design['qa'], array_flip(['score', 'verdict'])) : null,
                 'credits' => $this->credits($design['credits'] ?? []),
                 'needs_photo' => array_values(array_filter((array) ($design['needsPhoto'] ?? []), 'is_string')),
+                'too_long' => array_values(array_filter((array) ($design['tooLong'] ?? []), 'is_string')),
                 'post_copy' => $this->postCopy($creative['postCopy'] ?? null),
-                'reply' => is_string($creative['reply'] ?? null) ? $creative['reply'] : null,
-                'options' => count($options),
+                'options' => count($designs),
                 'choices' => $choices,
-                'photo_ids' => array_values(array_filter((array) ($item->design_meta['photo_ids'] ?? []), 'is_int')),
+                'history' => $history,
+                'photo_ids' => array_values(array_filter((array) ($meta['photo_ids'] ?? []), 'is_int')),
+                'ai_requests' => (int) ($meta['ai_requests'] ?? 0),
+                'creative_id' => $id,
+                'design_id' => $designId,
+                'version_kind' => in_array($kind, ['make', 'look', 'ai', 'own', 'restore'], true) ? $kind : 'make',
+                'ready_at' => now()->toIso8601String(),
+                ...$settled,
+                'change_failed' => false,
             ],
         ])->save();
 
-        if ($notify && ! $alreadyShown) {
+        // The owner's own edits and choices are instant feedback on the screen, not news for the feed.
+        if ($notify && ! in_array($kind, ['own', 'restore'], true)) {
             $item->shop->feed()->create([
                 'kind' => 'design',
                 'title' => __('Your design is ready', [], 'en'),
@@ -238,7 +455,10 @@ class ContentDesigns
             throw new DikhoBackendException('dikho-backend design request: no creative id in the answer.');
         }
 
-        $meta = array_diff_key($item->design_meta ?? [], array_flip(['error', 'instruction']));
+        $meta = array_diff_key($item->design_meta ?? [], array_flip(['error', 'instruction', 'reply', 'change_failed']));
+        if (in_array($extra['pending'] ?? null, ['make', 'look', 'ai'], true)) {
+            $meta['ai_requests'] = (int) ($meta['ai_requests'] ?? 0) + 1;
+        }
         $item->forceFill([
             'design_status' => 'making',
             'design_creative_id' => $id,
@@ -253,54 +473,78 @@ class ContentDesigns
     }
 
     /**
-     * The design options that carry a design id and a picture.
+     * Designs (the current one and the options) that carry a design id and a picture, in a stable order.
      *
+     * @param  list<mixed>  $designs
      * @return list<array<string, mixed>>
      */
-    private function usableOptions(mixed $options): array
+    private function usableDesigns(array $designs): array
     {
-        return array_values(array_filter((array) $options, fn ($o): bool => is_array($o) && filled($o['designId'] ?? null) && filled($o['imageUrl'] ?? null)));
-    }
+        $usable = collect($designs)
+            ->filter(fn ($d): bool => is_array($d) && filled($d['designId'] ?? null) && filled($d['imageUrl'] ?? null))
+            ->unique(fn (array $d): string => (string) $d['designId'])
+            ->sortBy(fn (array $d): string => (string) $d['designId'])
+            ->values()
+            ->all();
 
-    private function designPath(ContentItem $item, int $revision, string $extension, ?string $designId): string
-    {
-        $key = $designId === null ? '' : '-'.substr(md5($designId), 0, 6);
-
-        return "designs/{$item->shop_id}/{$item->id}-{$revision}{$key}.{$extension}";
+        return $usable;
     }
 
     /**
-     * Saves the pictures of every option next to the chosen one, so the owner can compare them. An option whose
-     * picture cannot be fetched is left out; the chosen design never depends on it.
-     *
-     * @param  list<array<string, mixed>>  $options
-     * @return list<array{id: string, path: string, template: string|null, score: int|float|null, selected: bool}>
+     * Each design job, revision and option gets its own file name, so a browser never shows an older picture it kept.
      */
-    private function storeChoices(ContentItem $item, array $options, string $chosenId, string $chosenPath, int $revision): array
+    private function designPath(ContentItem $item, int $revision, string $extension, ?string $designId): string
     {
+        $job = substr((string) preg_replace('/[^A-Za-z0-9_-]/', '', (string) $item->design_creative_id), 0, 40);
+        $key = $designId === null ? '' : '-'.substr(md5($designId), 0, 6);
+
+        return "designs/{$item->shop_id}/{$item->id}-{$job}-{$revision}{$key}.{$extension}";
+    }
+
+    private function extension(string $type): string
+    {
+        return match ($type) {
+            'image/jpeg' => 'jpg',
+            'image/webp' => 'webp',
+            default => 'png',
+        };
+    }
+
+    /**
+     * Saves the picture of every design made next to the chosen one, so the owner can compare them. A picture already
+     * saved for the same design and revision is reused; one that cannot be fetched is left out.
+     *
+     * @param  list<array<string, mixed>>  $designs
+     * @return list<array{id: string, revision: int, path: string, template: string|null, score: int|float|null, selected: bool}>
+     */
+    private function storeChoices(ContentItem $item, array $designs, string $chosenId, string $chosenPath): array
+    {
+        $saved = collect((array) ($item->design_meta['choices'] ?? []))->filter('is_array')->keyBy('id');
         $choices = [];
-        foreach ($options as $option) {
-            $id = (string) $option['designId'];
+        foreach ($designs as $design) {
+            $id = (string) $design['designId'];
+            $revision = max(1, (int) ($design['revision'] ?? 1));
             $path = $chosenPath;
             if ($id !== $chosenId) {
-                try {
-                    $image = $this->backend->download((string) $option['imageUrl']);
-                } catch (DikhoBackendException) {
-                    continue;
+                $before = $saved->get($id);
+                if ($before !== null && (int) ($before['revision'] ?? 0) === $revision && filled($before['path'] ?? null) && Storage::disk('public')->exists($before['path'])) {
+                    $path = (string) $before['path'];
+                } else {
+                    try {
+                        $image = $this->backend->download((string) $design['imageUrl']);
+                    } catch (DikhoBackendException) {
+                        continue;
+                    }
+                    $path = $this->designPath($item, $revision, $this->extension($image['type']), $id);
+                    Storage::disk('public')->put($path, $image['body']);
                 }
-                $extension = match ($image['type']) {
-                    'image/jpeg' => 'jpg',
-                    'image/webp' => 'webp',
-                    default => 'png',
-                };
-                $path = $this->designPath($item, $revision, $extension, $id);
-                Storage::disk('public')->put($path, $image['body']);
             }
-            $qa = is_array($option['qa'] ?? null) ? ($option['qa']['score'] ?? null) : null;
+            $qa = is_array($design['qa'] ?? null) ? ($design['qa']['score'] ?? null) : null;
             $choices[] = [
                 'id' => $id,
+                'revision' => $revision,
                 'path' => $path,
-                'template' => is_array($option['template'] ?? null) ? ($option['template']['title'] ?? null) : null,
+                'template' => is_array($design['template'] ?? null) ? ($design['template']['title'] ?? null) : null,
                 'score' => is_numeric($qa) ? $qa + 0 : null,
                 'selected' => $id === $chosenId,
             ];
@@ -310,24 +554,120 @@ class ContentDesigns
     }
 
     /**
-     * Removes the pictures of the earlier design and options, except the ones still in use.
+     * The history with the version being replaced in front (newest first, at most HISTORY entries).
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<array{revision: int, path: string, kind: string, at: string|null}>
+     */
+    private function withEarlier(array $meta, string $oldPath, string $newPath): array
+    {
+        $history = array_values(array_filter((array) ($meta['history'] ?? []), fn ($h): bool => is_array($h) && isset($h['revision'], $h['path'])));
+        if ($oldPath !== '' && $oldPath !== $newPath && isset($meta['revision']) && Storage::disk('public')->exists($oldPath)) {
+            array_unshift($history, ['revision' => (int) $meta['revision'], 'path' => $oldPath, 'kind' => (string) ($meta['version_kind'] ?? 'make'), 'at' => $meta['ready_at'] ?? null]);
+        }
+
+        return array_slice(collect($history)->unique('revision')->values()->all(), 0, self::HISTORY);
+    }
+
+    /**
+     * Removes the pictures of the earlier design, options and versions, except the ones still in use.
      *
      * @param  list<string>  $keep
      */
     private function deleteUnused(ContentItem $item, array $keep): void
     {
-        $old = array_filter([$item->design_path, ...array_column((array) ($item->design_meta['choices'] ?? []), 'path')]);
+        $meta = $item->design_meta ?? [];
+        $old = array_filter([$item->design_path, ...array_column((array) ($meta['choices'] ?? []), 'path'), ...array_column((array) ($meta['history'] ?? []), 'path')]);
         foreach (array_diff(array_unique($old), $keep) as $path) {
             Storage::disk('public')->delete($path);
         }
     }
 
+    /**
+     * Public URLs of the shop's own photos, by slot. Photos of other shops, logos and unknown ids are left out.
+     *
+     * @param  array<string, mixed>  $photoIds
+     * @return array<string, string>
+     */
+    private function photoUrls(ContentItem $item, array $photoIds): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $photoIds)));
+        if ($ids === []) {
+            return [];
+        }
+        $media = $item->shop->media()->whereIn('id', $ids)->whereIn('kind', self::PHOTO_KINDS)->get()->keyBy('id');
+        $urls = [];
+        foreach ($photoIds as $slot => $mediaId) {
+            $found = $media->get((int) $mediaId);
+            if ($found !== null) {
+                $urls[(string) $slot] = Storage::disk('public')->url($found->path);
+            }
+        }
+
+        return $urls;
+    }
+
+    /**
+     * @param  list<mixed>  $fields
+     * @return array<string, string>
+     */
+    private function wordChanges(ContentItem $item, array $fields): array
+    {
+        $texts = [];
+        $used = [];
+        foreach (self::WORD_ROLES as $word => $roles) {
+            $value = trim((string) ($item->{$word} ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            foreach ($fields as $field) {
+                if (! is_array($field) || ($field['type'] ?? null) !== 'text' || ! in_array($field['role'] ?? null, $roles, true) || in_array($field['slot'], $used, true)) {
+                    continue;
+                }
+                $used[] = $field['slot'];
+                if (trim((string) ($field['text'] ?? '')) !== $value || ! ($field['visible'] ?? true)) {
+                    $texts[(string) $field['slot']] = $value;
+                }
+                break;
+            }
+        }
+
+        return $texts;
+    }
+
+    /**
+     * A template's preview on the public disk; fetched again after a week. Null when it cannot be fetched.
+     */
+    private function lookPreview(string $templateId): ?string
+    {
+        $disk = Storage::disk('public');
+        foreach (['png', 'jpg', 'webp'] as $extension) {
+            $path = "looks/{$templateId}.{$extension}";
+            if ($disk->exists($path) && $disk->lastModified($path) > now()->subDays(7)->getTimestamp()) {
+                return $path;
+            }
+        }
+
+        try {
+            $image = $this->backend->templatePreview($templateId);
+        } catch (DikhoBackendException) {
+            return null;
+        }
+        $path = "looks/{$templateId}.{$this->extension($image['type'])}";
+        $disk->put($path, $image['body']);
+
+        return $path;
+    }
+
+    /**
+     * A design that could not be made. A picture from before, if any, stays on the piece.
+     */
     private function fail(ContentItem $item, string $error, bool $notify = true): ContentItem
     {
         $wasFailed = $item->design_status === 'failed';
         $item->forceFill([
             'design_status' => 'failed',
-            'design_meta' => ['error' => mb_substr($error, 0, 500)] + ($item->design_meta ?? []),
+            'design_meta' => ['error' => mb_substr($error, 0, 500), 'pending' => null, 'restoring' => null] + ($item->design_meta ?? []),
         ])->save();
 
         if ($notify && ! $wasFailed) {

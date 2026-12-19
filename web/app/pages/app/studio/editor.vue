@@ -38,7 +38,28 @@ const stageLabel = (stage: string) => (stage && te(`studio.stage.${stage}.label`
 const STATUS_CLS: Record<string, string> = { draft: 'st', ready: 'st acc', approved: 'st ok', scheduled: 'st ok', posted: 'st ok live', skipped: 'st warn' };
 const lc = computed(() => it.value?.language || 'en');
 
-const adv = ref(true);
+// Simple: the quick editor (words, quick changes, the post's texts and photos, Ask Dikho, other looks, versions).
+// Advanced: the post's design in Creative Studio's own editor — everything on it can be moved and changed, live.
+const adv = ref(false);
+onMounted(() => {
+    try {
+        adv.value = localStorage.getItem('dikho.editor.mode') === 'advanced';
+    } catch {
+        // storage blocked: start in Simple
+    }
+});
+async function setMode(advanced: boolean) {
+    if (advanced === adv.value) return;
+    if (!advanced && advancedRef.value?.dirty && !(await confirm({ title: t('studio.editor.adv.leaveTitle'), body: t('studio.editor.adv.leaveBody'), ok: t('studio.editor.adv.leave') }))) return;
+    if (advanced && dirty.value && !(await save(true))) return;
+    adv.value = advanced;
+    try {
+        localStorage.setItem('dikho.editor.mode', advanced ? 'advanced' : 'simple');
+    } catch {
+        // not remembered
+    }
+}
+const advancedRef = ref<any>(null);
 const levels = computed(() => [t('studio.editor.simple'), t('studio.editor.advanced')]);
 
 // Words.
@@ -356,100 +377,43 @@ const statusText = computed(() => {
 // Trust check.
 const checks = computed<any[]>(() => it.value?.trust_checks || []);
 
-// Finished design (dikho-backend): asked for here, made in the background, polled while making.
+// The finished post (made on Creative Studio through dikho-backend). Opening a post that has none starts it;
+// while it is made, the preview shows each step live (MakingProgress), then the finished post.
 const design = computed<any>(() => it.value?.design || {});
 const showDesign = ref(true);
-const designBusy = ref('');
-const change = ref('');
-const photoIds = ref<number[]>([]);
-watch(
-    () => it.value?.id,
-    () => (photoIds.value = [...(it.value?.design?.meta?.photo_ids || [])]),
-    { immediate: true },
-);
-const choices = computed<any[]>(() => design.value.meta?.choices || []);
-const DESIGN_CLS: Record<string, string> = { making: 'st acc', ready: 'st ok', failed: 'st warn' };
-const designCaption = computed(() => {
-    const copy = design.value.meta?.post_copy;
-    if (!copy?.caption) return '';
-    const tags = (copy.hashtags || []).filter((h: string) => !copy.caption.includes(h)).join(' ');
-    return tags ? `${copy.caption}\n\n${tags}` : copy.caption;
-});
+const liveData = ref<Record<string, any> | null>(null);
 const takeDesign = (d: any) => {
     if (it.value) it.value = { ...it.value, design: d };
+    if (d?.status !== 'ready') liveData.value = null;
 };
-
-let pollTimer: ReturnType<typeof setTimeout> | null = null;
-function stopPoll() {
-    if (pollTimer) clearTimeout(pollTimer);
-    pollTimer = null;
+function onMade(item: any) {
+    if (item && it.value && item.id === it.value.id) it.value = { ...it.value, design: item.design };
+    liveData.value = null;
+    if (item?.design?.status === 'ready') toast.ok(t('studio.editor.design.readyToast'));
+    else if (item?.design?.status === 'failed') toast.error(t('studio.editor.design.failedToast'));
 }
-function poll() {
-    stopPoll();
-    if (!import.meta.client || it.value?.design?.status !== 'making') return;
-    const itemId = it.value.id;
-    pollTimer = setTimeout(async () => {
+
+// Opening a post without a design makes it (once per visit).
+const autoMade = new Set<number>();
+watch(
+    () => [it.value?.id, design.value.available, design.value.status],
+    async () => {
+        const item = it.value;
+        if (!import.meta.client || !item || autoMade.has(item.id) || locked.value) return;
+        if (!design.value.available || design.value.status || !['draft', 'ready', 'approved', 'scheduled'].includes(item.status)) return;
+        autoMade.add(item.id);
         try {
-            const res = await api<any>(`content/${itemId}`);
-            if (it.value?.id !== itemId) return;
-            takeDesign(res.data.design);
-            if (res.data.design?.status === 'ready') toast.ok(t('studio.editor.design.readyToast'));
-            else if (res.data.design?.status === 'failed') toast.error(t('studio.editor.design.failedToast'));
-        } catch {
-            // a missed poll is retried by the next one
+            const res = await api<any>(`content/${item.id}/design`, { method: 'POST', body: { photo_ids: item.design?.meta?.photo_ids || [] } });
+            if (it.value?.id === item.id) takeDesign(res.item.design);
+        } catch (e: any) {
+            if (e.code !== 'design_limit') toast.error(e.message);
         }
-        poll();
-    }, 4000);
-}
-watch(() => it.value?.design?.status, poll, { immediate: true });
-onBeforeUnmount(stopPoll);
+    },
+    { immediate: true },
+);
 
-async function makeDesign() {
-    if (!it.value || designBusy.value) return;
-    if (dirty.value && !(await save(true))) return;
-    designBusy.value = 'make';
-    try {
-        const res = await api<any>(`content/${it.value.id}/design`, { method: 'POST', body: { photo_ids: photoIds.value } });
-        takeDesign(res.item.design);
-        showDesign.value = true;
-    } catch (e: any) {
-        toast.error(e.message);
-    } finally {
-        designBusy.value = '';
-    }
-}
-
-async function chooseDesign(designId: string) {
-    if (!it.value || designBusy.value) return;
-    designBusy.value = 'select';
-    try {
-        const res = await api<any>(`content/${it.value.id}/design/select`, { method: 'POST', body: { design_id: designId } });
-        takeDesign(res.item.design);
-        showDesign.value = true;
-    } catch (e: any) {
-        toast.error(e.message);
-    } finally {
-        designBusy.value = '';
-    }
-}
-
-async function changeDesign() {
-    const instruction = change.value.trim();
-    if (!it.value || instruction.length < 2 || designBusy.value) return;
-    designBusy.value = 'edit';
-    try {
-        const res = await api<any>(`content/${it.value.id}/design/edit`, { method: 'POST', body: { instruction } });
-        takeDesign(res.item.design);
-        change.value = '';
-    } catch (e: any) {
-        toast.error(e.field?.('instruction') || e.message);
-    } finally {
-        designBusy.value = '';
-    }
-}
-
-function useCaption() {
-    form.caption = designCaption.value.slice(0, 2200);
+function useCaption(text: string) {
+    form.caption = text.slice(0, 2200);
     addLog(t('studio.editor.design.captionUsed'));
 }
 
@@ -506,7 +470,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                     <span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span :class="STATUS_CLS[it.status] || 'st'">{{ statusText }}</span><NuxtLink class="lnk tx" to="/app/studio/editor">{{ t('studio.editor.pickAnother') }}</NuxtLink></span>
                 </div>
                 <div class="seg" role="group" :aria-label="t('studio.editor.detailLevel')">
-                    <button v-for="(n, i) in levels" :key="i" type="button" :class="(adv ? 1 : 0) === i ? 'on' : ''" @click="adv = i === 1">{{ n }}</button>
+                    <button v-for="(n, i) in levels" :key="i" type="button" :class="(adv ? 1 : 0) === i ? 'on' : ''" :aria-pressed="(adv ? 1 : 0) === i" @click="setMode(i === 1)">{{ n }}</button>
                 </div>
                 <button type="button" class="btn bs" :disabled="!dirty || saving" @click="save()">{{ saving ? t('studio.saving') : dirty ? t('studio.editor.save') : t('studio.editor.saved') }}</button>
                 <button v-if="primary" type="button" class="btn bp" :disabled="!!busy" @click="primary.run">{{ busy === 'approve' || busy === 'publish' ? t('studio.editor.working') : primary.label }}</button>
@@ -519,7 +483,20 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                 </button>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <!-- Advanced: Creative Studio's editor, live -->
+            <div v-if="adv" class="rise d2" style="display: flex; flex-direction: column; gap: 14px">
+                <div v-if="design.status === 'making'" style="max-width: 520px">
+                    <PostsMakingProgress :key="`adv-${it.id}-${design.meta?.requested_at || ''}`" :item-id="it.id" :pending="design.meta?.pending || 'make'" @done="onMade" />
+                </div>
+                <PostsAdvancedEditor v-else-if="design.status === 'ready' || (design.status === 'failed' && design.url)" ref="advancedRef" :key="`adv-ed-${it.id}-${design.meta?.revision || 0}-${design.meta?.design_id || ''}`" :item="it" :locked="locked" @design="takeDesign" />
+                <section v-else class="panel"><div class="pb" style="display: flex; flex-direction: column; gap: 10px">
+                    <p class="tx">{{ design.available ? t('studio.editor.adv.noPost') : t('studio.editor.adv.notVisual') }}</p>
+                    <button type="button" class="btn bs sm" style="align-self: flex-start" @click="setMode(false)">{{ t('studio.editor.adv.toSimple') }}</button>
+                </div></section>
+                <p class="hint">{{ t('studio.editor.adv.simpleNote') }}</p>
+            </div>
+
+            <div v-else style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
                 <aside class="panel rise d2 ed-left">
                     <div class="ph"><span class="eyb"><b>01</b>·<span>{{ t('studio.editor.quickHead') }}</span></span></div>
                     <div class="pb" style="display: flex; flex-direction: column; gap: 16px">
@@ -543,7 +520,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                                 <button v-for="[key, n] in THEMES" :key="key" type="button" :class="it.theme === key ? 'on' : ''" @click="it.theme !== key && patch({ theme: key }, t('studio.editor.log.look', { look: n }))">{{ n }}</button>
                             </div>
                         </div>
-                        <div v-if="adv" class="fld fade">
+                        <div class="fld">
                             <label class="lm" for="ed-photo">{{ t('studio.editor.photo') }}</label>
                             <select id="ed-photo" class="in" :value="it.photo_slot || ''" @change="patch({ photo_slot: ($event.target as HTMLSelectElement).value || null }, t('studio.editor.log.photo'))">
                                 <option v-for="p in photoOptions" :key="p.k" :value="p.k">{{ p.t }}</option>
@@ -562,10 +539,18 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
 
                 <section style="flex: 2.1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
                     <div class="stage dots rise d3" style="background-color: #f8fafc">
-                        <!-- Finished design -->
-                        <div v-if="showDesign && design.url" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
+                        <!-- The post being made: every step, live -->
+                        <div v-if="design.status === 'making'" class="dz making fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
+                            <img v-if="design.url" :src="design.url" :alt="t('studio.editor.design.alt', { title: it.title })" class="dim-img" />
+                            <PostsMakingProgress :key="`${it.id}-${design.meta?.requested_at || ''}`" :item-id="it.id" :pending="design.meta?.pending || 'make'" class="dz-progress" @done="onMade" />
+                        </div>
+                        <!-- Live: the owner's text edits on the real design as they type -->
+                        <div v-else-if="showDesign && design.status === 'ready' && liveData" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
+                            <PostsLiveCanvas :item-id="it.id" mode="view" :data="liveData" :width="design.meta?.width || 1080" :height="design.meta?.height || 1350" />
+                        </div>
+                        <!-- Finished post -->
+                        <div v-else-if="showDesign && design.url" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
                             <img :src="design.url" :alt="t('studio.editor.design.alt', { title: it.title })" />
-                            <span v-if="design.status === 'making'" class="st acc dz-busy">{{ t('studio.editor.design.making') }}</span>
                         </div>
                         <template v-else>
                         <!-- Poster / status / reel / carousel / print -->
@@ -642,57 +627,17 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                     </div>
                     <p class="tx muted" style="text-align: center">{{ caps }}</p>
 
-                    <section v-if="design.available || design.status" class="panel rise d3" aria-live="polite">
-                        <div class="ph">
-                            <span class="eyb"><b>AI</b>·<span>{{ t('studio.editor.design.head') }}</span></span><span class="sp"></span>
-                            <span v-if="design.status === 'ready' && design.meta?.qa?.score != null" class="mono muted">{{ t('studio.editor.design.score', { n: design.meta.qa.score }) }}</span>
-                            <span v-else-if="design.status" :class="DESIGN_CLS[design.status] || 'st'">{{ t(`studio.editor.design.status.${design.status}`) }}</span>
-                        </div>
-                        <div class="pb" style="display: flex; flex-direction: column; gap: 12px">
-                            <template v-if="!design.status">
-                                <p class="tx muted">{{ t('studio.editor.design.intro') }}</p>
-                                <PostsPhotoPicker v-model="photoIds" :disabled="!!designBusy || locked" />
-                                <button type="button" class="btn bp sm" style="align-self: flex-start" :disabled="!!designBusy || locked" @click="makeDesign">{{ designBusy === 'make' ? t('studio.editor.design.starting') : t('studio.editor.design.make') }}</button>
-                            </template>
-                            <template v-else-if="design.status === 'making'">
-                                <span class="st acc">{{ t('studio.editor.design.making') }}</span>
-                                <p class="tx muted">{{ t('studio.editor.design.makingHint') }}</p>
-                            </template>
-                            <template v-else>
-                                <p v-if="design.status === 'failed'" class="tx" style="color: #b91c1c" role="alert">{{ t('studio.editor.design.failed') }}</p>
-                                <div v-if="design.url" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
-                                    <div class="seg" role="group" :aria-label="t('studio.editor.design.head')">
-                                        <button type="button" :class="showDesign ? 'on' : ''" :aria-pressed="showDesign" @click="showDesign = true">{{ t('studio.editor.design.show') }}</button>
-                                        <button type="button" :class="!showDesign ? 'on' : ''" :aria-pressed="!showDesign" @click="showDesign = false">{{ t('studio.editor.design.sketch') }}</button>
-                                    </div>
-                                    <span v-if="design.meta?.template?.title" class="tx muted">{{ t('studio.editor.design.template', { title: design.meta.template.title }) }}</span>
-                                </div>
-                                <div v-if="choices.length > 1" class="fld">
-                                    <span class="lab">{{ t('studio.editor.design.choose') }}</span>
-                                    <PostsDesignChoices :choices="choices" :busy="!!designBusy || locked" @pick="chooseDesign" />
-                                </div>
-                                <i18n-t v-for="(c, i) in design.meta?.credits || []" :key="i" keypath="studio.editor.design.credit" tag="p" class="tx muted" scope="global">
-                                    <template #name><a v-if="c.profile_url" class="lnk" :href="c.profile_url" target="_blank" rel="noopener noreferrer">{{ c.photographer || c.text }}</a><span v-else>{{ c.photographer || c.text }}</span></template>
-                                    <template #unsplash><a class="lnk" :href="c.photo_url || 'https://unsplash.com/'" target="_blank" rel="noopener noreferrer">Unsplash</a></template>
-                                </i18n-t>
-                                <p v-if="design.meta?.needs_photo?.length" class="tx muted">{{ t('studio.editor.design.needsPhoto') }}</p>
-                                <div v-if="designCaption" class="fld">
-                                    <span class="lab">{{ t('studio.editor.design.caption') }}</span>
-                                    <p class="ts" style="white-space: pre-line" :lang="lc">{{ designCaption }}</p>
-                                    <button type="button" class="btn bs sm" style="align-self: flex-start" :disabled="locked || form.caption === designCaption" @click="useCaption">{{ t('studio.editor.design.useCaption') }}</button>
-                                </div>
-                                <form class="fld" @submit.prevent="changeDesign">
-                                    <label class="lab" for="ed-change">{{ t('studio.editor.design.changeLabel') }}</label>
-                                    <div style="display: flex; gap: 8px">
-                                        <input id="ed-change" v-model="change" class="in" maxlength="500" :placeholder="t('studio.editor.design.changePlaceholder')" :disabled="locked || !!designBusy" />
-                                        <button type="submit" class="btn bs sm" :disabled="locked || !!designBusy || change.trim().length < 2">{{ designBusy === 'edit' ? t('studio.editor.design.changing') : t('studio.editor.design.change') }}</button>
-                                    </div>
-                                </form>
-                                <PostsPhotoPicker v-model="photoIds" :disabled="!!designBusy || locked" />
-                                <button type="button" class="btn bg sm" style="align-self: flex-start" :disabled="locked || !!designBusy" @click="makeDesign">{{ designBusy === 'make' ? t('studio.editor.design.starting') : t('studio.editor.design.again') }}</button>
-                            </template>
-                        </div>
-                    </section>
+                    <PostsDesignStudio
+                        v-if="design.available || design.status"
+                        v-model:show="showDesign"
+                        class="rise d3"
+                        :item="it"
+                        :locked="locked"
+                        :prepare="() => save(true)"
+                        @design="takeDesign"
+                        @caption="useCaption"
+                        @live="liveData = $event"
+                    />
                 </section>
 
                 <aside style="flex: 1.1 1 290px; min-width: 0; display: flex; flex-direction: column; gap: 16px" class="rise d4">
@@ -710,7 +655,7 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                                 <span v-if="it.type === 'sms'" class="hint mono">{{ smsCount }}</span>
                             </div>
                             <div class="fld"><label class="lab" for="ed-cta">{{ t('studio.editor.field.cta') }}</label><input id="ed-cta" v-model="form.cta" class="in" maxlength="80" :lang="lc" list="ed-cta-list" /><datalist id="ed-cta-list"><option value="WhatsApp karo"></option><option value="Call karo"></option><option value="Dukaan ka raasta"></option><option value="Offer dekho"></option></datalist><span v-if="formErr.cta" class="hint" style="color: #b91c1c">{{ formErr.cta }}</span></div>
-                            <template v-if="adv">
+                            <template v-if="true">
                                 <div class="fld fade"><label class="lab" for="ed-title">{{ t('studio.editor.field.title') }}</label><input id="ed-title" v-model="form.title" class="in" maxlength="120" /><span v-if="formErr.title" class="hint" style="color: #b91c1c">{{ formErr.title }}</span></div>
                                 <div v-if="hashtags.length" class="fld fade"><span class="lab">{{ t('studio.editor.field.hashtags') }}</span><div class="chips"><span v-for="h in hashtags" :key="h" class="chip">{{ h }}</span></div></div>
                             </template>
@@ -841,13 +786,22 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
     border-radius: 6px;
     box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.45);
 }
-.dz-busy {
+.dz.making {
+    min-width: min(100%, 340px);
+}
+.dz .dim-img {
+    opacity: 0.25;
+    filter: grayscale(0.6);
+}
+.dz.making .dz-progress {
+    position: relative;
+}
+.dz.making img + .dz-progress {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background: #fff;
-    padding: 4px 8px;
-    border-radius: 999px;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 .pk {
     display: grid;

@@ -33,18 +33,22 @@ class DesignOptionsTest extends TestCase
     }
 
     /**
-     * A finished creative with three designs; "d_2" is the chosen one.
+     * A finished creative with three designs as dikho-backend sends it: the chosen one in "design", the others in
+     * "options" (the backend swaps them when another is selected).
      *
      * @return array<string, mixed>
      */
     private function creativeWithOptions(string $chosen = 'd_2'): array
     {
-        $option = fn (string $id, int $score): array => [
+        $design = fn (string $id): array => [
             'designId' => $id, 'revision' => 1, 'imageUrl' => self::BACKEND."/storage/creatives/cr_1-{$id}.png", 'width' => 1080, 'height' => 1350,
-            'template' => ['id' => "t-{$id}", 'title' => "Template {$id}", 'version' => 1], 'qa' => ['score' => $score, 'verdict' => 'ok'], 'credits' => [], 'needsPhoto' => [],
+            'template' => ['id' => "t-{$id}", 'title' => "Template {$id}", 'version' => 1], 'qa' => ['score' => ['d_1' => 7, 'd_2' => 9, 'd_3' => 8][$id], 'verdict' => 'ok'], 'credits' => [], 'needsPhoto' => [],
         ];
+        $creative = $this->doneCreative('cr_1', 1);
+        $creative['design'] = $design($chosen);
+        $creative['options'] = array_values(array_map($design, array_diff(['d_3', 'd_1', 'd_2'], [$chosen])));
 
-        return $this->doneCreative('cr_1', 1, ['design' => ['designId' => $chosen], 'options' => [$option('d_1', 7), $option('d_2', 9), $option('d_3', 8)]]);
+        return $creative;
     }
 
     private function fakeOptionImages(): void
@@ -54,9 +58,9 @@ class DesignOptionsTest extends TestCase
 
     public function test_a_design_request_asks_for_three_options_and_carries_only_the_shops_own_photos(): void
     {
-        $mine = $this->shop->media()->create(['kind' => 'gallery', 'path' => 'media/mine.jpg']);
+        $mine = $this->shop->media()->create(['kind' => 'photo', 'path' => 'media/mine.jpg']);
         $logo = $this->shop->media()->create(['kind' => 'logo', 'path' => 'media/logo.png']);
-        $other = Shop::factory()->ready()->create()->media()->create(['kind' => 'gallery', 'path' => 'media/theirs.jpg']);
+        $other = Shop::factory()->ready()->create()->media()->create(['kind' => 'photo', 'path' => 'media/theirs.jpg']);
         $item = ContentItem::factory()->for($this->shop)->create(['type' => 'post']);
         Http::fake([self::BACKEND.'/api/v1/creatives' => Http::response(['creative' => ['id' => 'cr_1', 'status' => 'queued']], 202)]);
 
@@ -91,6 +95,7 @@ class DesignOptionsTest extends TestCase
 
         $item->refresh();
         $this->assertSame(3, $item->design_meta['options']);
+        $this->assertSame('d_2', $item->design_meta['design_id']);
         $this->assertCount(3, $item->design_meta['choices']);
         foreach ($item->design_meta['choices'] as $choice) {
             Storage::disk('public')->assertExists($choice['path']);
@@ -151,7 +156,7 @@ class DesignOptionsTest extends TestCase
         $this->fakeImage('cr_1', 1);
         $this->sendWebhook('creative.updated', ['creative' => $this->doneCreative('cr_1', 1)])->assertStatus(202);
         $this->assertSame([], $item->refresh()->design_meta['choices']);
-        $this->assertSame("designs/{$this->shop->id}/{$item->id}-1.png", $item->design_path);
+        $this->assertSame("designs/{$this->shop->id}/{$item->id}-cr_1-1.png", $item->design_path);
 
         Http::fake([
             self::BACKEND.'/storage/creatives/cr_1-d_2.png' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png']),

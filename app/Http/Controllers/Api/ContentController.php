@@ -58,7 +58,7 @@ class ContentController extends Controller
 
     public function show(Request $request, int $id): ContentItemResource
     {
-        return new ContentItemResource($this->find($request, $id)->load('occasion', 'product'));
+        return new ContentItemResource($this->find($request, $id)->load('occasion', 'product', 'shop'));
     }
 
     public function update(Request $request, int $id): ContentItemResource

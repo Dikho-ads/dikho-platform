@@ -135,6 +135,15 @@ Route::prefix('v1')->name('api.')->group(function () {
                 Route::post('content/{id}/design', [ContentDesignController::class, 'store'])->whereNumber('id')->name('content.design');
                 Route::post('content/{id}/design/edit', [ContentDesignController::class, 'edit'])->whereNumber('id')->name('content.design.edit');
                 Route::post('content/{id}/design/select', [ContentDesignController::class, 'select'])->whereNumber('id')->name('content.design.select');
+                Route::get('content/{id}/design/fields', [ContentDesignController::class, 'fields'])->whereNumber('id')->name('content.design.fields');
+                Route::post('content/{id}/design/change', [ContentDesignController::class, 'change'])->whereNumber('id')->name('content.design.change');
+                Route::post('content/{id}/design/words', [ContentDesignController::class, 'words'])->whereNumber('id')->name('content.design.words');
+                Route::post('content/{id}/design/restore', [ContentDesignController::class, 'restore'])->whereNumber('id')->name('content.design.restore');
+                Route::get('content/{id}/design/looks', [ContentDesignController::class, 'looks'])->whereNumber('id')->name('content.design.looks');
+                Route::post('content/{id}/design/look', [ContentDesignController::class, 'look'])->whereNumber('id')->name('content.design.look');
+                Route::get('content/{id}/design/progress', [ContentDesignController::class, 'progress'])->whereNumber('id')->name('content.design.progress');
+                Route::post('content/{id}/design/canvas', [ContentDesignController::class, 'canvas'])->whereNumber('id')->name('content.design.canvas');
+                Route::post('content/{id}/design/sync', [ContentDesignController::class, 'sync'])->whereNumber('id')->name('content.design.sync');
             });
 
             // Billing: the owner only, on every plan (Free owners upgrade from here).

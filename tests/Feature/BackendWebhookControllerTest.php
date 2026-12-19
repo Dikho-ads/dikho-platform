@@ -39,7 +39,7 @@ class BackendWebhookControllerTest extends TestCase
 
         $item->refresh();
         $this->assertSame('ready', $item->design_status);
-        $this->assertSame("designs/{$this->shop->id}/{$item->id}-2.png", $item->design_path);
+        $this->assertSame("designs/{$this->shop->id}/{$item->id}-cr_1-2.png", $item->design_path);
         Storage::disk('public')->assertExists($item->design_path);
         $this->assertSame('Photo by Asha on Unsplash', $item->design_meta['credits'][0]['text']);
         $this->assertSame('Diwali offers are here!', $item->design_meta['post_copy']['caption']);
@@ -48,7 +48,7 @@ class BackendWebhookControllerTest extends TestCase
         Sanctum::actingAs($this->shop->owner);
         $this->getJson("/api/v1/content/{$item->id}")
             ->assertJsonPath('data.design.status', 'ready')
-            ->assertJsonPath('data.design.url', "/storage/designs/{$this->shop->id}/{$item->id}-2.png")
+            ->assertJsonPath('data.design.url', "/storage/designs/{$this->shop->id}/{$item->id}-cr_1-2.png")
             ->assertJsonPath('data.design.meta.qa.score', 8);
     }
 
