@@ -145,6 +145,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 Route::get('content/{id}/design/progress', [ContentDesignController::class, 'progress'])->whereNumber('id')->name('content.design.progress');
                 Route::post('content/{id}/design/canvas', [ContentDesignController::class, 'canvas'])->whereNumber('id')->name('content.design.canvas');
                 Route::post('content/{id}/design/sync', [ContentDesignController::class, 'sync'])->whereNumber('id')->name('content.design.sync');
+                Route::post('content/{id}/design/finalize', [ContentDesignController::class, 'finalize'])->whereNumber('id')->name('content.design.finalize');
             });
 
             // Billing: the owner only, on every plan (Free owners upgrade from here).

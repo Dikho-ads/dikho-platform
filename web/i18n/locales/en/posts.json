@@ -87,6 +87,8 @@
             "download": "Save picture",
             "downloaded": "Picture saved",
             "noPicture": "This post has no picture yet, so only the words will be shared.",
+            "making": "Making the final picture of your post…",
+            "finalFailed": "The final picture could not be made. Try again.",
             "uses": "Sharing uses {n} credits from your plan.",
             "failed": "Could not open sharing. Save the picture and share it from your phone.",
             "waStatus": "WhatsApp Status",

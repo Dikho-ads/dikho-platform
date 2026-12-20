@@ -345,11 +345,46 @@ class DesignEditingTest extends TestCase
             ->assertJsonPath('data.origin', 'http://studio.test')
             ->assertJsonMissingPath('data.designId');
 
-        $this->postJson("/api/v1/content/{$item->id}/design/sync")->assertStatus(202)->assertJsonPath('item.design.meta.pending', 'own');
+        // a save in the live editor makes no picture: the design is marked changed until the post is final
+        $this->postJson("/api/v1/content/{$item->id}/design/sync")->assertStatus(202)->assertJsonPath('item.design.status', 'ready')->assertJsonPath('item.design.meta.stale', true);
+        Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/creatives/cr_1/sync'));
         $this->assertSame(0, (int) $item->refresh()->design_meta['ai_requests'], 'saving in the live editor is not an AI request');
 
         $fresh = ContentItem::factory()->for($this->shop)->create(['type' => 'post']);
         $this->postJson("/api/v1/content/{$fresh->id}/design/canvas")->assertUnprocessable();
+    }
+
+    public function test_owner_changes_are_drafts_and_the_picture_is_made_only_when_the_post_is_final(): void
+    {
+        $item = $this->designedItem();
+        Http::fake([
+            self::BACKEND.'/api/v1/creatives/cr_1/change' => Http::response(['creative' => [...$this->doneCreative('cr_1', 1), 'design' => [...$this->doneCreative('cr_1', 1)['design'], 'revision' => 2, 'stale' => true]]]),
+            self::BACKEND.'/api/v1/creatives/cr_1/sync' => Http::response(['creative' => ['id' => 'cr_1', 'status' => 'queued']], 202),
+        ]);
+
+        $this->postJson("/api/v1/content/{$item->id}/design/change", ['texts' => ['title' => 'Diwali offer ₹499']])
+            ->assertStatus(202)
+            ->assertJsonPath('item.design.status', 'ready')
+            ->assertJsonPath('item.design.meta.stale', true);
+        Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/creatives/cr_1/change') && $request['draft'] === true);
+        $this->assertSame(1, $item->refresh()->design_meta['revision'], 'the picture is still the old one');
+
+        // nothing goes out with an old picture
+        $this->postJson("/api/v1/content/{$item->id}/publish")->assertStatus(409)->assertJsonPath('code', 'design_not_final');
+        $this->postJson("/api/v1/content/{$item->id}/schedule", ['scheduled_at' => now()->addDay()->toIso8601String()])->assertStatus(409);
+
+        // the post is final: the picture is made
+        $this->postJson("/api/v1/content/{$item->id}/design/finalize")->assertStatus(202)->assertJsonPath('item.design.status', 'making')->assertJsonPath('item.design.meta.pending', 'final');
+        $this->fakeImage('cr_1', 2);
+        $this->sendWebhook('creative.updated', ['creative' => $this->doneCreative('cr_1', 2)])->assertStatus(202);
+        $item->refresh();
+        $this->assertSame('ready', $item->design_status);
+        $this->assertSame(2, $item->design_meta['revision']);
+        $this->assertArrayNotHasKey('stale', $item->design_meta);
+
+        // final already: nothing to do
+        $this->postJson("/api/v1/content/{$item->id}/design/finalize")->assertStatus(202)->assertJsonPath('item.design.status', 'ready');
+        $this->assertNotSame(409, $this->postJson("/api/v1/content/{$item->id}/publish")->status(), 'a final picture can go out');
     }
 
     public function test_ai_requests_per_post_are_capped_and_free_businesses_get_fewer(): void

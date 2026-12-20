@@ -102,7 +102,7 @@ class ContentDesignController extends Controller
 
         return $this->guarded(function () use ($item, $data): ContentItem {
             try {
-                return $this->designs->change($item, $data);
+                return $this->scheduledFinal($this->designs->change($item, $data));
             } catch (InvalidArgumentException) {
                 abort(422, __('Nothing to change.'));
             }
@@ -227,7 +227,31 @@ class ContentDesignController extends Controller
     {
         $item = $this->designed($request, $id);
 
-        return $this->guarded(fn (): ContentItem => $this->designs->sync($item));
+        return $this->guarded(fn (): ContentItem => $this->scheduledFinal($this->designs->sync($item)));
+    }
+
+    /**
+     * The post is final (posting, scheduling, downloading, sharing): its picture is made now if the design changed.
+     * While it is made the answer says "making" and the app waits (design/progress) before going on.
+     */
+    public function finalize(Request $request, int $id): JsonResponse
+    {
+        $item = $this->shop($request)->contentItems()->findOrFail($id);
+        abort_unless(filled($item->design_creative_id) && in_array($item->design_status, ['ready', 'making'], true), 422, __('Make a design first.'));
+        if ($item->design_status === 'making') {
+            return $this->respond($item);
+        }
+        $this->ensureConfigured();
+
+        return $this->guarded(fn (): ContentItem => $this->designs->finalize($item));
+    }
+
+    /**
+     * A scheduled post goes out by itself: a change to it gets its picture at once.
+     */
+    private function scheduledFinal(ContentItem $item): ContentItem
+    {
+        return $item->status === 'scheduled' && $item->design_status === 'ready' ? $this->designs->finalize($item) : $item;
     }
 
     /**

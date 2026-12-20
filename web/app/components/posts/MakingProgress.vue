@@ -12,6 +12,7 @@ const STAGES: Record<string, string[]> = {
     ai: ['reading', 'changing', 'fitting', 'checking'],
     own: ['saving', 'fitting'],
     restore: ['saving', 'fitting'],
+    final: ['saving', 'fitting'],
 };
 const steps = computed(() => STAGES[props.pending] || STAGES.make);
 const stage = ref(steps.value[0]);

@@ -11,6 +11,7 @@ use App\Models\CreditTransaction;
 use App\Models\Occasion;
 use App\Models\Shop;
 use App\Services\AccountSummary;
+use App\Services\ContentDesigns;
 use App\Services\AreaPauses;
 use App\Services\CopyWriter;
 use App\Services\CreditService;
@@ -194,6 +195,7 @@ class ContentController extends Controller
     {
         $data = $request->validate(['scheduled_at' => ['required', 'date', 'after:now']], ['scheduled_at.after' => __('Pick a time later than now.')]);
         $item = $this->find($request, $id);
+        $this->ensureFinalPicture($item);
         $this->transition($request, [$item], function (ContentItem $i) use ($data): void {
             $i->scheduled_at = $this->localTime($data['scheduled_at']);
             $i->status = 'scheduled';
@@ -209,6 +211,7 @@ class ContentController extends Controller
     public function publish(Request $request, int $id): JsonResponse
     {
         $item = $this->find($request, $id);
+        $this->ensureFinalPicture($item);
         $data = $request->validate(['channels' => ['sometimes', 'array']]);
         $this->transition($request, [$item], function (ContentItem $i) use ($data): void {
             $i->status = 'posted';
@@ -219,6 +222,20 @@ class ContentController extends Controller
         });
 
         return $this->respond($request, $item);
+    }
+
+    /**
+     * Nothing goes out with an old picture: a design changed since its picture was made is finalized first
+     * (POST content/{id}/design/finalize).
+     */
+    private function ensureFinalPicture(ContentItem $item): void
+    {
+        if (! ContentDesigns::isFinal($item)) {
+            abort(response()->json([
+                'message' => __('Your post changed since its picture was made. Make the final picture first.'),
+                'code' => 'design_not_final',
+            ], 409));
+        }
     }
 
     /**

@@ -8,9 +8,13 @@ const emit = defineEmits<{ close: []; shared: [channel: string] }>();
 const { t } = useI18n();
 const toast = useToast();
 
-const imageUrl = computed<string | null>(() => (props.item?.design?.status === 'ready' && props.item.design.url) || null);
+// The picture is made only when the post is final: a design changed since its last picture gets one first.
+const { finalize, needsFinal } = useFinalPicture();
+const current = ref<any>(props.item);
+const finalizing = ref(false);
+const imageUrl = computed<string | null>(() => (!finalizing.value && current.value?.design?.status === 'ready' && !current.value.design.meta?.stale && current.value.design.url) || null);
 const caption = computed(() => {
-    const copy = props.item?.design?.meta?.post_copy;
+    const copy = current.value?.design?.meta?.post_copy;
     if (copy?.caption) {
         const tags = (copy.hashtags || []).filter((h: string) => !copy.caption.includes(h)).join(' ');
         return tags ? `${copy.caption}\n\n${tags}` : copy.caption;
@@ -22,6 +26,16 @@ const caption = computed(() => {
 const file = ref<File | null>(null);
 const loading = ref(false);
 onMounted(async () => {
+    if (needsFinal(props.item) || props.item?.design?.status === 'making') {
+        finalizing.value = true;
+        try {
+            current.value = await finalize(props.item);
+        } catch (e: any) {
+            toast.error(e.message || t('posts.share.finalFailed'));
+        } finally {
+            finalizing.value = false;
+        }
+    }
     if (!imageUrl.value) return;
     loading.value = true;
     try {
@@ -142,9 +156,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
                             </button>
                         </div>
                     </div>
-                    <p v-if="!imageUrl" class="o-banner amber" style="font-size: 13.5px">{{ t('posts.share.noPicture') }}</p>
+                    <p v-if="finalizing" class="o-banner" style="font-size: 13.5px" role="status">{{ t('posts.share.making') }}</p>
+                    <p v-else-if="!imageUrl" class="o-banner amber" style="font-size: 13.5px">{{ t('posts.share.noPicture') }}</p>
                     <div class="o-list o-card flat">
-                        <button v-for="o in OPTIONS" :key="o.id" type="button" class="o-item" :disabled="busy || loading" @click="shareTo(o.id)">
+                        <button v-for="o in OPTIONS" :key="o.id" type="button" class="o-item" :disabled="busy || loading || finalizing" @click="shareTo(o.id)">
                             <span class="o-bub" :class="o.cls"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS[o.icon]"></path></svg></span>
                             <span class="o-item__main"><span class="o-item__title">{{ o.title }}</span><span class="o-item__sub">{{ o.sub }}</span></span>
                             <svg class="o-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>

@@ -131,13 +131,6 @@ async function patch(body: Record<string, any>, label: string) {
     }
 }
 
-const TABS = computed(() => [
-    [t('studio.editor.size.poster'), '4:5'],
-    [t('studio.editor.size.status'), '9:16'],
-    [t('studio.editor.size.square'), '1:1'],
-    ['Google', '4:3'],
-    [t('studio.editor.size.print'), 'A5'],
-]);
 const THEMES = computed(() => ['brand', 'light', 'dark', 'festive'].map((key) => [key, t(`studio.editor.theme.${key}`)]));
 const languages = Object.entries(LANG_LABEL);
 
@@ -282,10 +275,29 @@ function moneyError(e: any) {
     else toast.error(e.message);
 }
 
+// The picture is made only when the post is final: before it is posted or scheduled.
+const { finalize, needsFinal } = useFinalPicture();
+async function makeFinal(action = ''): Promise<boolean> {
+    if (!it.value || (!needsFinal(it.value) && design.value.status !== 'making')) return true;
+    busy.value = `final:${action}`;
+    try {
+        // the post shows the steps while its picture is made
+        const item = await finalize(it.value, (x) => it.value && x && (it.value = { ...it.value, design: x.design }));
+        it.value = { ...it.value, design: item.design };
+        return true;
+    } catch (e: any) {
+        toast.error(e.message || t('studio.editor.final.failed'));
+        return false;
+    } finally {
+        busy.value = '';
+    }
+}
+
 async function run(action: 'approve' | 'schedule' | 'publish', body?: any) {
     if (!it.value) return;
     actErr.value = '';
     if (dirty.value && !(await save(true))) return;
+    if (action !== 'approve' && !(await makeFinal(action))) return;
     if (due.value) {
         const ok = await confirm({
             title: t(`studio.editor.confirm.${action}Title`, { title: it.value.title }),
@@ -297,7 +309,8 @@ async function run(action: 'approve' | 'schedule' | 'publish', body?: any) {
     }
     busy.value = action;
     try {
-        const res = await api<any>(`content/${it.value.id}/${action}`, { method: 'POST', body });
+        const { __retried, ...sent } = body || {};
+        const res = await api<any>(`content/${it.value.id}/${action}`, { method: 'POST', body: body ? sent : undefined });
         auth.set(res.account);
         it.value = res.item;
         resetForm();
@@ -306,6 +319,11 @@ async function run(action: 'approve' | 'schedule' | 'publish', body?: any) {
         else toast.ok(t('studio.status.approved'));
         refreshNuxtData('editor-picker');
     } catch (e: any) {
+        if (e.code === 'design_not_final' && !body?.__retried) {
+            busy.value = '';
+            if (await makeFinal(action)) return run(action, { ...(body || {}), __retried: true });
+            return;
+        }
         actErr.value = e.field?.('scheduled_at') || e.field?.('status') || '';
         moneyError(e);
     } finally {
@@ -510,21 +528,16 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                     <button v-for="(n, i) in levels" :key="i" type="button" :class="(adv ? 1 : 0) === i ? 'on' : ''" :aria-pressed="(adv ? 1 : 0) === i" @click="setMode(i === 1)">{{ n }}</button>
                 </div>
                 <button type="button" class="btn bs" :disabled="!dirty || saving" @click="save()">{{ saving ? t('studio.saving') : dirty ? t('studio.editor.save') : t('studio.editor.saved') }}</button>
-                <button v-if="primary" type="button" class="btn bp" :disabled="!!busy" @click="primary.run">{{ busy === 'approve' || busy === 'publish' ? t('studio.editor.working') : primary.label }}</button>
+                <button v-if="primary" type="button" class="btn bp" :disabled="!!busy" @click="primary.run">{{ busy.startsWith('final:') ? t('studio.editor.final.making') : busy === 'approve' || busy === 'publish' ? t('studio.editor.working') : primary.label }}</button>
                 <button v-else-if="canUndo" type="button" class="btn bs" @click="unpublish">{{ t('studio.editor.undoPost') }}</button>
             </div>
 
-            <div v-if="kind !== 'sms'" class="tabs rise d1" style="overflow-x: auto" role="tablist" :aria-label="t('studio.editor.sizeAria')">
-                <button v-for="tab in TABS" :key="tab[1]" type="button" role="tab" :aria-selected="it.ratio === tab[1]" :class="it.ratio === tab[1] ? 'on' : ''" :disabled="patching === 'ratio'" @click="it.ratio !== tab[1] && patch({ ratio: tab[1] }, t('studio.editor.log.size', { size: tab[1] }))">
-                    <span :class="it.ratio === tab[1] ? 'st ok' : 'st'" style="font-size: 0; gap: 0"></span>{{ tab[0] }}<span class="n">{{ tab[1] }}</span>
-                </button>
-            </div>
-
+            <!-- No size switch: a design comes from a template of a fixed size (the post type decides the format). -->
             <!-- Advanced: Creative Studio's editor, live -->
             <div v-if="advSeen" class="rise d2" :class="{ 'adv-off': !adv }" :aria-hidden="!adv" style="display: flex; flex-direction: column; gap: 14px">
                 <!-- The Simple side shows the steps while a post is being made (and takes the result). -->
                 <p v-if="design.status === 'making'" class="tx muted">{{ t('studio.editor.progress.title.make') }}…</p>
-                <PostsAdvancedEditor v-else-if="design.status === 'ready' || (design.status === 'failed' && design.url)" ref="advancedRef" :key="`adv-ed-${it.id}-${design.meta?.revision || 0}-${design.meta?.design_id || ''}`" :item="it" :locked="locked" @design="takeDesign" />
+                <PostsAdvancedEditor v-else-if="design.status === 'ready' || (design.status === 'failed' && design.url)" ref="advancedRef" :key="`adv-ed-${it.id}-${design.meta?.revision || 0}-${design.meta?.edited_at || ''}-${design.meta?.design_id || ''}`" :item="it" :locked="locked" @design="takeDesign" />
                 <section v-else class="panel"><div class="pb" style="display: flex; flex-direction: column; gap: 10px">
                     <p class="tx">{{ design.available ? t('studio.editor.adv.noPost') : t('studio.editor.adv.notVisual') }}</p>
                     <button type="button" class="btn bs sm" style="align-self: flex-start" @click="setMode(false)">{{ t('studio.editor.adv.toSimple') }}</button>
@@ -580,9 +593,11 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                             <img v-if="design.url" :src="design.url" :alt="t('studio.editor.design.alt', { title: it.title })" class="dim-img" />
                             <PostsMakingProgress :key="`${it.id}-${design.meta?.requested_at || ''}`" :item-id="it.id" :pending="design.meta?.pending || 'make'" class="dz-progress" @done="onMade" />
                         </div>
-                        <!-- Live: the owner's text edits on the real design as they type -->
-                        <div v-else-if="showDesign && design.status === 'ready' && liveData" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
-                            <PostsLiveCanvas :item-id="it.id" mode="view" :data="liveData" :width="design.meta?.width || 1080" :height="design.meta?.height || 1350" />
+                        <!-- The post as it is: the live design (HTML), with what the owner types on it at once. Its picture is
+                             made only when the post is final (posting, scheduling, downloading, sharing). -->
+                        <div v-else-if="showDesign && design.status === 'ready'" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
+                            <PostsLiveCanvas :key="`live-${it.id}-${design.meta?.design_id || ''}-${design.meta?.edited_at || design.meta?.revision || 0}`" :item-id="it.id" mode="view" :data="liveData" :width="design.meta?.width || 1080" :height="design.meta?.height || 1350" />
+                            <span v-if="design.meta?.stale" class="tx muted live-note">{{ t('studio.editor.final.changed') }}</span>
                         </div>
                         <!-- Finished post -->
                         <div v-else-if="showDesign && design.url" class="dz fade" :style="{ width: RATIO_W[it.ratio] || '320px' }">
@@ -712,8 +727,8 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
                             <label class="fld"><span class="lab">{{ t('studio.editor.goesOutAt') }}</span><input v-model="at" type="datetime-local" class="in" /></label>
                             <span v-if="actErr" class="tx" style="color: #b91c1c" role="alert">{{ actErr }}</span>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap">
-                                <button type="button" class="btn bp sm" :disabled="!!busy" @click="schedule">{{ busy === 'schedule' ? t('studio.editor.scheduling') : t('studio.editor.confirm.schedule') }}</button>
-                                <button type="button" class="btn bs sm" :disabled="!!busy" @click="run('publish', { channels: it.channels })">{{ busy === 'publish' ? t('studio.editor.posting') : t('studio.editor.postNow') }}</button>
+                                <button type="button" class="btn bp sm" :disabled="!!busy" @click="schedule">{{ busy === 'final:schedule' ? t('studio.editor.final.making') : busy === 'schedule' ? t('studio.editor.scheduling') : t('studio.editor.confirm.schedule') }}</button>
+                                <button type="button" class="btn bs sm" :disabled="!!busy" @click="run('publish', { channels: it.channels })">{{ busy === 'final:publish' ? t('studio.editor.final.making') : busy === 'publish' ? t('studio.editor.posting') : t('studio.editor.postNow') }}</button>
                                 <span class="sp"></span>
                                 <button type="button" class="btn bg sm" :disabled="!!busy" @click="skip">{{ busy === 'skip' ? t('studio.editor.skipping') : t('studio.auto.skip') }}</button>
                             </div>
@@ -743,6 +758,12 @@ const pickDate = (v: string | null) => (v ? (weekday(v) + ' ' + new Date(v).getD
 </template>
 
 <style scoped>
+.live-note {
+    display: block;
+    margin-top: 6px;
+    text-align: center;
+    font-size: 12px;
+}
 /* The hidden editor keeps its size (so its canvas stays fitted) but takes no room and cannot be reached. */
 .adv-off {
     position: absolute;

@@ -126,7 +126,57 @@ class ContentDesigns
             throw new \InvalidArgumentException('Nothing to change.');
         }
 
-        return $this->started($item, $this->backend->changeCreative((string) $item->design_creative_id, $payload), ['pending' => 'own']);
+        // Saved on the design at once and shown live; the picture is made when the post is final (finalize).
+        $creative = $this->backend->changeCreative((string) $item->design_creative_id, [...$payload, 'draft' => true]);
+        if (in_array($creative['status'] ?? null, ['queued', 'running'], true)) {
+            return $this->started($item, $creative, ['pending' => 'own']); // an older backend: a run after all
+        }
+        $design = is_array($creative['design'] ?? null) ? $creative['design'] : [];
+        $meta = array_diff_key($item->design_meta ?? [], array_flip(['error', 'change_failed']));
+        $item->forceFill(['design_meta' => [
+            ...$meta,
+            'stale' => (bool) ($design['stale'] ?? true),
+            'draft_revision' => $design['revision'] ?? null,
+            'reply' => is_string($creative['reply'] ?? null) ? $creative['reply'] : null,
+            'edited_at' => now()->toIso8601String(),
+        ]])->save();
+
+        return $item;
+    }
+
+    /**
+     * Saved in the live editor (Advanced): the design changed, its picture not yet.
+     */
+    public function saved(ContentItem $item): ContentItem
+    {
+        $item->forceFill(['design_meta' => [...($item->design_meta ?? []), 'stale' => true, 'edited_at' => now()->toIso8601String()]])->save();
+
+        return $item;
+    }
+
+    /**
+     * The post is final (posting, scheduling, downloading, sharing): makes its picture when the design changed since
+     * the last one. Unchanged = nothing to do.
+     */
+    public function finalize(ContentItem $item): ContentItem
+    {
+        if (empty($item->design_meta['stale']) && filled($item->design_path)) {
+            return $item;
+        }
+
+        return $this->started($item, $this->backend->syncCreative((string) $item->design_creative_id), ['pending' => 'final']);
+    }
+
+    /**
+     * The picture shows what the owner sees on the live design (no draft changes waiting for a picture).
+     */
+    public static function isFinal(ContentItem $item): bool
+    {
+        if (blank($item->design_creative_id) || $item->design_status === 'failed') {
+            return true;
+        }
+
+        return $item->design_status === 'ready' && empty($item->design_meta['stale']);
     }
 
     /**
@@ -275,7 +325,8 @@ class ContentDesigns
      */
     public function sync(ContentItem $item): ContentItem
     {
-        return $this->started($item, $this->backend->syncCreative((string) $item->design_creative_id), ['pending' => 'own']);
+        // Advanced saves no longer make a picture: the design is marked changed, the picture comes with finalize.
+        return $this->saved($item);
     }
 
     /**
@@ -284,7 +335,7 @@ class ContentDesigns
     public static function stage(string $step, string $pending = 'make'): string
     {
         return match (true) {
-            $step === '' || in_array($step, ['queued', 'starting', 'inputs', 'context', 'understand'], true) => in_array($pending, ['own', 'restore'], true) ? 'saving' : 'reading',
+            $step === '' || in_array($step, ['queued', 'starting', 'inputs', 'context', 'understand'], true) => in_array($pending, ['own', 'restore', 'final'], true) ? 'saving' : 'reading',
             in_array($step, ['search', 'select', 'find-format'], true) => 'choosing',
             str_starts_with($step, 'design:') || $step === 'write' => 'writing',
             in_array($step, ['stock', 'pick-photo'], true) || preg_match('/^(stock|picture|cutout):/', $step) === 1 => 'photos',
@@ -349,7 +400,8 @@ class ContentDesigns
             // Nothing new to show: a change that failed or changed nothing, or the same news twice.
             // The caption is written after the design is handed over, so "the same news" may bring it.
             $lateCopy = blank($meta['post_copy'] ?? null) ? $this->postCopy($creative['postCopy'] ?? null) : null;
-            $item->forceFill(['design_status' => 'ready', 'design_meta' => [...array_diff_key($meta, array_flip(['error', 'instruction'])), ...$settled, ...($lateCopy ? ['post_copy' => $lateCopy] : [])]])->save();
+            $final = ($meta['pending'] ?? null) === 'final' ? ['stale' => false] : []; // finalized with nothing new: the picture is current
+            $item->forceFill(['design_status' => 'ready', 'design_meta' => [...array_diff_key($meta, array_flip(['error', 'instruction'])), ...$settled, ...$final, ...($lateCopy ? ['post_copy' => $lateCopy] : [])]])->save();
 
             return $item;
         }
@@ -363,7 +415,7 @@ class ContentDesigns
         $choices = count($designs) > 1 ? $this->storeChoices($item, $designs, $designId, $path) : [];
         $history = $sameDesign ? $this->withEarlier($meta, (string) $item->design_path, $path) : [];
         $this->deleteUnused($item, [$path, ...array_column($choices, 'path'), ...array_column($history, 'path')]);
-        $kind = $meta['pending'] ?? match ($lastRun['kind'] ?? null) {
+        $kind = ($meta['pending'] ?? null) === 'final' ? 'own' : $meta['pending'] ?? match ($lastRun['kind'] ?? null) {
             'edit' => 'ai',
             'manual' => 'own',
             default => 'make',
@@ -397,7 +449,7 @@ class ContentDesigns
         ])->save();
 
         // The owner's own edits and choices are instant feedback on the screen, not news for the feed.
-        if ($notify && ! in_array($kind, ['own', 'restore'], true)) {
+        if ($notify && ! in_array($kind, ['own', 'restore', 'final'], true)) {
             $item->shop->feed()->create([
                 'kind' => 'design',
                 'title' => __('Your design is ready', [], 'en'),

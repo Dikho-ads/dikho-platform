@@ -96,7 +96,7 @@ async function loadFields() {
     }
 }
 watch(
-    () => [props.item?.id, meta.value.revision, meta.value.design_id ?? meta.value.template?.id, status.value],
+    () => [props.item?.id, meta.value.revision, meta.value.edited_at, meta.value.design_id ?? meta.value.template?.id, status.value],
     () => {
         if (status.value === 'ready') loadFields();
     },
@@ -143,7 +143,12 @@ async function saveEdits() {
     if (Object.keys(e.texts).length) body.texts = e.texts;
     if (Object.keys(e.visible).length) body.visible = e.visible;
     if (Object.keys(e.photo_ids).length) body.photo_ids = e.photo_ids;
-    if (await post('edit', '/change', body)) show.value = true;
+    const res = await post('edit', '/change', body);
+    if (res) {
+        show.value = true;
+        // saved on the design at once; the picture is made when the post is posted, scheduled or shared
+        if (res.item?.design?.status === 'ready') toast.ok(t('studio.editor.design.savedLive'));
+    }
 }
 function roleLabel(f: any) {
     if (f.role && te(`studio.editor.design.role.${f.role}`)) return t(`studio.editor.design.role.${f.role}`);

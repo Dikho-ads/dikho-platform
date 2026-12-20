@@ -260,6 +260,7 @@
                 "wordsPut": "Put on post",
                 "wordsPutting": "Putting…",
                 "wordsSame": "The post already shows these words.",
+                "savedLive": "Saved on your post. Its picture is made when you post, schedule or share.",
                 "kind": {
                     "make": "Made by Dikho",
                     "look": "Another look",
@@ -287,7 +288,8 @@
                     "look": "Making it in the new design",
                     "ai": "Dikho is changing your post",
                     "own": "Updating your post",
-                    "restore": "Going back to the earlier version"
+                    "restore": "Going back to the earlier version",
+                    "final": "Making the final picture"
                 },
                 "upload": "Add photo",
                 "uploading": "Adding…",
@@ -340,6 +342,11 @@
             "pickEmptyHint": "Make a new post, or plan the month and the drafts show up here.",
             "createPost": "Create a post",
             "pickAnotherPiece": "Pick another piece",
+            "final": {
+                "changed": "Changed: the picture is made when you post, schedule or share.",
+                "making": "Making the final picture…",
+                "failed": "The final picture could not be made. Try again."
+            },
             "pickAnother": "Pick another",
             "untitled": "Untitled",
             "source": {
@@ -501,14 +508,16 @@
                     "look": "Making it in the new design",
                     "ai": "Dikho is changing your post",
                     "own": "Updating your post",
-                    "restore": "Going back to the earlier version"
+                    "restore": "Going back to the earlier version",
+                    "final": "Making the final picture"
                 },
                 "what": {
                     "make": "You get a ready post: your words on a design for your business, with photos, checked, and a caption to share with it. Usually about a minute.",
                     "look": "Your words and photos on the design you picked, checked, with a caption.",
                     "ai": "Dikho makes the change you asked for and checks that everything still fits.",
                     "own": "Your changes go on the post. Text that is too long is made a little smaller to fit.",
-                    "restore": "The post goes back to how it was in that version."
+                    "restore": "The post goes back to how it was in that version.",
+                    "final": "Your post as it is now becomes a picture, ready to post and share. Text that is too long is made a little smaller."
                 },
                 "stage": {
                     "reading": "Reading your business and this post",
