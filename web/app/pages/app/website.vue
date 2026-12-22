@@ -6,7 +6,7 @@
 definePageMeta({ layout: 'app', title: 'common.nav.website' });
 
 type SiteRes = { data: any; preview: any; preview_url?: string | null };
-type Catalog = { groups: { key: string; template: string; types: { key: string; template: string }[] }[]; templates: { key: string; name: string; for: string }[] };
+type Catalog = { groups: { key: string; label: string; template: string; types: { key: string; template: string }[] }[]; templates: { key: string; name: string; for: string; groups?: string[] }[] };
 
 const { t } = useI18n();
 const api = useApi();
@@ -31,6 +31,13 @@ const recommended = computed<string | null>(() => {
     }
     return groups.find((g) => g.key === shop.value?.main_category)?.template ?? null;
 });
+// The owner's kind of business: designs made for it come first in the picker, and its pictures show this kind of business.
+const group = computed<string | null>(() => {
+    if (settings.value?.group) return settings.value.group;
+    const type = shop.value?.business_type;
+    return catalog.value?.groups.find((g) => g.types.some((x) => x.key === type))?.key ?? shop.value?.main_category ?? null;
+});
+const groupList = computed(() => (catalog.value?.groups ?? []).map((g) => ({ key: g.key, label: g.label })));
 const currentTemplate = computed<string | null>(() => settings.value?.template ?? shop.value?.site_template ?? preview.value?.template ?? null);
 const templateName = computed(() => {
     const key = currentTemplate.value;
@@ -107,6 +114,11 @@ async function unpublish() {
     busy.value = false;
 }
 
+function addressChanged(next: any) {
+    take(next);
+    if (auth.account?.shop && next?.data?.slug) auth.account.shop = { ...auth.account.shop, slug: next.data.slug, site_url: next.data.url };
+}
+
 const applying = ref<string | null>(null);
 async function applyTemplate(key: string) {
     applying.value = key;
@@ -174,14 +186,23 @@ onBeforeUnmount(() => {
                         @toggle="toggle('design')"
                     >
                         <p class="o-small">{{ t('website.design.hint') }}</p>
-                        <WebsiteTemplates :current="currentTemplate" :recommended="recommended" :templates="catalog?.templates ?? []" :busy="applying" @apply="applyTemplate" />
+                        <WebsiteTemplates
+                            :current="currentTemplate"
+                            :recommended="recommended"
+                            :group="group"
+                            :groups="groupList"
+                            :templates="catalog?.templates ?? []"
+                            :busy="applying"
+                            @apply="applyTemplate"
+                        />
                     </WebsiteSection>
 
+                    <WebsiteAddress :settings="settings" :origin="origin" :open="open === 'address'" @toggle="toggle('address')" @changed="addressChanged" />
                     <WebsiteBasics :settings="settings" :shop="shop" :draft="draft" :open="open === 'basics'" :save="saveSite" @toggle="toggle('basics')" />
                     <WebsitePhotos :preview="preview" :open="open === 'photos'" @toggle="toggle('photos')" @changed="version = Date.now()" />
                     <WebsiteProducts :settings="settings" :open="open === 'products'" :save="saveSite" @toggle="toggle('products')" @changed="version = Date.now()" />
                     <WebsiteHighlights :settings="settings" :draft="draft" :open="open === 'highlights'" :save="saveSite" @toggle="toggle('highlights')" />
-                    <WebsiteOffer :settings="settings" :preview="preview" :open="open === 'offer'" :save="saveSite" @toggle="toggle('offer')" />
+                    <WebsiteOffer :settings="settings" :preview="preview" :published="published" :origin="origin" :open="open === 'offer'" :save="saveSite" @toggle="toggle('offer')" />
                     <WebsiteSocials :settings="settings" :open="open === 'socials'" :save="saveSite" @toggle="toggle('socials')" />
                     <WebsiteEnquiry :settings="settings" :open="open === 'enquiry'" :save="saveSite" @toggle="toggle('enquiry')" />
                 </div>

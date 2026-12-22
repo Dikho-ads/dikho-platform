@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Shop;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Turns a shop into what the website needs: SiteSettings for the owner's editor and PublicSite
@@ -60,6 +61,9 @@ class SitePresenter
 
         return [
             'template' => $this->types->shopTemplate($shop),
+            'group' => $this->types->groupOf($shop->business_type ?: BusinessTypes::DEFAULT_TYPE),
+            'slug' => $shop->slug,
+            'old_addresses' => $shop->slugRedirects()->latest('id')->pluck('slug')->all(),
             'published' => $shop->isSitePublished(),
             'published_at' => $shop->site_published_at?->toIso8601String(),
             'url' => "/business/{$shop->slug}",
@@ -87,6 +91,7 @@ class SitePresenter
             'show_reviews' => (bool) ($site['show_reviews'] ?? true),
             'show_prices' => (bool) ($site['show_prices'] ?? true),
             'enquiry_prompt' => $site['enquiry_prompt'] ?? null,
+            'offer' => is_array($site['offer'] ?? null) ? $site['offer'] : null,
         ];
     }
 
@@ -124,6 +129,7 @@ class SitePresenter
         $image = $cover ?? $logo;
         $city = $this->blankToNull($shop->city);
         $name = trim($shop->name);
+        $offers = $this->offers($shop, $lang);
 
         return [
             'slug' => $shop->slug,
@@ -158,7 +164,8 @@ class SitePresenter
             'reviews' => ($site['show_reviews'] ?? true) ? $this->reviews($shop, $lang) : [],
             'faqs' => $this->pairs($site['faqs'] ?? [], 'q', 'a'),
             'brands' => array_values(array_filter(array_map(fn ($b): string => trim((string) $b), $site['brands'] ?? []), fn (string $b): bool => $b !== '')),
-            'offer' => $this->offer($shop, $lang),
+            'offer' => $offers[0] ?? null,
+            'offers' => $offers,
             'socials' => [
                 'instagram' => $this->blankToNull($site['socials']['instagram'] ?? null),
                 'facebook' => $this->blankToNull($site['socials']['facebook'] ?? null),
@@ -379,21 +386,48 @@ class SitePresenter
     }
 
     /**
-     * @return array{title: string, detail: string|null, ends_on: string|null}|null
+     * Offers shown on the website, each with its own page: the owner's banner first, then live campaigns with an
+     * offer. Expired ones are left out.
+     *
+     * @return list<array{key: string, title: string, detail: string|null, ends_on: string|null, ends_on_date: string|null, url: string, image_url: string|null}>
      */
-    private function offer(Shop $shop, string $lang): ?array
+    private function offers(Shop $shop, string $lang): array
     {
-        $campaign = $shop->campaigns()->where('status', 'live')
-            ->whereDate('starts_on', '<=', now()->toDateString())->whereDate('ends_on', '>=', now()->toDateString())
-            ->whereNotNull('offer')->where('offer', '!=', '')->orderBy('ends_on')->first();
-        if (! $campaign instanceof Campaign) {
-            return null;
+        $today = now()->toDateString();
+        $out = [];
+        $banner = $shop->site['offer'] ?? null;
+        if (is_array($banner) && filled($banner['title'] ?? null) && (empty($banner['ends_on']) || $banner['ends_on'] >= $today)) {
+            $out[] = $this->offerRow($shop, 'main', (string) $banner['title'], $banner['detail'] ?? null, $banner['ends_on'] ?? null, $lang, null);
         }
 
+        $campaigns = $shop->campaigns()->where('status', 'live')
+            ->whereDate('starts_on', '<=', $today)->whereDate('ends_on', '>=', $today)
+            ->whereNotNull('offer')->where('offer', '!=', '')->orderBy('ends_on')->limit(6)->get();
+        foreach ($campaigns as $campaign) {
+            /** @var Campaign $campaign */
+            $picture = $campaign->items()->whereNotNull('design_path')->latest('id')->value('design_path');
+            $out[] = $this->offerRow(
+                $shop, 'c'.$campaign->id, trim((string) $campaign->offer), $campaign->name, Carbon::instance($campaign->ends_on)->toDateString(), $lang,
+                $picture ? parse_url(Storage::disk('public')->url((string) $picture), PHP_URL_PATH) : null,
+            );
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return array{key: string, title: string, detail: string|null, ends_on: string|null, ends_on_date: string|null, url: string, image_url: string|null}
+     */
+    private function offerRow(Shop $shop, string $key, string $title, mixed $detail, ?string $endsOn, string $lang, ?string $image): array
+    {
         return [
-            'title' => trim((string) $campaign->offer),
-            'detail' => $this->blankToNull($campaign->name),
-            'ends_on' => Carbon::instance($campaign->ends_on)->locale($lang)->translatedFormat('j M'),
+            'key' => $key,
+            'title' => trim($title),
+            'detail' => $this->blankToNull($detail),
+            'ends_on' => $endsOn ? Carbon::parse($endsOn)->locale($lang)->translatedFormat('j M') : null,
+            'ends_on_date' => $endsOn,
+            'url' => "/business/{$shop->slug}/offer/{$key}",
+            'image_url' => $image,
         ];
     }
 

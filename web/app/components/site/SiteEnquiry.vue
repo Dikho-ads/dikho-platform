@@ -4,10 +4,10 @@
 // Saves the visitor as a contact (lead) of the shop; consent to offers is a separate, unticked box.
 import type { PublicSite, SiteCopy } from '~/utils/site';
 
-const props = defineProps<{ site: PublicSite; t: SiteCopy; source?: 'website' | 'offer' | 'qr'; productId?: number | null; compact?: boolean }>();
+const props = defineProps<{ site: PublicSite; t: SiteCopy; source?: 'website' | 'offer' | 'qr'; productId?: number | null; compact?: boolean; prefill?: string | null }>();
 
 const route = useRoute();
-const form = reactive({ name: '', phone: '', message: '', birthday: '', consent: false, website: '' });
+const form = reactive({ name: '', phone: '', message: props.prefill ?? '', birthday: '', consent: false, website: '' });
 const state = ref<'idle' | 'sending' | 'done' | 'error'>('idle');
 const error = ref('');
 

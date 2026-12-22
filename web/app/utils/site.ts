@@ -1,6 +1,8 @@
 // The public business website: the data every template receives (GET public/sites/{slug}, see
 // docs/work/real-platform-build/API.md "Public website") and the helpers templates share. Templates live in
-// components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas.
+// components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
+// only: words that depend on the kind of business come from site-words.ts.
+import { siteWord, type SiteWordKey } from './site-words';
 
 export type SiteLang = 'en' | 'hi' | 'mr';
 
@@ -41,7 +43,8 @@ export interface PublicSite {
     reviews: { name: string; rating: number; text: string; when: string; source: string }[];
     faqs: { q: string; a: string }[];
     brands: string[];
-    offer: { title: string; detail: string | null; ends_on: string | null } | null;
+    offer: SiteOffer | null;
+    offers: SiteOffer[];
     socials: { instagram: string | null; facebook: string | null; youtube: string | null; website: string | null };
     google_review_url: string | null;
     feedback_url: string | null;
@@ -50,8 +53,37 @@ export interface PublicSite {
     seo: { title: string; description: string; canonical: string; image: string | null };
 }
 
+/** An offer on the website; each has its own page (url). `key` is "main" for the owner's banner or "c<id>" for a campaign. */
+export interface SiteOffer {
+    key?: string;
+    title: string;
+    detail: string | null;
+    ends_on: string | null;
+    ends_on_date?: string | null;
+    url?: string;
+    image_url?: string | null;
+}
+
 export const SITE_TEMPLATES = ['rasoi', 'dukaan', 'circuit', 'care', 'glow', 'counsel', 'build', 'vidya', 'stay', 'garage', 'fit', 'kirana', 'krishi', 'forge'] as const;
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number];
+
+/** Main colours of each design: [dark, accent, light]. Used by the design picker and the offer pages. */
+export const TEMPLATE_COLOURS: Record<string, [string, string, string]> = {
+    rasoi: ['#7c2d12', '#f59e0b', '#fff7ed'],
+    dukaan: ['#1e1b4b', '#e11d48', '#fdf2f8'],
+    circuit: ['#0b1220', '#22d3ee', '#e2e8f0'],
+    care: ['#0f4c5c', '#5eead4', '#f0fdfa'],
+    glow: ['#4a1d3a', '#f9a8d4', '#fdf4f7'],
+    counsel: ['#1f2937', '#b08d57', '#f8f5ef'],
+    build: ['#1c1917', '#f97316', '#f5f5f4'],
+    vidya: ['#1e3a8a', '#facc15', '#eff6ff'],
+    stay: ['#3f2d20', '#d6a461', '#faf6f0'],
+    garage: ['#111827', '#ef4444', '#f3f4f6'],
+    fit: ['#0a0a0a', '#a3e635', '#f4f4f5'],
+    kirana: ['#14532d', '#f59e0b', '#f7fee7'],
+    krishi: ['#365314', '#84cc16', '#fefce8'],
+    forge: ['#1f2937', '#64748b', '#f1f5f9'],
+};
 
 /** Google Fonts per template (from the design canvas), always with a Devanagari fallback. */
 export const TEMPLATE_FONTS: Record<SiteTemplateKey, string> = {
@@ -114,20 +146,33 @@ const COMMON: Record<string, Record<SiteLang, string>> = {
     closed: { en: 'Closed', hi: 'बंद', mr: 'बंद' },
 };
 
-export type SiteCopy = (key: string, params?: Record<string, string | number | null | undefined>) => string;
+export type SiteCopy = (key: string, params?: Record<string, string | number | null | undefined>, lang?: SiteLang) => string;
+
+type CopySite = { locale: SiteLang; name?: string; address?: { city?: string | null }; type?: { key?: string; group?: string } } | null | undefined;
 
 /**
- * Words for the site's language. `extra` holds a template's own words in the same shape as COMMON.
+ * Words for the site's language. `extra` holds a template's own words in the same shape as COMMON; `aliases` maps a
+ * template's word keys to the business-type words in site-words.ts (templates are style only: a gym design on a
+ * restaurant says "Order on WhatsApp", not "Book a free trial"). `{name}` and `{city}` are filled in by default.
  * Unknown keys return the key, so a missing word is easy to spot.
  */
-export function useSiteCopy(site: { locale: SiteLang } | null | undefined, extra: Record<string, Record<SiteLang, string>> = {}): SiteCopy {
-    const lang = (site?.locale ?? 'en') as SiteLang;
-    return (key, params = {}) => {
+export function useSiteCopy(site: CopySite, extra: Record<string, Record<SiteLang, string>> = {}, aliases: Record<string, SiteWordKey> = {}): SiteCopy {
+    return (key, params = {}, lang) => {
+        const l = (lang ?? site?.locale ?? 'en') as SiteLang;
+        const alias = aliases[key];
+        const typed = alias ? siteWord(alias, l, site?.type?.group, site?.type?.key) : undefined;
         const entry = extra[key] ?? COMMON[key];
-        let text = entry ? (entry[lang] ?? entry.en) : key;
-        for (const [k, v] of Object.entries(params)) text = text.replaceAll(`{${k}}`, v == null ? '' : String(v));
+        let text = typed ?? (entry ? (entry[l] ?? entry.en) : key);
+        const all: Record<string, string | number | null | undefined> = { name: site?.name, city: site?.address?.city, ...params };
+        for (const [k, v] of Object.entries(all)) text = text.replaceAll(`{${k}}`, v == null ? '' : String(v));
         return text;
     };
+}
+
+/** The new address when the API answered that this website moved (an old address of the business). */
+export function movedSlug(error: unknown): string | null {
+    const data = (error as { data?: { code?: string; slug?: string } } | null)?.data;
+    return data?.code === 'moved' && typeof data.slug === 'string' && /^[a-z0-9-]{1,120}$/.test(data.slug) ? data.slug : null;
 }
 
 /** Counts a call / WhatsApp / directions tap without slowing the visitor down. */

@@ -3,18 +3,34 @@
 // Warm parchment, forest green and terracotta, Marcellus + Karla. The hero form writes a WhatsApp
 // message with the dates and guests (a plain WhatsApp link without JavaScript).
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    checkAvail: 'cta',
+    checkRooms: 'ctaShort',
+    roomsTitle: 'productsTitle',
+    ratesTitle: 'servicesTitle',
+    ratesNote: 'servicesNote',
+    atTitle: 'whyTitle',
+    stepsTitle: 'stepsTitle',
+    reviewsTitle: 'reviewsTitle',
+    gettingHere: 'visitTitle',
+    navRooms: 'productsNav',
+    navRates: 'servicesNav',
+    navLocation: 'visitNav',
+    gallery: 'photosTitle',
+    faqs: 'faqTitle',
+};
 const t = useSiteCopy(props.site, {
     checkIn: { en: 'Check-in', hi: 'चेक-इन', mr: 'चेक-इन' },
     checkOut: { en: 'Check-out', hi: 'चेक-आउट', mr: 'चेक-आउट' },
     eventDate: { en: 'Date', hi: 'तारीख़', mr: 'तारीख' },
     guests: { en: 'Guests', hi: 'मेहमान', mr: 'पाहुणे' },
     people: { en: 'People', hi: 'लोग', mr: 'लोक' },
-    checkAvail: { en: 'Check availability on WhatsApp', hi: 'WhatsApp पर उपलब्धता पूछें', mr: 'WhatsApp वर उपलब्धता विचारा' },
-    checkRooms: { en: 'Check rooms', hi: 'कमरे देखें', mr: 'खोल्या पाहा' },
     askDates: { en: 'Ask for dates', hi: 'तारीख़ पूछें', mr: 'तारीख विचारा' },
     msgStay: {
         en: 'Hello, I would like to book a stay from {from} to {to} for {n} guests. Is a room available?',
@@ -26,27 +42,19 @@ const t = useSiteCopy(props.site, {
         hi: 'नमस्ते, मुझे {date} के लिए {n} लोगों की जानकारी चाहिए। क्या उपलब्ध है?',
         mr: 'नमस्कार, मला {date} साठी {n} जणांबद्दल विचारायचं आहे. उपलब्ध आहे का?',
     },
-    roomsTitle: { en: 'Rooms', hi: 'कमरे', mr: 'खोल्या' },
     hallsTitle: { en: 'Halls & lawns', hi: 'हॉल और लॉन', mr: 'हॉल आणि लॉन' },
     toursTitle: { en: 'Tours & trips', hi: 'टूर और यात्राएँ', mr: 'टूर आणि सहली' },
-    ratesTitle: { en: 'Rates & packages', hi: 'दरें और पैकेज', mr: 'दर आणि पॅकेज' },
-    ratesNote: { en: 'Rates may change on weekends and holidays. Ask us for your dates.', hi: 'वीकेंड और छुट्टियों में दरें बदल सकती हैं। अपनी तारीख़ों के लिए पूछें।', mr: 'शनिवार-रविवार आणि सुट्ट्यांमध्ये दर बदलू शकतात. तुमच्या तारखांसाठी विचारा.' },
-    atTitle: { en: 'At the hotel', hi: 'होटल में', mr: 'हॉटेलमध्ये' },
     atVenue: { en: 'What you get', hi: 'क्या-क्या मिलता है', mr: 'काय काय मिळतं' },
-    stepsTitle: { en: 'How booking works', hi: 'बुकिंग कैसे होती है', mr: 'बुकिंग कशी होते' },
-    reviewsTitle: { en: 'Guest reviews', hi: 'मेहमानों की राय', mr: 'पाहुण्यांचे अभिप्राय' },
-    gettingHere: { en: 'Getting here', hi: 'यहाँ कैसे पहुँचें', mr: 'इथे कसं पोहोचाल' },
-    navRooms: { en: 'Rooms', hi: 'कमरे', mr: 'खोल्या' },
     navHalls: { en: 'Halls', hi: 'हॉल', mr: 'हॉल' },
     navTours: { en: 'Tours', hi: 'टूर', mr: 'टूर' },
-    navRates: { en: 'Rates', hi: 'दरें', mr: 'दर' },
-    navLocation: { en: 'Location', hi: 'लोकेशन', mr: 'ठिकाण' },
-});
+}, FROM_TYPE);
 
-type Kind = 'stay' | 'hall' | 'travel';
-const kind = computed<Kind>(() => (s.value.type.key === 'banquet' ? 'hall' : s.value.type.key === 'travel_agency' ? 'travel' : 'stay'));
+type Kind = 'stay' | 'hall' | 'travel' | 'other';
+// Dates and guests only make sense for stays, halls and trips; any other business gets a plain WhatsApp button.
+const kind = computed<Kind>(() => (s.value.type.group !== 'hospitality' ? 'other' : s.value.type.key === 'banquet' ? 'hall' : s.value.type.key === 'travel_agency' ? 'travel' : 'stay'));
 const productsTitle = computed(() => t(kind.value === 'hall' ? 'hallsTitle' : kind.value === 'travel' ? 'toursTitle' : 'roomsTitle'));
 const productsNav = computed(() => t(kind.value === 'hall' ? 'navHalls' : kind.value === 'travel' ? 'navTours' : 'navRooms'));
+const datesKind = computed(() => kind.value === 'hall' || kind.value === 'travel');
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const sub = computed(() => [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
@@ -59,7 +67,7 @@ const nice = (d: string) => (d ? new Date(d + 'T00:00:00').toLocaleDateString(s.
 const waLink = computed(() => {
     const base = s.value.contact.whatsapp_link;
     if (!base) return null;
-    if (!form.from) return base;
+    if (!form.from || kind.value === 'other') return base;
     const text = kind.value === 'stay' ? t('msgStay', { from: nice(form.from), to: nice(form.to), n: form.n }) : t('msgDate', { date: nice(form.from), n: form.n });
     return `${base}${base.includes('?') ? '&' : '?'}text=${encodeURIComponent(text)}`;
 });
@@ -99,10 +107,10 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
         </header>
 
         <section id="top" class="st-hero">
-            <div class="st-wrap st-hero__grid">
-                <div class="st-hero__media">
+            <div class="st-wrap st-hero__grid" :class="{ solo: !s.cover_url && kind === 'other' }">
+                <div v-if="s.cover_url || kind !== 'other'" class="st-hero__media">
                     <img v-if="s.cover_url" :src="s.cover_url" :alt="s.name" fetchpriority="high" />
-                    <svg v-else class="st-hero__art" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                    <svg v-else-if="s.type.group === 'hospitality'" class="st-hero__art" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
                         <defs>
                             <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0" stop-color="#e9dcc4"></stop>
@@ -125,7 +133,8 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
                         <template v-else>{{ s.name }}</template>
                     </h1>
                     <p v-if="s.about" class="st-lead">{{ s.about }}</p>
-                    <form v-if="s.contact.whatsapp_link" class="st-avail" :class="{ two: kind !== 'stay' }" @submit.prevent>
+                    <a v-if="s.contact.whatsapp_link && kind === 'other'" :href="s.contact.whatsapp_link" class="st-btn st-btn--green st-self" @click="tap('whatsapp')">{{ t('checkAvail') }}</a>
+                    <form v-else-if="s.contact.whatsapp_link" class="st-avail" :class="{ two: kind !== 'stay' }" @submit.prevent>
                         <label>
                             <span>{{ kind === 'stay' ? t('checkIn') : t('eventDate') }}</span>
                             <input v-model="form.from" type="date" />
@@ -156,7 +165,8 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
                         <div class="st-room__img">
                             <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
                             <span v-else class="st-room__ph" :class="'c' + (i % 3)" aria-hidden="true">
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6.5A1.5 1.5 0 0 1 4.5 10h15a1.5 1.5 0 0 1 1.5 1.5V18M3 15h18M3 18v2M21 18v2M5 10V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V10"></path><path d="M7.5 10V8.5h3.5V10M13 10V8.5h3.5V10"></path></svg>
+                                <b v-if="kind === 'other'" class="st-room__ini">{{ p.name.trim().charAt(0) }}</b>
+                                <svg v-else width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6.5A1.5 1.5 0 0 1 4.5 10h15a1.5 1.5 0 0 1 1.5 1.5V18M3 15h18M3 18v2M21 18v2M5 10V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V10"></path><path d="M7.5 10V8.5h3.5V10M13 10V8.5h3.5V10"></path></svg>
                             </span>
                             <span v-if="p.offer" class="st-room__tag">{{ p.offer }}</span>
                         </div>
@@ -192,7 +202,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
         <section v-if="s.highlights.length || s.steps.length" class="st-sec" :class="{ 'st-sec--white': s.services.length && !s.products.length }">
             <div class="st-wrap st-two" :class="{ solo: !(s.highlights.length && s.steps.length) }">
                 <div v-if="s.highlights.length" class="st-stack st-stack--tight">
-                    <h2 class="st-h2">{{ kind === 'stay' ? t('atTitle') : t('atVenue') }}</h2>
+                    <h2 class="st-h2">{{ datesKind ? t('atVenue') : t('atTitle') }}</h2>
                     <div class="st-facil" :class="{ text: s.highlights.some((h) => h.text) }">
                         <div v-for="h in s.highlights" :key="h.title" class="st-facil__item">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B5643C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -308,7 +318,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
 
         <div v-if="hasContact" class="st-sticky st-mob">
             <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="st-btn st-btn--line" @click="tap('call')">{{ t('call') }}</a>
-            <a v-if="s.contact.whatsapp_link" :href="waLink!" class="st-btn st-btn--green" @click="tap('whatsapp')">{{ kind === 'stay' ? t('checkRooms') : t('askDates') }}</a>
+            <a v-if="s.contact.whatsapp_link" :href="waLink!" class="st-btn st-btn--green" @click="tap('whatsapp')">{{ datesKind ? t('askDates') : t('checkRooms') }}</a>
         </div>
     </div>
 </template>
@@ -535,6 +545,14 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
 /* hero */
 .st-hero {
     padding: 48px 0 96px;
+}
+.st-hero__grid.solo {
+    grid-template-columns: minmax(0, 1fr);
+}
+.st-room__ini {
+    font-size: 44px;
+    font-weight: 500;
+    line-height: 1;
 }
 .st-hero__grid {
     display: grid;

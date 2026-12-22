@@ -151,7 +151,12 @@ setting `business_type` also sets `main_category` and `category`.
 - `GET site` → `{data: SiteSettings, preview: PublicSite}`.
 - `PATCH site` with any of SiteSettings' editable fields → same shape.
 - `POST site/publish` / `POST site/unpublish` → same shape.
-SiteSettings: `{template, published, published_at, url, views_30d, tagline, about, highlights:[{title, text}], services:[{name, detail,
+- `GET site/address/check?slug=` → `{slug (normalised), current, available, problem: null|'short'|'long'|'format'|'reserved'|'taken',
+  message, suggestions: string[]}`. `PUT site/address {slug}` → same shape as `GET site` (422 on `slug` when it cannot be used). The
+  address is made at sign-up from the name (Devanagari names in Latin letters) and settled at setup complete with the area / city when the
+  name is taken, unless the owner chose one or the site was shared. Every old address stays in `shop_slug_redirects` and keeps working;
+  no other business can take it (Final_phase-6).
+SiteSettings: `{template, group, slug, old_addresses: string[], offer: {title, detail, ends_on}|null, published, published_at, url, views_30d, tagline, about, highlights:[{title, text}], services:[{name, detail,
 price}], steps:[{title, text}], faqs:[{q, a}], brands:[string], hours:[{days, opens, closes, closed?}] (falls back to the shop's opens_at /
 closes_at / weekly_off), socials:{instagram, facebook, youtube, website}, google_review_url, maps_url, lat, lng, cover_id, gallery_ids:[ ],
 show_reviews:bool, show_prices:bool, enquiry_prompt}`. New shops get starter content for their type in their first language at setup
@@ -159,7 +164,8 @@ complete (`App\Services\StarterSite`).
 
 ## Public website (no token, throttled)
 - `GET public/sites/{slug}` → `PublicSite` (404 when the slug is unknown or the site is unpublished, unless `?preview=<signed>` is
-  valid). Records a page view in `daily_metrics` (channel `website`, `views`; `qr_scans` too when `?src=qr`).
+  valid; an old address of a published site answers `404 {code:'moved', slug, url}` and the web app redirects with 301). The forms and
+  `tap` below accept old addresses too. Records a page view in `daily_metrics` (channel `website`, `views`; `qr_scans` too when `?src=qr`).
 - `POST public/sites/{slug}/enquiries` `{name, phone (10 digits), message?, product_id?, source:'website'|'offer'|'qr', consent:bool,
   birthday? (YYYY-MM-DD), page?, website (honeypot, must be empty)}` → `201 {ok:true}`. Finds or creates the customer by phone
   (status `new`, consent recorded with text + source when `consent` is true), creates an enquiry, adds a notification for the owner.
@@ -168,6 +174,13 @@ complete (`App\Services\StarterSite`).
   google_review_url}`. The Google link is returned for every rating (no review gating).
 - `POST public/sites/{slug}/tap` `{kind:'call'|'whatsapp'|'directions'}` → `204`. Counts `calls` / `chats` in `daily_metrics` (channel
   `website`).
+- `GET public/sitemap` → `{urls: [{path, updated_at}]}`: published websites and blog guides; the web app serves `/sitemap.xml` and
+  `/robots.txt`.
+- Offers: `PublicSite.offers` lists the owner's banner (`key: 'main'`, from `PATCH site {offer}`) and live campaigns with an offer
+  (`key: 'c<id>'`, picture = the campaign's latest final post), each `{key, title, detail, ends_on, ends_on_date, url, image_url}`;
+  `offer` is the first. Each has its own page `/business/{slug}/offer/{key}`.
+- Templates are style only: wording that depends on the business comes from `web/app/utils/site-words.ts` by type and group;
+  `config/business.php` `templates.*.groups` says which groups a design was made for (the picker shows those first).
 PublicSite:
 ```
 { slug, name, name_local, locale, languages, template,

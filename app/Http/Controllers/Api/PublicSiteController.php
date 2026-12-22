@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\DailyMetric;
 use App\Models\Shop;
+use App\Services\SiteAddress;
 use App\Services\SitePresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,11 +18,18 @@ use Illuminate\Validation\Rule;
  */
 class PublicSiteController extends Controller
 {
-    public function __construct(private SitePresenter $presenter) {}
+    public function __construct(private SitePresenter $presenter, private SiteAddress $address) {}
 
     public function show(Request $request, string $slug): JsonResponse
     {
-        $shop = Shop::query()->where('slug', $slug)->firstOrFail();
+        $found = $this->address->resolve($slug) ?? abort(404);
+        $shop = $found['shop'];
+        if ($found['moved']) {
+            // An old address: the page sends the visitor to the new one (permanent redirect).
+            abort_unless($shop->isSitePublished(), 404);
+
+            return response()->json(['code' => 'moved', 'slug' => $shop->slug, 'url' => "/business/{$shop->slug}"], 404);
+        }
         $preview = $this->presenter->isValidPreview($shop, $request->query('preview'));
         abort_unless($preview || $shop->isSitePublished(), 404);
 
@@ -37,7 +45,7 @@ class PublicSiteController extends Controller
 
     public function tap(Request $request, string $slug): Response
     {
-        $shop = Shop::query()->where('slug', $slug)->whereNotNull('site_published_at')->firstOrFail();
+        $shop = PublicEnquiryController::publishedShop($slug);
         $data = $request->validate(['kind' => ['required', Rule::in(['call', 'whatsapp', 'directions'])]]);
 
         if (! $this->isBot($request)) {

@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
+use App\Services\SiteAddress;
 use App\Services\SitePresenter;
 use App\Services\StarterSite;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The owner's view of their website: what it says, which template, and whether it is public.
@@ -18,10 +20,10 @@ class SiteController extends Controller
     /** Settings kept inside shops.site (the rest live in their own columns). */
     private const SITE_KEYS = [
         'tagline', 'about', 'highlights', 'services', 'steps', 'faqs', 'brands', 'hours', 'socials', 'google_review_url',
-        'maps_url', 'lat', 'lng', 'cover_id', 'gallery_ids', 'show_reviews', 'show_prices', 'enquiry_prompt',
+        'maps_url', 'lat', 'lng', 'cover_id', 'gallery_ids', 'show_reviews', 'show_prices', 'enquiry_prompt', 'offer',
     ];
 
-    public function __construct(private SitePresenter $presenter) {}
+    public function __construct(private SitePresenter $presenter, private SiteAddress $address) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -73,6 +75,53 @@ class SiteController extends Controller
         $shop->update(['site_published_at' => null]);
 
         return $this->respond($shop);
+    }
+
+    /**
+     * Whether an address can be used, and free ones that fit the business.
+     */
+    public function checkAddress(Request $request): JsonResponse
+    {
+        $shop = $this->shop($request);
+        $data = $request->validate(['slug' => ['required', 'string', 'max:200']]);
+        $slug = $this->address->normalise($data['slug']);
+        $problem = $slug === $shop->slug ? null : $this->address->problem($slug, $shop);
+
+        return response()->json([
+            'slug' => $slug,
+            'current' => $slug === $shop->slug,
+            'available' => $problem === null,
+            'problem' => $problem,
+            'message' => $problem ? $this->addressMessage($problem) : null,
+            'suggestions' => $problem ? $this->address->suggestions($shop, $data['slug']) : [],
+        ]);
+    }
+
+    /**
+     * Moves the website to a new address. The old address keeps working and sends visitors to the new one.
+     */
+    public function changeAddress(Request $request): JsonResponse
+    {
+        $shop = $this->shop($request);
+        $data = $request->validate(['slug' => ['required', 'string', 'max:200']]);
+        $slug = $this->address->normalise($data['slug']);
+        $problem = $slug === $shop->slug ? null : $this->address->problem($slug, $shop);
+        if ($problem !== null) {
+            throw ValidationException::withMessages(['slug' => $this->addressMessage($problem)]);
+        }
+
+        return $this->respond($this->address->change($shop, $slug));
+    }
+
+    private function addressMessage(string $problem): string
+    {
+        return match ($problem) {
+            'short' => __('Use at least :n letters or numbers.', ['n' => SiteAddress::MIN]),
+            'long' => __('Use at most :n letters or numbers.', ['n' => SiteAddress::MAX]),
+            'format' => __('Use English letters and numbers, with dashes between words.'),
+            'reserved' => __('This word is kept for Dikho pages. Try another.'),
+            default => __('Another business already uses this address. Try one of these.'),
+        };
     }
 
     private function respond(Shop $shop): JsonResponse
@@ -134,6 +183,10 @@ class SiteController extends Controller
             'show_reviews' => ['sometimes', 'boolean'],
             'show_prices' => ['sometimes', 'boolean'],
             'enquiry_prompt' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'offer' => ['sometimes', 'nullable', 'array'],
+            'offer.title' => ['required_with:offer', 'nullable', 'string', 'max:80'],
+            'offer.detail' => ['nullable', 'string', 'max:160'],
+            'offer.ends_on' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -170,6 +223,11 @@ class SiteController extends Controller
             'cover_id' => $value === null ? null : (int) $value,
             'gallery_ids' => array_values(array_unique(array_map('intval', (array) $value))),
             'show_reviews', 'show_prices' => (bool) $value,
+            'offer' => is_array($value) && $text($value['title'] ?? null) !== null ? [
+                'title' => $text($value['title']),
+                'detail' => $text($value['detail'] ?? null),
+                'ends_on' => $text($value['ends_on'] ?? null),
+            ] : null,
             default => $value,
         };
     }

@@ -2,30 +2,35 @@
 // Glow: hair salons, beauty parlours, spas, makeup and mehendi artists (design canvas t05).
 // Blush and plum with a bronze line, arches, Playfair Display + DM Sans.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
-const t = useSiteCopy(props.site, {
-    navServices: { en: 'Services', hi: 'सेवाएँ', mr: 'सेवा' },
-    navPackages: { en: 'Packages', hi: 'पैकेज', mr: 'पॅकेज' },
-    navWork: { en: 'Our work', hi: 'हमारा काम', mr: 'आमचं काम' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-    book: { en: 'Book an appointment', hi: 'अपॉइंटमेंट लें', mr: 'अपॉइंटमेंट घ्या' },
-    bookWhatsapp: { en: 'Book on WhatsApp', hi: 'WhatsApp पर बुक करें', mr: 'WhatsApp वर बुक करा' },
-    bookShort: { en: 'Book', hi: 'बुक करें', mr: 'बुक करा' },
-    seePrices: { en: 'See prices', hi: 'रेट देखें', mr: 'दर पाहा' },
-    servicesTitle: { en: 'Services & prices', hi: 'सेवाएँ और रेट', mr: 'सेवा आणि दर' },
-    servicesNote: { en: 'Final price after a short consultation', hi: 'पक्का रेट छोटी सी सलाह के बाद', mr: 'अंतिम दर छोट्या सल्ल्यानंतर' },
-    packagesTitle: { en: 'Packages', hi: 'पैकेज', mr: 'पॅकेज' },
-    packagesText: { en: 'Ask on WhatsApp for a trial or to check a date.', hi: 'ट्रायल या तारीख के लिए WhatsApp पर पूछें।', mr: 'ट्रायल किंवा तारखेसाठी WhatsApp वर विचारा.' },
-    whyTitle: { en: 'Why clients come back', hi: 'ग्राहक दोबारा क्यों आते हैं', mr: 'ग्राहक पुन्हा का येतात' },
-    stepsTitle: { en: 'How booking works', hi: 'बुकिंग कैसे होती है', mr: 'बुकिंग कशी होते' },
-    weUse: { en: 'Products we use', hi: 'हम ये प्रोडक्ट इस्तेमाल करते हैं', mr: 'आम्ही वापरतो ती उत्पादने' },
-    workTitle: { en: 'Our work', hi: 'हमारा काम', mr: 'आमचं काम' },
-    visitTitle: { en: 'Visit the studio', hi: 'स्टूडियो आएँ', mr: 'स्टुडिओला भेट द्या' },
-    callStudio: { en: 'Call the studio', hi: 'स्टूडियो पर कॉल करें', mr: 'स्टुडिओत कॉल करा' },
-});
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navServices: 'servicesNav',
+    navPackages: 'productsNav',
+    navWork: 'photosNav',
+    navVisit: 'visitNav',
+    book: 'ctaHead',
+    bookWhatsapp: 'cta',
+    bookShort: 'ctaShort',
+    seePrices: 'servicesSee',
+    servicesTitle: 'servicesTitle',
+    servicesNote: 'servicesNote',
+    packagesTitle: 'productsTitle',
+    packagesText: 'productsNote',
+    whyTitle: 'whyTitle',
+    stepsTitle: 'stepsTitle',
+    weUse: 'brandsTitle',
+    workTitle: 'photosTitle',
+    visitTitle: 'visitTitle',
+    callStudio: 'callPlace',
+    faqs: 'faqTitle',
+    reviews: 'reviewsTitle',
+};
+const t = useSiteCopy(props.site, {}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const eyebrow = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' — '));

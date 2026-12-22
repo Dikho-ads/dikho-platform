@@ -1,18 +1,24 @@
 <script setup lang="ts">
 // Public feedback page: /business/{slug}/feedback (QR card, link, website). No login, no review gating:
 // every rating gets the same thank-you, and a Google review link is only an optional extra.
-import { useSiteCopy, type PublicSite, type SiteLang } from '~/utils/site';
+import { movedSlug, useSiteCopy, type PublicSite, type SiteLang } from '~/utils/site';
 
 definePageMeta({ layout: false });
 
 const route = useRoute();
 const slug = computed(() => String(route.params.slug || ''));
 
+let moved: string | null = null;
 const { data: loaded } = await useAsyncData<PublicSite | null>(
     () => `feedback-site:${slug.value}`,
     () =>
-        ((import.meta.server ? useRequestFetch() : $fetch)(`/api/public/sites/${encodeURIComponent(slug.value)}`) as Promise<PublicSite>).catch(() => null),
+        ((import.meta.server ? useRequestFetch() : $fetch)(`/api/public/sites/${encodeURIComponent(slug.value)}`) as Promise<PublicSite>).catch((e) => {
+            moved = movedSlug(e);
+            return null;
+        }),
 );
+// An old address (printed on a review QR): open the same page at the new address.
+if (moved) await navigateTo({ path: `/business/${moved}/feedback`, query: route.query }, { redirectCode: 301, replace: true });
 
 // If the site cannot be loaded we still show a plain form so the shop's QR never leads to a dead page.
 const site = computed(() => loaded.value);

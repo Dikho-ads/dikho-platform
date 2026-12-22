@@ -269,5 +269,10 @@
     "WhatsApp and SMS to your customers": "आपके ग्राहकों को WhatsApp और SMS",
     "More credits for busy months": "भीड़ वाले महीनों के लिए ज़्यादा क्रेडिट",
     "Win-back and birthday messages sent for you": "वापसी और जन्मदिन के मैसेज आपकी तरफ़ से भेजे जाते हैं",
-    "We held :count posts for a few days": "हमने :count पोस्ट कुछ दिनों के लिए रोक दी हैं"
+    "We held :count posts for a few days": "हमने :count पोस्ट कुछ दिनों के लिए रोक दी हैं",
+    "Use at least :n letters or numbers.": "कम से कम :n अक्षर या अंक लिखें।",
+    "Use at most :n letters or numbers.": "ज़्यादा से ज़्यादा :n अक्षर या अंक लिखें।",
+    "Use English letters and numbers, with dashes between words.": "अंग्रेज़ी अक्षर और अंक लिखें, शब्दों के बीच डैश (-) लगाएँ।",
+    "This word is kept for Dikho pages. Try another.": "यह शब्द Dikho के पेजों के लिए रखा है। कोई और आज़माएँ।",
+    "Another business already uses this address. Try one of these.": "यह पता कोई दूसरा बिज़नेस इस्तेमाल कर रहा है। इनमें से कोई आज़माएँ।"
 }

@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\PublicFeedbackController;
 use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\ResultsController;
 use App\Http\Controllers\Api\ShopController;
+use App\Http\Controllers\Api\SitemapController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Controllers\Api\TodayController;
 use App\Http\Controllers\Api\WorkflowController;
@@ -43,6 +44,7 @@ Route::prefix('v1')->name('api.')->group(function () {
     Route::middleware('throttle:public-site')->group(function () {
         Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
         Route::get('blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]{1,120}')->name('blog.show');
+        Route::get('public/sitemap', SitemapController::class)->name('public.sitemap');
     });
 
     // Business websites: open to everyone, no token.
@@ -166,6 +168,8 @@ Route::prefix('v1')->name('api.')->group(function () {
                     Route::patch('site', [SiteController::class, 'update'])->name('site.update');
                     Route::post('site/publish', [SiteController::class, 'publish'])->name('site.publish');
                     Route::post('site/unpublish', [SiteController::class, 'unpublish'])->name('site.unpublish');
+                    Route::get('site/address/check', [SiteController::class, 'checkAddress'])->name('site.address.check');
+                    Route::put('site/address', [SiteController::class, 'changeAddress'])->name('site.address');
                 });
 
                 Route::middleware('can.shop:customers')->group(function () {

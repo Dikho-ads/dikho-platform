@@ -8,7 +8,6 @@ use App\Models\Package;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Creates a shop for a new account and finishes setup: subscription, first credit grant,
@@ -19,14 +18,14 @@ class ShopSetup
     /** Accounts a business can link. Ads are not part of Dikho for now. */
     public const CONNECTIONS = ['whatsapp', 'instagram', 'facebook', 'google', 'upi'];
 
-    public function __construct(private CreditService $credits, private StarterContent $starter, private StarterSite $site, private BusinessTypes $types) {}
+    public function __construct(private CreditService $credits, private StarterContent $starter, private StarterSite $site, private BusinessTypes $types, private SiteAddress $address) {}
 
     public function createFor(User $user, string $name, ?string $whatsapp = null): Shop
     {
         $shop = Shop::query()->create([
             'owner_id' => $user->id,
             'name' => $name,
-            'slug' => $this->uniqueSlug($name),
+            'slug' => $this->address->generate($name),
             'category' => 'kirana',
             'whatsapp' => $whatsapp,
             'languages' => ['en'],
@@ -94,6 +93,7 @@ class ShopSetup
         });
 
         $shop = $shop->refresh();
+        $this->address->settle($shop);
         $this->prepareWebsite($shop);
 
         return $shop;
@@ -154,17 +154,5 @@ class ShopSetup
                 ['after' => '1m', 'action' => 'whatsapp', 'text' => 'Sorry we missed your call! How can we help? Reply here.'],
             ]],
         ];
-    }
-
-    private function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'shop';
-        $slug = $base;
-        $n = 2;
-        while (Shop::query()->where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$n++;
-        }
-
-        return $slug;
     }
 }

@@ -2,26 +2,34 @@
 // Circuit: electronics, mobile & repair (design canvas t03). Dark, blue accent, Space Grotesk + Inter.
 // Reference template: the others follow the same structure (props, copy, section rules, sticky bar).
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    servicesTitle: 'servicesTitle',
+    servicesNote: 'servicesNote',
+    inTheShop: 'productsTitle',
+    weSell: 'brandsTitle',
+    browse: 'productsSee',
+    quote: 'cta',
+    quoteShort: 'ctaShort',
+    stepsTitle: 'stepsTitle',
+    navServices: 'servicesNav',
+    navProducts: 'productsNav',
+    navVisit: 'visitNav',
+    visitTitle: 'visitTitle',
+    whyUs: 'whyTitle',
+    gallery: 'photosTitle',
+    faqs: 'faqTitle',
+    reviews: 'reviewsTitle',
+};
 const t = useSiteCopy(props.site, {
-    servicesTitle: { en: 'Common repairs', hi: 'आम रिपेयर', mr: 'नेहमीच्या दुरुस्त्या' },
     startingPrices: { en: 'starting prices', hi: 'शुरुआती दाम', mr: 'सुरुवातीच्या किमती' },
-    servicesNote: { en: 'Final price after a free check.', hi: 'फ़्री जाँच के बाद पक्का दाम।', mr: 'मोफत तपासणीनंतर अंतिम किंमत.' },
-    inTheShop: { en: 'In the shop', hi: 'दुकान में', mr: 'दुकानात' },
-    weSell: { en: 'We sell & service', hi: 'हम बेचते और सर्विस करते हैं', mr: 'आम्ही विकतो आणि सर्व्हिस करतो' },
-    browse: { en: 'See products', hi: 'प्रोडक्ट देखें', mr: 'उत्पादने पाहा' },
-    quote: { en: 'Get a quote on WhatsApp', hi: 'WhatsApp पर दाम पूछें', mr: 'WhatsApp वर किंमत विचारा' },
-    quoteShort: { en: 'Get a quote', hi: 'दाम पूछें', mr: 'किंमत विचारा' },
-    stepsTitle: { en: 'How it works', hi: 'कैसे होता है', mr: 'कसं होतं' },
     step: { en: 'Step {n}', hi: 'स्टेप {n}', mr: 'पायरी {n}' },
-    navServices: { en: 'Repairs', hi: 'रिपेयर', mr: 'दुरुस्ती' },
-    navProducts: { en: 'Products', hi: 'प्रोडक्ट', mr: 'उत्पादने' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-    visitTitle: { en: 'Visit the shop', hi: 'दुकान पर आएँ', mr: 'दुकानात या' },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const eyebrow = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' · '));
@@ -38,7 +46,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <a href="#top" class="ci-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" :alt="''" class="ci-logo" width="36" height="36" />
                     <span v-else class="ci-logo ci-logo--mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path></svg>
+                        <b v-if="s.type.group !== 'electronics'">{{ s.name.trim().charAt(0).toUpperCase() }}</b>
+                        <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path></svg>
                     </span>
                     <span class="ci-brand__name">{{ s.name }}</span>
                 </a>

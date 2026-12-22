@@ -44,6 +44,7 @@ export function baseFixture(over: Partial<PublicSite>): PublicSite {
         faqs: [],
         brands: [],
         offer: null,
+        offers: [],
         socials: { instagram: 'https://instagram.com/sample', facebook: null, youtube: null, website: null },
         google_review_url: null,
         feedback_url: '/business/sample/feedback',
@@ -56,5 +57,5 @@ export function baseFixture(over: Partial<PublicSite>): PublicSite {
 
 /** Same site with the optional sections emptied, to check that empty sections disappear. */
 export function sparse(site: PublicSite): PublicSite {
-    return { ...site, reviews: [], faqs: [], gallery: [], highlights: [], steps: [], brands: [], offer: null, rating: null, products: site.products.slice(0, 2).map((p) => ({ ...p, image_url: null })), about: null, logo_url: null, cover_url: null, address: { ...site.address, lat: null, lng: null } };
+    return { ...site, reviews: [], faqs: [], gallery: [], highlights: [], steps: [], brands: [], offer: null, offers: [], rating: null, products: site.products.slice(0, 2).map((p) => ({ ...p, image_url: null })), about: null, logo_url: null, cover_url: null, address: { ...site.address, lat: null, lng: null } };
 }

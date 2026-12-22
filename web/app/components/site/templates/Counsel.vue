@@ -3,28 +3,32 @@
 // Light grey and white, navy ink with a brass accent, IBM Plex Serif + IBM Plex Sans. Must look complete
 // with only a name, phone, address and hours, so the hero card falls back to opening hours.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    getInTouch: 'ctaHead',
+    askWhatsapp: 'cta',
+    callOffice: 'callPlace',
+    callUs: 'callShort',
+    servicesNote: 'servicesNote',
+    servicesPlain: 'servicesNote',
+    stepsTitle: 'stepsTitle',
+    whyTitle: 'whyTitle',
+    reviewsTitle: 'reviewsTitle',
+    faqTitle: 'faqTitle',
+    navServices: 'servicesNav',
+    gallery: 'photosTitle',
+    hours: 'hoursTitle',
+    products: 'productsTitle',
+};
 const t = useSiteCopy(props.site, {
     consult: { en: 'Book a consultation', hi: 'मिलने का समय लें', mr: 'भेटीची वेळ घ्या' },
-    getInTouch: { en: 'Get in touch', hi: 'संपर्क करें', mr: 'संपर्क साधा' },
-    askWhatsapp: { en: 'Ask a question on WhatsApp', hi: 'WhatsApp पर सवाल पूछें', mr: 'WhatsApp वर प्रश्न विचारा' },
-    callOffice: { en: 'Call the office', hi: 'ऑफ़िस में कॉल करें', mr: 'ऑफिसला कॉल करा' },
-    callUs: { en: 'Call us', hi: 'हमें कॉल करें', mr: 'आम्हाला कॉल करा' },
     whoWeServe: { en: 'Who we work with', hi: 'हम किनके साथ काम करते हैं', mr: 'आम्ही कोणासोबत काम करतो' },
     atAGlance: { en: 'At a glance', hi: 'एक नज़र में', mr: 'एका नजरेत' },
-    servicesNote: {
-        en: 'Prices are a starting point. We confirm the fee with you before any work begins.',
-        hi: 'ये शुरुआती दाम हैं। काम शुरू करने से पहले फ़ीस आपसे तय करते हैं।',
-        mr: 'या सुरुवातीच्या किमती आहेत. काम सुरू करण्याआधी फी तुमच्यासोबत ठरवतो.',
-    },
-    servicesPlain: { en: 'What we can do for you.', hi: 'हम आपके लिए क्या कर सकते हैं।', mr: 'आम्ही तुमच्यासाठी काय करू शकतो.' },
-    stepsTitle: { en: 'How we work', hi: 'हम कैसे काम करते हैं', mr: 'आम्ही कसं काम करतो' },
-    whyTitle: { en: 'Why clients choose us', hi: 'लोग हमें क्यों चुनते हैं', mr: 'लोक आम्हाला का निवडतात' },
-    reviewsTitle: { en: 'Client reviews', hi: 'ग्राहकों की राय', mr: 'ग्राहकांचे अभिप्राय' },
-    faqTitle: { en: 'Common questions', hi: 'आम सवाल', mr: 'नेहमीचे प्रश्न' },
     talkTitle: { en: 'Talk to us', hi: 'हमसे बात करें', mr: 'आमच्याशी बोला' },
     talkText: {
         en: 'Send your question on WhatsApp or call during office hours. We reply the same working day.',
@@ -33,11 +37,10 @@ const t = useSiteCopy(props.site, {
     },
     whatsappNo: { en: 'WhatsApp +91 {phone}', hi: 'WhatsApp +91 {phone}', mr: 'WhatsApp +91 {phone}' },
     onRating: { en: '{value} ★ on {source}', hi: '{source} पर {value} ★', mr: '{source} वर {value} ★' },
-    navServices: { en: 'Services', hi: 'सेवाएँ', mr: 'सेवा' },
     navFaq: { en: 'FAQs', hi: 'सवाल', mr: 'प्रश्न' },
     navContact: { en: 'Contact', hi: 'संपर्क', mr: 'संपर्क' },
     todayLabel: { en: 'Today', hi: 'आज', mr: 'आज' },
-});
+}, FROM_TYPE);
 
 const PROFESSIONAL = ['ca_tax', 'lawyer', 'finance', 'agency'];
 const professional = computed(() => PROFESSIONAL.includes(s.value.type.key));

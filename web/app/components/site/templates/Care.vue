@@ -2,39 +2,43 @@
 // Care: clinics, dentists, labs, physiotherapy, pharmacies and vets (design canvas t04).
 // White and soft mint with deep teal, rounded cards, Plus Jakarta Sans.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navServices: 'servicesNav',
+    navTimings: 'hoursNav',
+    navLocation: 'visitNav',
+    book: 'ctaHead',
+    bookWhatsapp: 'cta',
+    bookShort: 'ctaShort',
+    callClinic: 'callPlace',
+    callShort: 'callShort',
+    practice: 'yearsSmall',
+    servicesTitle: 'servicesTitle',
+    servicesText: 'servicesNote',
+    timingsTitle: 'hoursTitle',
+    timingsText: 'hoursNote',
+    stepsTitle: 'stepsTitle',
+    productsTitle: 'productsTitle',
+    photosTitle: 'photosTitle',
+    reviewsTitle: 'reviewsTitle',
+    faqTitle: 'faqTitle',
+    visitTitle: 'visitTitle',
+};
 const t = useSiteCopy(props.site, {
-    navServices: { en: 'Services', hi: 'सेवाएँ', mr: 'सेवा' },
-    navTimings: { en: 'Timings', hi: 'समय', mr: 'वेळ' },
-    navLocation: { en: 'Location', hi: 'पता', mr: 'पत्ता' },
-    book: { en: 'Book appointment', hi: 'अपॉइंटमेंट लें', mr: 'अपॉइंटमेंट घ्या' },
-    bookWhatsapp: { en: 'Book on WhatsApp', hi: 'WhatsApp पर बुक करें', mr: 'WhatsApp वर बुक करा' },
-    bookShort: { en: 'Book a slot', hi: 'समय बुक करें', mr: 'वेळ बुक करा' },
-    callClinic: { en: 'Call the clinic', hi: 'क्लिनिक पर कॉल करें', mr: 'दवाखान्यात कॉल करा' },
-    callShort: { en: 'Call clinic', hi: 'कॉल करें', mr: 'कॉल करा' },
     callTop: { en: 'Call {phone}', hi: 'कॉल करें {phone}', mr: 'कॉल करा {phone}' },
-    practice: { en: '{n} years of care', hi: '{n} साल से सेवा में', mr: '{n} वर्षांपासून सेवेत' },
-    servicesTitle: { en: 'What we treat', hi: 'हम किन चीज़ों का इलाज करते हैं', mr: 'आम्ही कशावर उपचार करतो' },
-    servicesText: { en: 'Consultations, tests and follow-up care under one roof.', hi: 'जाँच, टेस्ट और फ़ॉलो-अप, सब एक ही जगह।', mr: 'तपासणी, चाचण्या आणि फॉलो-अप, सगळं एकाच ठिकाणी.' },
-    timingsTitle: { en: 'Clinic timings', hi: 'क्लिनिक का समय', mr: 'दवाखान्याची वेळ' },
-    timingsText: { en: 'Walk-ins are seen in turn. Booking on WhatsApp gives you a time and saves waiting.', hi: 'बिना बुकिंग आने वालों को बारी से देखा जाता है। WhatsApp पर बुक करने से समय मिलता है और इंतज़ार बचता है।', mr: 'थेट येणाऱ्यांना क्रमाने पाहिलं जातं. WhatsApp वर बुक केल्यास वेळ मिळते आणि थांबावं लागत नाही.' },
     day: { en: 'Day', hi: 'दिन', mr: 'दिवस' },
     time: { en: 'Time', hi: 'समय', mr: 'वेळ' },
-    stepsTitle: { en: 'How a visit works', hi: 'विज़िट कैसे होती है', mr: 'भेट कशी होते' },
-    productsTitle: { en: 'Available here', hi: 'यहाँ उपलब्ध', mr: 'इथे उपलब्ध' },
-    photosTitle: { en: 'Inside the clinic', hi: 'क्लिनिक के अंदर', mr: 'दवाखान्याच्या आत' },
-    reviewsTitle: { en: 'What patients say', hi: 'मरीज़ क्या कहते हैं', mr: 'रुग्ण काय म्हणतात' },
-    faqTitle: { en: 'Before you visit', hi: 'आने से पहले', mr: 'येण्यापूर्वी' },
-    visitTitle: { en: 'How to reach us', hi: 'हम तक कैसे पहुँचें', mr: 'आमच्यापर्यंत कसं यायचं' },
     disclaimer: {
         en: 'This website is for clinic information only and isn’t medical advice. In an emergency, go to the nearest hospital.',
         hi: 'यह वेबसाइट सिर्फ़ क्लिनिक की जानकारी के लिए है, यह डॉक्टरी सलाह नहीं है। इमरजेंसी में नज़दीकी अस्पताल जाएँ।',
         mr: 'ही वेबसाइट फक्त दवाखान्याच्या माहितीसाठी आहे, हा वैद्यकीय सल्ला नाही. आपत्कालीन स्थितीत जवळच्या रुग्णालयात जा.',
     },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const subline = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' · '));
@@ -60,7 +64,8 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
                 <a href="#top" class="ca-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="ca-logo" width="40" height="40" />
                     <span v-else class="ca-logo ca-logo--mark" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                        <b v-if="s.type.group !== 'health'">{{ s.name.trim().charAt(0).toUpperCase() }}</b>
+                        <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
                     </span>
                     <span class="ca-brand__txt">
                         <span class="ca-brand__name">{{ s.name }}</span>
@@ -292,7 +297,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
                         <a href="/" class="ca-made">{{ t('madeWith') }}</a>
                     </div>
                 </div>
-                <p class="ca-foot__note">{{ t('disclaimer') }}</p>
+                <p v-if="s.type.group === 'health'" class="ca-foot__note">{{ t('disclaimer') }}</p>
             </div>
         </footer>
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Shop;
 use App\Services\ConsentText;
 use App\Services\LeadService;
+use App\Services\SiteAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -89,10 +90,13 @@ class PublicEnquiryController extends Controller
     }
 
     /**
-     * The shop behind a public website address; 404 when unknown or not published.
+     * The shop behind a public website address (old addresses included); 404 when unknown or not published.
      */
     public static function publishedShop(string $slug): Shop
     {
-        return Shop::query()->where('slug', $slug)->whereNotNull('site_published_at')->firstOrFail();
+        $shop = app(SiteAddress::class)->resolve($slug)['shop'] ?? null;
+        abort_unless($shop instanceof Shop && $shop->isSitePublished(), 404);
+
+        return $shop;
     }
 }

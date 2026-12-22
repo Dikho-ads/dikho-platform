@@ -1,17 +1,30 @@
 <script setup lang="ts">
 // Garage: automotive & repair (design canvas t10). Charcoal with a hazard-yellow accent, Saira Condensed + Saira.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navServices: 'servicesNav',
+    navVisit: 'visitNav',
+    book: 'cta',
+    bookShort: 'ctaShort',
+    seeRates: 'servicesSee',
+    servicesTitle: 'servicesTitle',
+    servicesNote: 'servicesNote',
+    productsTitle: 'productsTitle',
+    stepsTitle: 'stepsTitle',
+    photosTitle: 'photosTitle',
+    visitTitle: 'visitTitle',
+    faqTitle: 'faqTitle',
+    whyUs: 'whyTitle',
+    reviews: 'reviewsTitle',
+};
 const t = useSiteCopy(props.site, {
-    navServices: { en: 'Services & rates', hi: 'सर्विस और रेट', mr: 'सर्व्हिस आणि दर' },
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    navVisit: { en: 'Workshop', hi: 'वर्कशॉप', mr: 'वर्कशॉप' },
-    book: { en: 'Book on WhatsApp', hi: 'WhatsApp पर बुक करें', mr: 'WhatsApp वर बुक करा' },
-    bookShort: { en: 'Book service', hi: 'सर्विस बुक करें', mr: 'सर्व्हिस बुक करा' },
-    seeRates: { en: 'See rates', hi: 'रेट देखें', mr: 'दर पाहा' },
     today: { en: 'Today', hi: 'आज', mr: 'आज' },
     rating: { en: 'Rating', hi: 'रेटिंग', mr: 'रेटिंग' },
     ratingValue: { en: '{value} ★ · {count} {source} reviews', hi: '{value} ★ · {source} पर {count} रिव्यू', mr: '{value} ★ · {source} वर {count} रिव्ह्यू' },
@@ -19,14 +32,7 @@ const t = useSiteCopy(props.site, {
     sinceValue: { en: '{year} · {n} years', hi: '{year} से · {n} साल', mr: '{year} पासून · {n} वर्षे' },
     helpTitle: { en: 'Talk to us now', hi: 'अभी बात करें', mr: 'आत्ता बोला' },
     helpText: { en: 'Call {phone} for a quick price', hi: 'जल्दी दाम जानने के लिए {phone} पर कॉल करें', mr: 'लगेच दर जाणून घ्यायला {phone} वर कॉल करा' },
-    servicesTitle: { en: 'Services & rates', hi: 'सर्विस और रेट', mr: 'सर्व्हिस आणि दर' },
-    servicesNote: { en: 'Starting rates. Final bill after inspection.', hi: 'शुरुआती रेट। पक्का बिल जाँच के बाद।', mr: 'सुरुवातीचे दर. अंतिम बिल तपासणीनंतर.' },
-    productsTitle: { en: 'Parts & accessories', hi: 'पार्ट्स और एक्सेसरीज़', mr: 'पार्ट्स आणि ॲक्सेसरीज' },
-    stepsTitle: { en: 'How a service works', hi: 'सर्विस कैसे होती है', mr: 'सर्व्हिस कशी होते' },
-    photosTitle: { en: 'Inside the workshop', hi: 'वर्कशॉप की झलक', mr: 'वर्कशॉपची झलक' },
-    visitTitle: { en: 'The workshop', hi: 'हमारा वर्कशॉप', mr: 'आमचं वर्कशॉप' },
-    faqTitle: { en: 'FAQs', hi: 'सवाल-जवाब', mr: 'प्रश्नोत्तरे' },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const sub = computed(() => [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
@@ -47,7 +53,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <a href="#top" class="ga-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="ga-logo" width="42" height="42" />
                     <span v-else class="ga-logo ga-logo--mark" aria-hidden="true">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"></path></svg>
+                        <b v-if="s.type.group !== 'auto'">{{ s.name.trim().charAt(0).toUpperCase() }}</b>
+                        <svg v-else width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"></path></svg>
                     </span>
                     <span class="ga-brand__txt">
                         <span class="ga-brand__name">{{ s.name }}</span>

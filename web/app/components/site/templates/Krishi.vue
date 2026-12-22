@@ -2,40 +2,39 @@
 // Krishi: agriculture & farming (design canvas t13). Wheat-cream, leaf green and soil brown; Hind + Martel,
 // both Devanagari fonts. Devanagari-first: on an English site every heading carries a Marathi/Hindi line.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite, type SiteLang } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
 const WORDS: Record<string, Record<SiteLang, string>> = {
-    navProducts: { en: 'Products', hi: 'सामान', mr: 'उत्पादने' },
-    navServices: { en: 'Services', hi: 'सेवाएँ', mr: 'सेवा' },
-    navVisit: { en: 'Shop', hi: 'दुकान', mr: 'दुकान' },
-    askStock: { en: 'Ask for stock & price', hi: 'स्टॉक और दाम पूछें', mr: 'स्टॉक आणि भाव विचारा' },
-    callShop: { en: 'Call the shop', hi: 'दुकान पर कॉल करें', mr: 'दुकानात फोन करा' },
-    productsTitle: { en: 'What we stock', hi: 'हमारे यहाँ क्या मिलता है', mr: 'आमच्याकडे काय मिळतं' },
-    servicesTitle: { en: 'Services for farmers', hi: 'किसानों के लिए सेवाएँ', mr: 'शेतकऱ्यांसाठी सेवा' },
-    whyTitle: { en: 'Why farmers trust us', hi: 'किसान हम पर भरोसा क्यों करते हैं', mr: 'शेतकरी आमच्यावर विश्वास का ठेवतात' },
-    stepsTitle: { en: 'How it works', hi: 'कैसे होता है', mr: 'कसं होतं' },
-    brandsTitle: { en: 'Companies we sell', hi: 'हम इन कंपनियों का माल रखते हैं', mr: 'आम्ही या कंपन्यांचा माल ठेवतो' },
-    reviewsTitle: { en: 'Farmers’ reviews', hi: 'किसानों के रिव्यू', mr: 'शेतकऱ्यांचे अनुभव' },
-    photosTitle: { en: 'Photos', hi: 'फ़ोटो', mr: 'फोटो' },
-    visitTitle: { en: 'Visit the shop', hi: 'दुकान पर आएँ', mr: 'दुकानात या' },
-    faqTitle: { en: 'Questions', hi: 'सवाल-जवाब', mr: 'प्रश्नोत्तरे' },
-    todayTitle: { en: 'Shop timings', hi: 'दुकान का समय', mr: 'दुकानाची वेळ' },
-    sinceLine: { en: 'Farmers’ trusted partner since {year}', hi: '{year} से किसानों का भरोसेमंद साथी', mr: '{year} पासून शेतकऱ्यांचा विश्वासू साथी' },
     callLocal: { en: 'Call', hi: 'फ़ोन', mr: 'फोन' },
 };
-const t = useSiteCopy(props.site, WORDS);
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navProducts: 'productsNav',
+    navServices: 'servicesNav',
+    navVisit: 'visitNav',
+    askStock: 'cta',
+    callShop: 'callPlace',
+    productsTitle: 'productsTitle',
+    servicesTitle: 'servicesTitle',
+    whyTitle: 'whyTitle',
+    stepsTitle: 'stepsTitle',
+    brandsTitle: 'brandsTitle',
+    reviewsTitle: 'reviewsTitle',
+    photosTitle: 'photosTitle',
+    visitTitle: 'visitTitle',
+    faqTitle: 'faqTitle',
+    todayTitle: 'hoursTitle',
+    sinceLine: 'sinceLine',
+};
+const t = useSiteCopy(props.site, WORDS, FROM_TYPE);
 
 /** The second language line under each heading: only on an English site, in the shop's own Indian language. */
 const localLang = computed<SiteLang>(() => (s.value.languages.find((l) => l !== 'en') as SiteLang) || 'mr');
-const sub = (key: string) => (s.value.locale === 'en' ? WORDS[key]?.[localLang.value] : null);
-const subFor = (key: string, params: Record<string, string | number> = {}) => {
-    if (s.value.locale !== 'en') return null;
-    let text = WORDS[key]?.[localLang.value] ?? '';
-    for (const [k, v] of Object.entries(params)) text = text.replaceAll(`{${k}}`, String(v));
-    return text;
-};
+const sub = (key: string) => (s.value.locale === 'en' ? t(key, {}, localLang.value) : null);
+const subFor = (key: string, params: Record<string, string | number> = {}) => (s.value.locale === 'en' ? t(key, params, localLang.value) : null);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const brandSub = computed(() => s.value.name_local || [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
@@ -53,7 +52,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="kr-wrap kr-head__in">
                 <a href="#top" class="kr-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="kr-logo" width="40" height="40" />
-                    <svg v-else class="kr-logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F4EEDC"></circle><path d="M20 31V14M20 20c-5 0-8-3-8-7 5 0 8 3 8 7zM20 17c5 0 8-3 8-7-5 0-8 3-8 7z" fill="#3F6212" stroke="#3F6212" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+                    <svg v-else-if="s.type.group === 'agriculture'" class="kr-logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F4EEDC"></circle><path d="M20 31V14M20 20c-5 0-8-3-8-7 5 0 8 3 8 7zM20 17c5 0 8-3 8-7-5 0-8 3-8 7z" fill="#3F6212" stroke="#3F6212" stroke-width="1.5" stroke-linejoin="round"></path></svg>
                     <span class="kr-brand__txt">
                         <span class="kr-brand__name">{{ s.name }}</span>
                         <span class="kr-brand__sub" :lang="s.name_local ? localLang : undefined">{{ brandSub }}</span>

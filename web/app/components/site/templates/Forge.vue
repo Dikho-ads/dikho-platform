@@ -2,42 +2,44 @@
 // Forge: manufacturing, industrial & wholesale (design canvas t14). Concrete grey, ink and signal blue;
 // Inter Tight + IBM Plex Mono for the spec-sheet details.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navCapability: 'servicesNav',
+    navProducts: 'productsNav',
+    navPlant: 'visitNav',
+    quote: 'ctaHead',
+    quoteLong: 'cta',
+    callSales: 'callPlace',
+    capabilityTitle: 'servicesTitle',
+    productsTitle: 'productsTitle',
+    brandsLabel: 'brandsTitle',
+    whyTitle: 'whyTitle',
+    stepsTitle: 'stepsTitle',
+    rfqTitle: 'enquireBand',
+    rfqText: 'enquireBandText',
+    whatsappTo: 'whatsappTo',
+    plantTitle: 'photosTitle',
+    faqTitle: 'faqTitle',
+    gallery: 'photosTitle',
+    reviews: 'reviewsTitle',
+};
 const t = useSiteCopy(props.site, {
-    navCapability: { en: 'Capabilities', hi: 'क्षमता', mr: 'क्षमता' },
-    navProducts: { en: 'Products', hi: 'प्रोडक्ट', mr: 'उत्पादने' },
     navProcess: { en: 'Process', hi: 'प्रक्रिया', mr: 'प्रक्रिया' },
-    navPlant: { en: 'Plant', hi: 'यूनिट', mr: 'युनिट' },
-    quote: { en: 'Request a quote', hi: 'कोटेशन माँगें', mr: 'कोटेशन मागवा' },
-    quoteLong: { en: 'Send your requirement', hi: 'अपनी ज़रूरत भेजें', mr: 'तुमची गरज पाठवा' },
-    callSales: { en: 'Call sales', hi: 'सेल्स को कॉल करें', mr: 'सेल्सला कॉल करा' },
     factEstablished: { en: 'Established', hi: 'स्थापना', mr: 'स्थापना' },
     factLocation: { en: 'Location', hi: 'जगह', mr: 'ठिकाण' },
     factHours: { en: 'Working hours', hi: 'काम का समय', mr: 'कामाची वेळ' },
     factRating: { en: 'Buyer rating', hi: 'रेटिंग', mr: 'रेटिंग' },
     factRange: { en: 'Product range', hi: 'प्रोडक्ट रेंज', mr: 'उत्पादन श्रेणी' },
     factRangeValue: { en: '{n} product lines', hi: '{n} प्रोडक्ट लाइन', mr: '{n} उत्पादन प्रकार' },
-    capabilityTitle: { en: 'What we do', hi: 'हम क्या करते हैं', mr: 'आम्ही काय करतो' },
     colService: { en: 'Service', hi: 'सेवा', mr: 'सेवा' },
     colDetail: { en: 'Details', hi: 'जानकारी', mr: 'तपशील' },
     colPrice: { en: 'Rate', hi: 'रेट', mr: 'दर' },
-    productsTitle: { en: 'Products we make & supply', hi: 'हम क्या बनाते और सप्लाई करते हैं', mr: 'आम्ही काय बनवतो आणि पुरवतो' },
-    brandsLabel: { en: 'Industries & brands', hi: 'उद्योग और ब्रांड', mr: 'उद्योग आणि ब्रँड' },
-    whyTitle: { en: 'Why buyers work with us', hi: 'खरीदार हमारे साथ क्यों काम करते हैं', mr: 'खरेदीदार आमच्यासोबत का काम करतात' },
-    stepsTitle: { en: 'How an order works', hi: 'ऑर्डर कैसे पूरा होता है', mr: 'ऑर्डर कशी पूर्ण होते' },
-    rfqTitle: { en: 'Send your requirement. Get a quote quickly.', hi: 'अपनी ज़रूरत भेजें। जल्दी कोटेशन पाएँ।', mr: 'तुमची गरज पाठवा. लवकर कोटेशन मिळवा.' },
-    rfqText: {
-        en: 'Tell us the product, quantity and delivery place. We call or WhatsApp you back with a price.',
-        hi: 'प्रोडक्ट, मात्रा और डिलीवरी की जगह बताएँ। हम कॉल या WhatsApp पर दाम बताएँगे।',
-        mr: 'उत्पादन, प्रमाण आणि डिलिव्हरीचं ठिकाण सांगा. आम्ही कॉल किंवा WhatsApp वर दर कळवू.',
-    },
-    whatsappTo: { en: 'WhatsApp drawings or photos to +91 {phone}', hi: 'ड्रॉइंग या फ़ोटो WhatsApp करें: +91 {phone}', mr: 'ड्रॉइंग किंवा फोटो WhatsApp करा: +91 {phone}' },
-    plantTitle: { en: 'The plant', hi: 'हमारी यूनिट', mr: 'आमचं युनिट' },
-    faqTitle: { en: 'FAQs', hi: 'सवाल-जवाब', mr: 'प्रश्नोत्तरे' },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const sub = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' · '));
@@ -79,7 +81,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="fo-wrap fo-head__in">
                 <a href="#top" class="fo-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="fo-logo" width="36" height="36" />
-                    <svg v-else class="fo-logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" fill="#111827"></rect><circle cx="18" cy="18" r="8" fill="none" stroke="#FFFFFF" stroke-width="3"></circle><path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke="#0047FF" stroke-width="3"></path></svg>
+                    <svg v-else-if="s.type.group === 'industrial' || s.type.group === 'construction'" class="fo-logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" fill="#111827"></rect><circle cx="18" cy="18" r="8" fill="none" stroke="#FFFFFF" stroke-width="3"></circle><path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke="#0047FF" stroke-width="3"></path></svg>
                     <span class="fo-brand__txt">
                         <span class="fo-brand__name">{{ s.name }}</span>
                         <span class="fo-brand__sub">{{ sub }}</span>
@@ -173,7 +175,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                         <div class="fo-part__img">
                             <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
                             <span v-else class="fo-part__ph" aria-hidden="true">
-                                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="28" cy="28" r="17"></circle><circle cx="28" cy="28" r="7"></circle><path d="M28 4v8M28 44v8M4 28h8M44 28h8" stroke-dasharray="2 3"></path></svg>
+                                <svg v-if="s.type.group === 'industrial' || s.type.group === 'construction'" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="28" cy="28" r="17"></circle><circle cx="28" cy="28" r="7"></circle><path d="M28 4v8M28 44v8M4 28h8M44 28h8" stroke-dasharray="2 3"></path></svg>
                                 <b>{{ p.name.slice(0, 1) }}</b>
                             </span>
                             <span v-if="p.offer" class="fo-part__tag">{{ p.offer }}</span>

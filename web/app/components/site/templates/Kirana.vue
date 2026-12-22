@@ -1,31 +1,39 @@
 <script setup lang="ts">
 // Kirana: grocery & daily needs (design canvas t12). Warm cream, green and amber, Figtree.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    sendList: 'cta',
+    sendListShort: 'ctaShort',
+    orderWa: 'ctaHead',
+    howTitle: 'stepsTitle',
+    shopTitle: 'productsTitle',
+    brandsTitle: 'brandsTitle',
+    deliveryTitle: 'servicesTitle',
+    deliveryText: 'servicesNote',
+    navShop: 'productsNav',
+    navDelivery: 'servicesNav',
+    navVisit: 'visitNav',
+    visitTitle: 'visitTitle',
+    whyUs: 'whyTitle',
+    gallery: 'photosTitle',
+    faqs: 'faqTitle',
+    reviews: 'reviewsTitle',
+};
 const t = useSiteCopy(props.site, {
-    sendList: { en: 'Send your list on WhatsApp', hi: 'WhatsApp पर अपनी लिस्ट भेजें', mr: 'WhatsApp वर तुमची यादी पाठवा' },
-    sendListShort: { en: 'Send list', hi: 'लिस्ट भेजें', mr: 'यादी पाठवा' },
-    orderWa: { en: 'Order on WhatsApp', hi: 'WhatsApp पर ऑर्डर करें', mr: 'WhatsApp वर ऑर्डर करा' },
-    howTitle: { en: 'How ordering works', hi: 'ऑर्डर कैसे होता है', mr: 'ऑर्डर कसा होतो' },
     offersTitle: { en: 'This week’s offers', hi: 'इस हफ़्ते के ऑफ़र', mr: 'या आठवड्याच्या ऑफर' },
     whileStocks: { en: 'while stocks last', hi: 'स्टॉक रहने तक', mr: 'स्टॉक असेपर्यंत' },
     mrp: { en: 'MRP {mrp}', hi: 'MRP {mrp}', mr: 'MRP {mrp}' },
-    shopTitle: { en: 'Everything for the house', hi: 'घर का सारा सामान', mr: 'घरासाठी सगळं काही' },
     moreTitle: { en: 'More from the shelves', hi: 'और भी सामान', mr: 'आणखी सामान' },
-    brandsTitle: { en: 'Brands on our shelves', hi: 'हमारी दुकान के ब्रांड', mr: 'आमच्या दुकानातले ब्रँड' },
-    deliveryTitle: { en: 'Home delivery', hi: 'घर तक डिलीवरी', mr: 'घरपोच डिलिव्हरी' },
-    deliveryText: { en: 'Send your list and we will pack it and bring it to your door. Pay by UPI or cash on delivery.', hi: 'अपनी लिस्ट भेजें, हम पैक करके घर तक पहुँचाएँगे। UPI या कैश से भुगतान करें।', mr: 'तुमची यादी पाठवा, आम्ही पॅक करून घरी पोहोचवू. UPI किंवा रोख पैसे द्या.' },
     navOffers: { en: 'Offers', hi: 'ऑफ़र', mr: 'ऑफर' },
-    navShop: { en: 'Categories', hi: 'सामान', mr: 'सामान' },
-    navDelivery: { en: 'Delivery', hi: 'डिलीवरी', mr: 'डिलिव्हरी' },
-    navVisit: { en: 'Store', hi: 'दुकान', mr: 'दुकान' },
-    visitTitle: { en: 'Visit the store', hi: 'दुकान पर आएँ', mr: 'दुकानात या' },
     items: { en: '{a}, {b} and more', hi: '{a}, {b} और बहुत कुछ', mr: '{a}, {b} आणि बरंच काही' },
     oneItem: { en: '{a}', hi: '{a}', mr: '{a}' },
-});
+}, FROM_TYPE);
 
 const TILES = ['#F6EBD3', '#FDF0D0', '#EEF5FB', '#E5F2E6', '#FBE9C9', '#F1ECF7', '#E6EEF8', '#FCE9DF'];
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
@@ -60,7 +68,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <a href="#top" class="ki-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" :alt="''" class="ki-logo" width="42" height="42" />
                     <span v-else class="ki-logo ki-logo--mark" aria-hidden="true">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2 10h10l2-7H7"></path><circle cx="9.5" cy="19" r="1.3"></circle><circle cx="17" cy="19" r="1.3"></circle></svg>
+                        <b v-if="s.type.group !== 'grocery'">{{ s.name.trim().charAt(0).toUpperCase() }}</b>
+                        <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2 10h10l2-7H7"></path><circle cx="9.5" cy="19" r="1.3"></circle><circle cx="17" cy="19" r="1.3"></circle></svg>
                     </span>
                     <span class="ki-brand__txt">
                         <span class="ki-brand__name">{{ s.name }}</span>

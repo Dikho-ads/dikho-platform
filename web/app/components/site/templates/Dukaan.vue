@@ -2,30 +2,37 @@
 // Dukaan: retail shops, clothing, footwear, jewellery, gifts, furniture, optical (design canvas t02).
 // White and black with a coral accent, square corners, condensed uppercase Archivo.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navShop: 'productsNav',
+    navWhy: 'whyNav',
+    navStore: 'visitNav',
+    whatsappShop: 'cta',
+    seeStore: 'productsSee',
+    shopTitle: 'productsTitle',
+    shopNote: 'productsNote',
+    brandsTitle: 'brandsTitle',
+    servicesTitle: 'servicesTitle',
+    whyTitleCity: 'whyTitle',
+    reviewsTitle: 'reviewsTitle',
+    visitTitle: 'visitTitle',
+    callShop: 'callPlace',
+    faqTitle: 'faqTitle',
+    whyUs: 'whyTitle',
+    gallery: 'photosTitle',
+    howItWorks: 'stepsTitle',
+};
 const t = useSiteCopy(props.site, {
-    navShop: { en: 'Shop', hi: 'सामान', mr: 'वस्तू' },
-    navWhy: { en: 'Why us', hi: 'हम क्यों', mr: 'आम्हीच का' },
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    navStore: { en: 'Store', hi: 'दुकान', mr: 'दुकान' },
-    whatsappShop: { en: 'WhatsApp the shop', hi: 'दुकान को WhatsApp करें', mr: 'दुकानाला WhatsApp करा' },
-    seeStore: { en: 'See what’s in store', hi: 'दुकान में क्या है, देखें', mr: 'दुकानात काय आहे ते पाहा' },
-    shopTitle: { en: 'In store now', hi: 'अभी दुकान में', mr: 'सध्या दुकानात' },
-    shopNote: { en: 'Prices as marked in the shop · ask on WhatsApp for your size or colour', hi: 'दाम दुकान के हिसाब से · साइज़ या रंग WhatsApp पर पूछें', mr: 'किंमती दुकानात लिहिल्याप्रमाणे · साइज किंवा रंग WhatsApp वर विचारा' },
     all: { en: 'All', hi: 'सभी', mr: 'सगळे' },
     askItem: { en: 'Ask about this', hi: 'इसके बारे में पूछें', mr: 'याबद्दल विचारा' },
     askText: { en: 'Hi, is this available: {name}?', hi: 'नमस्ते, क्या यह मिलेगा: {name}?', mr: 'नमस्कार, हे मिळेल का: {name}?' },
-    brandsTitle: { en: 'Brands we stock', hi: 'हमारे यहाँ के ब्रांड', mr: 'आमच्याकडचे ब्रँड' },
-    servicesTitle: { en: 'Also at the shop', hi: 'दुकान पर ये सेवाएँ भी', mr: 'दुकानात या सेवाही' },
-    whyTitleCity: { en: 'Why {city} shops here', hi: '{city} यहीं से क्यों खरीदता है', mr: '{city} इथेच का खरेदी करतं' },
-    reviewsTitle: { en: 'Customer reviews', hi: 'ग्राहकों के रिव्यू', mr: 'ग्राहकांचे रिव्ह्यू' },
-    visitTitle: { en: 'Visit the store', hi: 'दुकान पर आएँ', mr: 'दुकानात या' },
-    callShop: { en: 'Call the shop', hi: 'दुकान पर कॉल करें', mr: 'दुकानात कॉल करा' },
-    faqTitle: { en: 'Questions', hi: 'सवाल', mr: 'प्रश्न' },
-});
+}, FROM_TYPE);
 
 const deva = computed(() => s.value.locale !== 'en');
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));

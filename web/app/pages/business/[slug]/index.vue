@@ -2,7 +2,7 @@
 // A business's public website: /business/{slug}. Server-rendered, works without JavaScript, and shows
 // only the sections the business has data for. The template comes from the business type (or the
 // owner's pick in Website); each one is a design from the "Business Presence Websites" canvas.
-import { siteJsonLd, templateFontHref, type PublicSite, type SiteTemplateKey } from '~/utils/site';
+import { movedSlug, siteJsonLd, templateFontHref, type PublicSite, type SiteTemplateKey } from '~/utils/site';
 
 definePageMeta({ layout: false });
 
@@ -36,6 +36,10 @@ const { data: site, error } = await useAsyncData<PublicSite>(
     () => `site:${slug.value}:${JSON.stringify(query.value)}`,
     () => (import.meta.server ? useRequestFetch() : $fetch)(`/api/public/sites/${encodeURIComponent(slug.value)}`, { query: query.value }) as Promise<PublicSite>,
 );
+
+// An old address: send the visitor (and search engines) to the new one, keeping ?src=qr and the rest.
+const moved = movedSlug(error.value);
+if (moved) await navigateTo({ path: `/business/${moved}`, query: route.query }, { redirectCode: 301, replace: true });
 
 if (error.value || !site.value) {
     throw createError({ statusCode: 404, statusMessage: 'This business page does not exist.', fatal: true });

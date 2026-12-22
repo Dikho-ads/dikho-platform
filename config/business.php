@@ -9,7 +9,7 @@
 | everything downstream, so no other code should branch on anything else:
 |
 |   group     main category shown first in setup
-|   template  public website template (web/app/components/site/templates/<Template>.vue)
+|   template  public website template (style only: wording, sections and photos come from the type) (web/app/components/site/templates/<Template>.vue)
 |   playbook  copy playbook in App\Services\Playbooks (mobile|kirana|sweets|salon|clinic|coaching|general)
 |   industry  template industry sent to dikho-backend for poster search
 |   schema    schema.org @type for the website's JSON-LD
@@ -23,20 +23,20 @@
 return [
 
     'templates' => [
-        'rasoi' => ['name' => 'Rasoi', 'for' => 'Restaurants & cafés'],
-        'dukaan' => ['name' => 'Dukaan', 'for' => 'Retail shops'],
-        'circuit' => ['name' => 'Circuit', 'for' => 'Electronics, mobile & repair'],
-        'care' => ['name' => 'Care', 'for' => 'Healthcare & clinics'],
-        'glow' => ['name' => 'Glow', 'for' => 'Beauty salons & spas'],
-        'counsel' => ['name' => 'Counsel', 'for' => 'Professional & general'],
-        'build' => ['name' => 'Build', 'for' => 'Construction & real estate'],
-        'vidya' => ['name' => 'Vidya', 'for' => 'Educational institutes'],
-        'stay' => ['name' => 'Stay', 'for' => 'Hotels & accommodation'],
-        'garage' => ['name' => 'Garage', 'for' => 'Automotive & repair'],
-        'fit' => ['name' => 'Fit', 'for' => 'Fitness & sports'],
-        'kirana' => ['name' => 'Kirana', 'for' => 'Grocery & supermarkets'],
-        'krishi' => ['name' => 'Krishi', 'for' => 'Agriculture & farming'],
-        'forge' => ['name' => 'Forge', 'for' => 'Manufacturing & industrial'],
+        'rasoi' => ['name' => 'Rasoi', 'for' => 'Restaurants & cafés', 'groups' => ['food', 'hospitality']],
+        'dukaan' => ['name' => 'Dukaan', 'for' => 'Retail shops', 'groups' => ['retail', 'grocery']],
+        'circuit' => ['name' => 'Circuit', 'for' => 'Electronics, mobile & repair', 'groups' => ['electronics', 'industrial']],
+        'care' => ['name' => 'Care', 'for' => 'Healthcare & clinics', 'groups' => ['health', 'beauty']],
+        'glow' => ['name' => 'Glow', 'for' => 'Beauty salons & spas', 'groups' => ['beauty', 'retail']],
+        'counsel' => ['name' => 'Counsel', 'for' => 'Professional & general', 'groups' => ['services', 'education']],
+        'build' => ['name' => 'Build', 'for' => 'Construction & real estate', 'groups' => ['construction', 'industrial']],
+        'vidya' => ['name' => 'Vidya', 'for' => 'Educational institutes', 'groups' => ['education', 'services']],
+        'stay' => ['name' => 'Stay', 'for' => 'Hotels & accommodation', 'groups' => ['hospitality', 'food']],
+        'garage' => ['name' => 'Garage', 'for' => 'Automotive & repair', 'groups' => ['auto', 'electronics']],
+        'fit' => ['name' => 'Fit', 'for' => 'Fitness & sports', 'groups' => ['fitness', 'health']],
+        'kirana' => ['name' => 'Kirana', 'for' => 'Grocery & supermarkets', 'groups' => ['grocery', 'agriculture']],
+        'krishi' => ['name' => 'Krishi', 'for' => 'Agriculture & farming', 'groups' => ['agriculture', 'grocery']],
+        'forge' => ['name' => 'Forge', 'for' => 'Manufacturing & industrial', 'groups' => ['industrial', 'construction']],
     ],
 
     'groups' => [

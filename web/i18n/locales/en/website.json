@@ -53,7 +53,13 @@
             "applied": "Design changed",
             "recommended": "Best for you",
             "inUse": "In use",
-            "use": "Use this"
+            "use": "Use this",
+            "yours": "Made for your kind of business",
+            "more": "View more designs ({n})",
+            "less": "Show fewer designs",
+            "moreNote": "These designs were made for other kinds of business. Your words, sections and photos stay yours: only the look changes.",
+            "madeFor": "Made for {group}",
+            "pictureAlt": "{name} design with your kind of business"
         },
         "preview": {
             "title": "Preview",
@@ -195,7 +201,10 @@
             "detailPh": "Any condition or detail",
             "ends": "Last day",
             "endsHint": "Optional. The offer hides itself after this day.",
-            "expired": "This offer has ended. Pick a new date or write a new offer."
+            "expired": "This offer has ended. Pick a new date or write a new offer.",
+            "pageTitle": "Offer page",
+            "pageHint": "Share this page on WhatsApp and Status. Customers can claim the offer from it.",
+            "pageDraft": "Publish your website to share this page."
         },
         "socials": {
             "title": "Social links",
@@ -221,6 +230,17 @@
             "pricesHint": "Show prices next to your products.",
             "reviews": "Show reviews",
             "reviewsHint": "Show what customers say about you."
+        },
+        "address": {
+            "title": "Web address",
+            "label": "Your website address",
+            "hint": "Short and easy to say: your business name, and the area if you like.",
+            "checking": "Checking…",
+            "free": "{address} is free",
+            "try": "Try:",
+            "keep": "Your old address keeps working: links you shared and printed QR codes still open your website.",
+            "old": "Old addresses that still open your website: {list}",
+            "saved": "Web address changed"
         }
     }
 }

@@ -2,32 +2,36 @@
 // Rasoi: restaurants, cafés, sweet shops, bakeries and tiffin services (design canvas t01).
 // Deep green with saffron, cream menu card, Bricolage Grotesque + Inter.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navMenu: 'productsNav',
+    navPhotos: 'photosNav',
+    navVisit: 'visitNav',
+    order: 'cta',
+    orderShort: 'ctaShort',
+    seeMenu: 'productsSee',
+    menuTitle: 'productsTitle',
+    menuNote: 'productsNote',
+    menuAll: 'productsTitle',
+    alsoTitle: 'servicesTitle',
+    whyTitle: 'whyTitle',
+    stepsTitle: 'stepsTitle',
+    photosTitle: 'photosTitle',
+    reviewsTitle: 'reviewsTitle',
+    faqTitle: 'faqTitle',
+    visitTitle: 'visitTitle',
+};
 const t = useSiteCopy(props.site, {
-    navMenu: { en: 'Menu', hi: 'मेन्यू', mr: 'मेनू' },
-    navPhotos: { en: 'Photos', hi: 'फ़ोटो', mr: 'फोटो' },
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-    order: { en: 'Order on WhatsApp', hi: 'WhatsApp पर ऑर्डर करें', mr: 'WhatsApp वर ऑर्डर करा' },
-    orderShort: { en: 'Order', hi: 'ऑर्डर करें', mr: 'ऑर्डर करा' },
-    seeMenu: { en: 'See the full menu', hi: 'पूरा मेन्यू देखें', mr: 'पूर्ण मेनू पाहा' },
     popular: { en: 'Popular here', hi: 'यहाँ के मशहूर', mr: 'इथले लोकप्रिय' },
-    menuTitle: { en: 'On the menu', hi: 'मेन्यू में क्या है', mr: 'मेनूमध्ये काय आहे' },
-    menuNote: { en: 'Ask on WhatsApp for today’s specials.', hi: 'आज की खास चीज़ें WhatsApp पर पूछें।', mr: 'आजचे खास पदार्थ WhatsApp वर विचारा.' },
-    menuAll: { en: 'Our menu', hi: 'हमारा मेन्यू', mr: 'आमचा मेनू' },
-    alsoTitle: { en: 'We also do', hi: 'हम ये भी करते हैं', mr: 'आम्ही हेही करतो' },
-    whyTitle: { en: 'Why people keep coming back', hi: 'लोग बार-बार क्यों आते हैं', mr: 'लोक पुन्हा पुन्हा का येतात' },
-    stepsTitle: { en: 'How to order', hi: 'ऑर्डर कैसे करें', mr: 'ऑर्डर कशी द्यायची' },
-    photosTitle: { en: 'Inside {name}', hi: '{name} की झलक', mr: '{name} ची झलक' },
-    reviewsTitle: { en: 'What customers say', hi: 'ग्राहक क्या कहते हैं', mr: 'ग्राहक काय म्हणतात' },
     reviewsAvg: { en: '{value} average · {count} {source} reviews', hi: 'औसत {value} · {source} पर {count} रिव्यू', mr: 'सरासरी {value} · {source} वर {count} रिव्ह्यू' },
     ratingShort: { en: '{value} on {source} · {count} reviews', hi: '{source} पर {value} · {count} रिव्यू', mr: '{source} वर {value} · {count} रिव्ह्यू' },
-    faqTitle: { en: 'Good to know', hi: 'जानने लायक बातें', mr: 'हे माहीत असू द्या' },
-    visitTitle: { en: 'Visit us', hi: 'हमसे मिलें', mr: 'आम्हाला भेट द्या' },
-});
+}, FROM_TYPE);
 
 type MenuItem = { key: string; name: string; detail: string | null; price: string | null; mrp: string | null; tag: string | null; image: string | null };
 type MenuGroup = { title: string | null; items: MenuItem[] };

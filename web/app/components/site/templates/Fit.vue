@@ -1,31 +1,36 @@
 <script setup lang="ts">
 // Fit: fitness & sports (design canvas t11). Near-black with an electric-lime accent, Anton + Inter.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    navPlans: 'servicesNav',
+    navShop: 'productsNav',
+    navVisit: 'visitNav',
+    trial: 'cta',
+    trialShort: 'ctaShort',
+    seePlans: 'servicesSee',
+    plansTitle: 'servicesTitle',
+    plansNote: 'servicesNote',
+    shopTitle: 'productsTitle',
+    stepsTitle: 'stepsTitle',
+    whyTitle: 'whyTitle',
+    reviewsTitle: 'reviewsTitle',
+    visitTitle: 'visitTitle',
+    faqTitle: 'faqTitle',
+    yearsSmall: 'yearsSmall',
+    sinceSmall: 'sinceSmall',
+    gallery: 'photosTitle',
+};
 const t = useSiteCopy(props.site, {
-    navPlans: { en: 'Membership', hi: 'मेंबरशिप', mr: 'मेंबरशिप' },
-    navShop: { en: 'Shop', hi: 'दुकान', mr: 'दुकान' },
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-    trial: { en: 'Book a free trial', hi: 'फ़्री ट्रायल बुक करें', mr: 'मोफत ट्रायल बुक करा' },
-    trialShort: { en: 'Free trial', hi: 'फ़्री ट्रायल', mr: 'मोफत ट्रायल' },
-    seePlans: { en: 'See membership', hi: 'मेंबरशिप देखें', mr: 'मेंबरशिप पाहा' },
-    plansTitle: { en: 'Membership', hi: 'मेंबरशिप', mr: 'मेंबरशिप' },
-    plansNote: { en: 'Ask us about the plan that suits you.', hi: 'आपके लिए सही प्लान हमसे पूछें।', mr: 'तुमच्यासाठी योग्य प्लॅन आम्हाला विचारा.' },
-    shopTitle: { en: 'Gear & supplements', hi: 'सामान और सप्लीमेंट', mr: 'साहित्य आणि सप्लिमेंट्स' },
-    stepsTitle: { en: 'How to start', hi: 'शुरुआत कैसे करें', mr: 'सुरुवात कशी करायची' },
-    whyTitle: { en: 'Why train here', hi: 'यहाँ क्यों ट्रेन करें', mr: 'इथे का ट्रेनिंग घ्यावी' },
-    reviewsTitle: { en: 'Members say', hi: 'मेंबर्स क्या कहते हैं', mr: 'मेंबर्स काय म्हणतात' },
-    visitTitle: { en: 'Find us', hi: 'हम यहाँ हैं', mr: 'आम्ही इथे आहोत' },
-    faqTitle: { en: 'FAQs', hi: 'सवाल-जवाब', mr: 'प्रश्नोत्तरे' },
     sinceBig: { en: 'Since {year}', hi: '{year} से', mr: '{year} पासून' },
-    yearsSmall: { en: '{n} years of training people', hi: '{n} साल से ट्रेनिंग दे रहे हैं', mr: '{n} वर्षे ट्रेनिंग देत आहोत' },
-    sinceSmall: { en: 'Training people here', hi: 'यहीं ट्रेनिंग दे रहे हैं', mr: 'इथेच ट्रेनिंग देत आहोत' },
     ratingSmall: { en: 'on {source} · {count} reviews', hi: '{source} पर · {count} रिव्यू', mr: '{source} वर · {count} रिव्ह्यू' },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
@@ -362,6 +367,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     text-transform: uppercase;
     letter-spacing: 0.005em;
     text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: auto;
     max-width: 1100px;
 }
 .fi-h2 {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One step of the Website editor: a big tappable header that opens and closes (one open at a time,
 // controlled by the page) and a footer with the step's own Save button.
-const props = defineProps<{ title: string; sub?: string; icon: string; open: boolean; done?: boolean; dirty?: boolean; saving?: boolean; noSave?: boolean }>();
+const props = defineProps<{ title: string; sub?: string; icon: string; open: boolean; done?: boolean; dirty?: boolean; saving?: boolean; noSave?: boolean; blocked?: boolean }>();
 const emit = defineEmits<{ toggle: []; save: [] }>();
 const { t } = useI18n();
 const id = useId();
@@ -25,7 +25,7 @@ const id = useId();
         </div>
         <div v-if="props.open && !props.noSave" class="ws__foot">
             <span class="o-small grow">{{ props.dirty ? t('website.edit.unsavedHint') : t('website.edit.savedHint') }}</span>
-            <button type="button" class="btn bp xl" :disabled="props.saving || !props.dirty" @click="emit('save')">
+            <button type="button" class="btn bp xl" :disabled="props.saving || !props.dirty || props.blocked" @click="emit('save')">
                 {{ props.saving ? t('website.edit.saving') : t('website.edit.save') }}
             </button>
         </div>

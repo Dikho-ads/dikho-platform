@@ -192,6 +192,16 @@ class Shop extends Model
     }
 
     /**
+     * Addresses the website used to have.
+     *
+     * @return HasMany<ShopSlugRedirect, $this>
+     */
+    public function slugRedirects(): HasMany
+    {
+        return $this->hasMany(ShopSlugRedirect::class);
+    }
+
+    /**
      * @return HasMany<Media, $this>
      */
     public function media(): HasMany

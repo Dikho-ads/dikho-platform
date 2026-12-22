@@ -3,27 +3,33 @@
 // Deep blue with a bright yellow accent, Lexend throughout. Highlights render as big result cards
 // (a mark like "98.2%" or a short point), opening hours as the timings card in the hero.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    admission: 'ctaHead',
+    askAdmission: 'cta',
+    callOffice: 'callPlace',
+    weTeach: 'brandsTitle',
+    coursesTitle: 'servicesTitle',
+    coursesNote: 'servicesNote',
+    materialTitle: 'productsTitle',
+    stepsTitle: 'stepsTitle',
+    whyTitle: 'whyTitle',
+    reviewsTitle: 'reviewsTitle',
+    faqTitle: 'faqTitle',
+    navCourses: 'servicesNav',
+    navWhy: 'whyNav',
+    navVisit: 'visitNav',
+    gallery: 'photosTitle',
+    visit: 'visitTitle',
+};
 const t = useSiteCopy(props.site, {
-    admission: { en: 'Admission enquiry', hi: 'एडमिशन पूछताछ', mr: 'प्रवेश चौकशी' },
-    askAdmission: { en: 'Ask about admission', hi: 'एडमिशन के बारे में पूछें', mr: 'प्रवेशाबद्दल विचारा' },
-    callOffice: { en: 'Call the office', hi: 'ऑफ़िस में कॉल करें', mr: 'ऑफिसला कॉल करा' },
     timings: { en: 'Timings', hi: 'समय', mr: 'वेळा' },
-    weTeach: { en: 'We teach', hi: 'हम पढ़ाते हैं', mr: 'आम्ही शिकवतो' },
-    coursesTitle: { en: 'Courses & fees', hi: 'कोर्स और फ़ीस', mr: 'कोर्स आणि फी' },
-    coursesNote: { en: 'Fees can be paid in instalments. Ask us for details.', hi: 'फ़ीस किस्तों में भी भर सकते हैं। जानकारी के लिए पूछें।', mr: 'फी हप्त्यांमध्येही भरता येते. माहितीसाठी विचारा.' },
-    materialTitle: { en: 'Books & study material', hi: 'किताबें और स्टडी मटीरियल', mr: 'पुस्तके आणि अभ्यास साहित्य' },
-    stepsTitle: { en: 'How admission works', hi: 'एडमिशन कैसे होता है', mr: 'प्रवेश कसा होतो' },
-    whyTitle: { en: 'Why parents choose us', hi: 'माता-पिता हमें क्यों चुनते हैं', mr: 'पालक आम्हाला का निवडतात' },
-    reviewsTitle: { en: 'Parents & students', hi: 'माता-पिता और छात्र', mr: 'पालक आणि विद्यार्थी' },
-    faqTitle: { en: 'Questions parents ask', hi: 'माता-पिता के सवाल', mr: 'पालकांचे प्रश्न' },
-    navCourses: { en: 'Courses', hi: 'कोर्स', mr: 'कोर्स' },
-    navWhy: { en: 'Results', hi: 'नतीजे', mr: 'निकाल' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-});
+}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
@@ -156,7 +162,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                         <div class="vd-product__img">
                             <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
                             <span v-else class="vd-product__ph" :class="'c' + (i % 3)" aria-hidden="true">
-                                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"></path></svg>
+                                <b v-if="s.type.group !== 'education'" class="vd-product__ini">{{ p.name.trim().charAt(0) }}</b>
+                                <svg v-else width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"></path></svg>
                             </span>
                             <span v-if="p.offer" class="vd-product__tag">{{ p.offer }}</span>
                         </div>
@@ -757,6 +764,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     height: 100%;
     object-fit: cover;
     display: block;
+}
+.vd-product__ini {
+    font-size: 36px;
+    line-height: 1;
 }
 .vd-product__ph {
     position: absolute;

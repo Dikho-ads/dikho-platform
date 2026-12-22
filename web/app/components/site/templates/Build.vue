@@ -3,53 +3,57 @@
 // Warm concrete grey, near-black and safety orange, Barlow Condensed + Barlow. Builders and property
 // dealers get project words (configurations, site office); other home businesses get plain service words.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
+import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
 
+/** Words that depend on the kind of business (site-words.ts): this design only styles them. */
+const FROM_TYPE: Record<string, SiteWordKey> = {
+    getQuote: 'ctaHead',
+    quoteWhatsapp: 'cta',
+    callSales: 'callPlace',
+    servicesTitle: 'servicesTitle',
+    servicesNote: 'servicesNote',
+    workTitle: 'productsTitle',
+    brandsWeUse: 'brandsTitle',
+    stepsTitle: 'stepsTitle',
+    bandOther: 'enquireBand',
+    reviewsTitle: 'reviewsTitle',
+    navWork: 'productsNav',
+    navPrices: 'servicesNav',
+    navVisit: 'visitNav',
+    whyUs: 'whyTitle',
+    gallery: 'photosTitle',
+    visit: 'visitTitle',
+    faqs: 'faqTitle',
+};
 const t = useSiteCopy(props.site, {
     siteVisit: { en: 'Book a site visit', hi: 'साइट विज़िट बुक करें', mr: 'साइट व्हिजिट बुक करा' },
-    getQuote: { en: 'Get a quote', hi: 'दाम पूछें', mr: 'किंमत विचारा' },
     bookWhatsapp: { en: 'Book on WhatsApp', hi: 'WhatsApp पर बुक करें', mr: 'WhatsApp वर बुक करा' },
-    quoteWhatsapp: { en: 'Ask on WhatsApp', hi: 'WhatsApp पर पूछें', mr: 'WhatsApp वर विचारा' },
-    callSales: { en: 'Call sales', hi: 'सेल्स को कॉल करें', mr: 'सेल्सला कॉल करा' },
     plansTitle: { en: 'Configurations', hi: 'फ़्लैट के प्रकार', mr: 'फ्लॅटचे प्रकार' },
     plansNote: {
         en: 'Prices exclude stamp duty, registration and GST. Ask us for the full cost sheet.',
         hi: 'दाम में स्टांप ड्यूटी, रजिस्ट्रेशन और GST शामिल नहीं। पूरी कॉस्ट शीट हमसे माँगें।',
         mr: 'किमतीत स्टॅम्प ड्युटी, नोंदणी आणि GST समाविष्ट नाही. पूर्ण कॉस्ट शीट आमच्याकडून मागवा.',
     },
-    servicesTitle: { en: 'Services & rates', hi: 'सेवाएँ और रेट', mr: 'सेवा आणि दर' },
-    servicesNote: {
-        en: 'Final price after we see the site. The estimate is free.',
-        hi: 'साइट देखने के बाद पक्का दाम। अनुमान मुफ़्त है।',
-        mr: 'साइट पाहिल्यानंतर अंतिम किंमत. अंदाज मोफत.',
-    },
     colType: { en: 'Type', hi: 'प्रकार', mr: 'प्रकार' },
     colService: { en: 'Service', hi: 'सेवा', mr: 'सेवा' },
     colDetails: { en: 'Details', hi: 'जानकारी', mr: 'माहिती' },
     colPrice: { en: 'Starting price', hi: 'शुरुआती दाम', mr: 'सुरुवातीची किंमत' },
     projectsTitle: { en: 'Our projects', hi: 'हमारे प्रोजेक्ट', mr: 'आमचे प्रोजेक्ट' },
-    workTitle: { en: 'Our work', hi: 'हमारा काम', mr: 'आमचं काम' },
     stockTitle: { en: 'In stock', hi: 'स्टॉक में', mr: 'स्टॉकमध्ये' },
     amenitiesTitle: { en: 'Amenities', hi: 'सुविधाएँ', mr: 'सुविधा' },
     loansFrom: { en: 'Home loans from', hi: 'होम लोन यहाँ से', mr: 'गृहकर्ज यांच्याकडून' },
-    brandsWeUse: { en: 'Brands we use', hi: 'हम इन ब्रांड का इस्तेमाल करते हैं', mr: 'आम्ही वापरतो ते ब्रँड' },
-    stepsTitle: { en: 'How it works', hi: 'काम कैसे होता है', mr: 'काम कसं होतं' },
     bandRealty: { en: 'Come and see the site', hi: 'साइट देखने आइए', mr: 'साइट पाहायला या' },
-    bandOther: { en: 'Get a free estimate', hi: 'मुफ़्त अनुमान पाएँ', mr: 'मोफत अंदाज मिळवा' },
-    reviewsTitle: { en: 'What customers say', hi: 'ग्राहक क्या कहते हैं', mr: 'ग्राहक काय म्हणतात' },
     residentsTitle: { en: 'From our residents', hi: 'हमारे निवासियों से', mr: 'आमच्या रहिवाशांकडून' },
     siteOffice: { en: 'Site office', hi: 'साइट ऑफ़िस', mr: 'साइट ऑफिस' },
     specSince: { en: 'Since', hi: 'से', mr: 'पासून' },
     specLocation: { en: 'Location', hi: 'जगह', mr: 'ठिकाण' },
     specRating: { en: 'Rating', hi: 'रेटिंग', mr: 'रेटिंग' },
     specToday: { en: 'Today', hi: 'आज', mr: 'आज' },
-    navWork: { en: 'Work', hi: 'काम', mr: 'काम' },
     navProjects: { en: 'Projects', hi: 'प्रोजेक्ट', mr: 'प्रोजेक्ट' },
-    navPrices: { en: 'Prices', hi: 'दाम', mr: 'किंमती' },
-    navVisit: { en: 'Visit', hi: 'पता', mr: 'पत्ता' },
-});
+}, FROM_TYPE);
 
 const realty = computed(() => ['builder', 'real_estate'].includes(s.value.type.key));
 const store = computed(() => s.value.type.key === 'building_materials');
@@ -77,7 +81,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="bd-wrap bd-head__in">
                 <a href="#top" class="bd-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="bd-logo" width="38" height="38" />
-                    <svg v-else class="bd-logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="#F05A28" stroke-width="3" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#ECEAE6" stroke-width="3"></path></svg>
+                    <svg v-else-if="s.type.group === 'construction'" class="bd-logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="#F05A28" stroke-width="3" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#ECEAE6" stroke-width="3"></path></svg>
                     <span class="bd-brand__txt">
                         <span class="bd-brand__name">{{ s.name }}</span>
                         <span class="bd-brand__sub">{{ sub }}</span>
@@ -105,7 +109,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 
         <section id="top" class="bd-hero" :class="{ photo: !!s.cover_url }">
             <img v-if="s.cover_url" :src="s.cover_url" :alt="s.name" class="bd-hero__img" fetchpriority="high" />
-            <svg v-else class="bd-hero__art" viewBox="0 0 640 420" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+            <svg v-else-if="s.type.group === 'construction'" class="bd-hero__art" viewBox="0 0 640 420" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
                 <g fill="none" stroke="#4a4844" stroke-width="2">
                     <path d="M60 420V150h120v270M180 420V90h150v330M330 420V200h110v220M440 420V120h140v300"></path>
                     <path d="M210 90V60h90v30M470 120V96h80v24"></path>
@@ -172,7 +176,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                         <div class="bd-project__img">
                             <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
                             <span v-else class="bd-project__ph" aria-hidden="true">
-                                <svg width="64" height="64" viewBox="0 0 34 34"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#F05A28" stroke-width="2"></path></svg>
+                                <b v-if="s.type.group !== 'construction'" class="bd-project__ini">{{ p.name.trim().charAt(0) }}</b>
+                                <svg v-else width="64" height="64" viewBox="0 0 34 34"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#F05A28" stroke-width="2"></path></svg>
                             </span>
                             <span v-if="p.offer || p.category" class="bd-project__tag" :class="{ alt: !p.offer }">{{ p.offer || p.category }}</span>
                         </div>
@@ -707,6 +712,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     height: 100%;
     object-fit: cover;
     display: block;
+}
+.bd-project__ini {
+    font-size: 48px;
+    line-height: 1;
 }
 .bd-project__ph {
     position: absolute;
