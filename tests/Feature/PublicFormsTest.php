@@ -123,8 +123,17 @@ class PublicFormsTest extends TestCase
 
         $this->postJson("/api/v1/public/sites/{$draft->slug}/enquiries", ['name' => 'Priya', 'phone' => '9876543210'])->assertNotFound();
         $this->postJson('/api/v1/public/sites/no-such-shop/enquiries', ['name' => 'Priya', 'phone' => '9876543210'])->assertNotFound();
-        $this->postJson("/api/v1/public/sites/{$draft->slug}/feedback", ['rating' => 5])->assertNotFound();
         $this->assertSame(0, Enquiry::query()->count());
+    }
+
+    public function test_reviews_work_without_a_published_website_but_not_before_setup(): void
+    {
+        $draft = Shop::factory()->ready()->create(['site_published_at' => null]);
+        $new = Shop::factory()->create(['setup_completed_at' => null]);
+
+        $this->postJson("/api/v1/public/sites/{$draft->slug}/feedback", ['rating' => 5])->assertCreated();
+        $this->postJson("/api/v1/public/sites/{$new->slug}/feedback", ['rating' => 5])->assertNotFound();
+        $this->postJson('/api/v1/public/sites/no-such-shop/feedback', ['rating' => 5])->assertNotFound();
     }
 
     public function test_one_phone_can_send_three_enquiries_an_hour(): void

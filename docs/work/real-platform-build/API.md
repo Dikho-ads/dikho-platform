@@ -174,6 +174,10 @@ complete (`App\Services\StarterSite`).
   google_review_url}`. The Google link is returned for every rating (no review gating).
 - `POST public/sites/{slug}/tap` `{kind:'call'|'whatsapp'|'directions'}` → `204`. Counts `calls` / `chats` in `daily_metrics` (channel
   `website`).
+- `GET public/sites/{slug}/feedback` → the review page: `{slug, name, name_local, locale, logo_url, brand_color, google_review_url,
+  type:{key, group, label}, city, template (the website's design, null when the business has no website: Free plan or not published),
+  site_url}`. Old addresses answer `404 {code:'moved', slug}`. Reviews (GET and POST `feedback`) work for every business that finished
+  setup, with or without a published website.
 - `GET public/sitemap` → `{urls: [{path, updated_at}]}`: published websites and blog guides; the web app serves `/sitemap.xml` and
   `/robots.txt`.
 - Offers: `PublicSite.offers` lists the owner's banner (`key: 'main'`, from `PATCH site {offer}`) and live campaigns with an offer

@@ -3,7 +3,8 @@
 // live campaign). Made to be shared on WhatsApp and Status: the offer, a WhatsApp button with the offer already in
 // the message, and a short form that saves the visitor as a customer (source "offer"). Coloured like the business's
 // website design; an ended offer says so and points to the website.
-import { movedSlug, prettyPhone, TEMPLATE_COLOURS, templateFontHref, trackTap, useSiteCopy, type PublicSite, type SiteLang, type SiteTemplateKey } from '~/utils/site';
+import { movedSlug, prettyPhone, templateFontHref, trackTap, useSiteCopy, type PublicSite, type SiteLang, type SiteTemplateKey } from '~/utils/site';
+import { SITE_THEMES, themeVars } from '~/utils/site-themes';
 
 definePageMeta({ layout: false });
 
@@ -38,11 +39,7 @@ const WORDS: Record<string, Record<SiteLang, string>> = {
 };
 const t = useSiteCopy(site.value, WORDS);
 
-const colours = computed(() => TEMPLATE_COLOURS[s.value.template] ?? TEMPLATE_COLOURS.counsel!);
-const displayFont = computed(() => {
-    const family = templateFontHref(s.value.template as SiteTemplateKey).match(/family=([^:&]+)/)?.[1] ?? 'Inter';
-    return `'${decodeURIComponent(family).replace(/\+/g, ' ')}', 'Noto Sans Devanagari', system-ui, sans-serif`;
-});
+const theme = computed(() => SITE_THEMES[s.value.template as SiteTemplateKey] ?? SITE_THEMES.counsel);
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const claimLink = computed(() => {
     const base = s.value.contact.whatsapp_link;
@@ -80,7 +77,7 @@ useHead(() => {
             { property: 'og:title', content: title },
             { property: 'og:description', content: description },
             ...(og ? [{ property: 'og:image', content: og }] : []),
-            { name: 'theme-color', content: colours.value[0] },
+            { name: 'theme-color', content: theme.value.head },
             ...(o ? [] : [{ name: 'robots', content: 'noindex' }]),
         ],
         style: [{ innerHTML: 'html,body{margin:0;padding:0}' }],
@@ -89,7 +86,7 @@ useHead(() => {
 </script>
 
 <template>
-    <div class="of" :style="{ '--of-dark': colours[0], '--of-acc': colours[1], '--of-light': colours[2], '--of-disp': displayFont }">
+    <div class="of" :class="{ caps: theme.caps }" :style="themeVars(theme)">
         <header class="of-head">
             <a :href="siteUrl" class="of-brand">
                 <img v-if="s.logo_url" :src="s.logo_url" alt="" width="40" height="40" class="of-logo" />
@@ -145,32 +142,36 @@ useHead(() => {
 </template>
 
 <style scoped>
-.of { min-height: 100vh; background: var(--of-light); color: var(--of-dark); font: 400 16px/1.5 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
-.of-head { background: var(--of-dark); color: #fff; }
+.of { min-height: 100vh; background: var(--t-bg); color: var(--t-ink); font: 400 16px/1.5 var(--t-body); }
+.of-head { background: var(--t-head); color: var(--t-on-head); }
 .of-brand { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto; padding: 14px 20px; color: inherit; text-decoration: none; }
-.of-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #fff; }
-.of-logo--mark { display: grid; place-items: center; background: var(--of-acc); color: var(--of-dark); font-weight: 700; font-size: 20px; }
+.of-logo { width: 40px; height: 40px; border-radius: min(var(--t-radius), 10px); object-fit: cover; background: #fff; }
+.of-logo--mark { display: grid; place-items: center; background: var(--t-on-head); color: var(--t-head); font: 700 20px/1 var(--t-display); }
 .of-brand__txt { display: flex; flex-direction: column; min-width: 0; }
-.of-brand__txt b { font-size: 16px; }
+.of-brand__txt b { font: 700 16px/1.25 var(--t-display); }
+.of.caps .of-brand__txt b { text-transform: uppercase; }
 .of-brand__txt span { font-size: 13px; opacity: 0.75; }
 .of-main { max-width: 640px; margin: 0 auto; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 20px; }
-.of-card { background: #fff; border-radius: 20px; padding: 24px 22px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04); border: 1px solid color-mix(in srgb, var(--of-dark) 10%, transparent); display: flex; flex-direction: column; gap: 14px; }
+.of-card { background: var(--t-surface); border: 1px solid var(--t-line); border-radius: var(--t-radius); padding: 24px 22px; display: flex; flex-direction: column; gap: 14px; }
 .of-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.of-tag { background: var(--of-acc); color: var(--of-dark); font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
-.of-till { font-size: 14px; font-weight: 600; opacity: 0.8; }
-.of-title { margin: 0; font: 700 clamp(30px, 8vw, 44px) / 1.08 var(--of-disp); letter-spacing: -0.01em; overflow-wrap: break-word; }
-.of-detail { margin: 0; font-size: 18px; }
-.of-img { width: 100%; border-radius: 14px; aspect-ratio: 1; object-fit: cover; }
+.of-tag { background: var(--t-acc); color: var(--t-on-acc); font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+.of-till { font-size: 14px; font-weight: 600; color: var(--t-muted); }
+.of-title { margin: 0; font: 700 clamp(30px, 8vw, 44px) / 1.08 var(--t-display); letter-spacing: -0.01em; overflow-wrap: break-word; }
+.of.caps .of-title { text-transform: uppercase; letter-spacing: 0.01em; }
+.of-detail { margin: 0; font-size: 18px; color: var(--t-muted); }
+.of-img { width: 100%; border-radius: min(var(--t-radius), 14px); aspect-ratio: 1; object-fit: cover; }
 .of-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-.of-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none; text-align: center; }
-.of-btn--acc { background: var(--of-dark); color: #fff; }
-.of-btn--line { border: 1.5px solid var(--of-dark); color: var(--of-dark); }
-.of-btn:focus-visible, .of-link:focus-visible, .of-brand:focus-visible { outline: 3px solid var(--of-acc); outline-offset: 2px; }
-.of-form { background: #fff; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px; --se-acc: var(--of-dark); --se-acc-fg: #fff; --se-radius: 12px; }
-.of-h2 { margin: 0; font: 700 22px/1.2 var(--of-disp); }
-.of-muted { margin: 0; opacity: 0.75; font-size: 15px; }
+.of-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border-radius: min(var(--t-radius), 14px); font: 700 16px/1.2 var(--t-display); text-decoration: none; text-align: center; }
+.of.caps .of-btn { text-transform: uppercase; letter-spacing: 0.03em; }
+.of-btn--acc { background: var(--t-acc); color: var(--t-on-acc); }
+.of-btn--line { border: 1.5px solid var(--t-ink); color: var(--t-ink); }
+.of-btn:focus-visible, .of-link:focus-visible, .of-brand:focus-visible { outline: 3px solid var(--t-acc); outline-offset: 2px; }
+.of-form { background: var(--t-surface); border: 1px solid var(--t-line); border-radius: var(--t-radius); padding: 22px; display: flex; flex-direction: column; gap: 8px; --se-acc: var(--t-acc); --se-acc-fg: var(--t-on-acc); --se-radius: min(var(--t-radius), 12px); --se-bg: var(--t-surface); --se-fg: var(--t-ink); --se-line: var(--t-line); --se-muted: var(--t-ink); --se-font: var(--t-body); }
+.of-h2 { margin: 0; font: 700 22px/1.2 var(--t-display); }
+.of.caps .of-h2 { text-transform: uppercase; }
+.of-muted { margin: 0; color: var(--t-muted); font-size: 15px; }
 .of-foot { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.of-link { color: var(--of-dark); font-weight: 700; }
+.of-link { color: var(--t-ink); font-weight: 700; }
 .of-foot a { color: inherit; }
-.of-made { font-size: 13px; opacity: 0.6; }
+.of-made { font-size: 13px; color: var(--t-muted); }
 </style>

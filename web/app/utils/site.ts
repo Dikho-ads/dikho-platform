@@ -3,6 +3,7 @@
 // components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
 // only: words that depend on the kind of business come from site-words.ts.
 import { siteWord, type SiteWordKey } from './site-words';
+import { SITE_THEMES } from './site-themes';
 
 export type SiteLang = 'en' | 'hi' | 'mr';
 
@@ -67,23 +68,10 @@ export interface SiteOffer {
 export const SITE_TEMPLATES = ['rasoi', 'dukaan', 'circuit', 'care', 'glow', 'counsel', 'build', 'vidya', 'stay', 'garage', 'fit', 'kirana', 'krishi', 'forge'] as const;
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number];
 
-/** Main colours of each design: [dark, accent, light]. Used by the design picker and the offer pages. */
-export const TEMPLATE_COLOURS: Record<string, [string, string, string]> = {
-    rasoi: ['#7c2d12', '#f59e0b', '#fff7ed'],
-    dukaan: ['#1e1b4b', '#e11d48', '#fdf2f8'],
-    circuit: ['#0b1220', '#22d3ee', '#e2e8f0'],
-    care: ['#0f4c5c', '#5eead4', '#f0fdfa'],
-    glow: ['#4a1d3a', '#f9a8d4', '#fdf4f7'],
-    counsel: ['#1f2937', '#b08d57', '#f8f5ef'],
-    build: ['#1c1917', '#f97316', '#f5f5f4'],
-    vidya: ['#1e3a8a', '#facc15', '#eff6ff'],
-    stay: ['#3f2d20', '#d6a461', '#faf6f0'],
-    garage: ['#111827', '#ef4444', '#f3f4f6'],
-    fit: ['#0a0a0a', '#a3e635', '#f4f4f5'],
-    kirana: ['#14532d', '#f59e0b', '#f7fee7'],
-    krishi: ['#365314', '#84cc16', '#fefce8'],
-    forge: ['#1f2937', '#64748b', '#f1f5f9'],
-};
+/** Main colours of each design: [dark, accent, light] (from site-themes.ts). Design picker swatches and offer pages. */
+export const TEMPLATE_COLOURS: Record<string, [string, string, string]> = Object.fromEntries(
+    Object.entries(SITE_THEMES).map(([key, theme]) => [key, [theme.head, theme.accent, theme.bg]]),
+);
 
 /** Google Fonts per template (from the design canvas), always with a Devanagari fallback. */
 export const TEMPLATE_FONTS: Record<SiteTemplateKey, string> = {

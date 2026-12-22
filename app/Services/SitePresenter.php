@@ -386,6 +386,38 @@ class SitePresenter
     }
 
     /**
+     * The customer review page (/business/{slug}/feedback). It works for every business: it wears the website's
+     * design when the business has a website (a paid plan and the site published), otherwise Dikho's plain review page
+     * with the business's logo and brand colour.
+     *
+     * @return array<string, mixed>
+     */
+    public function feedbackPage(Shop $shop, ?string $lang = null): array
+    {
+        $site = $shop->site ?? [];
+        $lang = ConsentText::language($shop, $lang);
+        $type = $shop->business_type ?: BusinessTypes::DEFAULT_TYPE;
+        $logo = $shop->logo_path ? '/storage/'.ltrim($shop->logo_path, '/') : $shop->media()->where('kind', 'logo')->latest('id')->first()?->url();
+        $withSite = $shop->isSitePublished() && ! $shop->isOnFreePlan();
+        $colors = array_values(array_filter((array) ($shop->brand['colors'] ?? []), fn ($c): bool => is_string($c) && preg_match('/^#[0-9a-f]{6}$/i', $c) === 1));
+
+        return [
+            'slug' => $shop->slug,
+            'name' => trim($shop->name),
+            'name_local' => $this->blankToNull($shop->name_local),
+            'locale' => $lang,
+            'logo_url' => $logo,
+            'brand_color' => $colors[0] ?? null,
+            'google_review_url' => $this->blankToNull($site['google_review_url'] ?? null),
+            'type' => ['key' => $type, 'group' => $this->types->groupOf($type), 'label' => $this->types->label($type, $lang)],
+            'city' => $this->blankToNull($shop->city),
+            // the website's design, only when the business has a website
+            'template' => $withSite ? $this->types->shopTemplate($shop) : null,
+            'site_url' => $shop->isSitePublished() ? "/business/{$shop->slug}" : null,
+        ];
+    }
+
+    /**
      * Offers shown on the website, each with its own page: the owner's banner first, then live campaigns with an
      * offer. Expired ones are left out.
      *

@@ -52,6 +52,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::middleware('throttle:public-site')->group(function () {
             Route::get('/', [PublicSiteController::class, 'show'])->name('show');
             Route::post('tap', [PublicSiteController::class, 'tap'])->name('tap');
+            Route::get('feedback', [PublicFeedbackController::class, 'show'])->name('feedback.page');
         });
         Route::middleware('throttle:public-forms')->group(function () {
             Route::post('enquiries', [PublicEnquiryController::class, 'store'])->name('enquiries');
