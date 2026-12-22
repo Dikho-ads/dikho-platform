@@ -253,6 +253,56 @@ return [
                     'enquiry_prompt' => 'तुम्हाला कोणते स्पोर्ट्स साहित्य हवे आहे?',
                 ],
             ],
+            'gym' => [
+                'en' => [
+                    'tagline' => 'Gym and fitness training in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} is a gym for strength, weight loss and fitness, with trainers to guide you from day one. Book a free trial on WhatsApp and see the place.',
+                    'services' => [
+                        ['name' => 'Gym membership', 'detail' => 'Monthly, quarterly and yearly plans; ask for current fees.'],
+                        ['name' => 'Personal training', 'detail' => 'One-to-one sessions with a trainer.'],
+                        ['name' => 'Weight loss and muscle gain', 'detail' => 'Workout and diet guidance for your goal.'],
+                        ['name' => 'Cardio and strength', 'detail' => 'Machines, free weights and functional training.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I try before joining?', 'a' => 'Yes. WhatsApp us to book a free trial session.'],
+                        ['q' => 'What are the gym timings?', 'a' => 'See the timings on this page, or ask us.'],
+                        ['q' => 'Is there a trainer for beginners?', 'a' => 'Yes, trainers help you learn the right way.'],
+                    ],
+                    'enquiry_prompt' => 'Your fitness goal, and when you can start',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में जिम और फ़िटनेस ट्रेनिंग',
+                    'about' => '{city} के {place} में {shop} ताक़त, वज़न घटाने और फ़िटनेस के लिए जिम है, जहाँ पहले दिन से ट्रेनर साथ रहते हैं। WhatsApp पर फ़्री ट्रायल बुक कीजिए और जगह देखिए।',
+                    'services' => [
+                        ['name' => 'जिम मेंबरशिप', 'detail' => 'महीने, तीन महीने और साल के प्लान; अभी की फ़ीस पूछिए।'],
+                        ['name' => 'पर्सनल ट्रेनिंग', 'detail' => 'ट्रेनर के साथ अकेले सेशन।'],
+                        ['name' => 'वज़न घटाना और मसल बढ़ाना', 'detail' => 'आपके लक्ष्य के लिए वर्कआउट और डाइट गाइड।'],
+                        ['name' => 'कार्डियो और स्ट्रेंथ', 'detail' => 'मशीनें, फ़्री वेट और फ़ंक्शनल ट्रेनिंग।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या जॉइन करने से पहले ट्रायल ले सकते हैं?', 'a' => 'हाँ। फ़्री ट्रायल सेशन के लिए WhatsApp कीजिए।'],
+                        ['q' => 'जिम का समय क्या है?', 'a' => 'इस पेज पर समय देखिए, या हमसे पूछिए।'],
+                        ['q' => 'क्या नए लोगों के लिए ट्रेनर है?', 'a' => 'हाँ, ट्रेनर सही तरीका सिखाते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'आपका फ़िटनेस लक्ष्य, और कब शुरू कर सकते हैं',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील जिम आणि फिटनेस ट्रेनिंग',
+                    'about' => '{city} मधील {place} येथे {shop} ताकद, वजन कमी करणं आणि फिटनेससाठी जिम आहे, जिथे पहिल्या दिवसापासून ट्रेनर सोबत असतात. WhatsApp वर फ्री ट्रायल बुक करा आणि जागा पाहा.',
+                    'services' => [
+                        ['name' => 'जिम मेंबरशिप', 'detail' => 'महिना, तीन महिने आणि वर्षाचे प्लॅन; सध्याची फी विचारा.'],
+                        ['name' => 'पर्सनल ट्रेनिंग', 'detail' => 'ट्रेनरसोबत वैयक्तिक सेशन.'],
+                        ['name' => 'वजन कमी करणं आणि मसल वाढवणं', 'detail' => 'तुमच्या ध्येयासाठी वर्कआउट आणि डाएट मार्गदर्शन.'],
+                        ['name' => 'कार्डिओ आणि स्ट्रेंथ', 'detail' => 'मशीन, फ्री वेट आणि फंक्शनल ट्रेनिंग.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'जॉइन करण्याआधी ट्रायल घेता येईल का?', 'a' => 'हो. फ्री ट्रायल सेशनसाठी WhatsApp करा.'],
+                        ['q' => 'जिमची वेळ काय आहे?', 'a' => 'या पेजवर वेळ पाहा, किंवा आम्हाला विचारा.'],
+                        ['q' => 'नवशिक्यांसाठी ट्रेनर आहे का?', 'a' => 'हो, ट्रेनर योग्य पद्धत शिकवतात.'],
+                    ],
+                    'enquiry_prompt' => 'तुमचं फिटनेस ध्येय, आणि कधी सुरू करू शकता',
+                ],
+            ],
         ],
     ],
     'auto' => [
@@ -504,6 +554,106 @@ return [
                         ['q' => 'वॉश आणि डिटेलिंगमध्ये फरक काय?', 'a' => 'वॉशमध्ये वरवरची स्वच्छता होते. डिटेलिंगमध्ये आत-बाहेर खोलवर स्वच्छता आणि पॉलिश होते. आम्ही पर्याय समजावू.'],
                     ],
                     'enquiry_prompt' => 'कोणती गाडी, आणि कशी स्वच्छता हवी आहे?',
+                ],
+            ],
+            'car_service' => [
+                'en' => [
+                    'tagline' => 'Car garage and car service in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} services and repairs cars of all brands: periodic service, engine work, AC, brakes, denting and painting. Get the price before work starts, and book a slot on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Periodic car service', 'detail' => 'Oil change, filters and full check-up.'],
+                        ['name' => 'Engine and AC repair', 'detail' => 'Diagnosis and repair by experienced mechanics.'],
+                        ['name' => 'Brakes, clutch and suspension', 'detail' => 'Safety repairs and replacements.'],
+                        ['name' => 'Denting and painting', 'detail' => 'Body repair and paint work.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you service all car brands?', 'a' => 'Yes, most brands. Tell us your car model on WhatsApp.'],
+                        ['q' => 'Will you tell me the cost first?', 'a' => 'Yes. We check the car and tell you the price before starting.'],
+                        ['q' => 'Do you offer pickup and drop?', 'a' => 'Ask us about pickup in your area.'],
+                    ],
+                    'enquiry_prompt' => 'Which car, and what work does it need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कार गैराज और कार सर्विस',
+                    'about' => '{city} के {place} में {shop} सभी ब्रांड की कारों की सर्विस और रिपेयर करता है: नियमित सर्विस, इंजन का काम, AC, ब्रेक, डेंटिंग और पेंटिंग। काम शुरू होने से पहले दाम जानिए, और WhatsApp पर स्लॉट बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'नियमित कार सर्विस', 'detail' => 'ऑयल चेंज, फ़िल्टर और पूरी जाँच।'],
+                        ['name' => 'इंजन और AC रिपेयर', 'detail' => 'अनुभवी मैकेनिक से जाँच और रिपेयर।'],
+                        ['name' => 'ब्रेक, क्लच और सस्पेंशन', 'detail' => 'सुरक्षा से जुड़ी रिपेयर और बदलाव।'],
+                        ['name' => 'डेंटिंग और पेंटिंग', 'detail' => 'बॉडी रिपेयर और पेंट का काम।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या सभी ब्रांड की कार की सर्विस करते हैं?', 'a' => 'हाँ, ज़्यादातर ब्रांड। WhatsApp पर कार का मॉडल बताइए।'],
+                        ['q' => 'क्या पहले ख़र्च बताएँगे?', 'a' => 'हाँ। कार जाँचकर काम शुरू करने से पहले दाम बताते हैं।'],
+                        ['q' => 'क्या पिकअप और ड्रॉप देते हैं?', 'a' => 'अपने इलाके में पिकअप के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी कार, और क्या काम कराना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील कार गॅरेज आणि कार सर्व्हिस',
+                    'about' => '{city} मधील {place} येथे {shop} सर्व ब्रँडच्या गाड्यांची सर्व्हिस आणि दुरुस्ती करतं: नियमित सर्व्हिस, इंजिनचं काम, AC, ब्रेक, डेंटिंग आणि पेंटिंग. काम सुरू होण्याआधी दर समजून घ्या, आणि WhatsApp वर स्लॉट बुक करा.',
+                    'services' => [
+                        ['name' => 'नियमित कार सर्व्हिस', 'detail' => 'ऑइल चेंज, फिल्टर आणि संपूर्ण तपासणी.'],
+                        ['name' => 'इंजिन आणि AC दुरुस्ती', 'detail' => 'अनुभवी मेकॅनिककडून तपासणी आणि दुरुस्ती.'],
+                        ['name' => 'ब्रेक, क्लच आणि सस्पेन्शन', 'detail' => 'सुरक्षेशी संबंधित दुरुस्ती आणि बदल.'],
+                        ['name' => 'डेंटिंग आणि पेंटिंग', 'detail' => 'बॉडी दुरुस्ती आणि रंगकाम.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सर्व ब्रँडच्या गाड्यांची सर्व्हिस करता का?', 'a' => 'हो, बहुतेक ब्रँड. WhatsApp वर गाडीचं मॉडेल सांगा.'],
+                        ['q' => 'आधी खर्च सांगाल का?', 'a' => 'हो. गाडी तपासून काम सुरू करण्याआधी दर सांगतो.'],
+                        ['q' => 'पिकअप आणि ड्रॉप देता का?', 'a' => 'तुमच्या भागात पिकअपबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती गाडी, आणि काय काम करायचं आहे?',
+                ],
+            ],
+            'bike_service' => [
+                'en' => [
+                    'tagline' => 'Bike and scooter service in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} services and repairs bikes and scooters of all brands, quickly and at a fair price. Drop in, or book a service slot on WhatsApp.',
+                    'services' => [
+                        ['name' => 'General service', 'detail' => 'Oil change, cleaning and full check-up.'],
+                        ['name' => 'Engine and electrical repair', 'detail' => 'Starting trouble, wiring and battery.'],
+                        ['name' => 'Brakes, chain and tyres', 'detail' => 'Safety checks and replacements.'],
+                        ['name' => 'Spare parts', 'detail' => 'Genuine and quality parts; ask for availability.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How long does a service take?', 'a' => 'Usually the same day. We will tell you when you drop the vehicle.'],
+                        ['q' => 'Do you service electric scooters?', 'a' => 'Ask us with your model name.'],
+                        ['q' => 'Will you call before extra work?', 'a' => 'Yes. We tell you the price before any extra repair.'],
+                    ],
+                    'enquiry_prompt' => 'Which bike or scooter, and what is the problem?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बाइक और स्कूटर सर्विस',
+                    'about' => '{city} के {place} में {shop} सभी ब्रांड की बाइक और स्कूटर की सर्विस और रिपेयर जल्दी और सही दाम पर करता है। सीधे आइए, या WhatsApp पर सर्विस स्लॉट बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'जनरल सर्विस', 'detail' => 'ऑयल चेंज, सफ़ाई और पूरी जाँच।'],
+                        ['name' => 'इंजन और इलेक्ट्रिकल रिपेयर', 'detail' => 'स्टार्टिंग की दिक्कत, वायरिंग और बैटरी।'],
+                        ['name' => 'ब्रेक, चेन और टायर', 'detail' => 'सुरक्षा जाँच और बदलाव।'],
+                        ['name' => 'स्पेयर पार्ट्स', 'detail' => 'असली और अच्छी क्वालिटी के पार्ट्स; उपलब्धता पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सर्विस में कितना समय लगता है?', 'a' => 'आमतौर पर उसी दिन। गाड़ी छोड़ते समय बता देंगे।'],
+                        ['q' => 'क्या इलेक्ट्रिक स्कूटर की सर्विस करते हैं?', 'a' => 'मॉडल का नाम बताकर पूछिए।'],
+                        ['q' => 'क्या ज़्यादा काम से पहले कॉल करेंगे?', 'a' => 'हाँ। किसी भी अतिरिक्त रिपेयर से पहले दाम बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी बाइक या स्कूटर, और क्या दिक्कत है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये बाइक आणि स्कूटर सर्व्हिस',
+                    'about' => '{city} मधील {place} येथे {shop} सर्व ब्रँडच्या बाइक आणि स्कूटरची सर्व्हिस आणि दुरुस्ती झटपट आणि योग्य दरात करतं. थेट या, किंवा WhatsApp वर सर्व्हिस स्लॉट बुक करा.',
+                    'services' => [
+                        ['name' => 'जनरल सर्व्हिस', 'detail' => 'ऑइल चेंज, स्वच्छता आणि संपूर्ण तपासणी.'],
+                        ['name' => 'इंजिन आणि इलेक्ट्रिकल दुरुस्ती', 'detail' => 'स्टार्टिंगची अडचण, वायरिंग आणि बॅटरी.'],
+                        ['name' => 'ब्रेक, चेन आणि टायर', 'detail' => 'सुरक्षा तपासणी आणि बदल.'],
+                        ['name' => 'स्पेअर पार्ट्स', 'detail' => 'अस्सल आणि दर्जेदार पार्ट्स; उपलब्धता विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सर्व्हिसला किती वेळ लागतो?', 'a' => 'साधारण त्याच दिवशी. गाडी देताना सांगू.'],
+                        ['q' => 'इलेक्ट्रिक स्कूटरची सर्व्हिस करता का?', 'a' => 'मॉडेलचं नाव सांगून विचारा.'],
+                        ['q' => 'जास्त कामाआधी कॉल कराल का?', 'a' => 'हो. कोणत्याही जादा दुरुस्तीआधी दर सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती बाइक किंवा स्कूटर, आणि काय अडचण आहे?',
                 ],
             ],
         ],
@@ -2210,6 +2360,208 @@ return [
             ],
             'enquiry_prompt' => 'तुम्हाला कोणती सर्व्हिस बुक करायची आहे?',
         ],
+        'types' => [
+            'salon' => [
+                'en' => [
+                    'tagline' => 'Hair salon for men and women in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers haircuts, styling, colour and grooming for men, women and kids. Book a slot on WhatsApp and skip the wait.',
+                    'services' => [
+                        ['name' => 'Haircuts and styling', 'detail' => 'Cuts for men, women and kids.'],
+                        ['name' => 'Hair colour and treatments', 'detail' => 'Colour, highlights, smoothening and spa.'],
+                        ['name' => 'Shave and beard', 'detail' => 'Clean shaves and beard styling.'],
+                        ['name' => 'Grooming packages', 'detail' => 'Combo services for special days; ask for packages.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I book a time?', 'a' => 'Yes. WhatsApp us the service and a time that suits you.'],
+                        ['q' => 'Which products do you use?', 'a' => 'Ask us; we will tell you the brands we use for your service.'],
+                        ['q' => 'How long does hair colour take?', 'a' => 'It depends on the service. We will tell you when you book.'],
+                    ],
+                    'enquiry_prompt' => 'Which service, and when would you like to come?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पुरुषों और महिलाओं का हेयर सैलून',
+                    'about' => '{city} के {place} में {shop} पुरुषों, महिलाओं और बच्चों के लिए हेयरकट, स्टाइलिंग, कलर और ग्रूमिंग करता है। WhatsApp पर स्लॉट बुक कीजिए और इंतज़ार से बचिए।',
+                    'services' => [
+                        ['name' => 'हेयरकट और स्टाइलिंग', 'detail' => 'पुरुषों, महिलाओं और बच्चों के कट।'],
+                        ['name' => 'हेयर कलर और ट्रीटमेंट', 'detail' => 'कलर, हाइलाइट, स्मूदनिंग और स्पा।'],
+                        ['name' => 'शेव और दाढ़ी', 'detail' => 'साफ़ शेव और दाढ़ी की स्टाइलिंग।'],
+                        ['name' => 'ग्रूमिंग पैकेज', 'detail' => 'ख़ास दिनों के लिए कॉम्बो सेवाएँ; पैकेज पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या समय बुक कर सकते हैं?', 'a' => 'हाँ। सेवा और सुविधा का समय WhatsApp कीजिए।'],
+                        ['q' => 'कौन-से प्रोडक्ट इस्तेमाल करते हैं?', 'a' => 'पूछिए; आपकी सेवा में कौन-से ब्रांड लगते हैं, बताएँगे।'],
+                        ['q' => 'हेयर कलर में कितना समय लगता है?', 'a' => 'सेवा पर निर्भर है। बुक करते समय बता देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी सेवा, और कब आना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये पुरुष आणि महिलांसाठी हेअर सलून',
+                    'about' => '{city} मधील {place} येथे {shop} पुरुष, महिला आणि मुलांसाठी हेअरकट, स्टायलिंग, कलर आणि ग्रूमिंग करतं. WhatsApp वर स्लॉट बुक करा आणि थांबणं टाळा.',
+                    'services' => [
+                        ['name' => 'हेअरकट आणि स्टायलिंग', 'detail' => 'पुरुष, महिला आणि मुलांचे कट.'],
+                        ['name' => 'हेअर कलर आणि ट्रीटमेंट', 'detail' => 'कलर, हायलाइट्स, स्मूदनिंग आणि स्पा.'],
+                        ['name' => 'शेव आणि दाढी', 'detail' => 'स्वच्छ शेव आणि दाढीची स्टायलिंग.'],
+                        ['name' => 'ग्रूमिंग पॅकेज', 'detail' => 'खास दिवसांसाठी कॉम्बो सेवा; पॅकेज विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'वेळ बुक करता येईल का?', 'a' => 'हो. सेवा आणि सोयीची वेळ WhatsApp करा.'],
+                        ['q' => 'कोणते प्रॉडक्ट वापरता?', 'a' => 'विचारा; तुमच्या सेवेसाठी कोणते ब्रँड वापरतो ते सांगू.'],
+                        ['q' => 'हेअर कलरला किती वेळ लागतो?', 'a' => 'सेवेवर अवलंबून आहे. बुक करताना सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती सेवा, आणि कधी यायचं आहे?',
+                ],
+            ],
+            'beauty_parlour' => [
+                'en' => [
+                    'tagline' => 'Beauty parlour in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers facials, waxing, threading, hair care and bridal makeup in a clean, comfortable space for women. Book your appointment on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Facials and clean-ups', 'detail' => 'For glowing, healthy skin.'],
+                        ['name' => 'Waxing and threading', 'detail' => 'Quick, careful and hygienic.'],
+                        ['name' => 'Hair care', 'detail' => 'Haircuts, spa, colour and treatments.'],
+                        ['name' => 'Bridal and party makeup', 'detail' => 'Makeup and packages for brides and functions.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do I need an appointment?', 'a' => 'Walk-ins are welcome, but booking on WhatsApp saves your time.'],
+                        ['q' => 'Do you have bridal packages?', 'a' => 'Yes. Tell us the date and what you need, and we will share packages.'],
+                        ['q' => 'Do you come home for makeup?', 'a' => 'Ask us. For weddings and functions we may come to you.'],
+                    ],
+                    'enquiry_prompt' => 'Which service, and on which day?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ब्यूटी पार्लर',
+                    'about' => '{city} के {place} में {shop} महिलाओं के लिए साफ़-सुथरी, आरामदायक जगह में फ़ेशियल, वैक्सिंग, थ्रेडिंग, बालों की देखभाल और दुल्हन मेकअप करता है। WhatsApp पर अपॉइंटमेंट बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'फ़ेशियल और क्लीन-अप', 'detail' => 'चमकदार, स्वस्थ त्वचा के लिए।'],
+                        ['name' => 'वैक्सिंग और थ्रेडिंग', 'detail' => 'जल्दी, सावधानी और साफ़-सफ़ाई से।'],
+                        ['name' => 'बालों की देखभाल', 'detail' => 'हेयरकट, स्पा, कलर और ट्रीटमेंट।'],
+                        ['name' => 'दुल्हन और पार्टी मेकअप', 'detail' => 'दुल्हन और कार्यक्रमों के लिए मेकअप और पैकेज।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या अपॉइंटमेंट ज़रूरी है?', 'a' => 'सीधे आ सकते हैं, पर WhatsApp पर बुक करने से समय बचता है।'],
+                        ['q' => 'क्या दुल्हन पैकेज हैं?', 'a' => 'हाँ। तारीख़ और ज़रूरत बताइए, हम पैकेज भेजेंगे।'],
+                        ['q' => 'क्या मेकअप के लिए घर आते हैं?', 'a' => 'पूछिए। शादी और कार्यक्रमों में हम आ सकते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी सेवा, और किस दिन?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ब्युटी पार्लर',
+                    'about' => '{city} मधील {place} येथे {shop} महिलांसाठी स्वच्छ, आरामदायक जागेत फेशियल, वॅक्सिंग, थ्रेडिंग, केसांची निगा आणि वधू मेकअप करतं. WhatsApp वर अपॉइंटमेंट बुक करा.',
+                    'services' => [
+                        ['name' => 'फेशियल आणि क्लीन-अप', 'detail' => 'तजेलदार, निरोगी त्वचेसाठी.'],
+                        ['name' => 'वॅक्सिंग आणि थ्रेडिंग', 'detail' => 'झटपट, काळजीपूर्वक आणि स्वच्छतेने.'],
+                        ['name' => 'केसांची निगा', 'detail' => 'हेअरकट, स्पा, कलर आणि ट्रीटमेंट.'],
+                        ['name' => 'वधू आणि पार्टी मेकअप', 'detail' => 'वधू आणि कार्यक्रमांसाठी मेकअप आणि पॅकेज.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अपॉइंटमेंट लागते का?', 'a' => 'थेट येऊ शकता, पण WhatsApp वर बुक केल्याने वेळ वाचतो.'],
+                        ['q' => 'वधू पॅकेज आहेत का?', 'a' => 'हो. तारीख आणि गरज सांगा, आम्ही पॅकेज पाठवू.'],
+                        ['q' => 'मेकअपसाठी घरी येता का?', 'a' => 'विचारा. लग्न आणि कार्यक्रमांसाठी आम्ही येऊ शकतो.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती सेवा, आणि कोणत्या दिवशी?',
+                ],
+            ],
+            'spa' => [
+                'en' => [
+                    'tagline' => 'Spa and massage in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers relaxing massages and body therapies by trained therapists in a calm, clean setting. Book your session on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Full body massage', 'detail' => 'Relaxing and deep tissue massage.'],
+                        ['name' => 'Head, back and foot massage', 'detail' => 'Short sessions to ease stress.'],
+                        ['name' => 'Body scrubs and wraps', 'detail' => 'For fresh, smooth skin.'],
+                        ['name' => 'Couple and package sessions', 'detail' => 'Ask for current packages.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How long is a session?', 'a' => 'Sessions are usually 30 to 90 minutes. Ask us for the options.'],
+                        ['q' => 'Do I need to book?', 'a' => 'Booking on WhatsApp is best, so a therapist is ready for you.'],
+                        ['q' => 'Is it safe if I have a health problem?', 'a' => 'Tell us before your session and check with your doctor if needed.'],
+                    ],
+                    'enquiry_prompt' => 'Which therapy, and when would you like to come?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में स्पा और मसाज',
+                    'about' => '{city} के {place} में {shop} प्रशिक्षित थेरेपिस्ट के हाथों शांत, साफ़ माहौल में आरामदायक मसाज और बॉडी थेरेपी देता है। अपना सेशन WhatsApp पर बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'फ़ुल बॉडी मसाज', 'detail' => 'आराम देने वाली और डीप टिश्यू मसाज।'],
+                        ['name' => 'सिर, पीठ और पैर की मसाज', 'detail' => 'तनाव कम करने के छोटे सेशन।'],
+                        ['name' => 'बॉडी स्क्रब और रैप', 'detail' => 'ताज़ा, मुलायम त्वचा के लिए।'],
+                        ['name' => 'कपल और पैकेज सेशन', 'detail' => 'अभी के पैकेज पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'एक सेशन कितना लंबा होता है?', 'a' => 'आमतौर पर 30 से 90 मिनट। विकल्प पूछिए।'],
+                        ['q' => 'क्या बुक करना ज़रूरी है?', 'a' => 'WhatsApp पर बुक करना अच्छा है, ताकि थेरेपिस्ट तैयार रहे।'],
+                        ['q' => 'कोई हेल्थ प्रॉब्लम हो तो क्या ठीक है?', 'a' => 'सेशन से पहले बताइए और ज़रूरत हो तो डॉक्टर से पूछ लीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी थेरेपी, और कब आना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये स्पा आणि मसाज',
+                    'about' => '{city} मधील {place} येथे {shop} प्रशिक्षित थेरपिस्टकडून शांत, स्वच्छ वातावरणात आरामदायी मसाज आणि बॉडी थेरपी देतं. तुमचं सेशन WhatsApp वर बुक करा.',
+                    'services' => [
+                        ['name' => 'फुल बॉडी मसाज', 'detail' => 'आरामदायी आणि डीप टिश्यू मसाज.'],
+                        ['name' => 'डोकं, पाठ आणि पायांचा मसाज', 'detail' => 'ताण कमी करणारे छोटे सेशन.'],
+                        ['name' => 'बॉडी स्क्रब आणि रॅप', 'detail' => 'ताज्या, मऊ त्वचेसाठी.'],
+                        ['name' => 'कपल आणि पॅकेज सेशन', 'detail' => 'सध्याचे पॅकेज विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'एक सेशन किती वेळाचं असतं?', 'a' => 'साधारण 30 ते 90 मिनिटं. पर्याय विचारा.'],
+                        ['q' => 'बुक करणं गरजेचं आहे का?', 'a' => 'WhatsApp वर बुक करणं चांगलं, म्हणजे थेरपिस्ट तयार राहील.'],
+                        ['q' => 'आरोग्याची अडचण असेल तर चालेल का?', 'a' => 'सेशनआधी सांगा आणि गरज असल्यास डॉक्टरांचा सल्ला घ्या.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती थेरपी, आणि कधी यायचं आहे?',
+                ],
+            ],
+            'makeup_mehendi' => [
+                'en' => [
+                    'tagline' => 'Bridal makeup and mehendi artist in {city}',
+                    'about' => '{shop} from {place}, {city} does bridal and party makeup, hairstyling and mehendi for weddings and functions. See our work, check your date on WhatsApp and book early for the wedding season.',
+                    'services' => [
+                        ['name' => 'Bridal makeup', 'detail' => 'HD and airbrush looks for your big day.'],
+                        ['name' => 'Party and engagement makeup', 'detail' => 'For family members and guests.'],
+                        ['name' => 'Mehendi', 'detail' => 'Bridal and simple designs for all functions.'],
+                        ['name' => 'Hairstyling and draping', 'detail' => 'Hairdos and saree draping.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How early should I book?', 'a' => 'As early as you can for wedding dates. WhatsApp us your date to check.'],
+                        ['q' => 'Do you come to the venue?', 'a' => 'Yes. Tell us the place and timing.'],
+                        ['q' => 'Can I see your work?', 'a' => 'Yes. Ask us on WhatsApp for photos of recent looks.'],
+                    ],
+                    'enquiry_prompt' => 'Which function, which date, and how many people?',
+                ],
+                'hi' => [
+                    'tagline' => '{city} में दुल्हन मेकअप और मेहंदी आर्टिस्ट',
+                    'about' => '{city} के {place} से {shop} शादी और कार्यक्रमों के लिए दुल्हन व पार्टी मेकअप, हेयरस्टाइल और मेहंदी करता है। हमारा काम देखिए, WhatsApp पर अपनी तारीख़ पूछिए और शादी के मौसम में जल्दी बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'दुल्हन मेकअप', 'detail' => 'आपके बड़े दिन के लिए HD और एयरब्रश लुक।'],
+                        ['name' => 'पार्टी और सगाई मेकअप', 'detail' => 'परिवार और मेहमानों के लिए।'],
+                        ['name' => 'मेहंदी', 'detail' => 'सभी कार्यक्रमों के लिए दुल्हन और सादे डिज़ाइन।'],
+                        ['name' => 'हेयरस्टाइल और ड्रेपिंग', 'detail' => 'हेयरस्टाइल और साड़ी पहनाना।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कितने पहले बुक करें?', 'a' => 'शादी की तारीख़ों के लिए जितना जल्दी हो सके। तारीख़ WhatsApp करके पूछिए।'],
+                        ['q' => 'क्या कार्यक्रम की जगह पर आते हैं?', 'a' => 'हाँ। जगह और समय बताइए।'],
+                        ['q' => 'क्या आपका काम देख सकते हैं?', 'a' => 'हाँ। हाल के लुक की फ़ोटो WhatsApp पर माँगिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा कार्यक्रम, कौन-सी तारीख़, और कितने लोग?',
+                ],
+                'mr' => [
+                    'tagline' => '{city} मध्ये वधू मेकअप आणि मेहंदी आर्टिस्ट',
+                    'about' => '{city} मधील {place} येथील {shop} लग्न आणि कार्यक्रमांसाठी वधू व पार्टी मेकअप, हेअरस्टाइल आणि मेहंदी करतं. आमचं काम पाहा, WhatsApp वर तुमची तारीख विचारा आणि लग्नसराईत लवकर बुक करा.',
+                    'services' => [
+                        ['name' => 'वधू मेकअप', 'detail' => 'तुमच्या मोठ्या दिवसासाठी HD आणि एअरब्रश लुक.'],
+                        ['name' => 'पार्टी आणि साखरपुडा मेकअप', 'detail' => 'कुटुंब आणि पाहुण्यांसाठी.'],
+                        ['name' => 'मेहंदी', 'detail' => 'सर्व कार्यक्रमांसाठी वधू आणि साधे डिझाइन.'],
+                        ['name' => 'हेअरस्टाइल आणि ड्रेपिंग', 'detail' => 'हेअरस्टाइल आणि साडी नेसवणं.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'किती आधी बुक करावं?', 'a' => 'लग्नाच्या तारखांसाठी जमेल तितक्या लवकर. तारीख WhatsApp करून विचारा.'],
+                        ['q' => 'कार्यक्रमाच्या ठिकाणी येता का?', 'a' => 'हो. ठिकाण आणि वेळ सांगा.'],
+                        ['q' => 'तुमचं काम पाहता येईल का?', 'a' => 'हो. अलीकडच्या लुकचे फोटो WhatsApp वर मागा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता कार्यक्रम, कोणती तारीख, आणि किती लोक?',
+                ],
+            ],
+        ],
     ],
     'health' => [
         'en' => [
@@ -2299,6 +2651,358 @@ return [
             ],
             'enquiry_prompt' => 'आम्ही तुमची काय मदत करू शकतो?',
         ],
+        'types' => [
+            'clinic' => [
+                'en' => [
+                    'tagline' => 'Doctor’s clinic in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers consultation and care for common illnesses, check-ups and follow-ups for the whole family. See our timings, and WhatsApp or call to ask about appointments.',
+                    'services' => [
+                        ['name' => 'Consultation', 'detail' => 'For fever, cough, infections and common health problems.'],
+                        ['name' => 'Regular check-ups', 'detail' => 'BP, sugar and routine health checks.'],
+                        ['name' => 'Follow-up care', 'detail' => 'Review visits after treatment.'],
+                        ['name' => 'Family care', 'detail' => 'Care for children, adults and elders.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do I need an appointment?', 'a' => 'Call or WhatsApp us to ask about the current timings and appointments.'],
+                        ['q' => 'What are the consultation timings?', 'a' => 'See the timings on this page, or call us to confirm.'],
+                        ['q' => 'Is this for emergencies?', 'a' => 'For an emergency, go to the nearest hospital or call 108.'],
+                    ],
+                    'enquiry_prompt' => 'Your name, and a convenient time to visit',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में डॉक्टर का क्लिनिक',
+                    'about' => '{city} के {place} में {shop} पूरे परिवार के लिए आम बीमारियों में परामर्श, जाँच और फ़ॉलो-अप देता है। हमारा समय देखिए, और अपॉइंटमेंट के लिए WhatsApp या कॉल कीजिए।',
+                    'services' => [
+                        ['name' => 'परामर्श', 'detail' => 'बुख़ार, खाँसी, इन्फ़ेक्शन और आम स्वास्थ्य समस्याएँ।'],
+                        ['name' => 'नियमित जाँच', 'detail' => 'BP, शुगर और रूटीन हेल्थ चेक।'],
+                        ['name' => 'फ़ॉलो-अप', 'detail' => 'इलाज के बाद दोबारा दिखाना।'],
+                        ['name' => 'पारिवारिक देखभाल', 'detail' => 'बच्चों, बड़ों और बुज़ुर्गों की देखभाल।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या अपॉइंटमेंट ज़रूरी है?', 'a' => 'अभी का समय और अपॉइंटमेंट जानने के लिए कॉल या WhatsApp कीजिए।'],
+                        ['q' => 'दिखाने का समय क्या है?', 'a' => 'इस पेज पर समय देखिए, या पक्का करने के लिए कॉल कीजिए।'],
+                        ['q' => 'क्या इमरजेंसी के लिए है?', 'a' => 'इमरजेंसी में नज़दीकी अस्पताल जाइए या 108 पर कॉल कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'आपका नाम, और आने का सुविधाजनक समय',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील डॉक्टरांचा दवाखाना',
+                    'about' => '{city} मधील {place} येथे {shop} संपूर्ण कुटुंबासाठी सामान्य आजारांवर सल्ला, तपासणी आणि फॉलो-अप देतं. आमची वेळ पाहा, आणि अपॉइंटमेंटसाठी WhatsApp किंवा कॉल करा.',
+                    'services' => [
+                        ['name' => 'सल्ला', 'detail' => 'ताप, खोकला, इन्फेक्शन आणि सामान्य आरोग्य तक्रारी.'],
+                        ['name' => 'नियमित तपासणी', 'detail' => 'BP, शुगर आणि रूटीन हेल्थ चेक.'],
+                        ['name' => 'फॉलो-अप', 'detail' => 'उपचारानंतर पुन्हा तपासणी.'],
+                        ['name' => 'कौटुंबिक काळजी', 'detail' => 'मुलं, प्रौढ आणि ज्येष्ठांची काळजी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अपॉइंटमेंट लागते का?', 'a' => 'सध्याची वेळ आणि अपॉइंटमेंटसाठी कॉल किंवा WhatsApp करा.'],
+                        ['q' => 'दाखवण्याची वेळ काय आहे?', 'a' => 'या पेजवर वेळ पाहा, किंवा खात्रीसाठी कॉल करा.'],
+                        ['q' => 'इमर्जन्सीसाठी आहे का?', 'a' => 'इमर्जन्सीत जवळच्या हॉस्पिटलमध्ये जा किंवा 108 वर कॉल करा.'],
+                    ],
+                    'enquiry_prompt' => 'तुमचं नाव, आणि येण्याची सोयीची वेळ',
+                ],
+            ],
+            'dental' => [
+                'en' => [
+                    'tagline' => 'Dental clinic in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers dental check-ups, cleaning, fillings, root canals, braces and smile care for all ages. Book your visit on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Check-up and cleaning', 'detail' => 'Regular check-ups and scaling.'],
+                        ['name' => 'Fillings and root canal', 'detail' => 'Treatment for cavities and tooth pain.'],
+                        ['name' => 'Braces and aligners', 'detail' => 'Straighter teeth for kids and adults.'],
+                        ['name' => 'Crowns, implants and dentures', 'detail' => 'Replace or restore teeth; ask for a consultation.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do I book an appointment?', 'a' => 'WhatsApp us your name and a time that suits you.'],
+                        ['q' => 'Do you see children?', 'a' => 'Yes. Tell us the child’s age when you book.'],
+                        ['q' => 'How much will treatment cost?', 'a' => 'It depends on the treatment. We explain the plan and cost after the check-up.'],
+                    ],
+                    'enquiry_prompt' => 'Your name, the problem, and a good time to visit',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में डेंटल क्लिनिक',
+                    'about' => '{city} के {place} में {shop} हर उम्र के लिए दाँतों की जाँच, सफ़ाई, फ़िलिंग, रूट कैनाल, ब्रेसेस और मुस्कान की देखभाल करता है। अपनी विज़िट WhatsApp पर बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'जाँच और सफ़ाई', 'detail' => 'नियमित जाँच और स्केलिंग।'],
+                        ['name' => 'फ़िलिंग और रूट कैनाल', 'detail' => 'कीड़े और दाँत दर्द का इलाज।'],
+                        ['name' => 'ब्रेसेस और अलाइनर', 'detail' => 'बच्चों और बड़ों के लिए सीधे दाँत।'],
+                        ['name' => 'क्राउन, इम्प्लांट और डेंचर', 'detail' => 'दाँत बदलना या ठीक करना; परामर्श लीजिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अपॉइंटमेंट कैसे बुक करें?', 'a' => 'अपना नाम और सुविधा का समय WhatsApp कीजिए।'],
+                        ['q' => 'क्या बच्चों को देखते हैं?', 'a' => 'हाँ। बुक करते समय बच्चे की उम्र बताइए।'],
+                        ['q' => 'इलाज में कितना ख़र्च होगा?', 'a' => 'इलाज पर निर्भर है। जाँच के बाद हम योजना और ख़र्च समझाते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'आपका नाम, दिक्कत, और आने का सही समय',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील डेंटल क्लिनिक',
+                    'about' => '{city} मधील {place} येथे {shop} सर्व वयोगटांसाठी दातांची तपासणी, स्वच्छता, फिलिंग, रूट कॅनाल, ब्रेसेस आणि हास्याची काळजी घेतं. तुमची भेट WhatsApp वर बुक करा.',
+                    'services' => [
+                        ['name' => 'तपासणी आणि स्वच्छता', 'detail' => 'नियमित तपासणी आणि स्केलिंग.'],
+                        ['name' => 'फिलिंग आणि रूट कॅनाल', 'detail' => 'कीड आणि दातदुखीवर उपचार.'],
+                        ['name' => 'ब्रेसेस आणि अलाइनर', 'detail' => 'मुलं आणि मोठ्यांसाठी सरळ दात.'],
+                        ['name' => 'क्राउन, इम्प्लांट आणि कवळी', 'detail' => 'दात बदलणं किंवा दुरुस्ती; सल्ला घ्या.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अपॉइंटमेंट कशी बुक करावी?', 'a' => 'तुमचं नाव आणि सोयीची वेळ WhatsApp करा.'],
+                        ['q' => 'मुलांना तपासता का?', 'a' => 'हो. बुक करताना मुलाचं वय सांगा.'],
+                        ['q' => 'उपचाराला किती खर्च येईल?', 'a' => 'उपचारावर अवलंबून आहे. तपासणीनंतर आम्ही योजना आणि खर्च समजावून सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'तुमचं नाव, अडचण, आणि येण्याची योग्य वेळ',
+                ],
+            ],
+            'pharmacy' => [
+                'en' => [
+                    'tagline' => 'Medical store in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} keeps prescription medicines, OTC products, baby care and health essentials. Send a photo of your prescription on WhatsApp and we will keep the medicines ready.',
+                    'services' => [
+                        ['name' => 'Prescription medicines', 'detail' => 'Send your prescription and pick up when ready.'],
+                        ['name' => 'Health and wellness', 'detail' => 'Vitamins, supplements and health devices.'],
+                        ['name' => 'Baby and personal care', 'detail' => 'Baby food, diapers and daily care products.'],
+                        ['name' => 'Home delivery', 'detail' => 'Nearby areas; ask us about delivery.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I send my prescription on WhatsApp?', 'a' => 'Yes. Send a clear photo and we will tell you what is available.'],
+                        ['q' => 'Do you deliver medicines?', 'a' => 'Nearby, yes. Send your location and we will confirm.'],
+                        ['q' => 'Do you have BP and sugar machines?', 'a' => 'Ask us which devices are in stock.'],
+                    ],
+                    'enquiry_prompt' => 'Send your prescription or medicine names',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में मेडिकल स्टोर',
+                    'about' => '{city} के {place} में {shop} पर डॉक्टर की पर्ची वाली दवाइयाँ, बिना पर्ची के प्रोडक्ट, बच्चों की देखभाल और सेहत का सामान मिलता है। पर्ची की फ़ोटो WhatsApp कीजिए, हम दवाइयाँ तैयार रखेंगे।',
+                    'services' => [
+                        ['name' => 'पर्ची वाली दवाइयाँ', 'detail' => 'पर्ची भेजिए और तैयार होने पर ले जाइए।'],
+                        ['name' => 'सेहत और वेलनेस', 'detail' => 'विटामिन, सप्लीमेंट और हेल्थ डिवाइस।'],
+                        ['name' => 'बच्चों और पर्सनल केयर', 'detail' => 'बेबी फ़ूड, डायपर और रोज़ का सामान।'],
+                        ['name' => 'होम डिलीवरी', 'detail' => 'आस-पास के इलाके; डिलीवरी के बारे में पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर पर्ची भेज सकते हैं?', 'a' => 'हाँ। साफ़ फ़ोटो भेजिए, हम बताएँगे क्या उपलब्ध है।'],
+                        ['q' => 'क्या दवाइयाँ घर पहुँचाते हैं?', 'a' => 'आस-पास, हाँ। लोकेशन भेजिए, हम पक्का कर देंगे।'],
+                        ['q' => 'क्या BP और शुगर की मशीन मिलती है?', 'a' => 'कौन-सी मशीन स्टॉक में है, पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'पर्ची या दवाइयों के नाम भेजिए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील मेडिकल स्टोअर',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये डॉक्टरांच्या चिठ्ठीवरील औषधं, विनाचिठ्ठी उत्पादनं, बाळाची निगा आणि आरोग्याचं साहित्य मिळतं. चिठ्ठीचा फोटो WhatsApp करा, आम्ही औषधं तयार ठेवू.',
+                    'services' => [
+                        ['name' => 'चिठ्ठीवरील औषधं', 'detail' => 'चिठ्ठी पाठवा आणि तयार झाल्यावर घेऊन जा.'],
+                        ['name' => 'आरोग्य आणि वेलनेस', 'detail' => 'व्हिटॅमिन, सप्लिमेंट आणि हेल्थ डिव्हाइस.'],
+                        ['name' => 'बाळ आणि पर्सनल केअर', 'detail' => 'बेबी फूड, डायपर आणि रोजच्या वस्तू.'],
+                        ['name' => 'होम डिलिव्हरी', 'detail' => 'जवळचे भाग; डिलिव्हरीबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर चिठ्ठी पाठवता येईल का?', 'a' => 'हो. स्पष्ट फोटो पाठवा, काय उपलब्ध आहे ते सांगू.'],
+                        ['q' => 'औषधं घरपोच देता का?', 'a' => 'जवळपास, हो. लोकेशन पाठवा, आम्ही नक्की करू.'],
+                        ['q' => 'BP आणि शुगरचं मशीन मिळतं का?', 'a' => 'कोणतं मशीन स्टॉकमध्ये आहे ते विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'चिठ्ठी किंवा औषधांची नावं पाठवा',
+                ],
+            ],
+            'diagnostic' => [
+                'en' => [
+                    'tagline' => 'Pathology lab and diagnostics in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} does blood tests, health check-up packages and other diagnostic tests, with home sample collection. Get your reports on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Blood and urine tests', 'detail' => 'Routine and doctor-advised tests.'],
+                        ['name' => 'Health check-up packages', 'detail' => 'Full body and age-wise packages.'],
+                        ['name' => 'Home sample collection', 'detail' => 'We collect samples at your home; ask for timings.'],
+                        ['name' => 'Reports on WhatsApp', 'detail' => 'Get your reports on your phone.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do I need to fast before the test?', 'a' => 'Some tests need fasting. Tell us the test and we will guide you.'],
+                        ['q' => 'Do you collect samples at home?', 'a' => 'Yes, in nearby areas. Book on WhatsApp with your address.'],
+                        ['q' => 'When will I get the report?', 'a' => 'It depends on the test. We will tell you when we take the sample.'],
+                    ],
+                    'enquiry_prompt' => 'Which test, and do you want home collection?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पैथोलॉजी लैब और डायग्नोस्टिक्स',
+                    'about' => '{city} के {place} में {shop} ख़ून की जाँच, हेल्थ चेक-अप पैकेज और दूसरी जाँचें करता है, घर से सैंपल लेने की सुविधा के साथ। रिपोर्ट WhatsApp पर पाइए।',
+                    'services' => [
+                        ['name' => 'ख़ून और पेशाब की जाँच', 'detail' => 'रूटीन और डॉक्टर की बताई जाँचें।'],
+                        ['name' => 'हेल्थ चेक-अप पैकेज', 'detail' => 'फ़ुल बॉडी और उम्र के हिसाब से पैकेज।'],
+                        ['name' => 'घर से सैंपल', 'detail' => 'आपके घर से सैंपल लेते हैं; समय पूछिए।'],
+                        ['name' => 'WhatsApp पर रिपोर्ट', 'detail' => 'रिपोर्ट अपने फ़ोन पर पाइए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या जाँच से पहले खाली पेट रहना है?', 'a' => 'कुछ जाँचों में खाली पेट रहना होता है। जाँच बताइए, हम समझा देंगे।'],
+                        ['q' => 'क्या घर से सैंपल लेते हैं?', 'a' => 'हाँ, आस-पास के इलाकों में। पते के साथ WhatsApp पर बुक कीजिए।'],
+                        ['q' => 'रिपोर्ट कब मिलेगी?', 'a' => 'जाँच पर निर्भर है। सैंपल लेते समय बता देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी जाँच, और क्या घर से सैंपल चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील पॅथॉलॉजी लॅब आणि डायग्नोस्टिक्स',
+                    'about' => '{city} मधील {place} येथे {shop} रक्त तपासणी, हेल्थ चेक-अप पॅकेज आणि इतर तपासण्या करतं, घरून सॅम्पल घेण्याच्या सोयीसह. रिपोर्ट WhatsApp वर मिळवा.',
+                    'services' => [
+                        ['name' => 'रक्त आणि लघवी तपासणी', 'detail' => 'रूटीन आणि डॉक्टरांनी सांगितलेल्या तपासण्या.'],
+                        ['name' => 'हेल्थ चेक-अप पॅकेज', 'detail' => 'फुल बॉडी आणि वयानुसार पॅकेज.'],
+                        ['name' => 'घरून सॅम्पल', 'detail' => 'तुमच्या घरून सॅम्पल घेतो; वेळ विचारा.'],
+                        ['name' => 'WhatsApp वर रिपोर्ट', 'detail' => 'रिपोर्ट तुमच्या फोनवर मिळवा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'तपासणीआधी उपाशी राहावं लागेल का?', 'a' => 'काही तपासण्यांसाठी उपाशी राहावं लागतं. तपासणी सांगा, आम्ही मार्गदर्शन करू.'],
+                        ['q' => 'घरून सॅम्पल घेता का?', 'a' => 'हो, जवळच्या भागात. पत्त्यासह WhatsApp वर बुक करा.'],
+                        ['q' => 'रिपोर्ट कधी मिळेल?', 'a' => 'तपासणीवर अवलंबून आहे. सॅम्पल घेताना सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती तपासणी, आणि घरून सॅम्पल हवं आहे का?',
+                ],
+            ],
+            'physio' => [
+                'en' => [
+                    'tagline' => 'Physiotherapy clinic in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} helps with back pain, neck pain, joint pain, sports injuries and recovery after surgery through guided physiotherapy. Book a session on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Back and neck pain', 'detail' => 'Exercises and therapy for lasting relief.'],
+                        ['name' => 'Joint and knee pain', 'detail' => 'Care for arthritis and stiffness.'],
+                        ['name' => 'Sports injuries', 'detail' => 'Rehab to get you back to your game.'],
+                        ['name' => 'Post-surgery rehab', 'detail' => 'Recovery after fractures and operations.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How many sessions will I need?', 'a' => 'It depends on your problem. We will suggest a plan after the first visit.'],
+                        ['q' => 'Do you offer home visits?', 'a' => 'Ask us. Home sessions may be possible in some areas.'],
+                        ['q' => 'Do I need a doctor’s referral?', 'a' => 'Not always. Bring any reports or prescriptions you have.'],
+                    ],
+                    'enquiry_prompt' => 'What is the problem, and since when?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़िज़ियोथेरेपी क्लिनिक',
+                    'about' => '{city} के {place} में {shop} कमर दर्द, गर्दन दर्द, जोड़ों के दर्द, खेल की चोट और ऑपरेशन के बाद रिकवरी में फ़िज़ियोथेरेपी से मदद करता है। WhatsApp पर सेशन बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'कमर और गर्दन दर्द', 'detail' => 'लंबे आराम के लिए एक्सरसाइज़ और थेरेपी।'],
+                        ['name' => 'जोड़ और घुटनों का दर्द', 'detail' => 'गठिया और जकड़न की देखभाल।'],
+                        ['name' => 'खेल की चोट', 'detail' => 'खेल में वापसी के लिए रिहैब।'],
+                        ['name' => 'ऑपरेशन के बाद रिहैब', 'detail' => 'फ़्रैक्चर और ऑपरेशन के बाद रिकवरी।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कितने सेशन लगेंगे?', 'a' => 'आपकी दिक्कत पर निर्भर है। पहली विज़िट के बाद योजना बताएँगे।'],
+                        ['q' => 'क्या घर पर आते हैं?', 'a' => 'पूछिए। कुछ इलाकों में घर पर सेशन हो सकते हैं।'],
+                        ['q' => 'क्या डॉक्टर का रेफ़रल ज़रूरी है?', 'a' => 'हमेशा नहीं। जो रिपोर्ट या पर्ची हो, साथ लाइए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या दिक्कत है, और कब से?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील फिजिओथेरपी क्लिनिक',
+                    'about' => '{city} मधील {place} येथे {shop} पाठदुखी, मानदुखी, सांधेदुखी, खेळातील दुखापती आणि शस्त्रक्रियेनंतरच्या रिकव्हरीसाठी फिजिओथेरपीने मदत करतं. WhatsApp वर सेशन बुक करा.',
+                    'services' => [
+                        ['name' => 'पाठ आणि मानदुखी', 'detail' => 'दीर्घ आरामासाठी व्यायाम आणि थेरपी.'],
+                        ['name' => 'सांधे आणि गुडघेदुखी', 'detail' => 'संधिवात आणि जखडण्याची काळजी.'],
+                        ['name' => 'खेळातील दुखापती', 'detail' => 'खेळात परतण्यासाठी रिहॅब.'],
+                        ['name' => 'शस्त्रक्रियेनंतर रिहॅब', 'detail' => 'फ्रॅक्चर आणि ऑपरेशननंतर रिकव्हरी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'किती सेशन लागतील?', 'a' => 'तुमच्या अडचणीवर अवलंबून आहे. पहिल्या भेटीनंतर योजना सांगू.'],
+                        ['q' => 'घरी येता का?', 'a' => 'विचारा. काही भागात घरी सेशन होऊ शकतं.'],
+                        ['q' => 'डॉक्टरांचं रेफरल लागतं का?', 'a' => 'नेहमी नाही. जे रिपोर्ट किंवा चिठ्ठी असेल ते आणा.'],
+                    ],
+                    'enquiry_prompt' => 'काय अडचण आहे, आणि कधीपासून?',
+                ],
+            ],
+            'ayurveda' => [
+                'en' => [
+                    'tagline' => 'Ayurveda and homeopathy clinic in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers Ayurveda and homeopathy consultation, medicines and therapies for everyday health and long-standing problems. Book your consultation on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Consultation', 'detail' => 'Understand your health and get a treatment plan.'],
+                        ['name' => 'Medicines', 'detail' => 'Ayurvedic and homeopathic medicines.'],
+                        ['name' => 'Panchakarma and therapies', 'detail' => 'Ask which therapies are available.'],
+                        ['name' => 'Diet and lifestyle advice', 'detail' => 'Simple changes for better health.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I take these with my other medicines?', 'a' => 'Tell us all the medicines you take and check with your doctor.'],
+                        ['q' => 'How long does treatment take?', 'a' => 'It depends on the problem. We will explain at the consultation.'],
+                        ['q' => 'Do you do online consultations?', 'a' => 'Ask us on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like to consult about?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में आयुर्वेद और होम्योपैथी क्लिनिक',
+                    'about' => '{city} के {place} में {shop} रोज़ की सेहत और पुरानी समस्याओं के लिए आयुर्वेद और होम्योपैथी परामर्श, दवाइयाँ और थेरेपी देता है। WhatsApp पर परामर्श बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'परामर्श', 'detail' => 'अपनी सेहत समझिए और इलाज की योजना पाइए।'],
+                        ['name' => 'दवाइयाँ', 'detail' => 'आयुर्वेदिक और होम्योपैथिक दवाइयाँ।'],
+                        ['name' => 'पंचकर्म और थेरेपी', 'detail' => 'कौन-सी थेरेपी उपलब्ध हैं, पूछिए।'],
+                        ['name' => 'खान-पान और जीवनशैली सलाह', 'detail' => 'बेहतर सेहत के आसान बदलाव।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या इन्हें दूसरी दवाइयों के साथ ले सकते हैं?', 'a' => 'जो दवाइयाँ लेते हैं, सब बताइए और डॉक्टर से भी पूछ लीजिए।'],
+                        ['q' => 'इलाज में कितना समय लगता है?', 'a' => 'समस्या पर निर्भर है। परामर्श में समझा देंगे।'],
+                        ['q' => 'क्या ऑनलाइन परामर्श देते हैं?', 'a' => 'WhatsApp पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'किस बारे में परामर्श चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील आयुर्वेद आणि होमिओपॅथी क्लिनिक',
+                    'about' => '{city} मधील {place} येथे {shop} रोजच्या आरोग्यासाठी आणि जुन्या तक्रारींसाठी आयुर्वेद आणि होमिओपॅथी सल्ला, औषधं आणि थेरपी देतं. WhatsApp वर सल्ला बुक करा.',
+                    'services' => [
+                        ['name' => 'सल्ला', 'detail' => 'तुमचं आरोग्य समजून घ्या आणि उपचाराची योजना मिळवा.'],
+                        ['name' => 'औषधं', 'detail' => 'आयुर्वेदिक आणि होमिओपॅथिक औषधं.'],
+                        ['name' => 'पंचकर्म आणि थेरपी', 'detail' => 'कोणत्या थेरपी उपलब्ध आहेत ते विचारा.'],
+                        ['name' => 'आहार आणि जीवनशैली सल्ला', 'detail' => 'चांगल्या आरोग्यासाठी सोपे बदल.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'ही औषधं इतर औषधांसोबत घेता येतील का?', 'a' => 'तुम्ही घेत असलेली सगळी औषधं सांगा आणि डॉक्टरांनाही विचारा.'],
+                        ['q' => 'उपचाराला किती वेळ लागतो?', 'a' => 'तक्रारीवर अवलंबून आहे. सल्ल्याच्या वेळी समजावून सांगू.'],
+                        ['q' => 'ऑनलाइन सल्ला देता का?', 'a' => 'WhatsApp वर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कशाबद्दल सल्ला हवा आहे?',
+                ],
+            ],
+            'vet' => [
+                'en' => [
+                    'tagline' => 'Pet clinic and pet shop in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} cares for dogs, cats and other pets with check-ups, vaccinations and treatment, and keeps pet food and supplies. Book a visit on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Check-ups and treatment', 'detail' => 'Care when your pet is unwell.'],
+                        ['name' => 'Vaccinations', 'detail' => 'Puppy, kitten and yearly vaccines.'],
+                        ['name' => 'Grooming', 'detail' => 'Bathing, trimming and nail care; ask for slots.'],
+                        ['name' => 'Pet food and supplies', 'detail' => 'Food, toys, beds and accessories.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do I need an appointment?', 'a' => 'Booking on WhatsApp is best, so we can see your pet on time.'],
+                        ['q' => 'Which vaccines does my pet need?', 'a' => 'Bring your pet’s record and we will guide you.'],
+                        ['q' => 'Do you have pet food in stock?', 'a' => 'Send the brand and size on WhatsApp and we will check.'],
+                    ],
+                    'enquiry_prompt' => 'Which pet, and what do you need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पेट क्लिनिक और पेट शॉप',
+                    'about' => '{city} के {place} में {shop} कुत्तों, बिल्लियों और दूसरे पालतू जानवरों की जाँच, टीके और इलाज करता है, और उनका खाना व सामान भी रखता है। WhatsApp पर विज़िट बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'जाँच और इलाज', 'detail' => 'पालतू बीमार हो तो देखभाल।'],
+                        ['name' => 'टीके', 'detail' => 'पिल्ले, बिल्ली के बच्चे और सालाना टीके।'],
+                        ['name' => 'ग्रूमिंग', 'detail' => 'नहलाना, बाल काटना और नाख़ून; स्लॉट पूछिए।'],
+                        ['name' => 'पेट फ़ूड और सामान', 'detail' => 'खाना, खिलौने, बेड और एक्सेसरीज़।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या अपॉइंटमेंट ज़रूरी है?', 'a' => 'WhatsApp पर बुक करना अच्छा है, ताकि समय पर देख सकें।'],
+                        ['q' => 'मेरे पालतू को कौन-से टीके चाहिए?', 'a' => 'उसका रिकॉर्ड लाइए, हम बताएँगे।'],
+                        ['q' => 'क्या पेट फ़ूड स्टॉक में है?', 'a' => 'ब्रांड और साइज़ WhatsApp कीजिए, हम देख लेंगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा पालतू, और क्या चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील पेट क्लिनिक आणि पेट शॉप',
+                    'about' => '{city} मधील {place} येथे {shop} कुत्रे, मांजरी आणि इतर पाळीव प्राण्यांची तपासणी, लसीकरण आणि उपचार करतं, आणि त्यांचं खाद्य व साहित्यही ठेवतं. WhatsApp वर भेट बुक करा.',
+                    'services' => [
+                        ['name' => 'तपासणी आणि उपचार', 'detail' => 'पाळीव प्राणी आजारी असेल तर काळजी.'],
+                        ['name' => 'लसीकरण', 'detail' => 'पिल्लं, मांजरीची पिल्लं आणि वार्षिक लसी.'],
+                        ['name' => 'ग्रूमिंग', 'detail' => 'आंघोळ, केस कापणं आणि नखं; स्लॉट विचारा.'],
+                        ['name' => 'पेट फूड आणि साहित्य', 'detail' => 'खाद्य, खेळणी, बेड आणि ॲक्सेसरीज.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अपॉइंटमेंट लागते का?', 'a' => 'WhatsApp वर बुक करणं चांगलं, म्हणजे वेळेवर तपासता येईल.'],
+                        ['q' => 'माझ्या प्राण्याला कोणत्या लसी लागतील?', 'a' => 'त्याचं रेकॉर्ड आणा, आम्ही सांगू.'],
+                        ['q' => 'पेट फूड स्टॉकमध्ये आहे का?', 'a' => 'ब्रँड आणि साइज WhatsApp करा, आम्ही पाहू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता प्राणी, आणि काय हवं आहे?',
+                ],
+            ],
+        ],
     ],
     'education' => [
         'en' => [
@@ -2387,6 +3091,308 @@ return [
                 ['name' => 'वीकेंड किंवा सुट्टीच्या बॅच', 'detail' => 'सुरू आहेत का ते विचारा.'],
             ],
             'enquiry_prompt' => 'तुम्हाला कोणत्या कोर्स किंवा क्लासमध्ये रस आहे?',
+        ],
+        'types' => [
+            'coaching' => [
+                'en' => [
+                    'tagline' => 'Coaching classes in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} coaches students for school boards, competitive exams and entrance tests with regular tests and personal attention. Ask about batches, fees and a demo class on WhatsApp.',
+                    'services' => [
+                        ['name' => 'School board coaching', 'detail' => 'Classes for school students, subject-wise.'],
+                        ['name' => 'Competitive and entrance exams', 'detail' => 'Preparation with practice tests.'],
+                        ['name' => 'Regular tests and doubt sessions', 'detail' => 'Track progress and clear doubts.'],
+                        ['name' => 'Small batches', 'detail' => 'More attention for every student; ask for current batches.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can my child attend a demo class?', 'a' => 'Yes. WhatsApp us the class and subject to book one.'],
+                        ['q' => 'What are the batch timings?', 'a' => 'Tell us the class and we will share the current timings.'],
+                        ['q' => 'How do you track progress?', 'a' => 'Regular tests, and we share updates with parents.'],
+                    ],
+                    'enquiry_prompt' => 'Which class and subject, and for whom?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कोचिंग क्लासेस',
+                    'about' => '{city} के {place} में {shop} बोर्ड परीक्षा, प्रतियोगी परीक्षा और प्रवेश परीक्षा की तैयारी नियमित टेस्ट और व्यक्तिगत ध्यान के साथ करवाता है। बैच, फ़ीस और डेमो क्लास के बारे में WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'बोर्ड परीक्षा कोचिंग', 'detail' => 'स्कूल के छात्रों के लिए विषय के हिसाब से क्लास।'],
+                        ['name' => 'प्रतियोगी और प्रवेश परीक्षा', 'detail' => 'प्रैक्टिस टेस्ट के साथ तैयारी।'],
+                        ['name' => 'नियमित टेस्ट और डाउट सेशन', 'detail' => 'प्रगति देखें और सवाल दूर करें।'],
+                        ['name' => 'छोटे बैच', 'detail' => 'हर छात्र पर ज़्यादा ध्यान; अभी के बैच पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या बच्चा डेमो क्लास में आ सकता है?', 'a' => 'हाँ। क्लास और विषय WhatsApp करके बुक कीजिए।'],
+                        ['q' => 'बैच का समय क्या है?', 'a' => 'क्लास बताइए, हम अभी का समय भेज देंगे।'],
+                        ['q' => 'प्रगति कैसे देखते हैं?', 'a' => 'नियमित टेस्ट होते हैं, और माता-पिता को जानकारी देते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी क्लास और विषय, और किसके लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील कोचिंग क्लासेस',
+                    'about' => '{city} मधील {place} येथे {shop} बोर्ड परीक्षा, स्पर्धा परीक्षा आणि प्रवेश परीक्षांची तयारी नियमित टेस्ट आणि वैयक्तिक लक्ष देऊन करून घेतं. बॅच, फी आणि डेमो क्लासबद्दल WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'बोर्ड परीक्षा कोचिंग', 'detail' => 'शाळेच्या विद्यार्थ्यांसाठी विषयानुसार वर्ग.'],
+                        ['name' => 'स्पर्धा आणि प्रवेश परीक्षा', 'detail' => 'सराव टेस्टसह तयारी.'],
+                        ['name' => 'नियमित टेस्ट आणि शंका निरसन', 'detail' => 'प्रगती पाहा आणि शंका दूर करा.'],
+                        ['name' => 'लहान बॅच', 'detail' => 'प्रत्येक विद्यार्थ्याकडे जास्त लक्ष; सध्याचे बॅच विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'मूल डेमो क्लासला येऊ शकतं का?', 'a' => 'हो. वर्ग आणि विषय WhatsApp करून बुक करा.'],
+                        ['q' => 'बॅचची वेळ काय आहे?', 'a' => 'वर्ग सांगा, आम्ही सध्याची वेळ पाठवू.'],
+                        ['q' => 'प्रगती कशी पाहता?', 'a' => 'नियमित टेस्ट होतात, आणि पालकांना माहिती देतो.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता वर्ग आणि विषय, आणि कोणासाठी?',
+                ],
+            ],
+            'tuition' => [
+                'en' => [
+                    'tagline' => 'Home and group tuition in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} helps school students understand lessons, finish homework and prepare for exams with patient, personal teaching. Ask about timings and fees on WhatsApp.',
+                    'services' => [
+                        ['name' => 'All subjects tuition', 'detail' => 'For primary and secondary classes.'],
+                        ['name' => 'Maths and science', 'detail' => 'Clear basics and lots of practice.'],
+                        ['name' => 'Homework help', 'detail' => 'Daily support so children stay on track.'],
+                        ['name' => 'Exam preparation', 'detail' => 'Revision and practice before exams.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Which classes do you teach?', 'a' => 'Tell us your child’s class and board, and we will tell you.'],
+                        ['q' => 'Is it one-to-one or in groups?', 'a' => 'Ask us about the current options.'],
+                        ['q' => 'Can we try a few classes first?', 'a' => 'Yes. WhatsApp us to fix a trial.'],
+                    ],
+                    'enquiry_prompt' => 'Your child’s class, board and subjects',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में होम और ग्रुप ट्यूशन',
+                    'about' => '{city} के {place} में {shop} स्कूल के बच्चों को धैर्य और व्यक्तिगत ध्यान से पाठ समझने, होमवर्क पूरा करने और परीक्षा की तैयारी में मदद करता है। समय और फ़ीस WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'सभी विषयों की ट्यूशन', 'detail' => 'प्राथमिक और माध्यमिक कक्षाओं के लिए।'],
+                        ['name' => 'गणित और विज्ञान', 'detail' => 'साफ़ बुनियाद और भरपूर अभ्यास।'],
+                        ['name' => 'होमवर्क में मदद', 'detail' => 'रोज़ का साथ, ताकि बच्चे पीछे न रहें।'],
+                        ['name' => 'परीक्षा की तैयारी', 'detail' => 'परीक्षा से पहले दोहराई और अभ्यास।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कौन-सी कक्षाएँ पढ़ाते हैं?', 'a' => 'बच्चे की कक्षा और बोर्ड बताइए, हम बता देंगे।'],
+                        ['q' => 'क्या अकेले पढ़ाते हैं या ग्रुप में?', 'a' => 'अभी के विकल्प पूछिए।'],
+                        ['q' => 'क्या पहले कुछ क्लास करके देख सकते हैं?', 'a' => 'हाँ। ट्रायल के लिए WhatsApp कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'बच्चे की कक्षा, बोर्ड और विषय',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये होम आणि ग्रुप ट्यूशन',
+                    'about' => '{city} मधील {place} येथे {shop} शाळेतील मुलांना संयमाने आणि वैयक्तिक लक्ष देऊन धडे समजून घेण्यास, गृहपाठ पूर्ण करण्यास आणि परीक्षेच्या तयारीत मदत करतं. वेळ आणि फी WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'सर्व विषयांची ट्यूशन', 'detail' => 'प्राथमिक आणि माध्यमिक वर्गांसाठी.'],
+                        ['name' => 'गणित आणि विज्ञान', 'detail' => 'पक्का पाया आणि भरपूर सराव.'],
+                        ['name' => 'गृहपाठात मदत', 'detail' => 'रोजची साथ, म्हणजे मुलं मागे पडणार नाहीत.'],
+                        ['name' => 'परीक्षेची तयारी', 'detail' => 'परीक्षेआधी उजळणी आणि सराव.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कोणते वर्ग शिकवता?', 'a' => 'मुलाचा वर्ग आणि बोर्ड सांगा, आम्ही सांगू.'],
+                        ['q' => 'एकट्याला शिकवता की ग्रुपमध्ये?', 'a' => 'सध्याचे पर्याय विचारा.'],
+                        ['q' => 'आधी काही वर्ग करून पाहता येतील का?', 'a' => 'हो. ट्रायलसाठी WhatsApp करा.'],
+                    ],
+                    'enquiry_prompt' => 'मुलाचा वर्ग, बोर्ड आणि विषय',
+                ],
+            ],
+            'school' => [
+                'en' => [
+                    'tagline' => 'School and play school in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} gives children a safe, caring and joyful place to learn. Ask about admissions, classes, fees and a school visit on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Play group and nursery', 'detail' => 'Learning through play for little ones.'],
+                        ['name' => 'Primary classes', 'detail' => 'Strong basics in a friendly classroom.'],
+                        ['name' => 'Activities', 'detail' => 'Art, music, sports and celebrations.'],
+                        ['name' => 'Day care', 'detail' => 'Ask about after-school care.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'When do admissions open?', 'a' => 'WhatsApp us the child’s age and we will share admission details.'],
+                        ['q' => 'Can we visit the school?', 'a' => 'Yes. Book a visit on WhatsApp.'],
+                        ['q' => 'Do you have transport?', 'a' => 'Ask us about routes near your home.'],
+                    ],
+                    'enquiry_prompt' => 'Your child’s age, and the class you are looking for',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में स्कूल और प्ले स्कूल',
+                    'about' => '{city} के {place} में {shop} बच्चों को सीखने के लिए सुरक्षित, अपनापन भरी और ख़ुशनुमा जगह देता है। एडमिशन, कक्षाओं, फ़ीस और स्कूल विज़िट के बारे में WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'प्ले ग्रुप और नर्सरी', 'detail' => 'छोटे बच्चों के लिए खेल-खेल में सीखना।'],
+                        ['name' => 'प्राथमिक कक्षाएँ', 'detail' => 'अपनेपन वाली क्लास में मज़बूत बुनियाद।'],
+                        ['name' => 'गतिविधियाँ', 'detail' => 'कला, संगीत, खेल और उत्सव।'],
+                        ['name' => 'डे केयर', 'detail' => 'स्कूल के बाद की देखभाल के बारे में पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'एडमिशन कब शुरू होते हैं?', 'a' => 'बच्चे की उम्र WhatsApp कीजिए, हम एडमिशन की जानकारी भेजेंगे।'],
+                        ['q' => 'क्या स्कूल देखने आ सकते हैं?', 'a' => 'हाँ। WhatsApp पर विज़िट बुक कीजिए।'],
+                        ['q' => 'क्या स्कूल बस है?', 'a' => 'अपने घर के पास के रूट के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'बच्चे की उम्र, और कौन-सी कक्षा चाहिए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील शाळा आणि प्ले स्कूल',
+                    'about' => '{city} मधील {place} येथे {shop} मुलांना शिकण्यासाठी सुरक्षित, आपुलकीची आणि आनंदी जागा देतं. प्रवेश, वर्ग, फी आणि शाळेच्या भेटीबद्दल WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'प्ले ग्रुप आणि नर्सरी', 'detail' => 'लहानग्यांसाठी खेळातून शिक्षण.'],
+                        ['name' => 'प्राथमिक वर्ग', 'detail' => 'आपुलकीच्या वर्गात पक्का पाया.'],
+                        ['name' => 'उपक्रम', 'detail' => 'कला, संगीत, खेळ आणि उत्सव.'],
+                        ['name' => 'डे केअर', 'detail' => 'शाळेनंतरच्या काळजीबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'प्रवेश कधी सुरू होतात?', 'a' => 'मुलाचं वय WhatsApp करा, आम्ही प्रवेशाची माहिती पाठवू.'],
+                        ['q' => 'शाळा पाहायला येता येईल का?', 'a' => 'हो. WhatsApp वर भेट बुक करा.'],
+                        ['q' => 'शाळेची बस आहे का?', 'a' => 'तुमच्या घराजवळच्या मार्गाबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'मुलाचं वय, आणि कोणता वर्ग हवा आहे',
+                ],
+            ],
+            'computer_institute' => [
+                'en' => [
+                    'tagline' => 'Computer and skill courses in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} teaches practical computer and job skills: basics, Tally, MS Office, design, coding and more, with hands-on practice. Ask about courses, batches and certificates on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Computer basics and MS Office', 'detail' => 'For school students, job seekers and adults.'],
+                        ['name' => 'Tally and accounting', 'detail' => 'Practical accounting with GST.'],
+                        ['name' => 'Design and coding', 'detail' => 'Graphic design, web and programming courses.'],
+                        ['name' => 'Spoken English and soft skills', 'detail' => 'Ask about current batches.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you give a certificate?', 'a' => 'Yes, for most courses. Ask us about the course you want.'],
+                        ['q' => 'Are there weekend or evening batches?', 'a' => 'Ask us for the current batch timings.'],
+                        ['q' => 'Do I need my own laptop?', 'a' => 'Not always. Practice is done in our lab.'],
+                    ],
+                    'enquiry_prompt' => 'Which course are you interested in?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कंप्यूटर और स्किल कोर्स',
+                    'about' => '{city} के {place} में {shop} कंप्यूटर और नौकरी के काम की स्किल सिखाता है: बेसिक, Tally, MS Office, डिज़ाइन, कोडिंग और भी, हाथों-हाथ अभ्यास के साथ। कोर्स, बैच और सर्टिफ़िकेट के बारे में WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'कंप्यूटर बेसिक और MS Office', 'detail' => 'छात्रों, नौकरी ढूँढने वालों और बड़ों के लिए।'],
+                        ['name' => 'Tally और अकाउंटिंग', 'detail' => 'GST के साथ प्रैक्टिकल अकाउंटिंग।'],
+                        ['name' => 'डिज़ाइन और कोडिंग', 'detail' => 'ग्राफ़िक डिज़ाइन, वेब और प्रोग्रामिंग कोर्स।'],
+                        ['name' => 'स्पोकन इंग्लिश और सॉफ़्ट स्किल', 'detail' => 'अभी के बैच पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या सर्टिफ़िकेट मिलता है?', 'a' => 'हाँ, ज़्यादातर कोर्स में। अपने कोर्स के बारे में पूछिए।'],
+                        ['q' => 'क्या वीकेंड या शाम के बैच हैं?', 'a' => 'अभी के बैच का समय पूछिए।'],
+                        ['q' => 'क्या अपना लैपटॉप चाहिए?', 'a' => 'हमेशा नहीं। अभ्यास हमारी लैब में होता है।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा कोर्स करना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये कॉम्प्युटर आणि स्किल कोर्स',
+                    'about' => '{city} मधील {place} येथे {shop} कॉम्प्युटर आणि नोकरीसाठी उपयोगी कौशल्यं शिकवतं: बेसिक, Tally, MS Office, डिझाइन, कोडिंग आणि बरंच काही, प्रत्यक्ष सरावासह. कोर्स, बॅच आणि सर्टिफिकेटबद्दल WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'कॉम्प्युटर बेसिक आणि MS Office', 'detail' => 'विद्यार्थी, नोकरी शोधणारे आणि प्रौढांसाठी.'],
+                        ['name' => 'Tally आणि अकाउंटिंग', 'detail' => 'GST सह प्रॅक्टिकल अकाउंटिंग.'],
+                        ['name' => 'डिझाइन आणि कोडिंग', 'detail' => 'ग्राफिक डिझाइन, वेब आणि प्रोग्रामिंग कोर्स.'],
+                        ['name' => 'स्पोकन इंग्लिश आणि सॉफ्ट स्किल', 'detail' => 'सध्याचे बॅच विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सर्टिफिकेट मिळतं का?', 'a' => 'हो, बहुतेक कोर्ससाठी. तुमच्या कोर्सबद्दल विचारा.'],
+                        ['q' => 'वीकेंड किंवा संध्याकाळचे बॅच आहेत का?', 'a' => 'सध्याच्या बॅचची वेळ विचारा.'],
+                        ['q' => 'स्वतःचा लॅपटॉप लागतो का?', 'a' => 'नेहमी नाही. सराव आमच्या लॅबमध्ये होतो.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता कोर्स करायचा आहे?',
+                ],
+            ],
+            'music_dance' => [
+                'en' => [
+                    'tagline' => 'Music, dance and art classes in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} teaches music, dance and art to children and adults in a friendly, encouraging space. Ask about batches and a trial class on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Dance classes', 'detail' => 'Classical, Bollywood and freestyle.'],
+                        ['name' => 'Music classes', 'detail' => 'Vocals, keyboard, guitar and more.'],
+                        ['name' => 'Art and craft', 'detail' => 'Drawing, painting and craft for kids.'],
+                        ['name' => 'Shows and exams', 'detail' => 'Stage performances and grade exams; ask us.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'What age can children join?', 'a' => 'It depends on the class. Tell us the age on WhatsApp.'],
+                        ['q' => 'Can I try a class first?', 'a' => 'Yes. WhatsApp us to book a trial.'],
+                        ['q' => 'Are there weekend batches?', 'a' => 'Ask us for current batch timings.'],
+                    ],
+                    'enquiry_prompt' => 'Which class, and for whom?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में संगीत, नृत्य और कला की क्लास',
+                    'about' => '{city} के {place} में {shop} बच्चों और बड़ों को अपनेपन और हौसला बढ़ाने वाले माहौल में संगीत, नृत्य और कला सिखाता है। बैच और ट्रायल क्लास के बारे में WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'डांस क्लास', 'detail' => 'शास्त्रीय, बॉलीवुड और फ़्रीस्टाइल।'],
+                        ['name' => 'संगीत क्लास', 'detail' => 'गायन, कीबोर्ड, गिटार और भी।'],
+                        ['name' => 'कला और क्राफ़्ट', 'detail' => 'बच्चों के लिए ड्रॉइंग, पेंटिंग और क्राफ़्ट।'],
+                        ['name' => 'शो और परीक्षाएँ', 'detail' => 'स्टेज परफ़ॉर्मेंस और ग्रेड परीक्षा; पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'बच्चे किस उम्र से आ सकते हैं?', 'a' => 'क्लास पर निर्भर है। उम्र WhatsApp कीजिए।'],
+                        ['q' => 'क्या पहले एक क्लास करके देख सकते हैं?', 'a' => 'हाँ। ट्रायल के लिए WhatsApp कीजिए।'],
+                        ['q' => 'क्या वीकेंड बैच हैं?', 'a' => 'अभी के बैच का समय पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी क्लास, और किसके लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये संगीत, नृत्य आणि कलेचे वर्ग',
+                    'about' => '{city} मधील {place} येथे {shop} मुलं आणि मोठ्यांना आपुलकीच्या, प्रोत्साहन देणाऱ्या वातावरणात संगीत, नृत्य आणि कला शिकवतं. बॅच आणि ट्रायल क्लासबद्दल WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'नृत्य वर्ग', 'detail' => 'शास्त्रीय, बॉलिवूड आणि फ्रीस्टाइल.'],
+                        ['name' => 'संगीत वर्ग', 'detail' => 'गायन, कीबोर्ड, गिटार आणि बरंच काही.'],
+                        ['name' => 'कला आणि क्राफ्ट', 'detail' => 'मुलांसाठी चित्रकला, रंगकाम आणि क्राफ्ट.'],
+                        ['name' => 'शो आणि परीक्षा', 'detail' => 'स्टेज परफॉर्मन्स आणि ग्रेड परीक्षा; विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'मुलं कोणत्या वयापासून येऊ शकतात?', 'a' => 'वर्गावर अवलंबून आहे. वय WhatsApp करा.'],
+                        ['q' => 'आधी एक वर्ग करून पाहता येईल का?', 'a' => 'हो. ट्रायलसाठी WhatsApp करा.'],
+                        ['q' => 'वीकेंड बॅच आहेत का?', 'a' => 'सध्याच्या बॅचची वेळ विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता वर्ग, आणि कोणासाठी?',
+                ],
+            ],
+            'driving_school' => [
+                'en' => [
+                    'tagline' => 'Driving school in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} teaches car and two-wheeler driving with patient trainers and dual-control cars, and helps with the licence process. Book your first lesson on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Car driving lessons', 'detail' => 'From basics to confident city driving.'],
+                        ['name' => 'Two-wheeler lessons', 'detail' => 'Learn to ride safely.'],
+                        ['name' => 'Licence help', 'detail' => 'Guidance for learner and permanent licence.'],
+                        ['name' => 'Refresher classes', 'detail' => 'For those who know driving but need confidence.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How many days is the course?', 'a' => 'Ask us for the current course plans and timings.'],
+                        ['q' => 'Do you pick up from home?', 'a' => 'Ask us about pickup in your area.'],
+                        ['q' => 'Do you help with the licence?', 'a' => 'Yes, we guide you through the process.'],
+                    ],
+                    'enquiry_prompt' => 'Car or two-wheeler, and when do you want to start?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ड्राइविंग स्कूल',
+                    'about' => '{city} के {place} में {shop} धैर्यवान ट्रेनर और डुअल-कंट्रोल कार के साथ कार और दोपहिया चलाना सिखाता है, और लाइसेंस की प्रक्रिया में मदद करता है। पहला सबक WhatsApp पर बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'कार ड्राइविंग', 'detail' => 'शुरुआत से लेकर शहर में भरोसे से चलाने तक।'],
+                        ['name' => 'दोपहिया सिखाना', 'detail' => 'सुरक्षित चलाना सीखिए।'],
+                        ['name' => 'लाइसेंस में मदद', 'detail' => 'लर्निंग और पक्के लाइसेंस के लिए मार्गदर्शन।'],
+                        ['name' => 'रिफ़्रेशर क्लास', 'detail' => 'जिन्हें चलाना आता है पर भरोसा चाहिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कोर्स कितने दिन का है?', 'a' => 'अभी के कोर्स प्लान और समय पूछिए।'],
+                        ['q' => 'क्या घर से लेने आते हैं?', 'a' => 'अपने इलाके में पिकअप के बारे में पूछिए।'],
+                        ['q' => 'क्या लाइसेंस में मदद करते हैं?', 'a' => 'हाँ, पूरी प्रक्रिया में मार्गदर्शन करते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कार या दोपहिया, और कब शुरू करना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील ड्रायव्हिंग स्कूल',
+                    'about' => '{city} मधील {place} येथे {shop} संयमी ट्रेनर आणि ड्युअल-कंट्रोल कारसह कार आणि दुचाकी चालवायला शिकवतं, आणि लायसन्सच्या प्रक्रियेत मदत करतं. पहिला धडा WhatsApp वर बुक करा.',
+                    'services' => [
+                        ['name' => 'कार ड्रायव्हिंग', 'detail' => 'सुरुवातीपासून शहरात आत्मविश्वासाने चालवण्यापर्यंत.'],
+                        ['name' => 'दुचाकी शिकवणं', 'detail' => 'सुरक्षित चालवायला शिका.'],
+                        ['name' => 'लायसन्ससाठी मदत', 'detail' => 'लर्निंग आणि पक्क्या लायसन्ससाठी मार्गदर्शन.'],
+                        ['name' => 'रिफ्रेशर क्लास', 'detail' => 'ज्यांना चालवता येतं पण आत्मविश्वास हवा आहे.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कोर्स किती दिवसांचा आहे?', 'a' => 'सध्याचे कोर्स प्लॅन आणि वेळ विचारा.'],
+                        ['q' => 'घरून घ्यायला येता का?', 'a' => 'तुमच्या भागात पिकअपबद्दल विचारा.'],
+                        ['q' => 'लायसन्ससाठी मदत करता का?', 'a' => 'हो, संपूर्ण प्रक्रियेत मार्गदर्शन करतो.'],
+                    ],
+                    'enquiry_prompt' => 'कार की दुचाकी, आणि कधी सुरू करायचं आहे?',
+                ],
+            ],
         ],
     ],
     'hospitality' => [
