@@ -596,6 +596,358 @@ return [
             ],
             'enquiry_prompt' => 'तुम्हाला काय ऑर्डर करायचं आहे?',
         ],
+        'types' => [
+            'restaurant' => [
+                'en' => [
+                    'tagline' => 'Family restaurant in {place}, {city}',
+                    'about' => '{shop} is a family restaurant in {place}, {city}, serving fresh meals for lunch and dinner. Come with family and friends, order takeaway, or book a table for a group on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Lunch and dinner', 'detail' => 'Fresh thalis, starters and main course, made to order.'],
+                        ['name' => 'Family seating', 'detail' => 'Comfortable tables for families and groups.'],
+                        ['name' => 'Takeaway and parcel', 'detail' => 'Order ahead on WhatsApp and pick it up hot.'],
+                        ['name' => 'Group and party bookings', 'detail' => 'Birthdays, office lunches and small functions, with notice.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I book a table?', 'a' => 'Yes. WhatsApp us the day, time and number of people and we will keep a table ready.'],
+                        ['q' => 'Do you have veg and non-veg?', 'a' => 'Ask us on WhatsApp for today’s menu. We will tell you what is available.'],
+                        ['q' => 'Do you deliver?', 'a' => 'It depends on your area. Send your location on WhatsApp and we will tell you.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like to order, or for how many people?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़ैमिली रेस्टोरेंट',
+                    'about' => '{shop} {city} के {place} में फ़ैमिली रेस्टोरेंट है, जहाँ दोपहर और रात का ताज़ा खाना मिलता है। परिवार और दोस्तों के साथ आइए, पार्सल ले जाइए, या ग्रुप के लिए WhatsApp पर टेबल बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'लंच और डिनर', 'detail' => 'ऑर्डर पर बनी ताज़ा थाली, स्टार्टर और मेन कोर्स।'],
+                        ['name' => 'फ़ैमिली सीटिंग', 'detail' => 'परिवार और ग्रुप के लिए आरामदायक टेबल।'],
+                        ['name' => 'टेकअवे और पार्सल', 'detail' => 'WhatsApp पर पहले ऑर्डर करें और गरम ले जाएँ।'],
+                        ['name' => 'ग्रुप और पार्टी बुकिंग', 'detail' => 'जन्मदिन, ऑफ़िस लंच और छोटे कार्यक्रम, पहले बताकर।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या टेबल बुक हो सकती है?', 'a' => 'हाँ। दिन, समय और लोगों की गिनती WhatsApp करें, हम टेबल तैयार रखेंगे।'],
+                        ['q' => 'वेज और नॉन-वेज दोनों हैं?', 'a' => 'आज का मेन्यू WhatsApp पर पूछें, हम बता देंगे क्या मिल रहा है।'],
+                        ['q' => 'क्या होम डिलीवरी है?', 'a' => 'आपके इलाके पर निर्भर है। WhatsApp पर लोकेशन भेजें, हम बता देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'क्या ऑर्डर करना है, या कितने लोगों के लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील फॅमिली रेस्टॉरंट',
+                    'about' => '{shop} हे {city} मधील {place} येथील फॅमिली रेस्टॉरंट आहे, जिथे दुपारी आणि रात्री ताजं जेवण मिळतं. कुटुंब आणि मित्रांसोबत या, पार्सल न्या, किंवा ग्रुपसाठी WhatsApp वर टेबल बुक करा.',
+                    'services' => [
+                        ['name' => 'लंच आणि डिनर', 'detail' => 'ऑर्डरप्रमाणे बनवलेली ताजी थाळी, स्टार्टर आणि मेन कोर्स.'],
+                        ['name' => 'फॅमिली सीटिंग', 'detail' => 'कुटुंब आणि ग्रुपसाठी आरामदायक टेबल.'],
+                        ['name' => 'टेकअवे आणि पार्सल', 'detail' => 'WhatsApp वर आधी ऑर्डर करा आणि गरम घेऊन जा.'],
+                        ['name' => 'ग्रुप आणि पार्टी बुकिंग', 'detail' => 'वाढदिवस, ऑफिस लंच आणि छोटे कार्यक्रम, आधी सांगून.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'टेबल बुक करता येईल का?', 'a' => 'हो. दिवस, वेळ आणि लोकांची संख्या WhatsApp करा, आम्ही टेबल तयार ठेवू.'],
+                        ['q' => 'व्हेज आणि नॉन-व्हेज दोन्ही आहे का?', 'a' => 'आजचा मेन्यू WhatsApp वर विचारा, काय उपलब्ध आहे ते सांगू.'],
+                        ['q' => 'होम डिलिव्हरी आहे का?', 'a' => 'तुमच्या भागावर अवलंबून आहे. WhatsApp वर लोकेशन पाठवा, आम्ही सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'काय ऑर्डर करायचं आहे, किंवा किती लोकांसाठी?',
+                ],
+            ],
+            'cafe' => [
+                'en' => [
+                    'tagline' => 'Café, snacks and chai in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} is a friendly café for snacks, tea, coffee and quick bites. Drop in for a break, meet friends, or order on WhatsApp for pickup.',
+                    'services' => [
+                        ['name' => 'Tea and coffee', 'detail' => 'Hot and cold drinks made fresh.'],
+                        ['name' => 'Snacks and quick bites', 'detail' => 'Sandwiches, rolls, chaat and more; ask what is ready.'],
+                        ['name' => 'Takeaway', 'detail' => 'Order on WhatsApp and pick it up on your way.'],
+                        ['name' => 'Small group orders', 'detail' => 'Snacks for office meetings and small parties.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you take orders on WhatsApp?', 'a' => 'Yes. Send your order and we will tell you when it will be ready.'],
+                        ['q' => 'Is there seating?', 'a' => 'Yes, come and sit with friends. Ask us if you want to book for a group.'],
+                        ['q' => 'Do you make it less spicy or Jain?', 'a' => 'Tell us when you order and we will do our best.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like today?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कैफ़े, स्नैक्स और चाय',
+                    'about' => '{city} के {place} में {shop} स्नैक्स, चाय, कॉफ़ी और हल्के-फुल्के खाने के लिए अपनापन भरा कैफ़े है। ब्रेक के लिए आइए, दोस्तों से मिलिए, या WhatsApp पर ऑर्डर करके ले जाइए।',
+                    'services' => [
+                        ['name' => 'चाय और कॉफ़ी', 'detail' => 'ताज़ा बनी गरम और ठंडी ड्रिंक्स।'],
+                        ['name' => 'स्नैक्स', 'detail' => 'सैंडविच, रोल, चाट और भी बहुत कुछ; पूछें क्या तैयार है।'],
+                        ['name' => 'टेकअवे', 'detail' => 'WhatsApp पर ऑर्डर करें और रास्ते में ले जाएँ।'],
+                        ['name' => 'छोटे ग्रुप ऑर्डर', 'detail' => 'ऑफ़िस मीटिंग और छोटी पार्टी के लिए स्नैक्स।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर ऑर्डर लेते हैं?', 'a' => 'हाँ। ऑर्डर भेजें, हम बता देंगे कब तैयार होगा।'],
+                        ['q' => 'क्या बैठने की जगह है?', 'a' => 'हाँ, दोस्तों के साथ आइए। ग्रुप के लिए बुक करना हो तो बताइए।'],
+                        ['q' => 'कम तीखा या जैन बना सकते हैं?', 'a' => 'ऑर्डर करते समय बताइए, हम पूरी कोशिश करेंगे।'],
+                    ],
+                    'enquiry_prompt' => 'आज क्या लेंगे?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये कॅफे, स्नॅक्स आणि चहा',
+                    'about' => '{city} मधील {place} येथे {shop} हे स्नॅक्स, चहा, कॉफी आणि हलक्या खाण्यासाठी आपुलकीचं कॅफे आहे. ब्रेकसाठी या, मित्रांना भेटा, किंवा WhatsApp वर ऑर्डर करून घेऊन जा.',
+                    'services' => [
+                        ['name' => 'चहा आणि कॉफी', 'detail' => 'ताजी बनवलेली गरम आणि थंड पेयं.'],
+                        ['name' => 'स्नॅक्स', 'detail' => 'सँडविच, रोल, चाट आणि बरंच काही; काय तयार आहे ते विचारा.'],
+                        ['name' => 'टेकअवे', 'detail' => 'WhatsApp वर ऑर्डर करा आणि जाताना घेऊन जा.'],
+                        ['name' => 'छोट्या ग्रुपच्या ऑर्डर', 'detail' => 'ऑफिस मीटिंग आणि छोट्या पार्टीसाठी स्नॅक्स.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर ऑर्डर घेता का?', 'a' => 'हो. ऑर्डर पाठवा, कधी तयार होईल ते आम्ही सांगू.'],
+                        ['q' => 'बसायला जागा आहे का?', 'a' => 'हो, मित्रांसोबत या. ग्रुपसाठी बुक करायचं असेल तर सांगा.'],
+                        ['q' => 'कमी तिखट किंवा जैन बनवाल का?', 'a' => 'ऑर्डर करताना सांगा, आम्ही पूर्ण प्रयत्न करू.'],
+                    ],
+                    'enquiry_prompt' => 'आज काय घेणार?',
+                ],
+            ],
+            'sweet_shop' => [
+                'en' => [
+                    'tagline' => 'Fresh sweets and farsan in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} makes fresh sweets and farsan the traditional way. Pick up daily favourites, order boxes for festivals and functions, or ask on WhatsApp what is fresh today.',
+                    'services' => [
+                        ['name' => 'Fresh sweets', 'detail' => 'Pedha, barfi, ladoo and seasonal specials.'],
+                        ['name' => 'Farsan and namkeen', 'detail' => 'Chivda, shev, bhakarwadi and more.'],
+                        ['name' => 'Festival gift boxes', 'detail' => 'Boxes for Diwali, weddings and corporate gifting.'],
+                        ['name' => 'Bulk orders', 'detail' => 'Sweets for weddings, pujas and functions, with notice.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I order sweet boxes on WhatsApp?', 'a' => 'Yes. Tell us the sweets, the weight and the day, and we will keep them packed.'],
+                        ['q' => 'Do you make sugar-free sweets?', 'a' => 'Ask us on WhatsApp what is available today.'],
+                        ['q' => 'How long do the sweets stay fresh?', 'a' => 'It depends on the sweet. We will tell you when you buy.'],
+                    ],
+                    'enquiry_prompt' => 'Which sweets, and how much?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ताज़ा मिठाई और फरसाण',
+                    'about' => '{city} के {place} में {shop} पारंपरिक तरीके से ताज़ा मिठाई और फरसाण बनाता है। रोज़ की पसंदीदा मिठाई लीजिए, त्योहार और कार्यक्रम के लिए डिब्बे ऑर्डर कीजिए, या WhatsApp पर पूछिए आज क्या ताज़ा है।',
+                    'services' => [
+                        ['name' => 'ताज़ा मिठाई', 'detail' => 'पेड़ा, बर्फी, लड्डू और मौसम की ख़ास मिठाई।'],
+                        ['name' => 'फरसाण और नमकीन', 'detail' => 'चिवड़ा, सेव, भाकरवड़ी और भी।'],
+                        ['name' => 'त्योहार के गिफ़्ट बॉक्स', 'detail' => 'दिवाली, शादी और कंपनी गिफ़्टिंग के डिब्बे।'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'शादी, पूजा और कार्यक्रम के लिए मिठाई, पहले बताकर।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर मिठाई के डिब्बे ऑर्डर कर सकते हैं?', 'a' => 'हाँ। मिठाई, वज़न और दिन बताइए, हम पैक करके रखेंगे।'],
+                        ['q' => 'क्या शुगर-फ़्री मिठाई है?', 'a' => 'आज क्या उपलब्ध है, WhatsApp पर पूछिए।'],
+                        ['q' => 'मिठाई कितने दिन ताज़ा रहती है?', 'a' => 'मिठाई पर निर्भर है। खरीदते समय हम बता देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी मिठाई, और कितनी?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ताजी मिठाई आणि फरसाण',
+                    'about' => '{city} मधील {place} येथे {shop} पारंपरिक पद्धतीने ताजी मिठाई आणि फरसाण बनवतं. रोजची आवडती मिठाई घ्या, सण आणि कार्यक्रमांसाठी बॉक्स ऑर्डर करा, किंवा आज काय ताजं आहे ते WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'ताजी मिठाई', 'detail' => 'पेढे, बर्फी, लाडू आणि हंगामातील खास मिठाई.'],
+                        ['name' => 'फरसाण आणि नमकीन', 'detail' => 'चिवडा, शेव, भाकरवडी आणि बरंच काही.'],
+                        ['name' => 'सणाचे गिफ्ट बॉक्स', 'detail' => 'दिवाळी, लग्न आणि कंपनी गिफ्टिंगसाठी बॉक्स.'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'लग्न, पूजा आणि कार्यक्रमांसाठी मिठाई, आधी सांगून.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर मिठाईचे बॉक्स ऑर्डर करता येतील का?', 'a' => 'हो. मिठाई, वजन आणि दिवस सांगा, आम्ही पॅक करून ठेवू.'],
+                        ['q' => 'शुगर-फ्री मिठाई आहे का?', 'a' => 'आज काय उपलब्ध आहे ते WhatsApp वर विचारा.'],
+                        ['q' => 'मिठाई किती दिवस ताजी राहते?', 'a' => 'मिठाईवर अवलंबून आहे. खरेदी करताना आम्ही सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती मिठाई, आणि किती?',
+                ],
+            ],
+            'bakery' => [
+                'en' => [
+                    'tagline' => 'Cakes and fresh bakes in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} bakes fresh bread, cakes, cookies and snacks every day. Order a custom cake for birthdays and celebrations on WhatsApp, or drop in for something fresh from the oven.',
+                    'services' => [
+                        ['name' => 'Birthday and custom cakes', 'detail' => 'Your flavour, size and message; order a day or two ahead.'],
+                        ['name' => 'Fresh bread and buns', 'detail' => 'Baked every morning.'],
+                        ['name' => 'Cookies, puffs and snacks', 'detail' => 'Tea-time favourites, fresh daily.'],
+                        ['name' => 'Party orders', 'detail' => 'Cakes, pastries and snacks for parties and offices.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How early should I order a cake?', 'a' => 'One or two days ahead is best. For big or designer cakes, tell us earlier.'],
+                        ['q' => 'Do you make eggless cakes?', 'a' => 'Ask us on WhatsApp. Tell us when you order and we will confirm.'],
+                        ['q' => 'Can you write a name on the cake?', 'a' => 'Yes. Send the name and message when you order.'],
+                    ],
+                    'enquiry_prompt' => 'Which cake or bakes, and for when?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में केक और ताज़ा बेकरी',
+                    'about' => '{city} के {place} में {shop} रोज़ ताज़ा ब्रेड, केक, कुकीज़ और स्नैक्स बनाता है। जन्मदिन और ख़ुशी के मौक़ों के लिए WhatsApp पर अपनी पसंद का केक ऑर्डर कीजिए, या ओवन से निकली ताज़ा चीज़ों के लिए आइए।',
+                    'services' => [
+                        ['name' => 'जन्मदिन और कस्टम केक', 'detail' => 'आपका फ़्लेवर, साइज़ और संदेश; एक-दो दिन पहले ऑर्डर करें।'],
+                        ['name' => 'ताज़ा ब्रेड और बन', 'detail' => 'हर सुबह बनते हैं।'],
+                        ['name' => 'कुकीज़, पफ़ और स्नैक्स', 'detail' => 'चाय के साथ के पसंदीदा, रोज़ ताज़ा।'],
+                        ['name' => 'पार्टी ऑर्डर', 'detail' => 'पार्टी और ऑफ़िस के लिए केक, पेस्ट्री और स्नैक्स।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'केक कितने दिन पहले ऑर्डर करें?', 'a' => 'एक-दो दिन पहले सबसे अच्छा है। बड़े या डिज़ाइनर केक के लिए और पहले बताइए।'],
+                        ['q' => 'क्या अंडे के बिना केक बनाते हैं?', 'a' => 'WhatsApp पर पूछिए। ऑर्डर करते समय बताइए, हम पक्का कर देंगे।'],
+                        ['q' => 'केक पर नाम लिख सकते हैं?', 'a' => 'हाँ। ऑर्डर करते समय नाम और संदेश भेजिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा केक या बेकरी आइटम, और कब के लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये केक आणि ताजी बेकरी',
+                    'about' => '{city} मधील {place} येथे {shop} रोज ताजे ब्रेड, केक, कुकीज आणि स्नॅक्स बनवतं. वाढदिवस आणि आनंदाच्या प्रसंगांसाठी WhatsApp वर तुमच्या आवडीचा केक ऑर्डर करा, किंवा ओव्हनमधून निघालेल्या ताज्या पदार्थांसाठी या.',
+                    'services' => [
+                        ['name' => 'वाढदिवस आणि कस्टम केक', 'detail' => 'तुमचा फ्लेवर, साइज आणि संदेश; एक-दोन दिवस आधी ऑर्डर करा.'],
+                        ['name' => 'ताजे ब्रेड आणि बन', 'detail' => 'रोज सकाळी बनतात.'],
+                        ['name' => 'कुकीज, पफ आणि स्नॅक्स', 'detail' => 'चहासोबतचे आवडते पदार्थ, रोज ताजे.'],
+                        ['name' => 'पार्टी ऑर्डर', 'detail' => 'पार्टी आणि ऑफिससाठी केक, पेस्ट्री आणि स्नॅक्स.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'केक किती दिवस आधी ऑर्डर करावा?', 'a' => 'एक-दोन दिवस आधी सर्वात चांगलं. मोठ्या किंवा डिझायनर केकसाठी आणखी आधी सांगा.'],
+                        ['q' => 'अंड्याशिवाय केक बनवता का?', 'a' => 'WhatsApp वर विचारा. ऑर्डर करताना सांगा, आम्ही नक्की करू.'],
+                        ['q' => 'केकवर नाव लिहाल का?', 'a' => 'हो. ऑर्डर करताना नाव आणि संदेश पाठवा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता केक किंवा बेकरी पदार्थ, आणि कधीसाठी?',
+                ],
+            ],
+            'tiffin' => [
+                'en' => [
+                    'tagline' => 'Home-style tiffin and meals in {city}',
+                    'about' => '{shop} in {place}, {city} cooks fresh, home-style meals and sends tiffins for students, offices and families. Order a single meal or a monthly plan on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Daily tiffin', 'detail' => 'Fresh lunch or dinner, home-style.'],
+                        ['name' => 'Monthly plans', 'detail' => 'Regular meals at a fixed price; ask for current plans.'],
+                        ['name' => 'Office and hostel orders', 'detail' => 'Meals for teams and students.'],
+                        ['name' => 'Special and party orders', 'detail' => 'Extra dishes for occasions, with notice.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Where do you deliver?', 'a' => 'Send your location on WhatsApp and we will tell you if we cover it.'],
+                        ['q' => 'Can I try one meal first?', 'a' => 'Yes. Order a single tiffin before you take a plan.'],
+                        ['q' => 'Can I pause my plan?', 'a' => 'Tell us a day before and we will pause it.'],
+                    ],
+                    'enquiry_prompt' => 'One meal or a plan? For how many people?',
+                ],
+                'hi' => [
+                    'tagline' => '{city} में घर जैसा टिफ़िन और खाना',
+                    'about' => '{city} के {place} में {shop} ताज़ा, घर जैसा खाना बनाता है और छात्रों, ऑफ़िस और परिवारों को टिफ़िन भेजता है। एक बार का खाना या महीने का प्लान WhatsApp पर ऑर्डर कीजिए।',
+                    'services' => [
+                        ['name' => 'रोज़ का टिफ़िन', 'detail' => 'घर जैसा ताज़ा दोपहर या रात का खाना।'],
+                        ['name' => 'महीने के प्लान', 'detail' => 'तय दाम पर नियमित खाना; अभी के प्लान पूछें।'],
+                        ['name' => 'ऑफ़िस और हॉस्टल ऑर्डर', 'detail' => 'टीम और छात्रों के लिए खाना।'],
+                        ['name' => 'ख़ास और पार्टी ऑर्डर', 'detail' => 'मौक़ों के लिए अलग पकवान, पहले बताकर।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आप कहाँ तक डिलीवर करते हैं?', 'a' => 'WhatsApp पर लोकेशन भेजें, हम बता देंगे।'],
+                        ['q' => 'पहले एक बार खाकर देख सकते हैं?', 'a' => 'हाँ। प्लान लेने से पहले एक टिफ़िन मँगाइए।'],
+                        ['q' => 'क्या प्लान बीच में रोक सकते हैं?', 'a' => 'एक दिन पहले बताइए, हम रोक देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'एक बार का खाना या प्लान? कितने लोगों के लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{city} मध्ये घरगुती डबा आणि जेवण',
+                    'about' => '{city} मधील {place} येथे {shop} ताजं, घरगुती जेवण बनवतं आणि विद्यार्थी, ऑफिस आणि कुटुंबांना डबा पाठवतं. एका वेळचं जेवण किंवा महिन्याचा प्लॅन WhatsApp वर ऑर्डर करा.',
+                    'services' => [
+                        ['name' => 'रोजचा डबा', 'detail' => 'घरगुती ताजं दुपारचं किंवा रात्रीचं जेवण.'],
+                        ['name' => 'महिन्याचे प्लॅन', 'detail' => 'ठरलेल्या दरात नियमित जेवण; सध्याचे प्लॅन विचारा.'],
+                        ['name' => 'ऑफिस आणि हॉस्टेल ऑर्डर', 'detail' => 'टीम आणि विद्यार्थ्यांसाठी जेवण.'],
+                        ['name' => 'खास आणि पार्टी ऑर्डर', 'detail' => 'प्रसंगांसाठी वेगळे पदार्थ, आधी सांगून.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'तुम्ही कुठपर्यंत डिलिव्हरी करता?', 'a' => 'WhatsApp वर लोकेशन पाठवा, आम्ही सांगू.'],
+                        ['q' => 'आधी एकदा जेवून पाहता येईल का?', 'a' => 'हो. प्लॅन घेण्याआधी एक डबा मागवा.'],
+                        ['q' => 'प्लॅन मध्येच थांबवता येईल का?', 'a' => 'एक दिवस आधी सांगा, आम्ही थांबवू.'],
+                    ],
+                    'enquiry_prompt' => 'एका वेळचं जेवण की प्लॅन? किती लोकांसाठी?',
+                ],
+            ],
+            'juice_icecream' => [
+                'en' => [
+                    'tagline' => 'Fresh juices and ice cream in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} serves fresh fruit juices, shakes and ice cream. Cool off with family and friends, or order on WhatsApp for parties and pickups.',
+                    'services' => [
+                        ['name' => 'Fresh juices', 'detail' => 'Made from fresh fruit when you order.'],
+                        ['name' => 'Shakes and smoothies', 'detail' => 'Thick shakes and seasonal specials.'],
+                        ['name' => 'Ice cream and sundaes', 'detail' => 'Scoops, cups and family packs.'],
+                        ['name' => 'Party orders', 'detail' => 'Ice cream and drinks for birthdays and functions.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you add sugar or ice?', 'a' => 'Tell us how you like it: less sugar, no ice, or as it is.'],
+                        ['q' => 'Do you take party orders?', 'a' => 'Yes. WhatsApp us the date and the number of people.'],
+                        ['q' => 'Which fruits are in season?', 'a' => 'Ask us on WhatsApp what is fresh today.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like, and how many?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ताज़ा जूस और आइसक्रीम',
+                    'about' => '{city} के {place} में {shop} ताज़ा फलों का जूस, शेक और आइसक्रीम परोसता है। परिवार और दोस्तों के साथ ठंडक पाइए, या पार्टी और पार्सल के लिए WhatsApp पर ऑर्डर कीजिए।',
+                    'services' => [
+                        ['name' => 'ताज़ा जूस', 'detail' => 'ऑर्डर पर ताज़े फलों से बना।'],
+                        ['name' => 'शेक और स्मूदी', 'detail' => 'गाढ़े शेक और मौसम की ख़ास ड्रिंक्स।'],
+                        ['name' => 'आइसक्रीम और संडे', 'detail' => 'स्कूप, कप और फ़ैमिली पैक।'],
+                        ['name' => 'पार्टी ऑर्डर', 'detail' => 'जन्मदिन और कार्यक्रम के लिए आइसक्रीम और ड्रिंक्स।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या चीनी या बर्फ़ डालते हैं?', 'a' => 'जैसा पसंद हो बताइए: कम चीनी, बिना बर्फ़, या जैसा है।'],
+                        ['q' => 'क्या पार्टी ऑर्डर लेते हैं?', 'a' => 'हाँ। तारीख़ और लोगों की गिनती WhatsApp कीजिए।'],
+                        ['q' => 'अभी कौन-से फल मौसम में हैं?', 'a' => 'आज क्या ताज़ा है, WhatsApp पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या लेंगे, और कितने?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ताजे ज्यूस आणि आईस्क्रीम',
+                    'about' => '{city} मधील {place} येथे {shop} ताज्या फळांचे ज्यूस, शेक आणि आईस्क्रीम देतं. कुटुंब आणि मित्रांसोबत थंडावा घ्या, किंवा पार्टी आणि पार्सलसाठी WhatsApp वर ऑर्डर करा.',
+                    'services' => [
+                        ['name' => 'ताजे ज्यूस', 'detail' => 'ऑर्डरनंतर ताज्या फळांपासून बनवलेले.'],
+                        ['name' => 'शेक आणि स्मूदी', 'detail' => 'घट्ट शेक आणि हंगामातील खास पेयं.'],
+                        ['name' => 'आईस्क्रीम आणि संडे', 'detail' => 'स्कूप, कप आणि फॅमिली पॅक.'],
+                        ['name' => 'पार्टी ऑर्डर', 'detail' => 'वाढदिवस आणि कार्यक्रमांसाठी आईस्क्रीम आणि पेयं.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'साखर किंवा बर्फ घालता का?', 'a' => 'जसं आवडेल ते सांगा: कमी साखर, बर्फ नको, किंवा जसं आहे तसं.'],
+                        ['q' => 'पार्टी ऑर्डर घेता का?', 'a' => 'हो. तारीख आणि लोकांची संख्या WhatsApp करा.'],
+                        ['q' => 'सध्या कोणती फळं हंगामात आहेत?', 'a' => 'आज काय ताजं आहे ते WhatsApp वर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'काय घेणार, आणि किती?',
+                ],
+            ],
+            'caterer' => [
+                'en' => [
+                    'tagline' => 'Catering for weddings and functions in {city}',
+                    'about' => '{shop} from {place}, {city} caters weddings, pujas, birthdays and office events. Tell us the date, the number of guests and your menu, and we will plan the food and service for you.',
+                    'services' => [
+                        ['name' => 'Wedding catering', 'detail' => 'Full menus with serving staff for big days.'],
+                        ['name' => 'Puja and family functions', 'detail' => 'Traditional menus for home events.'],
+                        ['name' => 'Office and corporate events', 'detail' => 'Lunches, snacks and buffets for teams.'],
+                        ['name' => 'Menu tasting and planning', 'detail' => 'Fix the menu and budget with us before the event.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How early should I book?', 'a' => 'As early as you can, especially for wedding season. WhatsApp us the date to check.'],
+                        ['q' => 'What is the minimum order?', 'a' => 'It depends on the menu. Tell us the guest count and we will suggest options.'],
+                        ['q' => 'Do you bring serving staff and utensils?', 'a' => 'Ask us. We will tell you what is included in the package.'],
+                    ],
+                    'enquiry_prompt' => 'Which event, which date, and how many guests?',
+                ],
+                'hi' => [
+                    'tagline' => '{city} में शादी और कार्यक्रमों के लिए केटरिंग',
+                    'about' => '{city} के {place} से {shop} शादी, पूजा, जन्मदिन और ऑफ़िस के कार्यक्रमों में केटरिंग करता है। तारीख़, मेहमानों की गिनती और मेन्यू बताइए, हम खाने और परोसने की पूरी योजना बनाएँगे।',
+                    'services' => [
+                        ['name' => 'शादी की केटरिंग', 'detail' => 'बड़े दिन के लिए पूरा मेन्यू और परोसने वाला स्टाफ़।'],
+                        ['name' => 'पूजा और पारिवारिक कार्यक्रम', 'detail' => 'घर के कार्यक्रमों के लिए पारंपरिक मेन्यू।'],
+                        ['name' => 'ऑफ़िस और कॉर्पोरेट इवेंट', 'detail' => 'टीम के लिए लंच, स्नैक्स और बुफ़े।'],
+                        ['name' => 'मेन्यू चखना और योजना', 'detail' => 'कार्यक्रम से पहले मेन्यू और बजट तय करें।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कितने पहले बुक करें?', 'a' => 'जितना जल्दी हो सके, ख़ासकर शादी के मौसम में। तारीख़ WhatsApp करके पूछिए।'],
+                        ['q' => 'कम से कम कितना ऑर्डर लेते हैं?', 'a' => 'मेन्यू पर निर्भर है। मेहमानों की गिनती बताइए, हम विकल्प बताएँगे।'],
+                        ['q' => 'क्या परोसने वाले और बर्तन साथ लाते हैं?', 'a' => 'पूछ लीजिए। पैकेज में क्या शामिल है, हम बताएँगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा कार्यक्रम, कौन-सी तारीख़, और कितने मेहमान?',
+                ],
+                'mr' => [
+                    'tagline' => '{city} मध्ये लग्न आणि कार्यक्रमांसाठी केटरिंग',
+                    'about' => '{city} मधील {place} येथील {shop} लग्न, पूजा, वाढदिवस आणि ऑफिसच्या कार्यक्रमांसाठी केटरिंग करतं. तारीख, पाहुण्यांची संख्या आणि मेन्यू सांगा, आम्ही जेवण आणि वाढण्याचं पूर्ण नियोजन करू.',
+                    'services' => [
+                        ['name' => 'लग्नाचं केटरिंग', 'detail' => 'मोठ्या दिवसासाठी पूर्ण मेन्यू आणि वाढणारा स्टाफ.'],
+                        ['name' => 'पूजा आणि कौटुंबिक कार्यक्रम', 'detail' => 'घरच्या कार्यक्रमांसाठी पारंपरिक मेन्यू.'],
+                        ['name' => 'ऑफिस आणि कॉर्पोरेट इव्हेंट', 'detail' => 'टीमसाठी लंच, स्नॅक्स आणि बुफे.'],
+                        ['name' => 'मेन्यू चव आणि नियोजन', 'detail' => 'कार्यक्रमाआधी मेन्यू आणि बजेट ठरवा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'किती आधी बुक करावं?', 'a' => 'जमेल तितक्या लवकर, विशेषतः लग्नसराईत. तारीख WhatsApp करून विचारा.'],
+                        ['q' => 'कमीत कमी किती ऑर्डर घेता?', 'a' => 'मेन्यूवर अवलंबून आहे. पाहुण्यांची संख्या सांगा, आम्ही पर्याय सुचवू.'],
+                        ['q' => 'वाढणारे आणि भांडी सोबत आणता का?', 'a' => 'विचारा. पॅकेजमध्ये काय आहे ते आम्ही सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता कार्यक्रम, कोणती तारीख, आणि किती पाहुणे?',
+                ],
+            ],
+        ],
     ],
     'grocery' => [
         'en' => [
@@ -684,6 +1036,308 @@ return [
                 ['name' => 'WhatsApp वर ऑर्डर', 'detail' => 'यादी पाठवा, आम्ही सामान पॅक करून ठेवू.'],
             ],
             'enquiry_prompt' => 'तुमची खरेदीची यादी पाठवा',
+        ],
+        'types' => [
+            'kirana_store' => [
+                'en' => [
+                    'tagline' => 'Kirana and daily needs in {place}, {city}',
+                    'about' => '{shop} is your neighbourhood kirana store in {place}, {city}. Get groceries, staples and household items at fair prices. Send your list on WhatsApp and we will pack it or bring it home.',
+                    'services' => [
+                        ['name' => 'Groceries and staples', 'detail' => 'Rice, atta, dal, oil, sugar and spices.'],
+                        ['name' => 'Household items', 'detail' => 'Soaps, detergents and daily needs.'],
+                        ['name' => 'Order on WhatsApp', 'detail' => 'Send your list; we pack it and keep it ready.'],
+                        ['name' => 'Home delivery', 'detail' => 'Nearby homes; ask us about your area.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I send my list on WhatsApp?', 'a' => 'Yes. Send a photo or type it, and we will tell you the total.'],
+                        ['q' => 'Do you deliver at home?', 'a' => 'Nearby, yes. Send your location and we will confirm.'],
+                        ['q' => 'Do you keep monthly accounts?', 'a' => 'Ask us at the shop about monthly billing.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need today?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में किराना और रोज़ का सामान',
+                    'about' => '{shop} {city} के {place} में आपकी मोहल्ले की किराना दुकान है। सही दाम पर राशन, अनाज और घर का सामान लीजिए। अपनी लिस्ट WhatsApp पर भेजिए, हम पैक करके रखेंगे या घर पहुँचा देंगे।',
+                    'services' => [
+                        ['name' => 'राशन और अनाज', 'detail' => 'चावल, आटा, दाल, तेल, चीनी और मसाले।'],
+                        ['name' => 'घर का सामान', 'detail' => 'साबुन, डिटर्जेंट और रोज़ की ज़रूरतें।'],
+                        ['name' => 'WhatsApp पर ऑर्डर', 'detail' => 'लिस्ट भेजिए; हम पैक करके तैयार रखेंगे।'],
+                        ['name' => 'होम डिलीवरी', 'detail' => 'आस-पास के घरों में; अपना इलाका पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर लिस्ट भेज सकते हैं?', 'a' => 'हाँ। फ़ोटो भेजें या लिख दें, हम कुल रक़म बता देंगे।'],
+                        ['q' => 'क्या घर पर डिलीवरी करते हैं?', 'a' => 'आस-पास, हाँ। लोकेशन भेजें, हम पक्का कर देंगे।'],
+                        ['q' => 'क्या महीने का हिसाब रखते हैं?', 'a' => 'महीने के बिल के बारे में दुकान पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'आज क्या चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये किराणा आणि रोजचं सामान',
+                    'about' => '{shop} हे {city} मधील {place} येथील तुमचं जवळचं किराणा दुकान आहे. योग्य दरात धान्य, किराणा आणि घरगुती वस्तू घ्या. तुमची यादी WhatsApp वर पाठवा, आम्ही पॅक करून ठेवू किंवा घरी पोहोचवू.',
+                    'services' => [
+                        ['name' => 'किराणा आणि धान्य', 'detail' => 'तांदूळ, आटा, डाळ, तेल, साखर आणि मसाले.'],
+                        ['name' => 'घरगुती वस्तू', 'detail' => 'साबण, डिटर्जंट आणि रोजच्या गरजा.'],
+                        ['name' => 'WhatsApp वर ऑर्डर', 'detail' => 'यादी पाठवा; आम्ही पॅक करून तयार ठेवू.'],
+                        ['name' => 'होम डिलिव्हरी', 'detail' => 'जवळच्या घरांना; तुमचा भाग विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर यादी पाठवता येईल का?', 'a' => 'हो. फोटो पाठवा किंवा लिहा, आम्ही एकूण रक्कम सांगू.'],
+                        ['q' => 'घरी डिलिव्हरी करता का?', 'a' => 'जवळपास, हो. लोकेशन पाठवा, आम्ही नक्की करू.'],
+                        ['q' => 'महिन्याचा हिशोब ठेवता का?', 'a' => 'महिन्याच्या बिलाबद्दल दुकानात विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'आज काय हवं आहे?',
+                ],
+            ],
+            'supermarket' => [
+                'en' => [
+                    'tagline' => 'Supermarket for groceries and more in {city}',
+                    'about' => '{shop} in {place}, {city} brings groceries, fresh produce, packaged foods and household items under one roof. Shop in store, or send your list on WhatsApp for pickup or delivery.',
+                    'services' => [
+                        ['name' => 'Groceries and staples', 'detail' => 'All your monthly needs in one place.'],
+                        ['name' => 'Fresh fruits and vegetables', 'detail' => 'Restocked through the week.'],
+                        ['name' => 'Packaged foods and snacks', 'detail' => 'Popular brands and new arrivals.'],
+                        ['name' => 'Pickup and delivery', 'detail' => 'Order on WhatsApp; ask about delivery to your area.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you have offers this week?', 'a' => 'Ask us on WhatsApp or check the offers at the store.'],
+                        ['q' => 'Can I order on WhatsApp?', 'a' => 'Yes. Send your list and we will confirm the items and the total.'],
+                        ['q' => 'Do you deliver?', 'a' => 'Send your location and we will tell you.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like to order?',
+                ],
+                'hi' => [
+                    'tagline' => '{city} में राशन और बहुत कुछ के लिए सुपरमार्केट',
+                    'about' => '{city} के {place} में {shop} पर राशन, ताज़ी सब्ज़ियाँ, पैक्ड फ़ूड और घर का सामान एक ही जगह मिलता है। दुकान पर ख़रीदारी कीजिए, या पिकअप या डिलीवरी के लिए WhatsApp पर लिस्ट भेजिए।',
+                    'services' => [
+                        ['name' => 'राशन और अनाज', 'detail' => 'महीने की सारी ज़रूरतें एक जगह।'],
+                        ['name' => 'ताज़े फल और सब्ज़ियाँ', 'detail' => 'हफ़्ते भर नया माल आता है।'],
+                        ['name' => 'पैक्ड फ़ूड और स्नैक्स', 'detail' => 'जाने-माने ब्रांड और नए प्रोडक्ट।'],
+                        ['name' => 'पिकअप और डिलीवरी', 'detail' => 'WhatsApp पर ऑर्डर करें; डिलीवरी के बारे में पूछें।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'इस हफ़्ते कोई ऑफ़र है?', 'a' => 'WhatsApp पर पूछिए या दुकान पर ऑफ़र देखिए।'],
+                        ['q' => 'क्या WhatsApp पर ऑर्डर कर सकते हैं?', 'a' => 'हाँ। लिस्ट भेजिए, हम सामान और कुल रक़म बता देंगे।'],
+                        ['q' => 'क्या डिलीवरी करते हैं?', 'a' => 'लोकेशन भेजिए, हम बता देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'क्या ऑर्डर करना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{city} मध्ये किराणा आणि बरंच काही, सुपरमार्केट',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये किराणा, ताज्या भाज्या, पॅकबंद पदार्थ आणि घरगुती वस्तू एकाच ठिकाणी मिळतात. दुकानात खरेदी करा, किंवा पिकअप किंवा डिलिव्हरीसाठी WhatsApp वर यादी पाठवा.',
+                    'services' => [
+                        ['name' => 'किराणा आणि धान्य', 'detail' => 'महिन्याच्या सगळ्या गरजा एकाच ठिकाणी.'],
+                        ['name' => 'ताजी फळं आणि भाज्या', 'detail' => 'आठवडाभर नवा माल येतो.'],
+                        ['name' => 'पॅकबंद पदार्थ आणि स्नॅक्स', 'detail' => 'नावाजलेले ब्रँड आणि नवे प्रॉडक्ट.'],
+                        ['name' => 'पिकअप आणि डिलिव्हरी', 'detail' => 'WhatsApp वर ऑर्डर करा; डिलिव्हरीबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'या आठवड्यात काही ऑफर आहे का?', 'a' => 'WhatsApp वर विचारा किंवा दुकानात ऑफर पाहा.'],
+                        ['q' => 'WhatsApp वर ऑर्डर करता येईल का?', 'a' => 'हो. यादी पाठवा, आम्ही वस्तू आणि एकूण रक्कम सांगू.'],
+                        ['q' => 'डिलिव्हरी करता का?', 'a' => 'लोकेशन पाठवा, आम्ही सांगू.'],
+                    ],
+                    'enquiry_prompt' => 'काय ऑर्डर करायचं आहे?',
+                ],
+            ],
+            'dairy' => [
+                'en' => [
+                    'tagline' => 'Fresh milk and dairy in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} supplies fresh milk, curd, paneer, ghee and other dairy products every day. Start a daily milk delivery or pick up fresh from the counter.',
+                    'services' => [
+                        ['name' => 'Daily milk', 'detail' => 'Cow and buffalo milk, morning and evening.'],
+                        ['name' => 'Curd, paneer and ghee', 'detail' => 'Fresh, made in small batches.'],
+                        ['name' => 'Milk delivery plans', 'detail' => 'Daily delivery at your door; ask for current rates.'],
+                        ['name' => 'Bulk orders', 'detail' => 'For functions, hotels and sweet makers.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you deliver milk daily?', 'a' => 'Yes, in nearby areas. Send your location and timing on WhatsApp.'],
+                        ['q' => 'Can I change my daily quantity?', 'a' => 'Tell us a day before and we will change it.'],
+                        ['q' => 'Do you take orders for paneer or ghee?', 'a' => 'Yes. WhatsApp us the quantity and the day.'],
+                    ],
+                    'enquiry_prompt' => 'Daily milk, or something else? How much?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ताज़ा दूध और डेयरी',
+                    'about' => '{city} के {place} में {shop} रोज़ ताज़ा दूध, दही, पनीर, घी और डेयरी के दूसरे सामान देता है। रोज़ दूध की डिलीवरी शुरू कीजिए या काउंटर से ताज़ा ले जाइए।',
+                    'services' => [
+                        ['name' => 'रोज़ का दूध', 'detail' => 'गाय और भैंस का दूध, सुबह और शाम।'],
+                        ['name' => 'दही, पनीर और घी', 'detail' => 'ताज़ा, थोड़ा-थोड़ा बनाया हुआ।'],
+                        ['name' => 'दूध डिलीवरी प्लान', 'detail' => 'रोज़ घर पर डिलीवरी; अभी के रेट पूछें।'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'कार्यक्रम, होटल और मिठाई वालों के लिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या रोज़ दूध घर पहुँचाते हैं?', 'a' => 'हाँ, आस-पास के इलाकों में। लोकेशन और समय WhatsApp कीजिए।'],
+                        ['q' => 'क्या रोज़ की मात्रा बदल सकते हैं?', 'a' => 'एक दिन पहले बताइए, हम बदल देंगे।'],
+                        ['q' => 'क्या पनीर या घी का ऑर्डर लेते हैं?', 'a' => 'हाँ। मात्रा और दिन WhatsApp कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'रोज़ का दूध, या कुछ और? कितना?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ताजं दूध आणि डेअरी',
+                    'about' => '{city} मधील {place} येथे {shop} रोज ताजं दूध, दही, पनीर, तूप आणि इतर डेअरी पदार्थ देतं. रोजची दूध डिलिव्हरी सुरू करा किंवा काउंटरवरून ताजं घेऊन जा.',
+                    'services' => [
+                        ['name' => 'रोजचं दूध', 'detail' => 'गाय आणि म्हशीचं दूध, सकाळ आणि संध्याकाळ.'],
+                        ['name' => 'दही, पनीर आणि तूप', 'detail' => 'ताजं, थोडं थोडं बनवलेलं.'],
+                        ['name' => 'दूध डिलिव्हरी प्लॅन', 'detail' => 'रोज घरपोच डिलिव्हरी; सध्याचे दर विचारा.'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'कार्यक्रम, हॉटेल आणि मिठाईवाल्यांसाठी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'रोज दूध घरपोच देता का?', 'a' => 'हो, जवळच्या भागात. लोकेशन आणि वेळ WhatsApp करा.'],
+                        ['q' => 'रोजचं प्रमाण बदलता येईल का?', 'a' => 'एक दिवस आधी सांगा, आम्ही बदलू.'],
+                        ['q' => 'पनीर किंवा तुपाची ऑर्डर घेता का?', 'a' => 'हो. प्रमाण आणि दिवस WhatsApp करा.'],
+                    ],
+                    'enquiry_prompt' => 'रोजचं दूध, की आणखी काही? किती?',
+                ],
+            ],
+            'fruits_vegetables' => [
+                'en' => [
+                    'tagline' => 'Fresh fruits and vegetables in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} brings fresh fruits and vegetables from the market every day. Pick what you like at the shop, or send your list on WhatsApp for home delivery.',
+                    'services' => [
+                        ['name' => 'Daily vegetables', 'detail' => 'Fresh greens and vegetables every morning.'],
+                        ['name' => 'Seasonal fruits', 'detail' => 'Mangoes, grapes and more in season.'],
+                        ['name' => 'Order on WhatsApp', 'detail' => 'Send your list; we pick fresh and pack it.'],
+                        ['name' => 'Bulk orders', 'detail' => 'For hotels, messes and functions.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is everything fresh today?', 'a' => 'We bring stock every morning. Ask on WhatsApp what came in today.'],
+                        ['q' => 'Do you deliver?', 'a' => 'Nearby, yes. Send your list and location.'],
+                        ['q' => 'Can I order for a function?', 'a' => 'Yes. Tell us the items, quantity and date.'],
+                    ],
+                    'enquiry_prompt' => 'What fruits or vegetables do you need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ताज़े फल और सब्ज़ियाँ',
+                    'about' => '{city} के {place} में {shop} रोज़ मंडी से ताज़े फल और सब्ज़ियाँ लाता है। दुकान पर अपनी पसंद से चुनिए, या होम डिलीवरी के लिए WhatsApp पर लिस्ट भेजिए।',
+                    'services' => [
+                        ['name' => 'रोज़ की सब्ज़ियाँ', 'detail' => 'हर सुबह ताज़ी हरी सब्ज़ियाँ।'],
+                        ['name' => 'मौसमी फल', 'detail' => 'मौसम में आम, अंगूर और भी।'],
+                        ['name' => 'WhatsApp पर ऑर्डर', 'detail' => 'लिस्ट भेजिए; हम ताज़ा चुनकर पैक करेंगे।'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'होटल, मेस और कार्यक्रमों के लिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या आज सब ताज़ा है?', 'a' => 'हम हर सुबह माल लाते हैं। आज क्या आया, WhatsApp पर पूछिए।'],
+                        ['q' => 'क्या डिलीवरी करते हैं?', 'a' => 'आस-पास, हाँ। लिस्ट और लोकेशन भेजिए।'],
+                        ['q' => 'क्या कार्यक्रम के लिए ऑर्डर ले सकते हैं?', 'a' => 'हाँ। सामान, मात्रा और तारीख़ बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-से फल या सब्ज़ियाँ चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ताजी फळं आणि भाज्या',
+                    'about' => '{city} मधील {place} येथे {shop} रोज मंडईतून ताजी फळं आणि भाज्या आणतं. दुकानात आवडीने निवडा, किंवा होम डिलिव्हरीसाठी WhatsApp वर यादी पाठवा.',
+                    'services' => [
+                        ['name' => 'रोजच्या भाज्या', 'detail' => 'दररोज सकाळी ताज्या पालेभाज्या आणि भाज्या.'],
+                        ['name' => 'हंगामी फळं', 'detail' => 'हंगामात आंबे, द्राक्षं आणि बरंच काही.'],
+                        ['name' => 'WhatsApp वर ऑर्डर', 'detail' => 'यादी पाठवा; आम्ही ताजं निवडून पॅक करू.'],
+                        ['name' => 'बल्क ऑर्डर', 'detail' => 'हॉटेल, मेस आणि कार्यक्रमांसाठी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आज सगळं ताजं आहे का?', 'a' => 'आम्ही रोज सकाळी माल आणतो. आज काय आलं ते WhatsApp वर विचारा.'],
+                        ['q' => 'डिलिव्हरी करता का?', 'a' => 'जवळपास, हो. यादी आणि लोकेशन पाठवा.'],
+                        ['q' => 'कार्यक्रमासाठी ऑर्डर घ्याल का?', 'a' => 'हो. वस्तू, प्रमाण आणि तारीख सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती फळं किंवा भाज्या हव्या आहेत?',
+                ],
+            ],
+            'meat_fish' => [
+                'en' => [
+                    'tagline' => 'Fresh chicken, mutton and fish in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells fresh chicken, mutton, fish and eggs, cut and cleaned the way you like. Order on WhatsApp and pick it up ready, or ask about home delivery.',
+                    'services' => [
+                        ['name' => 'Fresh chicken', 'detail' => 'Whole, curry cut or boneless, cut fresh.'],
+                        ['name' => 'Mutton', 'detail' => 'Fresh goat meat, cut to order.'],
+                        ['name' => 'Fish and seafood', 'detail' => 'Daily catch; ask what came in today.'],
+                        ['name' => 'Eggs and ready-to-cook', 'detail' => 'Eggs, marinated and ready-to-cook items.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I order on WhatsApp?', 'a' => 'Yes. Tell us the item, weight and cut, and we will keep it ready.'],
+                        ['q' => 'Is it cleaned and cut?', 'a' => 'Yes, the way you ask: curry cut, boneless or whole.'],
+                        ['q' => 'Do you deliver?', 'a' => 'Nearby, yes. Send your location on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like, how much, and which cut?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ताज़ा चिकन, मटन और मछली',
+                    'about' => '{city} के {place} में {shop} पर ताज़ा चिकन, मटन, मछली और अंडे मिलते हैं, आपकी पसंद के हिसाब से साफ़ करके और काटकर। WhatsApp पर ऑर्डर कीजिए और तैयार ले जाइए, या होम डिलीवरी के बारे में पूछिए।',
+                    'services' => [
+                        ['name' => 'ताज़ा चिकन', 'detail' => 'पूरा, करी कट या बोनलेस, ताज़ा कटा।'],
+                        ['name' => 'मटन', 'detail' => 'ताज़ा बकरे का मटन, ऑर्डर पर कटा।'],
+                        ['name' => 'मछली और सी-फ़ूड', 'detail' => 'रोज़ की ताज़ा मछली; पूछिए आज क्या आया।'],
+                        ['name' => 'अंडे और रेडी-टू-कुक', 'detail' => 'अंडे, मैरिनेटेड और रेडी-टू-कुक सामान।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर ऑर्डर कर सकते हैं?', 'a' => 'हाँ। सामान, वज़न और कट बताइए, हम तैयार रखेंगे।'],
+                        ['q' => 'क्या साफ़ करके काटते हैं?', 'a' => 'हाँ, जैसा आप कहें: करी कट, बोनलेस या पूरा।'],
+                        ['q' => 'क्या डिलीवरी करते हैं?', 'a' => 'आस-पास, हाँ। WhatsApp पर लोकेशन भेजिए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या लेंगे, कितना, और कौन-सा कट?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये ताजं चिकन, मटण आणि मासे',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये ताजं चिकन, मटण, मासे आणि अंडी मिळतात, तुमच्या आवडीप्रमाणे साफ करून आणि कापून. WhatsApp वर ऑर्डर करा आणि तयार घेऊन जा, किंवा होम डिलिव्हरीबद्दल विचारा.',
+                    'services' => [
+                        ['name' => 'ताजं चिकन', 'detail' => 'पूर्ण, करी कट किंवा बोनलेस, ताजं कापलेलं.'],
+                        ['name' => 'मटण', 'detail' => 'ताजं बकऱ्याचं मटण, ऑर्डरप्रमाणे कापलेलं.'],
+                        ['name' => 'मासे आणि सी-फूड', 'detail' => 'रोजचे ताजे मासे; आज काय आलं ते विचारा.'],
+                        ['name' => 'अंडी आणि रेडी-टू-कुक', 'detail' => 'अंडी, मॅरिनेटेड आणि रेडी-टू-कुक पदार्थ.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर ऑर्डर करता येईल का?', 'a' => 'हो. वस्तू, वजन आणि कट सांगा, आम्ही तयार ठेवू.'],
+                        ['q' => 'साफ करून कापून देता का?', 'a' => 'हो, तुम्ही सांगाल तसं: करी कट, बोनलेस किंवा पूर्ण.'],
+                        ['q' => 'डिलिव्हरी करता का?', 'a' => 'जवळपास, हो. WhatsApp वर लोकेशन पाठवा.'],
+                    ],
+                    'enquiry_prompt' => 'काय घेणार, किती, आणि कोणता कट?',
+                ],
+            ],
+            'dry_fruits' => [
+                'en' => [
+                    'tagline' => 'Dry fruits, spices and masalas in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} stocks quality dry fruits, whole spices and ground masalas. Buy loose or packed, order festival gift boxes, or send your list on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Dry fruits', 'detail' => 'Almonds, cashews, raisins, walnuts and more.'],
+                        ['name' => 'Whole spices and masalas', 'detail' => 'Fresh-ground masalas and whole spices.'],
+                        ['name' => 'Festival gift boxes', 'detail' => 'Dry fruit boxes for Diwali and weddings.'],
+                        ['name' => 'Bulk and wholesale', 'detail' => 'For shops, hotels and functions.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you make gift boxes?', 'a' => 'Yes. Tell us the budget and quantity, and we will suggest boxes.'],
+                        ['q' => 'Can I buy small quantities?', 'a' => 'Yes, loose and in small packs.'],
+                        ['q' => 'Do you grind masalas fresh?', 'a' => 'Ask us on WhatsApp which masalas are ground in-house.'],
+                    ],
+                    'enquiry_prompt' => 'Which dry fruits or spices, and how much?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ड्राई फ़्रूट, मसाले और गरम मसाला',
+                    'about' => '{city} के {place} में {shop} पर अच्छी क्वालिटी के ड्राई फ़्रूट, साबुत मसाले और पिसे मसाले मिलते हैं। खुले या पैक में लीजिए, त्योहार के गिफ़्ट बॉक्स ऑर्डर कीजिए, या WhatsApp पर लिस्ट भेजिए।',
+                    'services' => [
+                        ['name' => 'ड्राई फ़्रूट', 'detail' => 'बादाम, काजू, किशमिश, अखरोट और भी।'],
+                        ['name' => 'साबुत और पिसे मसाले', 'detail' => 'ताज़ा पिसे मसाले और साबुत मसाले।'],
+                        ['name' => 'त्योहार के गिफ़्ट बॉक्स', 'detail' => 'दिवाली और शादी के लिए ड्राई फ़्रूट बॉक्स।'],
+                        ['name' => 'बल्क और होलसेल', 'detail' => 'दुकानों, होटलों और कार्यक्रमों के लिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या गिफ़्ट बॉक्स बनाते हैं?', 'a' => 'हाँ। बजट और गिनती बताइए, हम बॉक्स सुझाएँगे।'],
+                        ['q' => 'क्या थोड़ी मात्रा में ले सकते हैं?', 'a' => 'हाँ, खुला और छोटे पैक में।'],
+                        ['q' => 'क्या मसाले ताज़ा पीसते हैं?', 'a' => 'कौन-से मसाले यहीं पिसते हैं, WhatsApp पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-से ड्राई फ़्रूट या मसाले, और कितने?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये सुकामेवा, मसाले आणि गरम मसाला',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये चांगल्या दर्जाचा सुकामेवा, खडे मसाले आणि कुटलेले मसाले मिळतात. सुटे किंवा पॅक घ्या, सणाचे गिफ्ट बॉक्स ऑर्डर करा, किंवा WhatsApp वर यादी पाठवा.',
+                    'services' => [
+                        ['name' => 'सुकामेवा', 'detail' => 'बदाम, काजू, बेदाणे, अक्रोड आणि बरंच काही.'],
+                        ['name' => 'खडे आणि कुटलेले मसाले', 'detail' => 'ताजे कुटलेले मसाले आणि खडे मसाले.'],
+                        ['name' => 'सणाचे गिफ्ट बॉक्स', 'detail' => 'दिवाळी आणि लग्नासाठी सुकामेव्याचे बॉक्स.'],
+                        ['name' => 'बल्क आणि होलसेल', 'detail' => 'दुकानं, हॉटेल आणि कार्यक्रमांसाठी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'गिफ्ट बॉक्स बनवता का?', 'a' => 'हो. बजेट आणि संख्या सांगा, आम्ही बॉक्स सुचवू.'],
+                        ['q' => 'थोड्या प्रमाणात घेता येईल का?', 'a' => 'हो, सुटं आणि छोट्या पॅकमध्ये.'],
+                        ['q' => 'मसाले ताजे कुटता का?', 'a' => 'कोणते मसाले इथेच कुटले जातात ते WhatsApp वर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता सुकामेवा किंवा मसाले, आणि किती?',
+                ],
+            ],
         ],
     ],
     'electronics' => [
@@ -774,6 +1428,258 @@ return [
             ],
             'enquiry_prompt' => 'तुम्हाला कोणता फोन किंवा कोणती दुरुस्ती हवी आहे?',
         ],
+        'types' => [
+            'mobile_shop' => [
+                'en' => [
+                    'tagline' => 'Mobile phones and accessories in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells new smartphones, feature phones and accessories from popular brands. Compare models, ask about EMI and exchange, and get your new phone set up before you leave.',
+                    'services' => [
+                        ['name' => 'New smartphones', 'detail' => 'Popular brands; ask for the latest price.'],
+                        ['name' => 'Accessories', 'detail' => 'Covers, screen guards, chargers, earphones and more.'],
+                        ['name' => 'EMI and exchange', 'detail' => 'Easy EMI options and old phone exchange; ask for details.'],
+                        ['name' => 'Phone setup', 'detail' => 'Data transfer and setup on your new phone.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is this model in stock?', 'a' => 'Send the model name on WhatsApp and we will check.'],
+                        ['q' => 'Do you give EMI?', 'a' => 'Yes, on many models. Ask us which cards and plans work.'],
+                        ['q' => 'Do you take old phones in exchange?', 'a' => 'Ask us. Tell us your old phone model for an estimate.'],
+                    ],
+                    'enquiry_prompt' => 'Which phone or accessory are you looking for?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में मोबाइल फ़ोन और एक्सेसरीज़',
+                    'about' => '{city} के {place} में {shop} पर जाने-माने ब्रांड के नए स्मार्टफ़ोन, कीपैड फ़ोन और एक्सेसरीज़ मिलते हैं। मॉडल की तुलना कीजिए, EMI और एक्सचेंज के बारे में पूछिए, और जाने से पहले नया फ़ोन सेट करवाइए।',
+                    'services' => [
+                        ['name' => 'नए स्मार्टफ़ोन', 'detail' => 'जाने-माने ब्रांड; ताज़ा दाम पूछिए।'],
+                        ['name' => 'एक्सेसरीज़', 'detail' => 'कवर, स्क्रीन गार्ड, चार्जर, ईयरफ़ोन और भी।'],
+                        ['name' => 'EMI और एक्सचेंज', 'detail' => 'आसान EMI और पुराने फ़ोन का एक्सचेंज; जानकारी पूछिए।'],
+                        ['name' => 'फ़ोन सेटअप', 'detail' => 'नए फ़ोन में डेटा ट्रांसफ़र और सेटअप।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या यह मॉडल स्टॉक में है?', 'a' => 'मॉडल का नाम WhatsApp कीजिए, हम देख लेंगे।'],
+                        ['q' => 'क्या EMI मिलती है?', 'a' => 'हाँ, कई मॉडल पर। कौन-से कार्ड और प्लान चलते हैं, पूछिए।'],
+                        ['q' => 'क्या पुराना फ़ोन एक्सचेंज करते हैं?', 'a' => 'पूछिए। अनुमान के लिए पुराने फ़ोन का मॉडल बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा फ़ोन या एक्सेसरी चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये मोबाईल फोन आणि ॲक्सेसरीज',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये नावाजलेल्या ब्रँडचे नवे स्मार्टफोन, कीपॅड फोन आणि ॲक्सेसरीज मिळतात. मॉडेलची तुलना करा, EMI आणि एक्सचेंजबद्दल विचारा, आणि जाण्याआधी नवा फोन सेट करून घ्या.',
+                    'services' => [
+                        ['name' => 'नवे स्मार्टफोन', 'detail' => 'नावाजलेले ब्रँड; नवीन दर विचारा.'],
+                        ['name' => 'ॲक्सेसरीज', 'detail' => 'कव्हर, स्क्रीन गार्ड, चार्जर, इअरफोन आणि बरंच काही.'],
+                        ['name' => 'EMI आणि एक्सचेंज', 'detail' => 'सोपे EMI आणि जुन्या फोनचं एक्सचेंज; माहिती विचारा.'],
+                        ['name' => 'फोन सेटअप', 'detail' => 'नव्या फोनमध्ये डेटा ट्रान्सफर आणि सेटअप.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'हे मॉडेल स्टॉकमध्ये आहे का?', 'a' => 'मॉडेलचं नाव WhatsApp करा, आम्ही पाहून सांगू.'],
+                        ['q' => 'EMI मिळते का?', 'a' => 'हो, अनेक मॉडेलवर. कोणती कार्ड आणि प्लॅन चालतात ते विचारा.'],
+                        ['q' => 'जुना फोन एक्सचेंज करता का?', 'a' => 'विचारा. अंदाजासाठी जुन्या फोनचं मॉडेल सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता फोन किंवा ॲक्सेसरी हवी आहे?',
+                ],
+            ],
+            'mobile_repair' => [
+                'en' => [
+                    'tagline' => 'Mobile repair in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} repairs smartphones: screens, batteries, charging ports, speakers and software problems. Get a price before we start, and many jobs are done while you wait.',
+                    'services' => [
+                        ['name' => 'Screen replacement', 'detail' => 'Cracked or dead screens replaced.'],
+                        ['name' => 'Battery replacement', 'detail' => 'For phones that drain fast or swell.'],
+                        ['name' => 'Charging and speaker repair', 'detail' => 'Ports, mics, speakers and buttons.'],
+                        ['name' => 'Software and data', 'detail' => 'Hanging phones, updates and data backup.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How long does a repair take?', 'a' => 'Many repairs are done the same day. We will tell you after checking the phone.'],
+                        ['q' => 'Will you tell me the price first?', 'a' => 'Yes. We check the phone and tell you the price before starting.'],
+                        ['q' => 'Is my data safe?', 'a' => 'We take care of your data. Back up important things first if you can.'],
+                    ],
+                    'enquiry_prompt' => 'Which phone, and what is the problem?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में मोबाइल रिपेयर',
+                    'about' => '{city} के {place} में {shop} स्मार्टफ़ोन रिपेयर करता है: स्क्रीन, बैटरी, चार्जिंग पोर्ट, स्पीकर और सॉफ़्टवेयर की दिक्कतें। काम शुरू करने से पहले दाम जानिए, और कई काम आपके सामने ही हो जाते हैं।',
+                    'services' => [
+                        ['name' => 'स्क्रीन बदलना', 'detail' => 'टूटी या बंद स्क्रीन बदली जाती है।'],
+                        ['name' => 'बैटरी बदलना', 'detail' => 'जल्दी ख़त्म होने या फूलने वाली बैटरी।'],
+                        ['name' => 'चार्जिंग और स्पीकर रिपेयर', 'detail' => 'पोर्ट, माइक, स्पीकर और बटन।'],
+                        ['name' => 'सॉफ़्टवेयर और डेटा', 'detail' => 'हैंग होना, अपडेट और डेटा बैकअप।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'रिपेयर में कितना समय लगता है?', 'a' => 'कई रिपेयर उसी दिन हो जाते हैं। फ़ोन देखकर हम बता देंगे।'],
+                        ['q' => 'क्या पहले दाम बताएँगे?', 'a' => 'हाँ। फ़ोन जाँचकर, काम शुरू करने से पहले दाम बताते हैं।'],
+                        ['q' => 'क्या मेरा डेटा सुरक्षित रहेगा?', 'a' => 'हम डेटा का ध्यान रखते हैं। हो सके तो ज़रूरी चीज़ों का बैकअप ले लें।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा फ़ोन, और क्या दिक्कत है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये मोबाईल दुरुस्ती',
+                    'about' => '{city} मधील {place} येथे {shop} स्मार्टफोन दुरुस्त करतं: स्क्रीन, बॅटरी, चार्जिंग पोर्ट, स्पीकर आणि सॉफ्टवेअरच्या अडचणी. काम सुरू करण्याआधी दर समजून घ्या, आणि अनेक कामं तुमच्यासमोरच होतात.',
+                    'services' => [
+                        ['name' => 'स्क्रीन बदलणं', 'detail' => 'फुटलेली किंवा बंद स्क्रीन बदलली जाते.'],
+                        ['name' => 'बॅटरी बदलणं', 'detail' => 'लवकर संपणारी किंवा फुगलेली बॅटरी.'],
+                        ['name' => 'चार्जिंग आणि स्पीकर दुरुस्ती', 'detail' => 'पोर्ट, माइक, स्पीकर आणि बटणं.'],
+                        ['name' => 'सॉफ्टवेअर आणि डेटा', 'detail' => 'हँग होणं, अपडेट आणि डेटा बॅकअप.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'दुरुस्तीला किती वेळ लागतो?', 'a' => 'अनेक दुरुस्त्या त्याच दिवशी होतात. फोन पाहून आम्ही सांगू.'],
+                        ['q' => 'आधी दर सांगाल का?', 'a' => 'हो. फोन तपासून, काम सुरू करण्याआधी दर सांगतो.'],
+                        ['q' => 'माझा डेटा सुरक्षित राहील का?', 'a' => 'आम्ही डेटाची काळजी घेतो. जमल्यास महत्त्वाच्या गोष्टींचा बॅकअप घ्या.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता फोन, आणि काय अडचण आहे?',
+                ],
+            ],
+            'electronics_store' => [
+                'en' => [
+                    'tagline' => 'TVs, appliances and electronics in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells TVs, refrigerators, washing machines, ACs and home appliances from trusted brands. Compare models in store, ask about EMI and get help with delivery and installation.',
+                    'services' => [
+                        ['name' => 'TVs and audio', 'detail' => 'Smart TVs, home theatres and speakers.'],
+                        ['name' => 'Home appliances', 'detail' => 'Fridges, washing machines, ACs and coolers.'],
+                        ['name' => 'Kitchen appliances', 'detail' => 'Mixers, ovens, induction and more.'],
+                        ['name' => 'EMI, delivery and installation', 'detail' => 'Ask us about EMI and installation at home.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you deliver and install?', 'a' => 'Yes, for most products. Ask us about your area.'],
+                        ['q' => 'Is EMI available?', 'a' => 'Yes, on many products. Ask us which plans apply.'],
+                        ['q' => 'Which model is right for me?', 'a' => 'Tell us your budget and needs on WhatsApp and we will suggest options.'],
+                    ],
+                    'enquiry_prompt' => 'Which appliance are you looking for, and what budget?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में TV, अप्लायंस और इलेक्ट्रॉनिक्स',
+                    'about' => '{city} के {place} में {shop} पर भरोसेमंद ब्रांड के TV, फ़्रिज, वॉशिंग मशीन, AC और घरेलू उपकरण मिलते हैं। दुकान पर मॉडल की तुलना कीजिए, EMI के बारे में पूछिए और डिलीवरी व इंस्टॉलेशन में मदद लीजिए।',
+                    'services' => [
+                        ['name' => 'TV और ऑडियो', 'detail' => 'स्मार्ट TV, होम थिएटर और स्पीकर।'],
+                        ['name' => 'घरेलू उपकरण', 'detail' => 'फ़्रिज, वॉशिंग मशीन, AC और कूलर।'],
+                        ['name' => 'किचन अप्लायंस', 'detail' => 'मिक्सर, ओवन, इंडक्शन और भी।'],
+                        ['name' => 'EMI, डिलीवरी और इंस्टॉलेशन', 'detail' => 'EMI और घर पर इंस्टॉलेशन के बारे में पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या डिलीवरी और इंस्टॉलेशन करते हैं?', 'a' => 'हाँ, ज़्यादातर सामान के लिए। अपने इलाके के बारे में पूछिए।'],
+                        ['q' => 'क्या EMI मिलती है?', 'a' => 'हाँ, कई सामान पर। कौन-से प्लान लागू हैं, पूछिए।'],
+                        ['q' => 'मेरे लिए कौन-सा मॉडल सही है?', 'a' => 'बजट और ज़रूरत WhatsApp कीजिए, हम विकल्प सुझाएँगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा उपकरण चाहिए, और बजट कितना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये TV, अप्लायन्सेस आणि इलेक्ट्रॉनिक्स',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये विश्वासार्ह ब्रँडचे TV, फ्रिज, वॉशिंग मशीन, AC आणि घरगुती उपकरणं मिळतात. दुकानात मॉडेलची तुलना करा, EMI बद्दल विचारा आणि डिलिव्हरी व इन्स्टॉलेशनसाठी मदत घ्या.',
+                    'services' => [
+                        ['name' => 'TV आणि ऑडिओ', 'detail' => 'स्मार्ट TV, होम थिएटर आणि स्पीकर.'],
+                        ['name' => 'घरगुती उपकरणं', 'detail' => 'फ्रिज, वॉशिंग मशीन, AC आणि कूलर.'],
+                        ['name' => 'किचन अप्लायन्सेस', 'detail' => 'मिक्सर, ओव्हन, इंडक्शन आणि बरंच काही.'],
+                        ['name' => 'EMI, डिलिव्हरी आणि इन्स्टॉलेशन', 'detail' => 'EMI आणि घरी इन्स्टॉलेशनबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'डिलिव्हरी आणि इन्स्टॉलेशन करता का?', 'a' => 'हो, बहुतेक वस्तूंसाठी. तुमच्या भागाबद्दल विचारा.'],
+                        ['q' => 'EMI मिळते का?', 'a' => 'हो, अनेक वस्तूंवर. कोणते प्लॅन लागू आहेत ते विचारा.'],
+                        ['q' => 'माझ्यासाठी कोणतं मॉडेल योग्य?', 'a' => 'बजेट आणि गरज WhatsApp करा, आम्ही पर्याय सुचवू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं उपकरण हवं आहे, आणि बजेट किती?',
+                ],
+            ],
+            'computer_shop' => [
+                'en' => [
+                    'tagline' => 'Computers, laptops and CCTV in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells laptops, desktops, printers and CCTV systems, and repairs and services them too. Get the right setup for home, office or shop.',
+                    'services' => [
+                        ['name' => 'Laptops and desktops', 'detail' => 'New and assembled systems for every budget.'],
+                        ['name' => 'Printers and accessories', 'detail' => 'Printers, ink, keyboards, mice and storage.'],
+                        ['name' => 'CCTV installation', 'detail' => 'Cameras for homes, shops and offices, installed and set up.'],
+                        ['name' => 'Repair and service', 'detail' => 'Formatting, upgrades and hardware repair.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you install CCTV at shops and homes?', 'a' => 'Yes. Tell us the place and the number of cameras for an estimate.'],
+                        ['q' => 'Can you upgrade my old laptop?', 'a' => 'Often yes, with more RAM or an SSD. Bring it or tell us the model.'],
+                        ['q' => 'Do you give a quote for office setups?', 'a' => 'Yes. Share your needs on WhatsApp and we will send a quote.'],
+                    ],
+                    'enquiry_prompt' => 'Laptop, CCTV or repair? Tell us what you need.',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कंप्यूटर, लैपटॉप और CCTV',
+                    'about' => '{city} के {place} में {shop} लैपटॉप, डेस्कटॉप, प्रिंटर और CCTV सिस्टम बेचता है, और उनकी रिपेयर व सर्विस भी करता है। घर, ऑफ़िस या दुकान के लिए सही सेटअप लीजिए।',
+                    'services' => [
+                        ['name' => 'लैपटॉप और डेस्कटॉप', 'detail' => 'हर बजट के लिए नए और असेंबल्ड सिस्टम।'],
+                        ['name' => 'प्रिंटर और एक्सेसरीज़', 'detail' => 'प्रिंटर, इंक, कीबोर्ड, माउस और स्टोरेज।'],
+                        ['name' => 'CCTV इंस्टॉलेशन', 'detail' => 'घर, दुकान और ऑफ़िस के लिए कैमरे, लगाकर सेट करके।'],
+                        ['name' => 'रिपेयर और सर्विस', 'detail' => 'फ़ॉर्मेटिंग, अपग्रेड और हार्डवेयर रिपेयर।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या दुकान और घर में CCTV लगाते हैं?', 'a' => 'हाँ। अनुमान के लिए जगह और कैमरों की गिनती बताइए।'],
+                        ['q' => 'क्या पुराना लैपटॉप अपग्रेड हो सकता है?', 'a' => 'अक्सर हाँ, ज़्यादा RAM या SSD से। लाइए या मॉडल बताइए।'],
+                        ['q' => 'क्या ऑफ़िस सेटअप का कोटेशन देते हैं?', 'a' => 'हाँ। ज़रूरत WhatsApp कीजिए, हम कोटेशन भेजेंगे।'],
+                    ],
+                    'enquiry_prompt' => 'लैपटॉप, CCTV या रिपेयर? बताइए क्या चाहिए।',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये कॉम्प्युटर, लॅपटॉप आणि CCTV',
+                    'about' => '{city} मधील {place} येथे {shop} लॅपटॉप, डेस्कटॉप, प्रिंटर आणि CCTV सिस्टम विकतं, आणि त्यांची दुरुस्ती व सर्व्हिसही करतं. घर, ऑफिस किंवा दुकानासाठी योग्य सेटअप घ्या.',
+                    'services' => [
+                        ['name' => 'लॅपटॉप आणि डेस्कटॉप', 'detail' => 'प्रत्येक बजेटसाठी नवे आणि असेंबल केलेले सिस्टम.'],
+                        ['name' => 'प्रिंटर आणि ॲक्सेसरीज', 'detail' => 'प्रिंटर, इंक, कीबोर्ड, माउस आणि स्टोरेज.'],
+                        ['name' => 'CCTV इन्स्टॉलेशन', 'detail' => 'घर, दुकान आणि ऑफिससाठी कॅमेरे, बसवून आणि सेट करून.'],
+                        ['name' => 'दुरुस्ती आणि सर्व्हिस', 'detail' => 'फॉरमॅटिंग, अपग्रेड आणि हार्डवेअर दुरुस्ती.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'दुकान आणि घरी CCTV बसवता का?', 'a' => 'हो. अंदाजासाठी जागा आणि कॅमेऱ्यांची संख्या सांगा.'],
+                        ['q' => 'जुना लॅपटॉप अपग्रेड होईल का?', 'a' => 'बऱ्याचदा हो, जास्त RAM किंवा SSD ने. घेऊन या किंवा मॉडेल सांगा.'],
+                        ['q' => 'ऑफिस सेटअपचं कोटेशन देता का?', 'a' => 'हो. गरज WhatsApp करा, आम्ही कोटेशन पाठवू.'],
+                    ],
+                    'enquiry_prompt' => 'लॅपटॉप, CCTV की दुरुस्ती? काय हवं ते सांगा.',
+                ],
+            ],
+            'appliance_repair' => [
+                'en' => [
+                    'tagline' => 'AC and appliance repair in {city}',
+                    'about' => '{shop} from {place}, {city} repairs and services ACs, fridges, washing machines, microwaves and RO purifiers at your home. Book a visit on WhatsApp and get the price before the work starts.',
+                    'services' => [
+                        ['name' => 'AC service and repair', 'detail' => 'Cleaning, gas filling, installation and repair.'],
+                        ['name' => 'Fridge and washing machine repair', 'detail' => 'All common brands and problems.'],
+                        ['name' => 'RO and water purifier service', 'detail' => 'Filter change and servicing.'],
+                        ['name' => 'Annual service plans', 'detail' => 'Regular servicing for homes and offices; ask us.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you come home for repairs?', 'a' => 'Yes. Book a visit on WhatsApp with your address and the problem.'],
+                        ['q' => 'Is there a visiting charge?', 'a' => 'Ask us when you book. We tell you the repair price before we start.'],
+                        ['q' => 'Do you give a warranty on repairs?', 'a' => 'Ask about the warranty for your repair and the parts used.'],
+                    ],
+                    'enquiry_prompt' => 'Which appliance, and what is the problem?',
+                ],
+                'hi' => [
+                    'tagline' => '{city} में AC और अप्लायंस रिपेयर',
+                    'about' => '{city} के {place} से {shop} आपके घर पर AC, फ़्रिज, वॉशिंग मशीन, माइक्रोवेव और RO प्यूरीफ़ायर की रिपेयर और सर्विस करता है। WhatsApp पर विज़िट बुक कीजिए और काम शुरू होने से पहले दाम जानिए।',
+                    'services' => [
+                        ['name' => 'AC सर्विस और रिपेयर', 'detail' => 'सफ़ाई, गैस भरना, इंस्टॉलेशन और रिपेयर।'],
+                        ['name' => 'फ़्रिज और वॉशिंग मशीन रिपेयर', 'detail' => 'सभी आम ब्रांड और दिक्कतें।'],
+                        ['name' => 'RO और वॉटर प्यूरीफ़ायर सर्विस', 'detail' => 'फ़िल्टर बदलना और सर्विसिंग।'],
+                        ['name' => 'सालाना सर्विस प्लान', 'detail' => 'घर और ऑफ़िस के लिए नियमित सर्विस; पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या घर आकर रिपेयर करते हैं?', 'a' => 'हाँ। पता और दिक्कत के साथ WhatsApp पर विज़िट बुक कीजिए।'],
+                        ['q' => 'क्या विज़िटिंग चार्ज लगता है?', 'a' => 'बुक करते समय पूछ लीजिए। काम शुरू करने से पहले रिपेयर का दाम बताते हैं।'],
+                        ['q' => 'क्या रिपेयर पर वारंटी देते हैं?', 'a' => 'अपने रिपेयर और लगे पार्ट्स की वारंटी के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा उपकरण, और क्या दिक्कत है?',
+                ],
+                'mr' => [
+                    'tagline' => '{city} मध्ये AC आणि अप्लायन्स दुरुस्ती',
+                    'about' => '{city} मधील {place} येथील {shop} तुमच्या घरी AC, फ्रिज, वॉशिंग मशीन, मायक्रोवेव्ह आणि RO प्युरिफायरची दुरुस्ती आणि सर्व्हिस करतं. WhatsApp वर भेट बुक करा आणि काम सुरू होण्याआधी दर समजून घ्या.',
+                    'services' => [
+                        ['name' => 'AC सर्व्हिस आणि दुरुस्ती', 'detail' => 'साफसफाई, गॅस भरणं, इन्स्टॉलेशन आणि दुरुस्ती.'],
+                        ['name' => 'फ्रिज आणि वॉशिंग मशीन दुरुस्ती', 'detail' => 'सर्व सामान्य ब्रँड आणि अडचणी.'],
+                        ['name' => 'RO आणि वॉटर प्युरिफायर सर्व्हिस', 'detail' => 'फिल्टर बदलणं आणि सर्व्हिसिंग.'],
+                        ['name' => 'वार्षिक सर्व्हिस प्लॅन', 'detail' => 'घर आणि ऑफिससाठी नियमित सर्व्हिस; विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'घरी येऊन दुरुस्ती करता का?', 'a' => 'हो. पत्ता आणि अडचणीसह WhatsApp वर भेट बुक करा.'],
+                        ['q' => 'व्हिजिटिंग चार्ज लागतो का?', 'a' => 'बुक करताना विचारा. काम सुरू करण्याआधी दुरुस्तीचा दर सांगतो.'],
+                        ['q' => 'दुरुस्तीवर वॉरंटी देता का?', 'a' => 'तुमच्या दुरुस्तीची आणि वापरलेल्या पार्ट्सची वॉरंटी विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं उपकरण, आणि काय अडचण आहे?',
+                ],
+            ],
+        ],
     ],
     'retail' => [
         'en' => [
@@ -862,6 +1768,358 @@ return [
                 ['name' => 'गिफ्ट पॅकिंग', 'detail' => 'भेट देण्यासाठी छान पॅक करून घ्या.'],
             ],
             'enquiry_prompt' => 'आज तुम्ही काय शोधताय?',
+        ],
+        'types' => [
+            'clothing' => [
+                'en' => [
+                    'tagline' => 'Clothing for the whole family in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} has clothes for men, women and kids, for every day and every occasion. See new arrivals in store, or send a photo on WhatsApp to check sizes and colours.',
+                    'services' => [
+                        ['name' => 'Women’s wear', 'detail' => 'Sarees, kurtis, dress materials and more.'],
+                        ['name' => 'Men’s wear', 'detail' => 'Shirts, trousers, ethnic wear and more.'],
+                        ['name' => 'Kids’ wear', 'detail' => 'Everyday and festive clothes for children.'],
+                        ['name' => 'Festive and wedding collections', 'detail' => 'New stock for the season; ask what came in.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I check sizes on WhatsApp?', 'a' => 'Yes. Send a photo of the item and we will tell you the sizes and colours.'],
+                        ['q' => 'Do you exchange if the size does not fit?', 'a' => 'Ask us about exchange when you buy, and keep the bill and tags.'],
+                        ['q' => 'Do you have new arrivals?', 'a' => 'We get new stock often. Ask on WhatsApp for the latest.'],
+                    ],
+                    'enquiry_prompt' => 'What are you looking for, and for whom?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पूरे परिवार के कपड़े',
+                    'about' => '{city} के {place} में {shop} पर पुरुषों, महिलाओं और बच्चों के कपड़े मिलते हैं, रोज़ के लिए भी और हर मौक़े के लिए भी। दुकान पर नया माल देखिए, या साइज़ और रंग के लिए WhatsApp पर फ़ोटो भेजिए।',
+                    'services' => [
+                        ['name' => 'महिलाओं के कपड़े', 'detail' => 'साड़ी, कुर्ती, ड्रेस मटीरियल और भी।'],
+                        ['name' => 'पुरुषों के कपड़े', 'detail' => 'शर्ट, पैंट, एथनिक वियर और भी।'],
+                        ['name' => 'बच्चों के कपड़े', 'detail' => 'रोज़ और त्योहार के कपड़े।'],
+                        ['name' => 'त्योहार और शादी कलेक्शन', 'detail' => 'मौसम का नया माल; पूछिए क्या आया।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर साइज़ पूछ सकते हैं?', 'a' => 'हाँ। सामान की फ़ोटो भेजिए, हम साइज़ और रंग बता देंगे।'],
+                        ['q' => 'साइज़ सही न आए तो बदलते हैं?', 'a' => 'खरीदते समय एक्सचेंज के बारे में पूछिए, बिल और टैग संभालकर रखिए।'],
+                        ['q' => 'क्या नया माल आया है?', 'a' => 'नया स्टॉक अक्सर आता है। ताज़ा जानकारी WhatsApp पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या ढूँढ रहे हैं, और किसके लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये संपूर्ण कुटुंबासाठी कपडे',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये पुरुष, महिला आणि मुलांचे कपडे मिळतात, रोजसाठी आणि प्रत्येक प्रसंगासाठी. दुकानात नवा माल पाहा, किंवा साइज आणि रंगासाठी WhatsApp वर फोटो पाठवा.',
+                    'services' => [
+                        ['name' => 'महिलांचे कपडे', 'detail' => 'साड्या, कुर्ती, ड्रेस मटेरियल आणि बरंच काही.'],
+                        ['name' => 'पुरुषांचे कपडे', 'detail' => 'शर्ट, पॅन्ट, एथनिक वेअर आणि बरंच काही.'],
+                        ['name' => 'मुलांचे कपडे', 'detail' => 'रोजचे आणि सणासुदीचे कपडे.'],
+                        ['name' => 'सण आणि लग्न कलेक्शन', 'detail' => 'हंगामाचा नवा माल; काय आलं ते विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर साइज विचारता येईल का?', 'a' => 'हो. वस्तूचा फोटो पाठवा, आम्ही साइज आणि रंग सांगू.'],
+                        ['q' => 'साइज बसली नाही तर बदलून मिळेल का?', 'a' => 'खरेदी करताना एक्सचेंजबद्दल विचारा, बिल आणि टॅग जपून ठेवा.'],
+                        ['q' => 'नवा माल आला आहे का?', 'a' => 'नवा स्टॉक वारंवार येतो. नवीन माहिती WhatsApp वर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'काय शोधताय, आणि कोणासाठी?',
+                ],
+            ],
+            'footwear' => [
+                'en' => [
+                    'tagline' => 'Footwear for men, women and kids in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} has shoes, sandals, chappals and sports shoes for the whole family. Try them on in store, or WhatsApp us the size to check stock.',
+                    'services' => [
+                        ['name' => 'Men’s footwear', 'detail' => 'Formal shoes, sandals, sports shoes and chappals.'],
+                        ['name' => 'Women’s footwear', 'detail' => 'Sandals, heels, flats and ethnic footwear.'],
+                        ['name' => 'Kids’ footwear', 'detail' => 'School shoes and everyday wear.'],
+                        ['name' => 'Sports shoes', 'detail' => 'Running and training shoes from known brands.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can you check my size on WhatsApp?', 'a' => 'Yes. Send the model photo and your size and we will check.'],
+                        ['q' => 'Do you exchange footwear?', 'a' => 'Ask us about exchange when you buy. Keep the box and bill.'],
+                        ['q' => 'Do you have school shoes?', 'a' => 'Yes, in season. Ask us for sizes and brands.'],
+                    ],
+                    'enquiry_prompt' => 'Which footwear, and what size?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पुरुषों, महिलाओं और बच्चों के जूते-चप्पल',
+                    'about' => '{city} के {place} में {shop} पर पूरे परिवार के जूते, सैंडल, चप्पल और स्पोर्ट्स शूज़ मिलते हैं। दुकान पर पहनकर देखिए, या स्टॉक जानने के लिए WhatsApp पर साइज़ भेजिए।',
+                    'services' => [
+                        ['name' => 'पुरुषों के जूते', 'detail' => 'फ़ॉर्मल शूज़, सैंडल, स्पोर्ट्स शूज़ और चप्पल।'],
+                        ['name' => 'महिलाओं के जूते', 'detail' => 'सैंडल, हील, फ़्लैट और पारंपरिक जूतियाँ।'],
+                        ['name' => 'बच्चों के जूते', 'detail' => 'स्कूल शूज़ और रोज़ के जूते।'],
+                        ['name' => 'स्पोर्ट्स शूज़', 'detail' => 'जाने-माने ब्रांड के रनिंग और ट्रेनिंग शूज़।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर साइज़ देख सकते हैं?', 'a' => 'हाँ। मॉडल की फ़ोटो और साइज़ भेजिए, हम देख लेंगे।'],
+                        ['q' => 'क्या जूते बदलते हैं?', 'a' => 'खरीदते समय एक्सचेंज के बारे में पूछिए। डिब्बा और बिल रखिए।'],
+                        ['q' => 'क्या स्कूल शूज़ हैं?', 'a' => 'हाँ, सीज़न में। साइज़ और ब्रांड पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-से जूते, और कौन-सा साइज़?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये पुरुष, महिला आणि मुलांसाठी चपला-बूट',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये संपूर्ण कुटुंबासाठी बूट, सँडल, चपला आणि स्पोर्ट्स शूज मिळतात. दुकानात घालून पाहा, किंवा स्टॉकसाठी WhatsApp वर साइज पाठवा.',
+                    'services' => [
+                        ['name' => 'पुरुषांसाठी', 'detail' => 'फॉर्मल शूज, सँडल, स्पोर्ट्स शूज आणि चपला.'],
+                        ['name' => 'महिलांसाठी', 'detail' => 'सँडल, हील्स, फ्लॅट्स आणि पारंपरिक पादत्राणं.'],
+                        ['name' => 'मुलांसाठी', 'detail' => 'शाळेचे बूट आणि रोजची पादत्राणं.'],
+                        ['name' => 'स्पोर्ट्स शूज', 'detail' => 'नावाजलेल्या ब्रँडचे रनिंग आणि ट्रेनिंग शूज.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर साइज पाहून सांगाल का?', 'a' => 'हो. मॉडेलचा फोटो आणि साइज पाठवा, आम्ही पाहू.'],
+                        ['q' => 'पादत्राणं बदलून देता का?', 'a' => 'खरेदी करताना एक्सचेंजबद्दल विचारा. बॉक्स आणि बिल ठेवा.'],
+                        ['q' => 'शाळेचे बूट आहेत का?', 'a' => 'हो, हंगामात. साइज आणि ब्रँड विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती पादत्राणं, आणि कोणती साइज?',
+                ],
+            ],
+            'jewellery' => [
+                'en' => [
+                    'tagline' => 'Gold, silver and jewellery in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers gold, silver and diamond jewellery for weddings, festivals and gifts. See designs in store, ask today’s rate on WhatsApp, or order a custom piece.',
+                    'services' => [
+                        ['name' => 'Gold jewellery', 'detail' => 'Necklaces, chains, bangles, rings and earrings.'],
+                        ['name' => 'Silver jewellery and articles', 'detail' => 'Anklets, coins, pooja items and gifts.'],
+                        ['name' => 'Bridal collections', 'detail' => 'Sets for weddings; book a visit to see designs.'],
+                        ['name' => 'Custom orders and repairs', 'detail' => 'Make a design you like, or repair and polish old pieces.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'What is today’s gold rate?', 'a' => 'Ask us on WhatsApp for today’s rate.'],
+                        ['q' => 'Do you take old gold in exchange?', 'a' => 'Ask us about exchange and the process at the shop.'],
+                        ['q' => 'Can I order a custom design?', 'a' => 'Yes. Send a photo or idea on WhatsApp and we will guide you.'],
+                    ],
+                    'enquiry_prompt' => 'Which jewellery are you looking for?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में सोना, चाँदी और ज्वेलरी',
+                    'about' => '{city} के {place} में {shop} पर शादी, त्योहार और तोहफ़ों के लिए सोने, चाँदी और हीरे के गहने मिलते हैं। दुकान पर डिज़ाइन देखिए, आज का भाव WhatsApp पर पूछिए, या अपनी पसंद का गहना बनवाइए।',
+                    'services' => [
+                        ['name' => 'सोने के गहने', 'detail' => 'हार, चेन, कंगन, अँगूठी और झुमके।'],
+                        ['name' => 'चाँदी के गहने और सामान', 'detail' => 'पायल, सिक्के, पूजा का सामान और तोहफ़े।'],
+                        ['name' => 'दुल्हन कलेक्शन', 'detail' => 'शादी के सेट; डिज़ाइन देखने के लिए समय तय करें।'],
+                        ['name' => 'कस्टम ऑर्डर और रिपेयर', 'detail' => 'पसंद का डिज़ाइन बनवाएँ, या पुराने गहने ठीक और पॉलिश करवाएँ।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आज सोने का भाव क्या है?', 'a' => 'आज का भाव WhatsApp पर पूछिए।'],
+                        ['q' => 'क्या पुराना सोना बदलते हैं?', 'a' => 'एक्सचेंज और उसकी प्रक्रिया दुकान पर पूछिए।'],
+                        ['q' => 'क्या अपनी पसंद का डिज़ाइन बनवा सकते हैं?', 'a' => 'हाँ। फ़ोटो या आइडिया WhatsApp कीजिए, हम मार्गदर्शन करेंगे।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-से गहने चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये सोनं, चांदी आणि दागिने',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये लग्न, सण आणि भेटवस्तूंसाठी सोनं, चांदी आणि हिऱ्याचे दागिने मिळतात. दुकानात डिझाइन पाहा, आजचा भाव WhatsApp वर विचारा, किंवा आवडीचा दागिना बनवून घ्या.',
+                    'services' => [
+                        ['name' => 'सोन्याचे दागिने', 'detail' => 'हार, चेन, बांगड्या, अंगठ्या आणि कानातले.'],
+                        ['name' => 'चांदीचे दागिने आणि वस्तू', 'detail' => 'पैंजण, नाणी, पूजेचं साहित्य आणि भेटवस्तू.'],
+                        ['name' => 'वधू कलेक्शन', 'detail' => 'लग्नाचे सेट; डिझाइन पाहण्यासाठी वेळ ठरवा.'],
+                        ['name' => 'कस्टम ऑर्डर आणि दुरुस्ती', 'detail' => 'आवडीचं डिझाइन बनवा, किंवा जुने दागिने दुरुस्त आणि पॉलिश करा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आज सोन्याचा भाव काय?', 'a' => 'आजचा भाव WhatsApp वर विचारा.'],
+                        ['q' => 'जुनं सोनं बदलून घेता का?', 'a' => 'एक्सचेंज आणि त्याची प्रक्रिया दुकानात विचारा.'],
+                        ['q' => 'आवडीचं डिझाइन बनवता येईल का?', 'a' => 'हो. फोटो किंवा कल्पना WhatsApp करा, आम्ही मार्गदर्शन करू.'],
+                    ],
+                    'enquiry_prompt' => 'कोणते दागिने हवे आहेत?',
+                ],
+            ],
+            'boutique_tailor' => [
+                'en' => [
+                    'tagline' => 'Boutique and tailoring in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} designs and stitches blouses, dresses, kurtis and men’s wear with a perfect fit. Bring your fabric or pick from ours, and get it ready on time for your occasion.',
+                    'services' => [
+                        ['name' => 'Blouse stitching', 'detail' => 'Simple to designer blouses, with fittings.'],
+                        ['name' => 'Dresses and kurtis', 'detail' => 'Stitched to your measurements and style.'],
+                        ['name' => 'Bridal and festive wear', 'detail' => 'Lehengas and outfits for big days.'],
+                        ['name' => 'Alterations', 'detail' => 'Fitting, length and small changes.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How many days does stitching take?', 'a' => 'It depends on the work and the season. Tell us your date and we will plan it.'],
+                        ['q' => 'Can I share a design photo?', 'a' => 'Yes. Send it on WhatsApp and we will tell you what is possible.'],
+                        ['q' => 'Do you do urgent orders?', 'a' => 'Sometimes, depending on the work. Ask us on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'What would you like stitched, and by when?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बुटीक और सिलाई',
+                    'about' => '{city} के {place} में {shop} ब्लाउज़, ड्रेस, कुर्ती और पुरुषों के कपड़े सही फ़िटिंग के साथ डिज़ाइन करके सिलता है। अपना कपड़ा लाइए या हमारे यहाँ से चुनिए, और अपने मौक़े के लिए समय पर तैयार पाइए।',
+                    'services' => [
+                        ['name' => 'ब्लाउज़ सिलाई', 'detail' => 'सादे से डिज़ाइनर ब्लाउज़ तक, फ़िटिंग के साथ।'],
+                        ['name' => 'ड्रेस और कुर्ती', 'detail' => 'आपके नाप और स्टाइल से सिली हुई।'],
+                        ['name' => 'दुल्हन और त्योहार के कपड़े', 'detail' => 'बड़े दिन के लिए लहंगे और ड्रेस।'],
+                        ['name' => 'ऑल्टरेशन', 'detail' => 'फ़िटिंग, लंबाई और छोटे बदलाव।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सिलाई में कितने दिन लगते हैं?', 'a' => 'काम और मौसम पर निर्भर है। अपनी तारीख़ बताइए, हम उसी हिसाब से करेंगे।'],
+                        ['q' => 'क्या डिज़ाइन की फ़ोटो भेज सकते हैं?', 'a' => 'हाँ। WhatsApp पर भेजिए, हम बताएँगे क्या बन सकता है।'],
+                        ['q' => 'क्या अर्जेंट ऑर्डर लेते हैं?', 'a' => 'कभी-कभी, काम पर निर्भर है। WhatsApp पर पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या सिलवाना है, और कब तक?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये बुटीक आणि शिवणकाम',
+                    'about' => '{city} मधील {place} येथे {shop} ब्लाउज, ड्रेस, कुर्ती आणि पुरुषांचे कपडे अचूक फिटिंगसह डिझाइन करून शिवतं. तुमचं कापड आणा किंवा आमच्याकडून निवडा, आणि तुमच्या प्रसंगासाठी वेळेवर तयार मिळवा.',
+                    'services' => [
+                        ['name' => 'ब्लाउज शिवणं', 'detail' => 'साध्यापासून डिझायनर ब्लाउजपर्यंत, फिटिंगसह.'],
+                        ['name' => 'ड्रेस आणि कुर्ती', 'detail' => 'तुमच्या मापाने आणि स्टाइलने शिवलेले.'],
+                        ['name' => 'वधू आणि सणाचे कपडे', 'detail' => 'मोठ्या दिवसासाठी लेहंगे आणि ड्रेस.'],
+                        ['name' => 'ऑल्टरेशन', 'detail' => 'फिटिंग, लांबी आणि छोटे बदल.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'शिवायला किती दिवस लागतात?', 'a' => 'काम आणि हंगामावर अवलंबून आहे. तुमची तारीख सांगा, आम्ही त्याप्रमाणे करू.'],
+                        ['q' => 'डिझाइनचा फोटो पाठवता येईल का?', 'a' => 'हो. WhatsApp वर पाठवा, काय बनू शकतं ते सांगू.'],
+                        ['q' => 'अर्जंट ऑर्डर घेता का?', 'a' => 'कधी कधी, कामावर अवलंबून आहे. WhatsApp वर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'काय शिवायचं आहे, आणि कधीपर्यंत?',
+                ],
+            ],
+            'gifts_stationery' => [
+                'en' => [
+                    'tagline' => 'Gifts, toys and stationery in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} has gifts for every occasion, toys for kids and school and office stationery. Ask for gift wrapping, school lists and bulk orders on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Gifts and gift wrapping', 'detail' => 'Birthday, wedding and festival gifts, wrapped for you.'],
+                        ['name' => 'Toys and games', 'detail' => 'Toys for all ages and educational games.'],
+                        ['name' => 'School stationery', 'detail' => 'Notebooks, bags, pens and school lists.'],
+                        ['name' => 'Office supplies and bulk orders', 'detail' => 'Files, paper and supplies for offices.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can you pack my school list?', 'a' => 'Yes. Send the list on WhatsApp and we will keep it ready.'],
+                        ['q' => 'Do you wrap gifts?', 'a' => 'Yes, ask us when you buy.'],
+                        ['q' => 'Do you take bulk orders for return gifts?', 'a' => 'Yes. Tell us the budget and quantity.'],
+                    ],
+                    'enquiry_prompt' => 'What are you looking for?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में गिफ़्ट, खिलौने और स्टेशनरी',
+                    'about' => '{city} के {place} में {shop} पर हर मौक़े के तोहफ़े, बच्चों के खिलौने और स्कूल व ऑफ़िस की स्टेशनरी मिलती है। गिफ़्ट पैकिंग, स्कूल लिस्ट और बल्क ऑर्डर के लिए WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'गिफ़्ट और गिफ़्ट पैकिंग', 'detail' => 'जन्मदिन, शादी और त्योहार के तोहफ़े, पैक करके।'],
+                        ['name' => 'खिलौने और गेम्स', 'detail' => 'हर उम्र के खिलौने और सीखने वाले गेम।'],
+                        ['name' => 'स्कूल स्टेशनरी', 'detail' => 'कॉपियाँ, बैग, पेन और स्कूल लिस्ट।'],
+                        ['name' => 'ऑफ़िस सामान और बल्क ऑर्डर', 'detail' => 'ऑफ़िस के लिए फ़ाइल, पेपर और सामान।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या स्कूल की लिस्ट का सामान पैक करेंगे?', 'a' => 'हाँ। लिस्ट WhatsApp कीजिए, हम तैयार रखेंगे।'],
+                        ['q' => 'क्या गिफ़्ट पैक करते हैं?', 'a' => 'हाँ, खरीदते समय बताइए।'],
+                        ['q' => 'क्या रिटर्न गिफ़्ट के बल्क ऑर्डर लेते हैं?', 'a' => 'हाँ। बजट और गिनती बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या ढूँढ रहे हैं?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये भेटवस्तू, खेळणी आणि स्टेशनरी',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये प्रत्येक प्रसंगासाठी भेटवस्तू, मुलांची खेळणी आणि शाळा व ऑफिसची स्टेशनरी मिळते. गिफ्ट पॅकिंग, शाळेची यादी आणि बल्क ऑर्डरसाठी WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'भेटवस्तू आणि गिफ्ट पॅकिंग', 'detail' => 'वाढदिवस, लग्न आणि सणाच्या भेटवस्तू, पॅक करून.'],
+                        ['name' => 'खेळणी आणि गेम्स', 'detail' => 'सर्व वयोगटांसाठी खेळणी आणि शिकवणारे गेम्स.'],
+                        ['name' => 'शाळेची स्टेशनरी', 'detail' => 'वह्या, दप्तरं, पेन आणि शाळेची यादी.'],
+                        ['name' => 'ऑफिस साहित्य आणि बल्क ऑर्डर', 'detail' => 'ऑफिससाठी फाइल्स, पेपर आणि साहित्य.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'शाळेच्या यादीचं साहित्य पॅक कराल का?', 'a' => 'हो. यादी WhatsApp करा, आम्ही तयार ठेवू.'],
+                        ['q' => 'भेटवस्तू पॅक करता का?', 'a' => 'हो, खरेदी करताना सांगा.'],
+                        ['q' => 'रिटर्न गिफ्टच्या बल्क ऑर्डर घेता का?', 'a' => 'हो. बजेट आणि संख्या सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'काय शोधताय?',
+                ],
+            ],
+            'furniture' => [
+                'en' => [
+                    'tagline' => 'Furniture and home décor in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} has sofas, beds, dining sets, wardrobes and décor for homes and offices. Visit the showroom, or send your room size on WhatsApp and we will suggest what fits.',
+                    'services' => [
+                        ['name' => 'Living room', 'detail' => 'Sofas, centre tables and TV units.'],
+                        ['name' => 'Bedroom', 'detail' => 'Beds, mattresses and wardrobes.'],
+                        ['name' => 'Dining and kitchen', 'detail' => 'Dining sets and storage.'],
+                        ['name' => 'Custom and office furniture', 'detail' => 'Made to size; ask about delivery and fitting.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you deliver and fit furniture?', 'a' => 'Yes, in and around {city}. Ask about charges for your area.'],
+                        ['q' => 'Can you make furniture to my size?', 'a' => 'Yes. Share the size and a photo of what you want.'],
+                        ['q' => 'Do you have EMI?', 'a' => 'Ask us which payment options are available.'],
+                    ],
+                    'enquiry_prompt' => 'Which furniture, and for which room?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़र्नीचर और होम डेकोर',
+                    'about' => '{city} के {place} में {shop} पर घर और ऑफ़िस के लिए सोफ़ा, बेड, डाइनिंग सेट, अलमारी और डेकोर मिलता है। शोरूम पर आइए, या कमरे का नाप WhatsApp कीजिए, हम बताएँगे क्या फ़िट होगा।',
+                    'services' => [
+                        ['name' => 'लिविंग रूम', 'detail' => 'सोफ़ा, सेंटर टेबल और TV यूनिट।'],
+                        ['name' => 'बेडरूम', 'detail' => 'बेड, गद्दे और अलमारी।'],
+                        ['name' => 'डाइनिंग और किचन', 'detail' => 'डाइनिंग सेट और स्टोरेज।'],
+                        ['name' => 'कस्टम और ऑफ़िस फ़र्नीचर', 'detail' => 'नाप से बना; डिलीवरी और फ़िटिंग के बारे में पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या फ़र्नीचर पहुँचाकर फ़िट करते हैं?', 'a' => 'हाँ, {city} और आस-पास। अपने इलाके का चार्ज पूछिए।'],
+                        ['q' => 'क्या मेरे नाप का फ़र्नीचर बनेगा?', 'a' => 'हाँ। नाप और जो चाहिए उसकी फ़ोटो भेजिए।'],
+                        ['q' => 'क्या EMI मिलती है?', 'a' => 'कौन-से पेमेंट विकल्प हैं, पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा फ़र्नीचर, और किस कमरे के लिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये फर्निचर आणि होम डेकोर',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये घर आणि ऑफिससाठी सोफा, बेड, डायनिंग सेट, कपाटं आणि डेकोर मिळतं. शोरूमला भेट द्या, किंवा खोलीचं माप WhatsApp करा, काय बसेल ते आम्ही सुचवू.',
+                    'services' => [
+                        ['name' => 'लिव्हिंग रूम', 'detail' => 'सोफा, सेंटर टेबल आणि TV युनिट.'],
+                        ['name' => 'बेडरूम', 'detail' => 'बेड, गाद्या आणि कपाटं.'],
+                        ['name' => 'डायनिंग आणि किचन', 'detail' => 'डायनिंग सेट आणि स्टोरेज.'],
+                        ['name' => 'कस्टम आणि ऑफिस फर्निचर', 'detail' => 'मापाने बनवलेलं; डिलिव्हरी आणि फिटिंगबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'फर्निचर पोहोचवून बसवता का?', 'a' => 'हो, {city} आणि आसपास. तुमच्या भागाचा चार्ज विचारा.'],
+                        ['q' => 'माझ्या मापाचं फर्निचर बनेल का?', 'a' => 'हो. माप आणि हवं त्याचा फोटो पाठवा.'],
+                        ['q' => 'EMI मिळते का?', 'a' => 'कोणते पेमेंट पर्याय आहेत ते विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं फर्निचर, आणि कोणत्या खोलीसाठी?',
+                ],
+            ],
+            'optical' => [
+                'en' => [
+                    'tagline' => 'Spectacles, lenses and eye tests in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers eye testing, spectacles, sunglasses and contact lenses. Choose frames that suit you and get your glasses made with the right lenses.',
+                    'services' => [
+                        ['name' => 'Eye testing', 'detail' => 'Computerised eye check for glasses.'],
+                        ['name' => 'Frames and spectacles', 'detail' => 'Frames for men, women and kids in many styles.'],
+                        ['name' => 'Lenses', 'detail' => 'Single vision, progressive, blue-cut and more.'],
+                        ['name' => 'Sunglasses and contact lenses', 'detail' => 'Popular brands; ask for availability.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How long do new glasses take?', 'a' => 'It depends on the lens. We will tell you the date when you order.'],
+                        ['q' => 'Can I bring my own prescription?', 'a' => 'Yes. Bring it or send a photo on WhatsApp.'],
+                        ['q' => 'Do you repair frames?', 'a' => 'Small repairs and fittings, yes. Bring your glasses in.'],
+                    ],
+                    'enquiry_prompt' => 'Do you need an eye test, new glasses or lenses?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में चश्मा, लेंस और आँखों की जाँच',
+                    'about' => '{city} के {place} में {shop} पर आँखों की जाँच, चश्मे, धूप के चश्मे और कॉन्टैक्ट लेंस मिलते हैं। अपने चेहरे पर जँचने वाली फ़्रेम चुनिए और सही लेंस के साथ चश्मा बनवाइए।',
+                    'services' => [
+                        ['name' => 'आँखों की जाँच', 'detail' => 'चश्मे के लिए कंप्यूटराइज़्ड जाँच।'],
+                        ['name' => 'फ़्रेम और चश्मे', 'detail' => 'पुरुषों, महिलाओं और बच्चों के लिए कई स्टाइल।'],
+                        ['name' => 'लेंस', 'detail' => 'सिंगल विज़न, प्रोग्रेसिव, ब्लू-कट और भी।'],
+                        ['name' => 'धूप के चश्मे और कॉन्टैक्ट लेंस', 'detail' => 'जाने-माने ब्रांड; उपलब्धता पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'नया चश्मा कितने दिन में बनता है?', 'a' => 'लेंस पर निर्भर है। ऑर्डर करते समय तारीख़ बता देंगे।'],
+                        ['q' => 'क्या अपना नंबर ला सकते हैं?', 'a' => 'हाँ। पर्ची लाइए या WhatsApp पर फ़ोटो भेजिए।'],
+                        ['q' => 'क्या फ़्रेम ठीक करते हैं?', 'a' => 'छोटी रिपेयर और फ़िटिंग, हाँ। चश्मा लेकर आइए।'],
+                    ],
+                    'enquiry_prompt' => 'आँखों की जाँच, नया चश्मा या लेंस?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये चष्मे, लेन्स आणि डोळे तपासणी',
+                    'about' => '{city} मधील {place} येथे {shop} मध्ये डोळे तपासणी, चष्मे, गॉगल आणि कॉन्टॅक्ट लेन्स मिळतात. तुम्हाला शोभणारी फ्रेम निवडा आणि योग्य लेन्ससह चष्मा बनवून घ्या.',
+                    'services' => [
+                        ['name' => 'डोळे तपासणी', 'detail' => 'चष्म्यासाठी कॉम्प्युटराइज्ड तपासणी.'],
+                        ['name' => 'फ्रेम आणि चष्मे', 'detail' => 'पुरुष, महिला आणि मुलांसाठी अनेक स्टाइल.'],
+                        ['name' => 'लेन्स', 'detail' => 'सिंगल व्हिजन, प्रोग्रेसिव्ह, ब्लू-कट आणि बरंच काही.'],
+                        ['name' => 'गॉगल आणि कॉन्टॅक्ट लेन्स', 'detail' => 'नावाजलेले ब्रँड; उपलब्धता विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'नवा चष्मा किती दिवसांत होतो?', 'a' => 'लेन्सवर अवलंबून आहे. ऑर्डर करताना तारीख सांगू.'],
+                        ['q' => 'माझा नंबर आणता येईल का?', 'a' => 'हो. चिठ्ठी आणा किंवा WhatsApp वर फोटो पाठवा.'],
+                        ['q' => 'फ्रेम दुरुस्त करता का?', 'a' => 'छोटी दुरुस्ती आणि फिटिंग, हो. चष्मा घेऊन या.'],
+                    ],
+                    'enquiry_prompt' => 'डोळे तपासणी, नवा चष्मा की लेन्स?',
+                ],
+            ],
         ],
     ],
     'beauty' => [
