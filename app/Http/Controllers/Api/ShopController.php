@@ -126,7 +126,7 @@ class ShopController extends Controller
             'name_local' => ['sometimes', 'nullable', 'string', 'max:80'],
             'category' => ['sometimes', Rule::in(array_keys(Shop::CATEGORIES))],
             'business_type' => ['sometimes', Rule::in(array_keys(config('business.types')))],
-            'site_template' => ['sometimes', 'nullable', Rule::in(array_keys(config('business.templates')))],
+            'site_template' => ['sometimes', 'nullable', Rule::in(app(BusinessTypes::class)->designKeys())],
             'city' => ['sometimes', 'nullable', 'string', 'max:60'],
             'area' => ['sometimes', 'nullable', 'string', 'max:80'],
             'address' => ['sometimes', 'nullable', 'string', 'max:190'],

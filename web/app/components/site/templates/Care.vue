@@ -110,7 +110,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
                     </div>
                     <div v-if="s.offer" class="ca-offer">
                         <span class="ca-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
                     </div>
                     <div v-if="s.rating" class="ca-rating">
                         <span class="ca-stars" aria-hidden="true">
@@ -321,6 +321,10 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     --acc: #0f766e;
     --acc-dark: #0b4f49;
     --font: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --tint-ink: #c5d9d5;
+    --ph-ink: #8fc0b8;
+    --foot-line: #1e4a45;
+    --foot-muted: #a9c4bf;
     --px: 56px;
     --sec: 96px;
     background: var(--bg);
@@ -481,7 +485,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 48px;
+    min-height: 48px;
     padding: 0 20px;
     border-radius: 12px;
     text-decoration: none;
@@ -490,7 +494,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     box-sizing: border-box;
 }
 .ca-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 22px;
     border-radius: 14px;
     font-size: 16px;
@@ -614,7 +618,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 .ca-stars {
     display: inline-flex;
     gap: 3px;
-    color: #c5d9d5;
+    color: var(--tint-ink);
 }
 .ca-stars .on {
     color: var(--acc);
@@ -852,7 +856,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     aspect-ratio: 4 / 3;
     position: relative;
     background: var(--mint);
-    color: #8fc0b8;
+    color: var(--ph-ink);
     display: grid;
     place-items: center;
 }
@@ -976,7 +980,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 /* footer */
 .ca-foot {
     background: var(--fg);
-    color: #c5d9d5;
+    color: var(--tint-ink);
     padding: 40px 0 48px;
     font-size: 14px;
 }
@@ -1015,9 +1019,9 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 }
 .ca-foot__note {
     padding-top: 16px;
-    border-top: 1px solid #1e4a45;
+    border-top: 1px solid var(--foot-line);
     font-size: 13px;
-    color: #a9c4bf;
+    color: var(--foot-muted);
 }
 
 .ca-sticky {
@@ -1033,13 +1037,34 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     border-top: 1px solid var(--line);
 }
 .ca-sticky .ca-btn {
-    height: 50px;
+    min-height: 50px;
 }
 
 .ca-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .ca {
+        --px: 32px;
+    }
+    .ca-nav.ca-desk {
+        display: none !important;
+    }
+    .ca-menu.ca-mob {
+        display: block;
+    }
+    .ca-hero__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+    }
+}
 @media (max-width: 760px) {
+    .ca-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .ca {
         --px: 20px;
         --sec: 64px;

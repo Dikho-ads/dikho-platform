@@ -31,17 +31,20 @@ class SitePresenter
         'en' => [
             'every_day' => 'Every day', 'except' => 'Every day except :day', 'closed' => 'Closed',
             'open_till' => 'Open till :time', 'opens_at' => 'Opens at :time', 'opens_tomorrow' => 'Opens tomorrow at :time', 'opens_on' => 'Opens :day at :time',
-            'hello' => 'Hello :shop, I saw your website.', 'customer' => 'Customer', 'title' => ':name – :type in :city', 'title_plain' => ':name – :type',
+            'hello' => 'Hello :shop, I saw your website.', 'customer' => 'Customer', 'title' => ':name – :type in :city', 'title_area' => ':name – :type in :area, :city', 'title_plain' => ':name – :type',
+            'seo_call' => 'Call or WhatsApp :phone.', 'seo_plain' => ':name, :type in :place.',
         ],
         'hi' => [
             'every_day' => 'रोज़', 'except' => ':day को छोड़कर रोज़', 'closed' => 'बंद',
             'open_till' => ':time तक खुला', 'opens_at' => ':time बजे खुलेगा', 'opens_tomorrow' => 'कल :time खुलेगा', 'opens_on' => ':day को :time खुलेगा',
-            'hello' => 'नमस्ते :shop, मैंने आपकी वेबसाइट देखी।', 'customer' => 'ग्राहक', 'title' => ':name – :city में :type', 'title_plain' => ':name – :type',
+            'hello' => 'नमस्ते :shop, मैंने आपकी वेबसाइट देखी।', 'customer' => 'ग्राहक', 'title' => ':name – :city में :type', 'title_area' => ':name – :area, :city में :type', 'title_plain' => ':name – :type',
+            'seo_call' => 'कॉल या WhatsApp करें: :phone', 'seo_plain' => ':name, :place में :type।',
         ],
         'mr' => [
             'every_day' => 'रोज', 'except' => ':day वगळता रोज', 'closed' => 'बंद',
             'open_till' => ':time पर्यंत उघडे', 'opens_at' => ':time ला उघडेल', 'opens_tomorrow' => 'उद्या :time ला उघडेल', 'opens_on' => ':day ला :time ला उघडेल',
-            'hello' => 'नमस्कार :shop, मी तुमची वेबसाइट पाहिली.', 'customer' => 'ग्राहक', 'title' => ':name – :city मधील :type', 'title_plain' => ':name – :type',
+            'hello' => 'नमस्कार :shop, मी तुमची वेबसाइट पाहिली.', 'customer' => 'ग्राहक', 'title' => ':name – :city मधील :type', 'title_area' => ':name – :area, :city मधील :type', 'title_plain' => ':name – :type',
+            'seo_call' => 'कॉल किंवा WhatsApp करा: :phone', 'seo_plain' => ':name, :place मधील :type.',
         ],
     ];
 
@@ -137,7 +140,7 @@ class SitePresenter
             'name_local' => $this->blankToNull($shop->name_local),
             'locale' => $lang,
             'languages' => array_values(array_intersect($shop->languages ?? ['en'], ConsentText::LANGUAGES)) ?: ['en'],
-            'template' => $template && config("business.templates.{$template}") ? $template : $this->types->shopTemplate($shop),
+            'template' => $this->types->isDesign($template) ? $template : $this->types->shopTemplate($shop),
             'type' => [
                 'key' => $type,
                 'label' => $typeLabel,
@@ -177,8 +180,9 @@ class SitePresenter
             'enquiry_prompt' => $this->blankToNull($site['enquiry_prompt'] ?? null),
             'consent_text' => ConsentText::for($shop, $lang),
             'seo' => [
-                'title' => strtr($city ? $words['title'] : $words['title_plain'], [':name' => $name, ':type' => $typeLabel, ':city' => (string) $city]),
-                'description' => $this->description($tagline, $about, $name, $typeLabel, $city),
+                'title' => $this->seoTitle($words, $name, $typeLabel, $this->blankToNull($shop->area), $city),
+                'description' => $this->seoDescription($words, $tagline, $about, $name, $typeLabel, $this->blankToNull($shop->area), $city, $shop->phone),
+                'opening_hours' => $hours['spec'],
                 'canonical' => $this->frontendUrl()."/business/{$shop->slug}",
                 'image' => $image ? $this->frontendUrl().$image : null,
             ],
@@ -463,14 +467,81 @@ class SitePresenter
         ];
     }
 
-    private function description(?string $tagline, ?string $about, string $name, string $typeLabel, ?string $city): string
+    /**
+     * Search title, at most about 65 characters so Google shows it whole: name, type, area and city, dropping the
+     * area (then the city) when too long.
+     *
+     * @param  array<string, string>  $words
+     */
+    private function seoTitle(array $words, string $name, string $typeLabel, ?string $area, ?string $city): string
     {
-        $text = $about ?? $tagline;
-        if ($text === null) {
-            return trim("{$name}, {$typeLabel}".($city ? ", {$city}" : ''));
+        $vars = [':name' => $name, ':type' => $typeLabel, ':area' => (string) $area, ':city' => (string) $city];
+        $tries = [];
+        if ($area !== null && $city !== null && mb_strtolower($area) !== mb_strtolower($city)) {
+            $tries[] = $words['title_area'];
+        }
+        if ($city !== null) {
+            $tries[] = $words['title'];
+        }
+        $tries[] = $words['title_plain'];
+        foreach ($tries as $pattern) {
+            $title = strtr($pattern, $vars);
+            if (mb_strlen($title) <= 65) {
+                return $title;
+            }
         }
 
-        return mb_strlen($text) > 155 ? rtrim(mb_substr($text, 0, 154)).'…' : $text;
+        return strtr($words['title_plain'], $vars);
+    }
+
+    /**
+     * Search description, at most 160 characters: what the owner wrote (cut at a sentence or a word, never mid-word),
+     * and the phone number when there is room, since people searching for a shop nearby usually want to call.
+     *
+     * @param  array<string, string>  $words
+     */
+    private function seoDescription(array $words, ?string $tagline, ?string $about, string $name, string $typeLabel, ?string $area, ?string $city, ?string $phone): string
+    {
+        $place = implode(', ', array_filter([$area, $city])) ?: $typeLabel;
+        $text = $about ?? $tagline ?? strtr($words['seo_plain'], [':name' => $name, ':type' => $typeLabel, ':place' => $place]);
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) > 155) {
+            $cut = mb_substr($text, 0, 155);
+            $sentence = max((int) mb_strrpos($cut, '. '), (int) mb_strrpos($cut, '। '));
+            $text = $sentence >= 80 ? mb_substr($cut, 0, $sentence + 1) : rtrim(mb_substr($cut, 0, (int) mb_strrpos($cut, ' ')), ' ,;:–-').'…';
+        }
+        $digits = $phone ? substr((string) preg_replace('/\D/', '', $phone), -10) : '';
+        if (strlen($digits) === 10) {
+            $call = strtr($words['seo_call'], [':phone' => '+91 '.substr($digits, 0, 5).' '.substr($digits, 5)]);
+            if (mb_strlen($text) + 1 + mb_strlen($call) <= 160) {
+                $text .= ' '.$call;
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * The week as schema.org opening hours: days with the same times together.
+     *
+     * @param  array<int, array{0: int, 1: int}|null>  $schedule  weekday (0 = Monday) => opens/closes in minutes
+     * @return list<array{days: list<string>, opens: string, closes: string}>
+     */
+    private function openingHoursSpec(array $schedule): array
+    {
+        $names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        $time = fn (int $m): string => sprintf('%02d:%02d', intdiv($m, 60) % 24, $m % 60);
+        $groups = [];
+        foreach ($schedule as $day => $window) {
+            if ($window === null) {
+                continue;
+            }
+            $key = $window[0].'-'.$window[1];
+            $groups[$key] ??= ['days' => [], 'opens' => $time($window[0]), 'closes' => $time($window[1])];
+            $groups[$key]['days'][] = $names[$day];
+        }
+
+        return array_values($groups);
     }
 
     /**
@@ -567,7 +638,7 @@ class SitePresenter
             }
         }
 
-        return ['rows' => $public, 'open_now' => $schedule ? $this->openNow($schedule, $lang) : null];
+        return ['rows' => $public, 'open_now' => $schedule ? $this->openNow($schedule, $lang) : null, 'spec' => $schedule ? $this->openingHoursSpec($schedule) : []];
     }
 
     /**

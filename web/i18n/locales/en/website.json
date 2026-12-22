@@ -59,7 +59,9 @@
             "less": "Show fewer designs",
             "moreNote": "These designs were made for other kinds of business. Your words, sections and photos stay yours: only the look changes.",
             "madeFor": "Made for {group}",
-            "pictureAlt": "{name} design with your kind of business"
+            "pictureAlt": "{name} design with your kind of business",
+            "layouts": "Simple layouts",
+            "pictureAltType": "Picture of the {name} design"
         },
         "preview": {
             "title": "Preview",

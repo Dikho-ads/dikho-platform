@@ -3,8 +3,9 @@
 // live campaign). Made to be shared on WhatsApp and Status: the offer, a WhatsApp button with the offer already in
 // the message, and a short form that saves the visitor as a customer (source "offer"). Coloured like the business's
 // website design; an ended offer says so and points to the website.
-import { movedSlug, prettyPhone, templateFontHref, trackTap, useSiteCopy, type PublicSite, type SiteLang, type SiteTemplateKey } from '~/utils/site';
-import { SITE_THEMES, themeVars } from '~/utils/site-themes';
+import { movedSlug, prettyPhone, trackTap, useSiteCopy, type PublicSite, type SiteLang } from '~/utils/site';
+import { themeVars } from '~/utils/site-themes';
+import { resolveDesign } from '~/utils/site-designs';
 
 definePageMeta({ layout: false });
 
@@ -39,7 +40,7 @@ const WORDS: Record<string, Record<SiteLang, string>> = {
 };
 const t = useSiteCopy(site.value, WORDS);
 
-const theme = computed(() => SITE_THEMES[s.value.template as SiteTemplateKey] ?? SITE_THEMES.counsel);
+const theme = computed(() => resolveDesign(s.value.template).theme);
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const claimLink = computed(() => {
     const base = s.value.contact.whatsapp_link;
@@ -68,7 +69,7 @@ useHead(() => {
         htmlAttrs: { lang: s.value.locale === 'en' ? 'en-IN' : `${s.value.locale}-IN` },
         link: [
             { rel: 'canonical', href: `${new URL(s.value.seo.canonical).origin}${siteUrl.value}/offer/${key.value}` },
-            { rel: 'stylesheet', href: templateFontHref(s.value.template as SiteTemplateKey) },
+            { rel: 'stylesheet', href: resolveDesign(s.value.template).fontHref },
             ...(s.value.logo_url ? [{ rel: 'icon', href: s.value.logo_url }] : []),
         ],
         meta: [

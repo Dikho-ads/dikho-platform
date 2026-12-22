@@ -39,6 +39,14 @@ return [
         'ai_requests_per_post_free' => max(1, (int) env('DIKHO_AI_REQUESTS_PER_POST_FREE', 3)),
     ],
 
+    // IndexNow (Bing, Yandex, Seznam, Naver…): tells search engines at once when a business website goes live,
+    // moves to a new address or goes offline. The key is also served by the website app at /indexnow-key.txt
+    // (NUXT_INDEXNOW_KEY), so set the same value in both. Google reads the sitemap (/sitemap.xml) instead.
+    'indexnow' => [
+        'key' => env('INDEXNOW_KEY'),
+        'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

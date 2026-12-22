@@ -109,7 +109,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                         </div>
                         <div v-if="s.offer" class="fi-offer">
                             <span class="fi-offer__tag">{{ t('offer') }}</span>
-                            <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                            <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                             <span v-if="s.offer.ends_on" class="fi-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                         </div>
                     </div>
@@ -303,12 +303,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line: #262626;
     --line2: #3a3a3a;
     --acc: #c6f432;
+    --acc-hover: #d4fb5a;
+    --acc-ink: #4d7c0f;
+    --body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 96px;
     --disp: Anton, 'Noto Sans Devanagari', Impact, sans-serif;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.6 Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 16px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     --se-bg: var(--bg);
@@ -378,7 +381,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-h3 {
     margin: 0;
-    font: 700 18px/1.25 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 700 18px/1.25 var(--body);
 }
 
 .fi-head {
@@ -436,15 +439,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 20px;
     border-radius: 99px;
     text-decoration: none;
-    font: 700 14.5px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 700 14.5px/1 var(--body);
     white-space: nowrap;
 }
 .fi-btn--lg {
-    height: 56px;
+    min-height: 56px;
     padding: 0 26px;
     font-size: 16px;
 }
@@ -453,7 +456,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--bg) !important;
 }
 .fi-btn--acc:hover {
-    background: #d4fb5a;
+    background: var(--acc-hover);
 }
 .fi-btn--line {
     border: 1.5px solid var(--line2);
@@ -572,7 +575,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .fi-offer__tag {
     background: var(--acc);
     color: var(--bg);
-    font: 700 11.5px/1 Inter, sans-serif;
+    font: 700 11.5px/1 var(--body);
     padding: 6px 9px;
     border-radius: 99px;
     text-transform: uppercase;
@@ -671,7 +674,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-plan__name {
     margin: 0;
-    font: 700 17px/1.25 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 700 17px/1.25 var(--body);
 }
 .fi-plan__price {
     font: 400 44px/1 var(--disp);
@@ -704,7 +707,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .fi-plan__inc svg {
     flex: none;
     margin-top: 2px;
-    color: #4d7c0f;
+    color: var(--acc-ink);
 }
 .fi-grid3 {
     display: grid;
@@ -794,7 +797,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     top: 20px;
     background: var(--bg);
     color: var(--acc);
-    font: 700 11.5px/1 Inter, sans-serif;
+    font: 700 11.5px/1 var(--body);
     padding: 6px 9px;
     border-radius: 99px;
 }
@@ -807,7 +810,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-product__name {
     margin: 0;
-    font: 600 15.5px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 15.5px/1.3 var(--body);
 }
 .fi-product__price {
     margin-top: auto;
@@ -815,7 +818,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     font: 400 24px/1 var(--disp);
 }
 .fi-product__price s {
-    font: 500 13px Inter, sans-serif;
+    font: 500 13px var(--body);
 }
 .fi-gallery {
     display: grid;
@@ -978,7 +981,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .fi-sticky .fi-btn {
-    height: 50px;
+    min-height: 50px;
     font-size: 15px;
 }
 
@@ -990,7 +993,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .fi {
+        --px: 32px;
+    }
+    .fi-nav.fi-desk {
+        display: none !important;
+    }
+    .fi-menu.fi-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .fi-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .fi {
         --px: 20px;
         --sec: 64px;

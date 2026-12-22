@@ -127,13 +127,15 @@ playbook key (`mobile|kirana|sweets|salon|clinic|coaching|general`) for older co
 
 ## Shop additions
 Shop resource gains: `business_type`, `business_type_label`, `main_category`, `main_category_label`, `site_template` (effective
-template key), `site_url` (`/business/{slug}`), `site_published` (bool), `logo_url` (or null).
+design key), `site_url` (`/business/{slug}`), `site_published` (bool), `logo_url` (or null).
 `PATCH shop` and `POST shop/setup/{step}` accept `business_type` (a key from the catalog) and `site_template` (a template key);
 setting `business_type` also sets `main_category` and `category`.
 
 ## Business types (token not needed)
-- `GET business-types` → `{groups:[{key, label, icon, template, types:[{key, label, template}]}], templates:[{key, name, for}]}` in the
-  request language (`Accept-Language`).
+- `GET business-types` → `{groups:[{key, label, icon, template, types:[{key, label, template}]}], templates:[{key, name, for, groups, type?}]}`
+  in the request language (`Accept-Language`). `templates` lists the 14 base layouts, then one design per business type
+  (`key` = the type's key, `name` = the type's label, `type` set); `types[].template` is the type's own design, `groups[].template`
+  the group's base layout.
 - `POST shop/classify` (token) `{name, about?, city?}` → `{suggestions:[{type, label, group, group_label, template, confidence 0..1}],
   source:'keywords'|'ai'}`. Instant keyword match first; when the keyword match is weak (<0.6) or `about` is longer than a few words, the
   platform asks dikho-backend (`POST /api/v1/classify/business`, AI) with a 6-second limit and returns the AI answer when it comes.
@@ -185,6 +187,18 @@ complete (`App\Services\StarterSite`).
   `offer` is the first. Each has its own page `/business/{slug}/offer/{key}`.
 - Templates are style only: wording that depends on the business comes from `web/app/utils/site-words.ts` by type and group;
   `config/business.php` `templates.*.groups` says which groups a design was made for (the picker shows those first).
+- Designs (2026-12-22): every business type has its own design under the type's key: one of the 14 base layouts with the type's
+  colours and fonts (`web/app/utils/site-designs.ts`, set as custom properties on the layout's root). `template` anywhere in the API
+  (site settings, PublicSite, review page, `site_template`) is a design key: a layout key or a type key. New websites start with their
+  type's design; websites already live without a chosen design were pinned to the layout they showed (migration
+  `keep_the_design_of_published_websites`). The picker's pictures: `public/images/site-designs/<type>.jpg` and `<layout>-<group>.jpg`
+  (`web/scripts/site-previews.mjs`).
+- Search: `seo.title` is "name – type in area, city" (shorter forms when over 65 characters), `seo.description` the owner's text cut
+  at a sentence or word (max 160) plus "Call or WhatsApp +91 …" when it fits, `seo.opening_hours` `[{days:[Monday…], opens, closes}]`
+  for JSON-LD. The page also sends LocalBusiness JSON-LD (hours, offer catalog of services and products, area served), FAQPage,
+  Open Graph and Twitter tags. When a website goes live, goes offline or moves, `PingSearchEngines` sends the addresses to IndexNow
+  (`INDEXNOW_KEY`; the web app serves the same key at `/indexnow-key.txt` from `NUXT_INDEXNOW_KEY`). Google finds websites through
+  `/sitemap.xml` (listed in `/robots.txt`): submit it once in Google Search Console for the Dikho domain.
 PublicSite:
 ```
 { slug, name, name_local, locale, languages, template,
@@ -200,7 +214,7 @@ PublicSite:
   offer:{title, detail, ends_on} | null,
   socials:{instagram, facebook, youtube, website},
   google_review_url, feedback_url, enquiry_prompt, consent_text,
-  seo:{title, description, canonical, image} }
+  seo:{title, description, canonical, image, opening_hours:[{days, opens, closes}]} }
 ```
 Rules every template follows: a section with no data is left out (never placeholders); header, hero and footer always show; the
 phone sticky bar shows when a phone or WhatsApp exists; prices only when given.
@@ -243,7 +257,7 @@ not planned after the 20th).
 ## Website preview
 `GET site` also returns `preview_url`: `/business/{slug}?preview=<signed token valid 1 day>` so the owner sees the site before it is
 published (the public endpoint accepts `preview` and then ignores the published flag, never counts views, and the page is noindex).
-`PATCH site` accepts `template` to switch template (any of the 14) and `published`.
+`PATCH site` accepts `template` to switch design (any layout key or business type key) and `published`.
 
 ## Account summary additions
 `counts` gains `enquiries_new` (enquiries with status new) and `feedback_new` (feedback in the last 14 days with rating ≤ 3 and not

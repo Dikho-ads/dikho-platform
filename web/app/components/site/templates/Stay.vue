@@ -113,21 +113,21 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
                     <svg v-else-if="s.type.group === 'hospitality'" class="st-hero__art" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
                         <defs>
                             <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0" stop-color="#e9dcc4"></stop>
-                                <stop offset="0.55" stop-color="#cfb995"></stop>
-                                <stop offset="1" stop-color="#b5643c"></stop>
+                                <stop offset="0" style="stop-color: var(--sand-light)"></stop>
+                                <stop offset="0.55" style="stop-color: var(--sand)"></stop>
+                                <stop offset="1" style="stop-color: var(--terra)"></stop>
                             </linearGradient>
                         </defs>
                         <rect width="600" height="600" fill="url(#st-sky)"></rect>
-                        <circle cx="420" cy="300" r="46" fill="#f3ede2" opacity="0.85"></circle>
-                        <path d="M0 360 C80 300 140 330 210 290 S340 240 420 300 S540 320 600 280 V600 H0Z" fill="#8ea597"></path>
-                        <path d="M0 420 C90 380 170 410 250 370 S400 340 470 390 S560 400 600 380 V600 H0Z" fill="#46634f"></path>
-                        <path d="M0 490 C120 450 220 480 320 450 S500 440 600 470 V600 H0Z" fill="#1f3a2e"></path>
+                        <circle cx="420" cy="300" r="46" opacity="0.85" style="fill: var(--bg)"></circle>
+                        <path d="M0 360 C80 300 140 330 210 290 S340 240 420 300 S540 320 600 280 V600 H0Z" style="fill: var(--sage)"></path>
+                        <path d="M0 420 C90 380 170 410 250 370 S400 340 470 390 S560 400 600 380 V600 H0Z" style="fill: var(--green-mid)"></path>
+                        <path d="M0 490 C120 450 220 480 320 450 S500 440 600 470 V600 H0Z" style="fill: var(--green)"></path>
                     </svg>
                     <span v-if="s.open_now" class="st-hero__badge" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
                 </div>
                 <div class="st-hero__copy">
-                    <span v-if="s.offer" class="st-offer"><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
+                    <span v-if="s.offer" class="st-offer"><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
                     <h1 class="st-h1">
                         <template v-if="s.tagline"><span class="st-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
                         <template v-else>{{ s.name }}</template>
@@ -205,7 +205,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
                     <h2 class="st-h2">{{ datesKind ? t('atVenue') : t('atTitle') }}</h2>
                     <div class="st-facil" :class="{ text: s.highlights.some((h) => h.text) }">
                         <div v-for="h in s.highlights" :key="h.title" class="st-facil__item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B5643C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--terra)"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
                             <span class="st-facil__txt">
                                 <b>{{ h.title }}</b>
                                 <span v-if="h.text" class="st-muted">{{ h.text }}</span>
@@ -334,6 +334,18 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     --muted: #5e6b63;
     --line: #ddd3c2;
     --terra: #b5643c;
+    --green-hover: #2a4c3d;
+    --sage: #8ea597;
+    --on-green: #c9d3c8;
+    --room-ph: #e8dcc6;
+    --sage-pale: #d8e0d4;
+    --terra-pale: #ecd8c8;
+    --terra-ink: #8a4526;
+    --green-line: #3d5a4c;
+    --terra-light: #e0a179;
+    --green-mid: #46634f;
+    --sand: #cfb995;
+    --sand-light: #e9dcc4;
     --px: 56px;
     --sec: 96px;
     --gap: 64px;
@@ -481,7 +493,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    min-height: 48px;
     padding: 0 20px;
     border-radius: 4px;
     text-decoration: none;
@@ -494,7 +506,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     color: var(--bg) !important;
 }
 .st-btn--green:hover {
-    background: #2a4c3d;
+    background: var(--green-hover);
 }
 .st-btn--line {
     border: 1px solid var(--green);
@@ -565,7 +577,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     min-height: 600px;
     border-radius: 6px;
     overflow: hidden;
-    background: #8ea597;
+    background: var(--sage);
 }
 .st-hero__media img,
 .st-hero__art {
@@ -692,7 +704,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     padding-top: var(--sec);
 }
 .st-ongreen {
-    color: #c9d3c8;
+    color: var(--on-green);
     font: 500 14.5px/1.3 var(--sans);
 }
 .st-rooms {
@@ -724,14 +736,14 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     display: grid;
     place-items: center;
     color: var(--green);
-    background: #e8dcc6;
+    background: var(--room-ph);
 }
 .st-room__ph.c1 {
-    background: #d8e0d4;
+    background: var(--sage-pale);
 }
 .st-room__ph.c2 {
-    background: #ecd8c8;
-    color: #8a4526;
+    background: var(--terra-pale);
+    color: var(--terra-ink);
 }
 .st-room__tag {
     position: absolute;
@@ -895,7 +907,7 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     flex-direction: column;
     gap: 14px;
     padding-top: 18px;
-    border-top: 1px solid #3d5a4c;
+    border-top: 1px solid var(--green-line);
 }
 .st-review blockquote {
     margin: 0;
@@ -904,15 +916,15 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
 .st-review figcaption {
     margin-top: auto;
     font: 500 14px/1.3 var(--sans);
-    color: #c9d3c8;
+    color: var(--on-green);
 }
 .st-stars {
     display: flex;
     gap: 3px;
-    color: #3d5a4c;
+    color: var(--green-line);
 }
 .st-stars .on {
-    color: #e0a179;
+    color: var(--terra-light);
 }
 .st-enq {
     background: var(--white);
@@ -1017,13 +1029,33 @@ const tap = (k: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, k)
     border-top: 1px solid var(--line);
 }
 .st-sticky .st-btn {
-    height: 50px;
+    min-height: 50px;
 }
 
 .st-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .stay {
+        --px: 32px;
+    }
+    .st-nav.st-desk {
+        display: none !important;
+    }
+    .st-menu.st-mob {
+        display: block;
+    }
+    .st-rooms {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 @media (max-width: 760px) {
+    .st-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .stay {
         --px: 20px;
         --sec: 64px;

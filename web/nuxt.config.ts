@@ -40,6 +40,8 @@ export default defineNuxtConfig({
         // Laravel API, called only from the Nuxt server (browser calls go through /api/*, which adds the
         // token from the httpOnly cookie). Override with NUXT_API_BASE.
         apiBase: 'http://127.0.0.1:8100/api/v1',
+        // IndexNow key, served at /indexnow-key.txt (same value as INDEXNOW_KEY in the Laravel API). Set NUXT_INDEXNOW_KEY.
+        indexnowKey: '',
     },
     app: {
         head: {

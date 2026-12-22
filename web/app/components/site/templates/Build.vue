@@ -81,7 +81,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="bd-wrap bd-head__in">
                 <a href="#top" class="bd-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="bd-logo" width="38" height="38" />
-                    <svg v-else-if="s.type.group === 'construction'" class="bd-logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="#F05A28" stroke-width="3" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#ECEAE6" stroke-width="3"></path></svg>
+                    <svg v-else-if="s.type.group === 'construction'" class="bd-logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke-width="3" stroke-linejoin="round" style="stroke: var(--org)"></path><path d="M12 31V20h10v11" fill="none" stroke-width="3" style="stroke: var(--bg)"></path></svg>
                     <span class="bd-brand__txt">
                         <span class="bd-brand__name">{{ s.name }}</span>
                         <span class="bd-brand__sub">{{ sub }}</span>
@@ -122,7 +122,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <rect v-for="r in 10" :key="'e' + r" x="468" :y="126 + r * 28" width="26" height="14"></rect>
                     <rect v-for="r in 10" :key="'f' + r" x="526" :y="126 + r * 28" width="26" height="14"></rect>
                 </g>
-                <path d="M600 40v380M560 40h110M600 40l-40 40" stroke="#F05A28" stroke-width="3" fill="none"></path>
+                <path d="M600 40v380M560 40h110M600 40l-40 40" stroke-width="3" fill="none" style="stroke: var(--org)"></path>
             </svg>
             <div class="bd-wrap bd-hero__in">
                 <span class="bd-tag">{{ s.offer ? s.offer.title : s.type.label }}</span>
@@ -177,7 +177,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                             <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
                             <span v-else class="bd-project__ph" aria-hidden="true">
                                 <b v-if="s.type.group !== 'construction'" class="bd-project__ini">{{ p.name.trim().charAt(0) }}</b>
-                                <svg v-else width="64" height="64" viewBox="0 0 34 34"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke="#F05A28" stroke-width="2"></path></svg>
+                                <svg v-else width="64" height="64" viewBox="0 0 34 34"><path d="M3 31V14L17 4l14 10v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M12 31V20h10v11" fill="none" stroke-width="2" style="stroke: var(--org)"></path></svg>
                             </span>
                             <span v-if="p.offer || p.category" class="bd-project__tag" :class="{ alt: !p.offer }">{{ p.offer || p.category }}</span>
                         </div>
@@ -333,6 +333,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line: #cfcbc4;
     --line2: #e2dfda;
     --org: #f05a28;
+    --org-hover: #ff6d3c;
     --px: 56px;
     --sec: 104px;
     --gap: 72px;
@@ -464,7 +465,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 46px;
+    min-height: 46px;
     padding: 0 20px;
     text-decoration: none;
     font: 600 15px/1.1 var(--sans);
@@ -472,7 +473,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     box-sizing: border-box;
 }
 .bd-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 24px;
     font-size: 16px;
 }
@@ -481,7 +482,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--ink) !important;
 }
 .bd-btn--org:hover {
-    background: #ff6d3c;
+    background: var(--org-hover);
 }
 .bd-btn--ghost {
     border: 2px solid rgba(255, 255, 255, 0.55);
@@ -1001,7 +1002,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .bd-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .bd {
+        --px: 32px;
+    }
+    .bd-nav.bd-desk {
+        display: none !important;
+    }
+    .bd-menu.bd-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .bd-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .bd {
         --px: 20px;
         --sec: 64px;

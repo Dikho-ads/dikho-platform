@@ -4,8 +4,9 @@
 // It wears the business website's design (colours, fonts, corners) when the business has a website; otherwise
 // Dikho's plain page with the business's logo and brand colour (GET public/sites/{slug}/feedback decides).
 // Flow: tap a star → pick what stood out (or what went wrong) → optional words, name and number → send.
-import { movedSlug, templateFontHref, useSiteCopy, type SiteLang, type SiteTemplateKey } from '~/utils/site';
-import { dikhoTheme, SITE_THEMES, themeVars } from '~/utils/site-themes';
+import { movedSlug, useSiteCopy, type SiteLang } from '~/utils/site';
+import { dikhoTheme, themeVars } from '~/utils/site-themes';
+import { resolveDesign } from '~/utils/site-designs';
 
 definePageMeta({ layout: false });
 
@@ -19,7 +20,7 @@ type Page = {
     google_review_url: string | null;
     type: { key: string; group: string; label: string };
     city: string | null;
-    template: SiteTemplateKey | null;
+    template: string | null;
     site_url: string | null;
 };
 
@@ -42,7 +43,7 @@ if (moved) await navigateTo({ path: `/business/${moved}/feedback`, query: route.
 const page = computed(() => loaded.value);
 const lang = computed<SiteLang>(() => (page.value?.locale === 'hi' || page.value?.locale === 'mr' ? page.value.locale : 'en'));
 const shopName = computed(() => (lang.value !== 'en' && page.value?.name_local) || page.value?.name || slug.value.replace(/-/g, ' '));
-const theme = computed(() => (page.value?.template ? SITE_THEMES[page.value.template] : null) ?? dikhoTheme(page.value?.brand_color));
+const theme = computed(() => (page.value?.template ? resolveDesign(page.value.template).theme : null) ?? dikhoTheme(page.value?.brand_color));
 const themed = computed(() => !!page.value?.template);
 
 const EXTRA: Record<string, Record<SiteLang, string>> = {
@@ -164,7 +165,7 @@ useHead(() => ({
     titleTemplate: '%s',
     htmlAttrs: { lang: lang.value === 'en' ? 'en-IN' : `${lang.value}-IN` },
     link: [
-        { rel: 'stylesheet', href: page.value?.template ? templateFontHref(page.value.template) : 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap' },
+        { rel: 'stylesheet', href: page.value?.template ? resolveDesign(page.value.template).fontHref : 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap' },
         ...(page.value?.logo_url ? [{ rel: 'icon', href: page.value.logo_url }] : []),
     ],
     meta: [

@@ -9,14 +9,15 @@
 | everything downstream, so no other code should branch on anything else:
 |
 |   group     main category shown first in setup
-|   template  public website template (style only: wording, sections and photos come from the type) (web/app/components/site/templates/<Template>.vue)
+|   (design)  every type has its own website design under the type's key: a base layout below (`templates`)
+|             with the type's colours and fonts (web/app/utils/site-designs.ts). Type keys never equal a layout key.
 |   playbook  copy playbook in App\Services\Playbooks (mobile|kirana|sweets|salon|clinic|coaching|general)
 |   industry  template industry sent to dikho-backend for poster search
 |   schema    schema.org @type for the website's JSON-LD
 |   keywords  words owners type (English, Hinglish, हिन्दी, मराठी) for the instant match in setup
 |
 | `shops.category` keeps the playbook key for the code that already reads it; `shops.business_type`
-| is the type below and `shops.site_template` the chosen template (defaults to the type's).
+| is the type below and `shops.site_template` the chosen design: a layout key or a type key (defaults to the type's).
 |
 */
 

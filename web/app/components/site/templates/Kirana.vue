@@ -59,7 +59,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 <template>
     <div class="ki">
         <div v-if="s.offer || s.open_now" class="ki-top">
-            <template v-if="s.offer"><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></template>
+            <template v-if="s.offer"><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></template>
             <template v-else-if="s.open_now">{{ s.open_now.label }}</template>
         </div>
 
@@ -320,11 +320,22 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --green: #166534;
     --amber: #f59e0b;
     --sun: #fef3c7;
+    --amber-ink: #78350f;
+    --green-hover: #14532d;
+    --fg2: #3e4f43;
+    --amber-ink2: #92400e;
+    --on-green: #d7ead9;
+    --green-line: #2e7d4a;
+    --on-green-muted: #bbddc2;
+    --amber-light: #fcd34d;
+    --star: #d97706;
+    --on-green2: #c9d7c9;
+    --font: Figtree, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 88px;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.6 Figtree, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 16px/1.6 var(--font);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     --se-bg: #ffffff;
@@ -386,24 +397,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-h1 {
     margin: 0;
-    font: 800 clamp(38px, 4.6vw, 66px) / 1.04 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 clamp(38px, 4.6vw, 66px) / 1.04 var(--font);
     letter-spacing: -0.035em;
     text-wrap: balance;
     overflow-wrap: anywhere;
 }
 .ki-h2 {
     margin: 0;
-    font: 800 clamp(28px, 3.2vw, 42px) / 1.1 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 clamp(28px, 3.2vw, 42px) / 1.1 var(--font);
     letter-spacing: -0.03em;
 }
 .ki-h3 {
     margin: 0;
-    font: 800 20px/1.25 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 20px/1.25 var(--font);
 }
 .ki-sunnote {
     font-weight: 600;
     font-size: 14.5px;
-    color: #78350f;
+    color: var(--amber-ink);
 }
 
 /* top strip and header */
@@ -412,7 +423,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff;
     text-align: center;
     padding: 10px 20px;
-    font: 600 14px/1.45 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 600 14px/1.45 var(--font);
 }
 .ki-head {
     border-bottom: 1px solid var(--line);
@@ -442,10 +453,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     min-width: 0;
 }
 .ki-brand__name {
-    font: 800 19px/1.15 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 19px/1.15 var(--font);
 }
 .ki-brand__sub {
-    font: 500 12.5px/1.2 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 500 12.5px/1.2 var(--font);
     color: var(--soft);
 }
 .ki-logo {
@@ -465,7 +476,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     gap: 24px;
     margin-left: auto;
-    font: 600 14.5px/1 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 600 14.5px/1 var(--font);
 }
 .ki-nav a {
     text-decoration: none;
@@ -478,15 +489,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 18px;
     border-radius: 12px;
     text-decoration: none;
-    font: 700 14.5px/1.2 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 700 14.5px/1.2 var(--font);
     text-align: center;
 }
 .ki-btn--lg {
-    height: 56px;
+    min-height: 56px;
     padding: 0 24px;
     border-radius: 14px;
     font-size: 16px;
@@ -496,7 +507,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff !important;
 }
 .ki-btn--acc:hover {
-    background: #14532d;
+    background: var(--green-hover);
 }
 .ki-btn--amber {
     background: var(--amber);
@@ -571,7 +582,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-lead {
     font-size: 17.5px;
-    color: #3e4f43;
+    color: var(--fg2);
     max-width: 540px;
 }
 .ki-cta {
@@ -607,10 +618,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     height: 40px;
     border-radius: 50%;
     background: var(--sun);
-    color: #92400e;
+    color: var(--amber-ink2);
     display: grid;
     place-items: center;
-    font: 800 16px/1 Figtree, sans-serif;
+    font: 800 16px/1 var(--font);
 }
 .ki-how__txt {
     display: flex;
@@ -639,8 +650,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding-bottom: 18px;
 }
 .ki-brands__b {
-    font: 700 16px/1 Figtree, sans-serif;
-    color: #3e4f43;
+    font: 700 16px/1 var(--font);
+    color: var(--fg2);
 }
 
 /* sections */
@@ -687,7 +698,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     inset: 0;
     display: grid;
     place-items: center;
-    font: 800 60px/1 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 60px/1 var(--font);
     color: rgba(26, 46, 31, 0.16);
 }
 .ki-product__tag {
@@ -696,14 +707,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     top: 8px;
     background: var(--green);
     color: #fff;
-    font: 700 12px/1 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 700 12px/1 var(--font);
     padding: 6px 8px;
     border-radius: 8px;
     max-width: calc(100% - 16px);
 }
 .ki-product__name {
     margin: 0;
-    font: 600 15px/1.3 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 600 15px/1.3 var(--font);
 }
 .ki-product__price {
     margin-top: auto;
@@ -713,7 +724,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 2px 8px;
 }
 .ki-product__price span {
-    font: 800 19px/1.2 Figtree, sans-serif;
+    font: 800 19px/1.2 var(--font);
 }
 .ki-product__price s {
     font-size: 13.5px;
@@ -735,12 +746,12 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-cat__name {
     margin: 0;
-    font: 800 18px/1.25 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 800 18px/1.25 var(--font);
 }
 .ki-cat__txt {
     font-size: 13.5px;
     line-height: 1.4;
-    color: #3e4f43;
+    color: var(--fg2);
 }
 .ki-more {
     margin-top: 12px;
@@ -756,7 +767,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-green__p {
     font-size: 16.5px;
-    color: #d7ead9;
+    color: var(--on-green);
 }
 .ki-del {
     display: grid;
@@ -765,7 +776,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-content: start;
 }
 .ki-del__c {
-    border: 1px solid #2e7d4a;
+    border: 1px solid var(--green-line);
     border-radius: 16px;
     padding: 18px;
     display: flex;
@@ -774,15 +785,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     min-width: 0;
 }
 .ki-del__k {
-    font: 600 13px/1.3 Figtree, 'Noto Sans Devanagari', sans-serif;
-    color: #bbddc2;
+    font: 600 13px/1.3 var(--font);
+    color: var(--on-green-muted);
 }
 .ki-del__v {
-    font: 700 16.5px/1.4 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 700 16.5px/1.4 var(--font);
 }
 .ki-del__p {
-    font: 700 15px/1.3 Figtree, sans-serif;
-    color: #fcd34d;
+    font: 700 15px/1.3 var(--font);
+    color: var(--amber-light);
 }
 .ki-grid3 {
     display: grid;
@@ -842,7 +853,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #e5dfc9;
 }
 .ki-stars .on {
-    color: #d97706;
+    color: var(--star);
 }
 .ki-enq {
     display: grid;
@@ -882,7 +893,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding: 16px 18px;
 }
 .ki-faq summary {
-    font: 700 15.5px/1.4 Figtree, 'Noto Sans Devanagari', sans-serif;
+    font: 700 15.5px/1.4 var(--font);
     cursor: pointer;
 }
 .ki-faq p {
@@ -894,7 +905,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 /* footer */
 .ki-foot {
     background: var(--fg);
-    color: #c9d7c9;
+    color: var(--on-green2);
     padding: 32px 0 44px;
     font-size: 14px;
 }
@@ -933,14 +944,31 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .ki-sticky .ki-btn {
-    height: 50px;
+    min-height: 50px;
     font-size: 15px;
 }
 
 .ki-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .ki {
+        --px: 32px;
+    }
+    .ki-nav.ki-desk {
+        display: none !important;
+    }
+    .ki-menu.ki-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .ki-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .ki {
         --px: 20px;
         --sec: 64px;

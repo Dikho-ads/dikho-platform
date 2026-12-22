@@ -52,7 +52,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="kr-wrap kr-head__in">
                 <a href="#top" class="kr-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="kr-logo" width="40" height="40" />
-                    <svg v-else-if="s.type.group === 'agriculture'" class="kr-logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F4EEDC"></circle><path d="M20 31V14M20 20c-5 0-8-3-8-7 5 0 8 3 8 7zM20 17c5 0 8-3 8-7-5 0-8 3-8 7z" fill="#3F6212" stroke="#3F6212" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+                    <svg v-else-if="s.type.group === 'agriculture'" class="kr-logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" style="fill: var(--bg)"></circle><path d="M20 31V14M20 20c-5 0-8-3-8-7 5 0 8 3 8 7zM20 17c5 0 8-3 8-7-5 0-8 3-8 7z" stroke-width="1.5" stroke-linejoin="round" style="fill: var(--acc); stroke: var(--acc)"></path></svg>
                     <span class="kr-brand__txt">
                         <span class="kr-brand__name">{{ s.name }}</span>
                         <span class="kr-brand__sub" :lang="s.name_local ? localLang : undefined">{{ brandSub }}</span>
@@ -100,7 +100,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <img v-if="s.cover_url" :src="s.cover_url" :alt="s.name" class="kr-hero__img" />
                     <div v-if="s.offer" class="kr-offer">
                         <span class="kr-offer__tag">{{ t('offer') }}<template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
-                        <b>{{ s.offer.title }}</b>
+                        <a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b>
                         <span v-if="s.offer.detail" class="kr-offer__detail">{{ s.offer.detail }}</span>
                     </div>
                     <div v-if="hoursCard" class="kr-today">
@@ -318,12 +318,19 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --acc-line: #5c7f2c;
     --soil: #5b3a1e;
     --sand: #e2c99a;
+    --on-acc: #dde8c9;
+    --acc-hover: #4d7716;
+    --acc-pale: #e8f0d8;
+    --sand-pale: #f1e4c8;
+    --on-acc2: #e4edd6;
+    --foot-ink: #d9cda8;
+    --body: Hind, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 88px;
     --head: Martel, Hind, 'Noto Sans Devanagari', serif;
     background: var(--bg);
     color: var(--fg);
-    font: 400 17px/1.6 Hind, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 17px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     --se-bg: #ffffff;
@@ -390,7 +397,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .kr-h3 {
     margin: 0;
-    font: 700 19px/1.3 Hind, 'Noto Sans Devanagari', sans-serif;
+    font: 700 19px/1.3 var(--body);
 }
 .kr-title {
     display: flex;
@@ -448,7 +455,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     font-weight: 500;
     font-size: 13.5px;
     line-height: 1.25;
-    color: #dde8c9;
+    color: var(--on-acc);
 }
 .kr-nav {
     display: flex;
@@ -470,15 +477,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 48px;
+    min-height: 48px;
     padding: 0 20px;
     border-radius: 10px;
     text-decoration: none;
-    font: 600 16px/1 Hind, 'Noto Sans Devanagari', sans-serif;
+    font: 600 16px/1 var(--body);
     white-space: nowrap;
 }
 .kr-btn--lg {
-    height: 56px;
+    min-height: 56px;
     padding: 0 24px;
     font-size: 17px;
 }
@@ -487,7 +494,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff !important;
 }
 .kr-btn--acc:hover {
-    background: #4d7716;
+    background: var(--acc-hover);
 }
 .kr-btn--line {
     border: 1.5px solid var(--line2);
@@ -646,7 +653,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     line-height: 1;
     padding: 7px 11px;
     border-radius: 99px;
-    background: #e8f0d8;
+    background: var(--acc-pale);
     color: var(--acc);
 }
 .kr-status i {
@@ -690,7 +697,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff;
 }
 .kr-sec--green .kr-title > span {
-    color: #dde8c9;
+    color: var(--on-acc);
 }
 .kr-grid3 {
     display: grid;
@@ -733,14 +740,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #e8f0d8;
+    background: var(--acc-pale);
     color: var(--acc);
     display: grid;
     place-items: center;
     flex-shrink: 0;
 }
 .kr-product:nth-child(3n + 2) .kr-product__icon {
-    background: #f1e4c8;
+    background: var(--sand-pale);
     color: var(--soil);
 }
 .kr-product__cat {
@@ -830,13 +837,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .kr-svc__price {
     font-weight: 600;
     font-size: 16px;
-    color: #f4eedc;
+    color: var(--bg);
     white-space: nowrap;
 }
 .kr-svc__item p {
     font-size: 16px;
     line-height: 1.55;
-    color: #e4edd6;
+    color: var(--on-acc2);
 }
 .kr-steps {
     margin: 0;
@@ -951,7 +958,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .kr-stars {
     display: flex;
     gap: 3px;
-    color: #d9cda8;
+    color: var(--foot-ink);
 }
 .kr-stars .on {
     color: #b7791f;
@@ -1023,7 +1030,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 
 .kr-foot {
     background: var(--fg);
-    color: #d9cda8;
+    color: var(--foot-ink);
     padding: 32px 0 40px;
     font-size: 14.5px;
     line-height: 1.6;
@@ -1062,7 +1069,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .kr-sticky .kr-btn {
-    height: 52px;
+    min-height: 52px;
 }
 .kr-sticky__local {
     margin-left: -3px;
@@ -1080,7 +1087,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         gap: 24px;
     }
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .kr {
+        --px: 32px;
+    }
+    .kr-nav.kr-desk {
+        display: none !important;
+    }
+    .kr-menu.kr-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .kr-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .kr {
         --px: 20px;
         --sec: 64px;

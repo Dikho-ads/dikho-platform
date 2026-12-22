@@ -137,7 +137,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </div>
                     <div v-if="s.offer" class="ra-offer">
                         <span class="ra-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                         <span v-if="s.offer.ends_on" class="ra-soft">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                     </div>
                 </div>
@@ -356,11 +356,19 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --ink: #14231c;
     --ink2: #4a5a50;
     --head: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --acc-hover: #f0c264;
+    --fg3: #c9d0c6;
+    --acc-dim: #6b5a2e;
+    --bg-veil: rgba(20, 35, 28, 0.78);
+    --dots: #9aa59e;
+    --fg-soft: #e5e9e2;
+    --star-off: #3c5248;
+    --body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 104px;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.6 Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 16px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     --se-bg: #fffaf1;
@@ -482,7 +490,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     gap: 26px;
     margin-left: auto;
-    font: 500 14.5px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 500 14.5px/1 var(--body);
 }
 .ra-nav a {
     color: var(--fg2);
@@ -496,16 +504,16 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 20px;
     border-radius: 99px;
     text-decoration: none;
-    font: 600 14.5px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 14.5px/1 var(--body);
     white-space: nowrap;
     box-sizing: border-box;
 }
 .ra-btn--lg {
-    height: 52px;
+    min-height: 52px;
     padding: 0 22px;
     font-size: 15.5px;
 }
@@ -514,7 +522,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--ink) !important;
 }
 .ra-btn--acc:hover {
-    background: #f0c264;
+    background: var(--acc-hover);
 }
 .ra-btn--line {
     border: 1.5px solid var(--line2);
@@ -584,14 +592,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 22px;
 }
 .ra-eyebrow {
-    font: 500 13px/1.35 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 500 13px/1.35 var(--body);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--acc);
 }
 .ra-lead {
     font-size: 17px;
-    color: #c9d0c6;
+    color: var(--fg3);
     max-width: 520px;
 }
 .ra-cta {
@@ -603,8 +611,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     flex-wrap: wrap;
     gap: 10px 22px;
-    font: 500 14px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
-    color: #c9d0c6;
+    font: 500 14px/1.3 var(--body);
+    color: var(--fg3);
 }
 .ra-status {
     display: inline-flex;
@@ -630,7 +638,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 8px;
 }
 .ra-tags span {
-    font: 500 13px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 500 13px/1 var(--body);
     padding: 8px 12px;
     border-radius: 99px;
     border: 1px solid var(--line2);
@@ -644,14 +652,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding: 14px 16px;
     border-radius: 16px;
     background: var(--bg2);
-    border: 1px dashed #6b5a2e;
+    border: 1px dashed var(--acc-dim);
     font-size: 15px;
     line-height: 1.45;
 }
 .ra-offer__tag {
     background: var(--acc);
     color: var(--ink);
-    font: 700 12px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 700 12px/1 var(--body);
     padding: 6px 9px;
     border-radius: 99px;
 }
@@ -672,8 +680,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     position: absolute;
     left: 12px;
     bottom: 12px;
-    font: 500 12px/1 Inter, 'Noto Sans Devanagari', sans-serif;
-    background: rgba(20, 35, 28, 0.78);
+    font: 500 12px/1 var(--body);
+    background: var(--bg-veil);
     color: var(--fg);
     padding: 7px 11px;
     border-radius: 99px;
@@ -721,16 +729,16 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 10px;
 }
 .ra-line__name {
-    font: 600 16.5px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 16.5px/1.3 var(--body);
 }
 .ra-line__dots {
     flex: 1;
     min-width: 16px;
-    border-bottom: 1.5px dotted #9aa59e;
+    border-bottom: 1.5px dotted var(--dots);
     transform: translateY(-4px);
 }
 .ra-line__price {
-    font: 700 16.5px/1 Inter, sans-serif;
+    font: 700 16.5px/1 var(--body);
     white-space: nowrap;
 }
 .ra-line__detail {
@@ -744,7 +752,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    font: 600 15px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 15px/1 var(--body);
     color: var(--ink) !important;
     text-underline-offset: 4px;
 }
@@ -818,20 +826,20 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 5px;
 }
 .ra-item__name {
-    font: 600 16.5px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 16.5px/1.3 var(--body);
 }
 .ra-item__tag {
     display: inline-block;
     margin-left: 8px;
     vertical-align: 2px;
-    font: 700 11px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 700 11px/1 var(--body);
     padding: 4px 7px;
     border-radius: 99px;
     background: var(--acc);
     color: var(--ink);
 }
 .ra-item__price {
-    font: 700 16.5px/1 Inter, sans-serif;
+    font: 700 16.5px/1 var(--body);
     white-space: nowrap;
 }
 .ra-item__price s {
@@ -928,7 +936,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     margin: 0;
     font-size: 16px;
     line-height: 1.55;
-    color: #e5e9e2;
+    color: var(--fg-soft);
 }
 .ra-review figcaption {
     margin-top: auto;
@@ -940,7 +948,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ra-stars {
     display: flex;
     gap: 3px;
-    color: #3c5248;
+    color: var(--star-off);
 }
 .ra-stars .on {
     color: var(--acc);
@@ -1008,13 +1016,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding: 18px 0;
 }
 .ra-faq summary {
-    font: 600 17px/1.4 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 17px/1.4 var(--body);
     cursor: pointer;
 }
 .ra-faq p {
     margin-top: 10px;
     font-size: 15.5px;
-    color: #c9d0c6;
+    color: var(--fg3);
 }
 
 /* footer */
@@ -1066,7 +1074,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .ra-sticky .ra-btn {
-    height: 50px;
+    min-height: 50px;
     border-radius: 14px;
     font-size: 15px;
 }
@@ -1074,7 +1082,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ra-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .ra {
+        --px: 32px;
+    }
+    .ra-nav.ra-desk {
+        display: none !important;
+    }
+    .ra-menu.ra-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .ra-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .ra {
         --px: 20px;
         --sec: 64px;

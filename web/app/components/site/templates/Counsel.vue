@@ -129,7 +129,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </div>
                     <div v-if="s.offer" class="cs-offer">
                         <span class="cs-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                         <span v-if="s.offer.ends_on" class="cs-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                     </div>
                 </div>
@@ -336,6 +336,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line2: #a9b1c2;
     --brass: #c58b2a;
     --brass-ink: #9a6a1a;
+    --navy-hover: #26385f;
+    --navy-hi: #23365e;
+    --brass-light: #e9d3ac;
+    --on-navy: #c9d1e0;
+    --navy-line: #3d4f75;
+    --navy-line2: #6b7ea6;
+    --brass-hover: #d39a38;
+    --navy-map: #24365c;
+    --on-navy-muted: #a9b4c9;
     --px: 56px;
     --sec: 96px;
     --gap: 72px;
@@ -475,7 +484,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 20px;
     border-radius: 6px;
     text-decoration: none;
@@ -484,7 +493,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     box-sizing: border-box;
 }
 .cs-btn--lg {
-    height: 52px;
+    min-height: 52px;
     padding: 0 22px;
     font-size: 15.5px;
 }
@@ -493,7 +502,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff !important;
 }
 .cs-btn--navy:hover {
-    background: #26385f;
+    background: var(--navy-hover);
 }
 .cs-btn--line {
     border: 1px solid var(--line2);
@@ -724,11 +733,11 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     inset: 0;
     display: grid;
     place-items: center;
-    background: linear-gradient(160deg, #23365e 0%, var(--navy) 60%, var(--navy2) 100%);
+    background: linear-gradient(160deg, var(--navy-hi) 0%, var(--navy) 60%, var(--navy2) 100%);
 }
 .cs-product__ph b {
     font: 500 56px/1 var(--serif);
-    color: #e9d3ac;
+    color: var(--brass-light);
     padding-bottom: 10px;
     border-bottom: 2px solid var(--brass);
     min-width: 56px;
@@ -886,7 +895,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 22px;
 }
 .cs-contact__copy p {
-    color: #c9d1e0;
+    color: var(--on-navy);
     font-size: 16px;
 }
 .cs-contact__btns {
@@ -902,13 +911,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     min-height: 54px;
     padding: 0 20px;
     border-radius: 8px;
-    border: 1px solid #3d4f75;
+    border: 1px solid var(--navy-line);
     text-decoration: none;
     font: 500 15.5px/1.2 var(--sans);
     color: #fff;
 }
 .cs-cbtn:hover {
-    border-color: #6b7ea6;
+    border-color: var(--navy-line2);
 }
 .cs-cbtn--brass {
     min-height: 58px;
@@ -919,8 +928,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     font-size: 16px;
 }
 .cs-cbtn--brass:hover {
-    background: #d39a38;
-    border-color: #d39a38;
+    background: var(--brass-hover);
+    border-color: var(--brass-hover);
 }
 .cs-contact__visit {
     display: flex;
@@ -931,7 +940,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-radius: 10px;
     overflow: hidden;
     height: 300px;
-    background: #24365c;
+    background: var(--navy-map);
 }
 .cs-contact__info {
     display: flex;
@@ -940,7 +949,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 12px 24px;
     font-size: 15px;
     line-height: 1.55;
-    color: #c9d1e0;
+    color: var(--on-navy);
 }
 .cs-contact__col {
     display: flex;
@@ -960,7 +969,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 /* footer */
 .cs-foot {
     background: var(--navy2);
-    color: #a9b4c9;
+    color: var(--on-navy-muted);
     padding: 28px 0 40px;
     font-size: 13.5px;
     line-height: 1.6;
@@ -980,7 +989,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff;
 }
 .cs-foot .cs-made {
-    color: #a9b4c9;
+    color: var(--on-navy-muted);
     text-decoration: none;
 }
 
@@ -997,14 +1006,31 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .cs-sticky .cs-btn {
-    height: 50px;
+    min-height: 50px;
     font-size: 15px;
 }
 
 .cs-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .cs {
+        --px: 32px;
+    }
+    .cs-nav.cs-desk {
+        display: none !important;
+    }
+    .cs-menu.cs-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .cs-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .cs {
         --px: 20px;
         --sec: 64px;

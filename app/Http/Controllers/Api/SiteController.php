@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
+use App\Services\BusinessTypes;
 use App\Services\SiteAddress;
 use App\Services\SitePresenter;
 use App\Services\StarterSite;
@@ -144,7 +145,7 @@ class SiteController extends Controller
         $time = ['nullable', 'date_format:H:i'];
 
         return [
-            'template' => ['sometimes', 'nullable', Rule::in(array_keys(config('business.templates')))],
+            'template' => ['sometimes', 'nullable', Rule::in(app(BusinessTypes::class)->designKeys())],
             'published' => ['sometimes', 'boolean'],
             'tagline' => ['sometimes', 'nullable', 'string', 'max:120'],
             'about' => ['sometimes', 'nullable', 'string', 'max:2000'],

@@ -81,7 +81,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="fo-wrap fo-head__in">
                 <a href="#top" class="fo-brand">
                     <img v-if="s.logo_url" :src="s.logo_url" alt="" class="fo-logo" width="36" height="36" />
-                    <svg v-else-if="s.type.group === 'industrial' || s.type.group === 'construction'" class="fo-logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" fill="#111827"></rect><circle cx="18" cy="18" r="8" fill="none" stroke="#FFFFFF" stroke-width="3"></circle><path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke="#0047FF" stroke-width="3"></path></svg>
+                    <svg v-else-if="s.type.group === 'industrial' || s.type.group === 'construction'" class="fo-logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" style="fill: var(--ink)"></rect><circle cx="18" cy="18" r="8" fill="none" stroke="#FFFFFF" stroke-width="3"></circle><path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke-width="3" style="stroke: var(--acc)"></path></svg>
                     <span class="fo-brand__txt">
                         <span class="fo-brand__name">{{ s.name }}</span>
                         <span class="fo-brand__sub">{{ sub }}</span>
@@ -127,7 +127,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </div>
                     <div v-if="s.offer" class="fo-offer">
                         <span class="fo-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                         <span v-if="s.offer.ends_on" class="fo-mono fo-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                     </div>
                 </div>
@@ -342,6 +342,12 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line: #dcdcd8;
     --line2: #e8e8e4;
     --acc: #0047ff;
+    --acc-hover: #0039cc;
+    --acc-light: #7ea2ff;
+    --acc-pale: #dce6ff;
+    --acc-grid: rgba(0, 71, 255, 0.07);
+    --acc-wash: #eef2fb;
+    --acc-mute: #9aa8c7;
     --px: 56px;
     --sec: 96px;
     --sans: 'Inter Tight', 'Noto Sans Devanagari', system-ui, sans-serif;
@@ -492,14 +498,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 10px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 18px;
     text-decoration: none;
     font: 600 14.5px/1 var(--sans);
     white-space: nowrap;
 }
 .fo-btn--lg {
-    height: 52px;
+    min-height: 52px;
     padding: 0 22px;
     font-size: 15.5px;
 }
@@ -508,7 +514,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff !important;
 }
 .fo-btn--acc:hover {
-    background: #0039cc;
+    background: var(--acc-hover);
 }
 .fo-btn--line {
     border: 1px solid var(--ink);
@@ -750,11 +756,11 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     inset: 0;
     display: grid;
     place-items: center;
-    color: #9aa8c7;
+    color: var(--acc-mute);
     background:
-        linear-gradient(90deg, rgba(0, 71, 255, 0.07) 1px, transparent 1px) 0 0 / 16px 16px,
-        linear-gradient(0deg, rgba(0, 71, 255, 0.07) 1px, transparent 1px) 0 0 / 16px 16px,
-        #eef2fb;
+        linear-gradient(90deg, var(--acc-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+        linear-gradient(0deg, var(--acc-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+        var(--acc-wash);
 }
 .fo-part__ph svg,
 .fo-part__ph b {
@@ -842,7 +848,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 10px;
 }
 .fo-steps__no {
-    color: #7ea2ff;
+    color: var(--acc-light);
 }
 .fo-steps p {
     font-size: 15px;
@@ -862,7 +868,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fo-rfq__copy p {
     font-size: 16.5px;
-    color: #dce6ff;
+    color: var(--acc-pale);
 }
 .fo-rfq__wa {
     display: inline-flex;
@@ -871,7 +877,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-self: flex-start;
     min-height: 52px;
     padding: 0 18px;
-    border: 1px solid #7ea2ff;
+    border: 1px solid var(--acc-light);
     text-decoration: none;
     font-weight: 500;
     font-size: 15px;
@@ -1059,7 +1065,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         gap: 28px;
     }
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .fo {
+        --px: 32px;
+    }
+    .fo-nav.fo-desk {
+        display: none !important;
+    }
+    .fo-menu.fo-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .fo-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .fo {
         --px: 20px;
         --sec: 64px;

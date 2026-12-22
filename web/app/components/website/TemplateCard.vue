@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One design in the picker: its picture with the owner's kind of business, its name, who it was made for, and
 // "Use this" (or "In use").
-type Tpl = { key: string; name: string; for: string };
+type Tpl = { key: string; name: string; for: string; type?: string };
 const props = defineProps<{
     tpl: Tpl;
     picture: string | null;
@@ -28,7 +28,7 @@ const loaded = ref(false);
             <img
                 v-if="props.picture"
                 :src="props.picture"
-                :alt="t('website.design.pictureAlt', { name: props.tpl.name })"
+                :alt="t(props.tpl.type ? 'website.design.pictureAltType' : 'website.design.pictureAlt', { name: props.tpl.name })"
                 loading="lazy"
                 decoding="async"
                 width="312"

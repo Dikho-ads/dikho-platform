@@ -3,7 +3,6 @@
 // components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
 // only: words that depend on the kind of business come from site-words.ts.
 import { siteWord, type SiteWordKey } from './site-words';
-import { SITE_THEMES } from './site-themes';
 
 export type SiteLang = 'en' | 'hi' | 'mr';
 
@@ -13,7 +12,8 @@ export interface PublicSite {
     name_local: string | null;
     locale: SiteLang;
     languages: SiteLang[];
-    template: SiteTemplateKey;
+    /** design key: a base layout ('care') or a business type's design ('dental') */
+    template: string;
     type: { key: string; label: string; group: string; group_label: string; schema: string };
     tagline: string | null;
     about: string | null;
@@ -51,7 +51,7 @@ export interface PublicSite {
     feedback_url: string | null;
     enquiry_prompt: string | null;
     consent_text: string;
-    seo: { title: string; description: string; canonical: string; image: string | null };
+    seo: { title: string; description: string; canonical: string; image: string | null; opening_hours?: { days: string[]; opens: string; closes: string }[] };
 }
 
 /** An offer on the website; each has its own page (url). `key` is "main" for the owner's banner or "c<id>" for a campaign. */
@@ -67,33 +67,6 @@ export interface SiteOffer {
 
 export const SITE_TEMPLATES = ['rasoi', 'dukaan', 'circuit', 'care', 'glow', 'counsel', 'build', 'vidya', 'stay', 'garage', 'fit', 'kirana', 'krishi', 'forge'] as const;
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number];
-
-/** Main colours of each design: [dark, accent, light] (from site-themes.ts). Design picker swatches and offer pages. */
-export const TEMPLATE_COLOURS: Record<string, [string, string, string]> = Object.fromEntries(
-    Object.entries(SITE_THEMES).map(([key, theme]) => [key, [theme.head, theme.accent, theme.bg]]),
-);
-
-/** Google Fonts per template (from the design canvas), always with a Devanagari fallback. */
-export const TEMPLATE_FONTS: Record<SiteTemplateKey, string> = {
-    rasoi: 'Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600',
-    dukaan: 'Archivo:wdth,wght@62..125,400..800',
-    circuit: 'Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600',
-    care: 'Plus+Jakarta+Sans:wght@400;500;600;700;800',
-    glow: 'Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600',
-    counsel: 'IBM+Plex+Serif:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600',
-    build: 'Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600',
-    vidya: 'Lexend:wght@400;500;600;700',
-    stay: 'Marcellus&family=Karla:wght@400;500;600;700',
-    garage: 'Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600',
-    fit: 'Anton&family=Inter:wght@400;500;600;700',
-    kirana: 'Figtree:wght@400;500;600;700;800',
-    krishi: 'Hind:wght@400;500;600;700&family=Martel:wght@700;800',
-    forge: 'Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500',
-};
-
-export function templateFontHref(template: SiteTemplateKey): string {
-    return `https://fonts.googleapis.com/css2?family=${TEMPLATE_FONTS[template]}&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap`;
-}
 
 /** Fixed words on every template, in the site's language. Templates add their own with useSiteCopy(site, extra). */
 const COMMON: Record<string, Record<SiteLang, string>> = {
@@ -186,6 +159,31 @@ export function prettyPhone(phone: string | null | undefined): string {
 export const stars = (rating: number) => [1, 2, 3, 4, 5].map((i) => i <= Math.round(rating));
 
 /** schema.org JSON-LD for the business and its FAQs. */
+/** What the business offers (services and products), for search engines. Prices only when shown on the site. */
+function offerCatalog(site: PublicSite): Record<string, any> | undefined {
+    // one plain amount ("₹1,499"); ranges and "from …" stay out
+    const rupees = (price: string | null) => {
+        const amounts = price?.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+        const n = amounts.length === 1 && !/from|से|पासून|onwards|\+/i.test(price!) ? Number(amounts[0]!.replace(/,/g, '')) : NaN;
+        return Number.isFinite(n) && n > 0 ? n : undefined;
+    };
+    const items = [
+        ...site.services.slice(0, 20).map((x) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: x.name, description: x.detail || undefined },
+            price: rupees(x.price),
+            priceCurrency: rupees(x.price) ? 'INR' : undefined,
+        })),
+        ...site.products.slice(0, 30).map((x) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Product', name: x.name, description: x.description || undefined, image: x.image_url || undefined },
+            price: rupees(x.price),
+            priceCurrency: rupees(x.price) ? 'INR' : undefined,
+        })),
+    ];
+    return items.length ? { '@type': 'OfferCatalog', name: site.type.label, itemListElement: items } : undefined;
+}
+
 export function siteJsonLd(site: PublicSite): Record<string, any>[] {
     const business: Record<string, any> = {
         '@context': 'https://schema.org',
@@ -212,6 +210,15 @@ export function siteJsonLd(site: PublicSite): Record<string, any>[] {
             : undefined,
         sameAs: Object.values(site.socials).filter(Boolean),
         foundingDate: site.since_year ? String(site.since_year) : undefined,
+        '@id': `${site.seo.canonical}#business`,
+        openingHoursSpecification: site.seo.opening_hours?.length
+            ? site.seo.opening_hours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes }))
+            : undefined,
+        areaServed: site.address.city ? { '@type': 'City', name: site.address.city } : undefined,
+        knowsLanguage: site.languages.map((l) => `${l}-IN`),
+        currenciesAccepted: 'INR',
+        hasMap: site.address.maps_url || undefined,
+        hasOfferCatalog: offerCatalog(site),
     };
     const out: Record<string, any>[] = [JSON.parse(JSON.stringify(business))];
     if (site.faqs.length) {

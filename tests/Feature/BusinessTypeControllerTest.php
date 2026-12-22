@@ -24,8 +24,10 @@ class BusinessTypeControllerTest extends TestCase
         $response = $this->getJson('/api/v1/business-types')->assertOk();
 
         $this->assertCount(14, $response->json('groups'));
-        $this->assertCount(14, $response->json('templates'));
+        $this->assertCount(14 + count(config('business.types')), $response->json('templates'), 'the base layouts, then a design per business type');
         $this->assertSame('food', $response->json('groups.0.key'));
+        $this->assertSame('restaurant', $response->json('groups.0.types.0.template'));
+        $this->assertContains(['key' => 'dental', 'name' => 'Dental clinic', 'for' => 'Health & medical', 'groups' => ['health'], 'type' => 'dental'], $response->json('templates'));
     }
 
     public function test_the_catalog_follows_the_request_language(): void
@@ -50,7 +52,7 @@ class BusinessTypeControllerTest extends TestCase
         $response = $this->postJson('/api/v1/shop/classify', ['name' => 'Kale Sweets'])->assertOk();
 
         $this->assertSame('sweet_shop', $response->json('suggestions.0.type'));
-        $this->assertSame('rasoi', $response->json('suggestions.0.template'));
+        $this->assertSame('sweet_shop', $response->json('suggestions.0.template'), 'each type has its own design');
         $this->assertSame('food', $response->json('suggestions.0.group'));
         $this->assertSame('keywords', $response->json('source'));
     }
@@ -64,7 +66,7 @@ class BusinessTypeControllerTest extends TestCase
         $this->assertNotEmpty($response->json('suggestions'));
     }
 
-    public function test_choosing_a_business_type_sets_its_group_template_and_playbook(): void
+    public function test_choosing_a_business_type_sets_its_group_design_and_playbook(): void
     {
         $shop = Shop::factory()->create();
         Sanctum::actingAs($shop->owner);
@@ -74,7 +76,7 @@ class BusinessTypeControllerTest extends TestCase
             ->assertJsonPath('shop.business_type', 'sweet_shop')
             ->assertJsonPath('shop.main_category', 'food')
             ->assertJsonPath('shop.category', 'sweets')
-            ->assertJsonPath('shop.site_template', 'rasoi');
+            ->assertJsonPath('shop.site_template', 'sweet_shop');
 
         $this->assertSame('sweets', app(BusinessTypes::class)->playbookFor('sweet_shop'));
     }

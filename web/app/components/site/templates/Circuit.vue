@@ -90,7 +90,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </div>
                     <div v-if="s.offer" class="ci-offer">
                         <span class="ci-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                         <span v-if="s.offer.ends_on" class="ci-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                     </div>
                 </div>
@@ -271,11 +271,16 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line2: #343c49;
     --acc: #4f8cff;
     --acc2: #8fb4ff;
+    --acc-hover: #6d9fff;
+    --ph-bg: #1b2533;
+    --ph-glow: #22304a;
+    --head: 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    --body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 96px;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.6 Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 16px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     /* enquiry form colours */
@@ -325,18 +330,18 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ci-h1 {
     margin: 0;
-    font: 700 clamp(40px, 5.6vw, 70px) / 1.02 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    font: 700 clamp(40px, 5.6vw, 70px) / 1.02 var(--head);
     letter-spacing: -0.04em;
     text-wrap: balance;
 }
 .ci-h2 {
     margin: 0;
-    font: 700 clamp(30px, 3.6vw, 46px) / 1.05 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    font: 700 clamp(30px, 3.6vw, 46px) / 1.05 var(--head);
     letter-spacing: -0.03em;
 }
 .ci-h3 {
     margin: 0;
-    font: 600 19px/1.25 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    font: 600 19px/1.25 var(--head);
 }
 .ci p {
     margin: 0;
@@ -365,7 +370,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     min-width: 0;
 }
 .ci-brand__name {
-    font: 700 18px/1.1 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    font: 700 18px/1.1 var(--head);
 }
 .ci-logo {
     width: 36px;
@@ -384,7 +389,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font: 500 13px/1 Inter, sans-serif;
+    font: 500 13px/1 var(--body);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 99px;
@@ -404,7 +409,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     gap: 24px;
     margin-left: auto;
-    font: 500 14.5px/1 Inter, sans-serif;
+    font: 500 14.5px/1 var(--body);
 }
 .ci-nav a {
     color: var(--fg2);
@@ -418,15 +423,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 44px;
+    min-height: 44px;
     padding: 0 16px;
     border-radius: 10px;
     text-decoration: none;
-    font: 600 14.5px/1 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 14.5px/1 var(--body);
     white-space: nowrap;
 }
 .ci-btn--lg {
-    height: 52px;
+    min-height: 52px;
     padding: 0 22px;
     border-radius: 12px;
     font-size: 15.5px;
@@ -436,7 +441,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--bg) !important;
 }
 .ci-btn--acc:hover {
-    background: #6d9fff;
+    background: var(--acc-hover);
 }
 .ci-btn--line {
     border: 1px solid var(--line2);
@@ -503,7 +508,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 22px;
 }
 .ci-eyebrow {
-    font: 500 13px/1.3 Inter, sans-serif;
+    font: 500 13px/1.3 var(--body);
     color: var(--acc2);
 }
 .ci-lead {
@@ -530,7 +535,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ci-offer__tag {
     background: var(--acc);
     color: var(--bg);
-    font: 700 11.5px/1 Inter, sans-serif;
+    font: 700 11.5px/1 var(--body);
     padding: 6px 8px;
     border-radius: 6px;
     text-transform: uppercase;
@@ -564,10 +569,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font: 500 15.5px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 500 15.5px/1.3 var(--body);
 }
 .ci-price {
-    font: 600 16px/1 'Space Grotesk', sans-serif;
+    font: 600 16px/1 var(--head);
     color: var(--acc2);
     white-space: nowrap;
 }
@@ -589,7 +594,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding-bottom: 20px;
 }
 .ci-brands__b {
-    font: 600 16px/1 'Space Grotesk', sans-serif;
+    font: 600 16px/1 var(--head);
     color: var(--fg2);
 }
 
@@ -618,7 +623,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ci-product__img {
     aspect-ratio: 1;
     position: relative;
-    background: #1b2533;
+    background: var(--ph-bg);
 }
 .ci-product__img img {
     width: 100%;
@@ -631,9 +636,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     inset: 0;
     display: grid;
     place-items: center;
-    font: 700 64px/1 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    font: 700 64px/1 var(--head);
     color: var(--line2);
-    background: radial-gradient(120% 90% at 30% 20%, #22304a 0%, #161b22 70%);
+    background: radial-gradient(120% 90% at 30% 20%, var(--ph-glow) 0%, #161b22 70%);
 }
 .ci-product__tag {
     position: absolute;
@@ -642,7 +647,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--bg);
     color: var(--acc2);
     border: 1px solid var(--line2);
-    font: 600 11.5px/1 Inter, sans-serif;
+    font: 600 11.5px/1 var(--body);
     padding: 6px 8px;
     border-radius: 8px;
 }
@@ -655,12 +660,12 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ci-product__name {
     margin: 0;
-    font: 600 15.5px/1.3 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 15.5px/1.3 var(--body);
 }
 .ci-product__price {
     margin-top: auto;
     padding-top: 6px;
-    font: 700 17px/1 'Space Grotesk', sans-serif;
+    font: 700 17px/1 var(--head);
 }
 .ci-product__price s {
     font-size: 13px;
@@ -684,7 +689,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--bg);
 }
 .ci-step__no {
-    font: 600 13px/1 'Space Grotesk', sans-serif;
+    font: 600 13px/1 var(--head);
     color: var(--acc2);
 }
 .ci-grid3 {
@@ -787,7 +792,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     padding: 16px 0;
 }
 .ci-faq summary {
-    font: 600 16px/1.4 Inter, 'Noto Sans Devanagari', sans-serif;
+    font: 600 16px/1.4 var(--body);
     cursor: pointer;
 }
 .ci-faq p {
@@ -814,7 +819,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     gap: 4px;
 }
 .ci-foot__name {
-    font: 700 17px/1.2 'Space Grotesk', sans-serif;
+    font: 700 17px/1.2 var(--head);
     color: var(--fg);
 }
 .ci-foot__links {
@@ -844,7 +849,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .ci-sticky .ci-btn {
-    height: 50px;
+    min-height: 50px;
     border-radius: 12px;
     font-size: 15px;
 }
@@ -852,7 +857,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ci-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .ci {
+        --px: 32px;
+    }
+    .ci-nav.ci-desk {
+        display: none !important;
+    }
+    .ci-menu.ci-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .ci-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .ci {
         --px: 20px;
         --sec: 64px;

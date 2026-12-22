@@ -110,7 +110,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
                 </div>
                 <p v-if="s.offer" class="gl-offer">
                     <span class="gl-offer__tag">{{ t('offer') }}</span>
-                    <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
+                    <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
                 </p>
                 <div v-if="arches.length" class="gl-arches" :class="{ one: arches.length === 1 }">
                     <figure v-for="(p, i) in arches" :key="i" class="gl-arch">
@@ -301,6 +301,13 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     --gold: #d7b48f;
     --serif: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
     --sans: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --bronze-wash: rgba(185, 138, 94, 0.1);
+    --line3: #d9c2ba;
+    --bg-hi: #fffaf8;
+    --on-plum: #e3cfd8;
+    --on-plum2: #efdfe6;
+    --bg-hi2: #fbf4f1;
+    --bg3: #efdcd5;
     --px: 56px;
     --sec: 104px;
     background: var(--bg);
@@ -308,10 +315,10 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     font: 400 16px/1.6 var(--sans);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
-    --se-bg: #fffaf8;
+    --se-bg: var(--bg-hi);
     --se-fg: var(--fg);
     --se-muted: var(--muted);
-    --se-line: #d9c2ba;
+    --se-line: var(--line3);
     --se-acc: var(--plum);
     --se-acc-fg: var(--bg);
     --se-radius: 14px;
@@ -457,7 +464,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 48px;
+    min-height: 48px;
     padding: 0 22px;
     border-radius: 99px;
     text-decoration: none;
@@ -466,7 +473,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     box-sizing: border-box;
 }
 .gl-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 26px;
     font-size: 15.5px;
 }
@@ -482,7 +489,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     color: var(--fg);
 }
 .gl-btn--line:hover {
-    background: rgba(185, 138, 94, 0.1);
+    background: var(--bronze-wash);
 }
 .gl-menu {
     justify-self: end;
@@ -493,7 +500,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     width: 44px;
     height: 44px;
     border-radius: 99px;
-    border: 1px solid #d9c2ba;
+    border: 1px solid var(--line3);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -505,7 +512,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     position: absolute;
     right: 0;
     top: 52px;
-    background: #fffaf8;
+    background: var(--bg-hi);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 6px;
@@ -579,7 +586,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 .gl-stars {
     display: inline-flex;
     gap: 2px;
-    color: #e3cfc8;
+    color: var(--line);
 }
 .gl-stars .on {
     color: var(--bronze);
@@ -720,7 +727,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 }
 .gl-intro p {
     font-size: 16.5px;
-    color: #e3cfd8;
+    color: var(--on-plum);
 }
 .gl-packs {
     display: grid;
@@ -748,7 +755,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     font: 500 12px/1.2 var(--sans);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #e3cfd8;
+    color: var(--on-plum);
 }
 .gl-pack__name {
     margin: 0;
@@ -771,7 +778,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     gap: 9px;
     font-size: 14.5px;
     line-height: 1.45;
-    color: #efdfe6;
+    color: var(--on-plum2);
 }
 .gl-pack__list li {
     display: flex;
@@ -799,7 +806,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     gap: 10px;
     padding: 30px 26px;
     border-radius: 160px 160px 20px 20px;
-    background: #fbf4f1;
+    background: var(--bg-hi2);
     border: 1px solid var(--line);
 }
 .gl-hl__orn {
@@ -942,7 +949,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     overflow: hidden;
     min-height: 560px;
     position: relative;
-    background: #efdcd5;
+    background: var(--bg3);
 }
 .gl-map > * {
     position: absolute;
@@ -999,13 +1006,30 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     border-top: 1px solid var(--line);
 }
 .gl-sticky .gl-btn {
-    height: 50px;
+    min-height: 50px;
 }
 
 .gl-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .gl {
+        --px: 32px;
+    }
+    .gl-nav.gl-desk {
+        display: none !important;
+    }
+    .gl-menu.gl-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .gl-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .gl {
         --px: 20px;
         --sec: 64px;

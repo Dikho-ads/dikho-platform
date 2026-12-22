@@ -43,11 +43,41 @@ final class BusinessTypes
     }
 
     /** The template a type uses unless the shop picked another. */
+    /**
+     * The design made for a business type: every type has its own (a base layout with the type's colours and fonts,
+     * web/app/utils/site-designs.ts) under the type's key. Unknown types get their group's base layout.
+     */
     public function templateFor(?string $type): string
+    {
+        if ($type !== null && config("business.types.{$type}") !== null) {
+            return $type;
+        }
+
+        return $this->layoutFor($type);
+    }
+
+    /** The base layout made for the type's group. */
+    public function layoutFor(?string $type): string
     {
         $group = $this->groupOf($type) ?? 'services';
 
-        return config("business.types.{$type}.template") ?? config("business.groups.{$group}.template", 'counsel');
+        return config("business.groups.{$group}.template", 'counsel');
+    }
+
+    /** Whether the key names a design: a base layout or a business type's design. */
+    public function isDesign(?string $key): bool
+    {
+        return $key !== null && $key !== '' && (config("business.templates.{$key}") !== null || config("business.types.{$key}") !== null);
+    }
+
+    /**
+     * Every design key: the base layouts, then one per business type.
+     *
+     * @return list<string>
+     */
+    public function designKeys(): array
+    {
+        return [...array_keys(config('business.templates')), ...array_keys(config('business.types'))];
     }
 
     public function playbookFor(?string $type): string
@@ -70,7 +100,7 @@ final class BusinessTypes
     {
         $chosen = $shop->site_template;
 
-        return $chosen && config("business.templates.{$chosen}") ? $chosen : $this->templateFor($shop->business_type);
+        return $this->isDesign($chosen) ? $chosen : $this->templateFor($shop->business_type);
     }
 
     /**
@@ -109,7 +139,16 @@ final class BusinessTypes
                         'template' => $this->templateFor($typeKey),
                     ])->values()->all(),
             ])->values()->all(),
-            'templates' => collect(config('business.templates'))->map(fn (array $t, string $key): array => ['key' => $key] + $t)->values()->all(),
+            'templates' => [
+                ...collect(config('business.templates'))->map(fn (array $t, string $key): array => ['key' => $key] + $t)->values()->all(),
+                ...$types->map(fn (array $type, string $typeKey): array => [
+                    'key' => $typeKey,
+                    'name' => $this->pick($type['label'], $locale),
+                    'for' => $this->groupLabel($type['group'], $locale),
+                    'groups' => [$type['group']],
+                    'type' => $typeKey,
+                ])->values()->all(),
+            ],
         ];
     }
 

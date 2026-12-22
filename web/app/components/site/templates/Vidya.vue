@@ -280,6 +280,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --tint: #eef2ff;
     --line: #e0e7ff;
     --line2: #c7d2fe;
+    --blue-hover: #2547a4;
+    --yellow-hover: #fde047;
+    --blue-line: #5671c2;
+    --on-blue: #dbe4ff;
+    --yellow-pale: #fef3c7;
+    --yellow-ink: #a16207;
+    --blue-pale: #dbe4ff;
+    --navy-line: #33478a;
     --px: 56px;
     --sec: 96px;
     --gap: 64px;
@@ -425,7 +433,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    min-height: 48px;
     padding: 0 20px;
     border-radius: 12px;
     text-decoration: none;
@@ -434,7 +442,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     box-sizing: border-box;
 }
 .vd-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 22px;
     font-size: 16px;
 }
@@ -443,17 +451,17 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff !important;
 }
 .vd-btn--blue:hover {
-    background: #2547a4;
+    background: var(--blue-hover);
 }
 .vd-btn--yellow {
     background: var(--yellow);
     color: var(--navy) !important;
 }
 .vd-btn--yellow:hover {
-    background: #fde047;
+    background: var(--yellow-hover);
 }
 .vd-btn--ghost {
-    border: 1.5px solid #5671c2;
+    border: 1.5px solid var(--blue-line);
     color: #fff !important;
 }
 .vd-btn--ghost:hover {
@@ -549,7 +557,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .vd-lead {
     font-size: 17.5px;
     line-height: 1.6;
-    color: #dbe4ff;
+    color: var(--on-blue);
     max-width: 560px;
 }
 .vd-hero__offer {
@@ -778,11 +786,11 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--tint);
 }
 .vd-product__ph.c1 {
-    background: #fef3c7;
-    color: #a16207;
+    background: var(--yellow-pale);
+    color: var(--yellow-ink);
 }
 .vd-product__ph.c2 {
-    background: #dbe4ff;
+    background: var(--blue-pale);
 }
 .vd-product__tag {
     position: absolute;
@@ -863,7 +871,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .vd-stars {
     display: flex;
     gap: 3px;
-    color: #33478a;
+    color: var(--navy-line);
 }
 .vd-stars .on {
     color: var(--yellow);
@@ -927,7 +935,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 /* footer */
 .vd-foot {
     background: var(--blue);
-    color: #dbe4ff;
+    color: var(--on-blue);
     padding: 36px 0 44px;
     font-size: 14px;
     line-height: 1.6;
@@ -950,7 +958,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: #fff;
 }
 .vd-foot .vd-made {
-    color: #dbe4ff;
+    color: var(--on-blue);
     text-decoration: none;
 }
 
@@ -967,13 +975,30 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-top: 1px solid var(--line);
 }
 .vd-sticky .vd-btn {
-    height: 50px;
+    min-height: 50px;
 }
 
 .vd-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .vd {
+        --px: 32px;
+    }
+    .vd-nav.vd-desk {
+        display: none !important;
+    }
+    .vd-menu.vd-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .vd-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .vd {
         --px: 20px;
         --sec: 64px;

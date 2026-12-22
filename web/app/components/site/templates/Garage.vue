@@ -101,7 +101,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </div>
                     <div v-if="s.offer" class="ga-offer">
                         <span class="ga-offer__tag">{{ t('offer') }}</span>
-                        <span><b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
+                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
                         <span v-if="s.offer.ends_on" class="ga-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                     </div>
                 </div>
@@ -305,12 +305,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --line: #2e2e2e;
     --line2: #3a3a3a;
     --acc: #ffc400;
+    --acc-hover: #ffd23f;
+    --body: Saira, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
     --sec: 96px;
     --cond: 'Saira Condensed', 'Noto Sans Devanagari', sans-serif;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.6 Saira, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font: 400 16px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     --se-bg: #ffffff;
@@ -318,7 +320,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-muted: #4d4d4d;
     --se-line: #c9c9c9;
     --se-acc: #161616;
-    --se-acc-fg: #ffc400;
+    --se-acc-fg: var(--acc);
     --se-radius: 0px;
 }
 .ga a {
@@ -456,14 +458,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 46px;
+    min-height: 46px;
     padding: 0 20px;
     text-decoration: none;
-    font: 700 15px/1 Saira, 'Noto Sans Devanagari', sans-serif;
+    font: 700 15px/1 var(--body);
     white-space: nowrap;
 }
 .ga-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 24px;
     font-size: 16px;
 }
@@ -472,7 +474,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--bg) !important;
 }
 .ga-btn--acc:hover {
-    background: #ffd23f;
+    background: var(--acc-hover);
 }
 .ga-btn--line {
     border: 1.5px solid #4a4a4a;
@@ -647,7 +649,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     text-decoration: none;
 }
 .ga-help:hover {
-    background: #ffd23f;
+    background: var(--acc-hover);
 }
 .ga-help__txt {
     display: flex;
@@ -759,7 +761,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     top: 10px;
     background: var(--acc);
     color: var(--bg);
-    font: 700 12px/1 Saira, sans-serif;
+    font: 700 12px/1 var(--body);
     padding: 6px 8px;
 }
 .ga-product__body {
@@ -787,7 +789,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     font: 800 22px/1 var(--cond);
 }
 .ga-product__price s {
-    font: 500 14px Saira, sans-serif;
+    font: 500 14px var(--body);
 }
 .ga-why {
     display: grid;
@@ -1032,7 +1034,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         row-gap: 24px;
     }
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .ga {
+        --px: 32px;
+    }
+    .ga-nav.ga-desk {
+        display: none !important;
+    }
+    .ga-menu.ga-mob {
+        display: block;
+    }
+}
 @media (max-width: 760px) {
+    .ga-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .ga {
         --px: 20px;
         --sec: 64px;

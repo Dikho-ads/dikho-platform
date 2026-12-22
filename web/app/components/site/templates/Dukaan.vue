@@ -64,7 +64,7 @@ function askLink(name: string): string | null {
 <template>
     <div class="du" :class="{ deva }">
         <div v-if="s.offer" class="du-offerbar">
-            <b>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template>
+            <a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template>
         </div>
 
         <header class="du-head">
@@ -497,7 +497,7 @@ function askLink(name: string): string | null {
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 48px;
+    min-height: 48px;
     padding: 0 20px;
     text-decoration: none;
     font: 600 15px/1 var(--font);
@@ -505,7 +505,7 @@ function askLink(name: string): string | null {
     box-sizing: border-box;
 }
 .du-btn--lg {
-    height: 54px;
+    min-height: 54px;
     padding: 0 24px;
     font-size: 16px;
 }
@@ -1043,7 +1043,27 @@ function askLink(name: string): string | null {
 .du-mob {
     display: none;
 }
+/* Tablets: the section links move into the menu, so the name and the main button keep their room. */
+@media (max-width: 1023px) {
+    .du {
+        --px: 32px;
+    }
+    .du-nav.du-desk {
+        display: none !important;
+    }
+    .du-menu.du-mob {
+        display: block;
+    }
+    .du-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @media (max-width: 760px) {
+    .du-btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.2;
+    }
     .du {
         --px: 20px;
         --sec: 64px;
