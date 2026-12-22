@@ -162,6 +162,8 @@ class DesignOptionsTest extends TestCase
         Http::fake([
             self::BACKEND.'/storage/creatives/cr_1-d_2.png' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png']),
             self::BACKEND.'/storage/creatives/cr_1-d_1.png' => Http::response('gone', 404),
+            // the download then tries the same file through the backend's files route: gone there too
+            self::BACKEND.'/api/v1/files/creatives/cr_1-d_1.png' => Http::response('gone', 404),
             self::BACKEND.'/storage/creatives/cr_1-d_3.png' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png']),
         ]);
         $this->sendWebhook('creative.updated', ['creative' => $this->creativeWithOptions()])->assertStatus(202);
