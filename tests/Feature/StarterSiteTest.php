@@ -34,6 +34,38 @@ class StarterSiteTest extends TestCase
         $this->assertFalse(app(StarterSite::class)->fill($shop), 'second run changes nothing');
     }
 
+    public function test_every_business_type_has_its_own_starter_words_in_each_language(): void
+    {
+        foreach (array_keys(config('business.types')) as $type) {
+            $group = config("business.types.{$type}.group");
+
+            foreach (['en', 'hi', 'mr'] as $language) {
+                $words = config("site_copy.{$group}.types.{$type}.{$language}");
+                $this->assertIsArray($words, "{$type} has no {$language} words");
+
+                foreach (['tagline', 'about', 'enquiry_prompt'] as $field) {
+                    $this->assertNotSame('', trim((string) ($words[$field] ?? '')), "{$type}.{$language}.{$field}");
+                }
+                $this->assertGreaterThanOrEqual(3, count($words['services'] ?? []), "{$type}.{$language} services");
+                $this->assertGreaterThanOrEqual(3, count($words['faqs'] ?? []), "{$type}.{$language} faqs");
+
+                preg_match_all('/\{(\w+)\}/', json_encode($words, JSON_UNESCAPED_UNICODE), $found);
+                $this->assertEmpty(array_diff($found[1], ['shop', 'place', 'city', 'years']), "{$type}.{$language} placeholders");
+            }
+        }
+    }
+
+    public function test_a_business_type_gets_its_own_words_over_its_group(): void
+    {
+        $shop = Shop::factory()->ready()->create(['name' => 'Smile Care', 'city' => 'Pune', 'business_type' => 'dental', 'languages' => ['en']]);
+
+        $copy = app(StarterSite::class)->copyFor($shop);
+
+        $this->assertStringContainsString('Dental clinic', $copy['tagline']);
+        $this->assertStringContainsString('Pune', $copy['tagline']);
+        $this->assertStringContainsString('Smile Care', $copy['about']);
+    }
+
     public function test_it_falls_back_to_generic_copy_and_other_languages(): void
     {
         $unknown = Shop::factory()->ready()->create(['business_type' => 'other', 'languages' => ['mr']]);

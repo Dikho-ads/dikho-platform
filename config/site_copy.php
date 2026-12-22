@@ -3483,6 +3483,258 @@ return [
             ],
             'enquiry_prompt' => 'तुम्ही कोणत्या तारखांसाठी पाहताय?',
         ],
+        'types' => [
+            'hotel' => [
+                'en' => [
+                    'tagline' => 'Hotel rooms and stay in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers clean, comfortable rooms for families, business travellers and groups, with friendly service. Check availability and room rates on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Rooms', 'detail' => 'AC and non-AC rooms for couples, families and groups.'],
+                        ['name' => 'Food', 'detail' => 'Ask about breakfast and meals.'],
+                        ['name' => 'Business travel', 'detail' => 'Comfortable stays for work trips.'],
+                        ['name' => 'Group bookings', 'detail' => 'Rooms for weddings, events and tours.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do I book a room?', 'a' => 'WhatsApp us your dates and number of guests.'],
+                        ['q' => 'What are the check-in and check-out times?', 'a' => 'Ask us when you book.'],
+                        ['q' => 'Is there parking?', 'a' => 'Ask us about parking for your vehicle.'],
+                    ],
+                    'enquiry_prompt' => 'Your dates, and how many guests?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में होटल रूम और ठहरना',
+                    'about' => '{city} के {place} में {shop} परिवारों, बिज़नेस यात्रियों और ग्रुप के लिए साफ़ और आरामदायक कमरे और अपनापन भरी सेवा देता है। कमरे और किराया WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'कमरे', 'detail' => 'कपल, परिवार और ग्रुप के लिए AC और नॉन-AC कमरे।'],
+                        ['name' => 'खाना', 'detail' => 'नाश्ते और खाने के बारे में पूछिए।'],
+                        ['name' => 'बिज़नेस ट्रिप', 'detail' => 'काम के सफ़र में आरामदायक ठहराव।'],
+                        ['name' => 'ग्रुप बुकिंग', 'detail' => 'शादी, कार्यक्रम और टूर के लिए कमरे।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कमरा कैसे बुक करें?', 'a' => 'अपनी तारीख़ें और मेहमानों की गिनती WhatsApp कीजिए।'],
+                        ['q' => 'चेक-इन और चेक-आउट का समय क्या है?', 'a' => 'बुक करते समय पूछिए।'],
+                        ['q' => 'क्या पार्किंग है?', 'a' => 'अपनी गाड़ी की पार्किंग के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'आपकी तारीख़ें, और कितने मेहमान?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील हॉटेल रूम आणि मुक्काम',
+                    'about' => '{city} मधील {place} येथे {shop} कुटुंबं, व्यावसायिक प्रवासी आणि ग्रुपसाठी स्वच्छ, आरामदायक खोल्या आणि आपुलकीची सेवा देतं. खोल्या आणि दर WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'खोल्या', 'detail' => 'कपल, कुटुंब आणि ग्रुपसाठी AC आणि नॉन-AC खोल्या.'],
+                        ['name' => 'जेवण', 'detail' => 'नाश्ता आणि जेवणाबद्दल विचारा.'],
+                        ['name' => 'व्यावसायिक प्रवास', 'detail' => 'कामाच्या प्रवासात आरामदायक मुक्काम.'],
+                        ['name' => 'ग्रुप बुकिंग', 'detail' => 'लग्न, कार्यक्रम आणि टूरसाठी खोल्या.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'खोली कशी बुक करावी?', 'a' => 'तुमच्या तारखा आणि पाहुण्यांची संख्या WhatsApp करा.'],
+                        ['q' => 'चेक-इन आणि चेक-आउटची वेळ काय आहे?', 'a' => 'बुक करताना विचारा.'],
+                        ['q' => 'पार्किंग आहे का?', 'a' => 'तुमच्या गाडीच्या पार्किंगबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'तुमच्या तारखा, आणि किती पाहुणे?',
+                ],
+            ],
+            'homestay' => [
+                'en' => [
+                    'tagline' => 'Homestay and guest house in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} is a homely place to stay, with clean rooms, home-style food and local tips from your hosts. Ask about dates and rates on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Rooms', 'detail' => 'Cosy rooms for families, couples and friends.'],
+                        ['name' => 'Home-style food', 'detail' => 'Ask about meals made at home.'],
+                        ['name' => 'Local help', 'detail' => 'Tips on places to see and how to get around.'],
+                        ['name' => 'Longer stays', 'detail' => 'Ask about weekly stays.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do I book?', 'a' => 'WhatsApp us your dates and number of guests.'],
+                        ['q' => 'Is food included?', 'a' => 'Ask us. Meals can be arranged.'],
+                        ['q' => 'How do I reach you?', 'a' => 'Use the map on this page, or ask us for directions.'],
+                    ],
+                    'enquiry_prompt' => 'Your dates, and how many guests?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में होमस्टे और गेस्ट हाउस',
+                    'about' => '{city} के {place} में {shop} घर जैसा ठहराव है: साफ़ कमरे, घर का खाना और मेज़बानों से स्थानीय जानकारी। तारीख़ें और किराया WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'कमरे', 'detail' => 'परिवार, कपल और दोस्तों के लिए आरामदायक कमरे।'],
+                        ['name' => 'घर का खाना', 'detail' => 'घर पर बने खाने के बारे में पूछिए।'],
+                        ['name' => 'स्थानीय मदद', 'detail' => 'घूमने की जगहें और आने-जाने के सुझाव।'],
+                        ['name' => 'लंबा ठहराव', 'detail' => 'हफ़्ते भर के ठहराव के बारे में पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'बुक कैसे करें?', 'a' => 'अपनी तारीख़ें और मेहमानों की गिनती WhatsApp कीजिए।'],
+                        ['q' => 'क्या खाना शामिल है?', 'a' => 'पूछिए। खाने का इंतज़ाम हो सकता है।'],
+                        ['q' => 'आप तक कैसे पहुँचें?', 'a' => 'इस पेज का मैप देखिए, या रास्ता पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'आपकी तारीख़ें, और कितने मेहमान?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील होमस्टे आणि गेस्ट हाऊस',
+                    'about' => '{city} मधील {place} येथे {shop} घरासारखा मुक्काम आहे: स्वच्छ खोल्या, घरगुती जेवण आणि यजमानांकडून स्थानिक माहिती. तारखा आणि दर WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'खोल्या', 'detail' => 'कुटुंब, कपल आणि मित्रांसाठी आरामदायक खोल्या.'],
+                        ['name' => 'घरगुती जेवण', 'detail' => 'घरी बनवलेल्या जेवणाबद्दल विचारा.'],
+                        ['name' => 'स्थानिक मदत', 'detail' => 'पाहण्यासारखी ठिकाणं आणि प्रवासाच्या टिप्स.'],
+                        ['name' => 'जास्त दिवसांचा मुक्काम', 'detail' => 'आठवडाभराच्या मुक्कामाबद्दल विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'बुक कसं करावं?', 'a' => 'तुमच्या तारखा आणि पाहुण्यांची संख्या WhatsApp करा.'],
+                        ['q' => 'जेवण समाविष्ट आहे का?', 'a' => 'विचारा. जेवणाची सोय होऊ शकते.'],
+                        ['q' => 'तुमच्यापर्यंत कसं पोहोचावं?', 'a' => 'या पेजवरचा नकाशा पाहा, किंवा रस्ता विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'तुमच्या तारखा, आणि किती पाहुणे?',
+                ],
+            ],
+            'hostel_pg' => [
+                'en' => [
+                    'tagline' => 'PG and hostel rooms in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers safe PG and hostel rooms for students and working people, with meals and daily essentials. Ask about available beds and monthly rent on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Single and sharing rooms', 'detail' => 'Choose what suits your budget.'],
+                        ['name' => 'Meals', 'detail' => 'Ask about breakfast and dinner.'],
+                        ['name' => 'Essentials', 'detail' => 'Ask about Wi-Fi, laundry, power backup and cleaning.'],
+                        ['name' => 'Safe and well-kept', 'detail' => 'Rules and care that let you live without worry.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is a bed available now?', 'a' => 'WhatsApp us your move-in date and we will check.'],
+                        ['q' => 'Is it for boys or girls?', 'a' => 'Ask us about the current rooms.'],
+                        ['q' => 'Can I visit before booking?', 'a' => 'Yes. Fix a visit on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'When do you want to move in, and single or sharing?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में PG और हॉस्टल',
+                    'about' => '{city} के {place} में {shop} छात्रों और नौकरी करने वालों के लिए खाने और रोज़ की ज़रूरतों के साथ सुरक्षित PG और हॉस्टल कमरे देता है। ख़ाली बेड और महीने का किराया WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'सिंगल और शेयरिंग कमरे', 'detail' => 'अपने बजट के हिसाब से चुनिए।'],
+                        ['name' => 'खाना', 'detail' => 'नाश्ते और रात के खाने के बारे में पूछिए।'],
+                        ['name' => 'ज़रूरी सुविधाएँ', 'detail' => 'Wi-Fi, लॉन्ड्री, पावर बैकअप और सफ़ाई के बारे में पूछिए।'],
+                        ['name' => 'सुरक्षित और साफ़-सुथरा', 'detail' => 'नियम और देखभाल, ताकि बेफ़िक्र रहें।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या अभी बेड ख़ाली है?', 'a' => 'आने की तारीख़ WhatsApp कीजिए, हम देख लेंगे।'],
+                        ['q' => 'लड़कों के लिए है या लड़कियों के लिए?', 'a' => 'अभी के कमरों के बारे में पूछिए।'],
+                        ['q' => 'क्या बुक करने से पहले देख सकते हैं?', 'a' => 'हाँ। WhatsApp पर विज़िट तय कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'कब से रहना है, और सिंगल या शेयरिंग?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील PG आणि हॉस्टेल',
+                    'about' => '{city} मधील {place} येथे {shop} विद्यार्थी आणि नोकरदारांसाठी जेवण आणि रोजच्या सोयींसह सुरक्षित PG आणि हॉस्टेल खोल्या देतं. रिकामे बेड आणि मासिक भाडं WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'सिंगल आणि शेअरिंग खोल्या', 'detail' => 'तुमच्या बजेटनुसार निवडा.'],
+                        ['name' => 'जेवण', 'detail' => 'नाश्ता आणि रात्रीच्या जेवणाबद्दल विचारा.'],
+                        ['name' => 'आवश्यक सोयी', 'detail' => 'Wi-Fi, लॉन्ड्री, पॉवर बॅकअप आणि स्वच्छतेबद्दल विचारा.'],
+                        ['name' => 'सुरक्षित आणि नीटनेटकं', 'detail' => 'नियम आणि काळजी, म्हणजे निर्धास्त राहा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आत्ता बेड रिकामा आहे का?', 'a' => 'राहायला येण्याची तारीख WhatsApp करा, आम्ही पाहू.'],
+                        ['q' => 'मुलांसाठी आहे की मुलींसाठी?', 'a' => 'सध्याच्या खोल्यांबद्दल विचारा.'],
+                        ['q' => 'बुक करण्याआधी पाहता येईल का?', 'a' => 'हो. WhatsApp वर भेट ठरवा.'],
+                    ],
+                    'enquiry_prompt' => 'कधीपासून राहायचं आहे, आणि सिंगल की शेअरिंग?',
+                ],
+            ],
+            'banquet' => [
+                'en' => [
+                    'tagline' => 'Banquet hall and lawn for weddings and events in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} hosts weddings, receptions, birthdays and get-togethers, with space, seating and help with food and decoration. Check your date on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Weddings and receptions', 'detail' => 'Halls and lawns for big and small gatherings.'],
+                        ['name' => 'Birthdays and family functions', 'detail' => 'Comfortable spaces for every celebration.'],
+                        ['name' => 'Catering', 'detail' => 'Ask about veg and non-veg menus.'],
+                        ['name' => 'Decoration', 'detail' => 'Stage, flowers and lighting; ask for packages.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is my date available?', 'a' => 'WhatsApp us the date and the number of guests.'],
+                        ['q' => 'How many guests can you host?', 'a' => 'Tell us your guest count and we will suggest the right space.'],
+                        ['q' => 'Can we visit the venue?', 'a' => 'Yes. Fix a visit on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'Your event date, type of event and guest count',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में शादी और कार्यक्रमों के लिए बैंक्वेट हॉल और लॉन',
+                    'about' => '{city} के {place} में {shop} शादी, रिसेप्शन, जन्मदिन और मिलन समारोह करवाता है, जगह, बैठक और खाने-सजावट में मदद के साथ। अपनी तारीख़ WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'शादी और रिसेप्शन', 'detail' => 'बड़े-छोटे समारोहों के लिए हॉल और लॉन।'],
+                        ['name' => 'जन्मदिन और पारिवारिक कार्यक्रम', 'detail' => 'हर जश्न के लिए आरामदायक जगह।'],
+                        ['name' => 'कैटरिंग', 'detail' => 'शाकाहारी और मांसाहारी मेन्यू के बारे में पूछिए।'],
+                        ['name' => 'सजावट', 'detail' => 'स्टेज, फूल और लाइटिंग; पैकेज पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरी तारीख़ ख़ाली है?', 'a' => 'तारीख़ और मेहमानों की गिनती WhatsApp कीजिए।'],
+                        ['q' => 'कितने मेहमान आ सकते हैं?', 'a' => 'मेहमानों की गिनती बताइए, हम सही जगह सुझाएँगे।'],
+                        ['q' => 'क्या जगह देखने आ सकते हैं?', 'a' => 'हाँ। WhatsApp पर विज़िट तय कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रम की तारीख़, किस तरह का कार्यक्रम और मेहमानों की गिनती',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील लग्न आणि कार्यक्रमांसाठी बँक्वेट हॉल आणि लॉन',
+                    'about' => '{city} मधील {place} येथे {shop} लग्न, रिसेप्शन, वाढदिवस आणि स्नेहसंमेलनं करून देतं, जागा, बैठक व्यवस्था आणि जेवण-सजावटीतील मदतीसह. तुमची तारीख WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'लग्न आणि रिसेप्शन', 'detail' => 'लहान-मोठ्या समारंभांसाठी हॉल आणि लॉन.'],
+                        ['name' => 'वाढदिवस आणि कौटुंबिक कार्यक्रम', 'detail' => 'प्रत्येक सोहळ्यासाठी आरामदायक जागा.'],
+                        ['name' => 'केटरिंग', 'detail' => 'शाकाहारी आणि मांसाहारी मेन्यूबद्दल विचारा.'],
+                        ['name' => 'सजावट', 'detail' => 'स्टेज, फुलं आणि लायटिंग; पॅकेज विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझी तारीख उपलब्ध आहे का?', 'a' => 'तारीख आणि पाहुण्यांची संख्या WhatsApp करा.'],
+                        ['q' => 'किती पाहुणे बसू शकतात?', 'a' => 'पाहुण्यांची संख्या सांगा, आम्ही योग्य जागा सुचवू.'],
+                        ['q' => 'जागा पाहायला येता येईल का?', 'a' => 'हो. WhatsApp वर भेट ठरवा.'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रमाची तारीख, कार्यक्रमाचा प्रकार आणि पाहुण्यांची संख्या',
+                ],
+            ],
+            'travel_agency' => [
+                'en' => [
+                    'tagline' => 'Tours, travel and ticket booking in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} plans tours and books trains, flights, buses, hotels and cabs, for families, groups and pilgrimages. Tell us where you want to go on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Tour packages', 'detail' => 'Family trips, honeymoons and holidays.'],
+                        ['name' => 'Pilgrimage tours', 'detail' => 'Planned trips to holy places.'],
+                        ['name' => 'Ticket booking', 'detail' => 'Train, flight and bus tickets.'],
+                        ['name' => 'Cabs and hotels', 'detail' => 'Cars for local and outstation trips, and hotel stays.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can you plan a trip on my budget?', 'a' => 'Yes. Tell us the place, dates and budget.'],
+                        ['q' => 'Do you arrange group tours?', 'a' => 'Yes, for families, societies and groups.'],
+                        ['q' => 'How do I pay?', 'a' => 'Ask us about payment options when you book.'],
+                    ],
+                    'enquiry_prompt' => 'Where do you want to go, when, and how many people?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में टूर, ट्रैवल और टिकट बुकिंग',
+                    'about' => '{city} के {place} में {shop} परिवारों, ग्रुप और तीर्थयात्रा के लिए टूर की योजना बनाता है और ट्रेन, फ़्लाइट, बस, होटल और कैब बुक करता है। कहाँ जाना है, WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'टूर पैकेज', 'detail' => 'परिवार की यात्रा, हनीमून और छुट्टियाँ।'],
+                        ['name' => 'तीर्थयात्रा', 'detail' => 'पवित्र स्थलों की योजनाबद्ध यात्रा।'],
+                        ['name' => 'टिकट बुकिंग', 'detail' => 'ट्रेन, फ़्लाइट और बस टिकट।'],
+                        ['name' => 'कैब और होटल', 'detail' => 'लोकल और बाहर के सफ़र के लिए गाड़ी, और होटल।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरे बजट में यात्रा बना सकते हैं?', 'a' => 'हाँ। जगह, तारीख़ और बजट बताइए।'],
+                        ['q' => 'क्या ग्रुप टूर करवाते हैं?', 'a' => 'हाँ, परिवार, सोसाइटी और ग्रुप के लिए।'],
+                        ['q' => 'भुगतान कैसे करें?', 'a' => 'बुक करते समय भुगतान के तरीके पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कहाँ जाना है, कब, और कितने लोग?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये टूर, ट्रॅव्हल आणि तिकीट बुकिंग',
+                    'about' => '{city} मधील {place} येथे {shop} कुटुंबं, ग्रुप आणि तीर्थयात्रांसाठी टूरचं नियोजन करतं आणि ट्रेन, फ्लाइट, बस, हॉटेल आणि कॅब बुक करतं. कुठे जायचं आहे ते WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'टूर पॅकेज', 'detail' => 'कौटुंबिक सहल, हनिमून आणि सुट्ट्या.'],
+                        ['name' => 'तीर्थयात्रा', 'detail' => 'पवित्र स्थळांची नियोजित यात्रा.'],
+                        ['name' => 'तिकीट बुकिंग', 'detail' => 'ट्रेन, फ्लाइट आणि बस तिकिटं.'],
+                        ['name' => 'कॅब आणि हॉटेल', 'detail' => 'स्थानिक आणि बाहेरगावच्या प्रवासासाठी गाडी, आणि हॉटेल.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझ्या बजेटमध्ये सहल आखता का?', 'a' => 'हो. ठिकाण, तारखा आणि बजेट सांगा.'],
+                        ['q' => 'ग्रुप टूर करता का?', 'a' => 'हो, कुटुंबं, सोसायटी आणि ग्रुपसाठी.'],
+                        ['q' => 'पैसे कसे भरायचे?', 'a' => 'बुक करताना पेमेंटचे पर्याय विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कुठे जायचं, कधी, आणि किती जण?',
+                ],
+            ],
+        ],
     ],
     'construction' => [
         'en' => [
@@ -3571,6 +3823,308 @@ return [
                 ['name' => 'साइट भेट आणि अंदाजपत्रक', 'detail' => 'काम पाहून स्पष्ट अंदाजपत्रक देतो.'],
             ],
             'enquiry_prompt' => 'तुम्हाला कोणतं काम करून घ्यायचं आहे?',
+        ],
+        'types' => [
+            'builder' => [
+                'en' => [
+                    'tagline' => 'Builder and contractor in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} builds homes and buildings, from plan to handover, with clear costs and regular updates. Tell us about your plot or project on WhatsApp.',
+                    'services' => [
+                        ['name' => 'House construction', 'detail' => 'New homes built on your plot.'],
+                        ['name' => 'Commercial buildings', 'detail' => 'Shops, offices and small buildings.'],
+                        ['name' => 'Renovation and extension', 'detail' => 'Add floors, rooms or redo old structures.'],
+                        ['name' => 'Plans and estimates', 'detail' => 'Clear drawings and cost before work starts.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Will you visit my plot?', 'a' => 'Yes. Share the location on WhatsApp to fix a visit.'],
+                        ['q' => 'How do you charge?', 'a' => 'We share a written estimate after seeing the site and plan.'],
+                        ['q' => 'How long will construction take?', 'a' => 'It depends on the size. We give a timeline with the estimate.'],
+                    ],
+                    'enquiry_prompt' => 'Where is the plot, and what do you want to build?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बिल्डर और कॉन्ट्रैक्टर',
+                    'about' => '{city} के {place} में {shop} घर और इमारतें बनाता है, नक्शे से लेकर हैंडओवर तक, साफ़ ख़र्च और नियमित जानकारी के साथ। अपने प्लॉट या प्रोजेक्ट के बारे में WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'घर निर्माण', 'detail' => 'आपके प्लॉट पर नया घर।'],
+                        ['name' => 'कमर्शियल बिल्डिंग', 'detail' => 'दुकानें, ऑफ़िस और छोटी इमारतें।'],
+                        ['name' => 'रेनोवेशन और विस्तार', 'detail' => 'मंज़िल या कमरे जोड़ना, पुराना ढाँचा नया करना।'],
+                        ['name' => 'नक्शा और अनुमान', 'detail' => 'काम शुरू होने से पहले साफ़ ड्रॉइंग और ख़र्च।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरा प्लॉट देखने आएँगे?', 'a' => 'हाँ। विज़िट के लिए WhatsApp पर लोकेशन भेजिए।'],
+                        ['q' => 'पैसे कैसे लेते हैं?', 'a' => 'साइट और नक्शा देखकर लिखित अनुमान देते हैं।'],
+                        ['q' => 'निर्माण में कितना समय लगेगा?', 'a' => 'आकार पर निर्भर है। अनुमान के साथ समय-सीमा बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'प्लॉट कहाँ है, और क्या बनाना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील बिल्डर आणि कॉन्ट्रॅक्टर',
+                    'about' => '{city} मधील {place} येथे {shop} घरं आणि इमारती बांधतं, नकाशापासून हस्तांतरापर्यंत, स्पष्ट खर्च आणि नियमित माहितीसह. तुमच्या प्लॉट किंवा प्रकल्पाबद्दल WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'घर बांधकाम', 'detail' => 'तुमच्या प्लॉटवर नवं घर.'],
+                        ['name' => 'व्यावसायिक इमारती', 'detail' => 'दुकानं, ऑफिस आणि लहान इमारती.'],
+                        ['name' => 'नूतनीकरण आणि विस्तार', 'detail' => 'मजला किंवा खोल्या वाढवणं, जुनं बांधकाम नवं करणं.'],
+                        ['name' => 'नकाशा आणि अंदाजपत्रक', 'detail' => 'काम सुरू होण्याआधी स्पष्ट ड्रॉइंग आणि खर्च.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझा प्लॉट पाहायला याल का?', 'a' => 'हो. भेटीसाठी WhatsApp वर लोकेशन पाठवा.'],
+                        ['q' => 'पैसे कसे आकारता?', 'a' => 'साइट आणि नकाशा पाहून लेखी अंदाजपत्रक देतो.'],
+                        ['q' => 'बांधकामाला किती वेळ लागेल?', 'a' => 'आकारावर अवलंबून आहे. अंदाजपत्रकासोबत वेळापत्रक देतो.'],
+                    ],
+                    'enquiry_prompt' => 'प्लॉट कुठे आहे, आणि काय बांधायचं आहे?',
+                ],
+            ],
+            'real_estate' => [
+                'en' => [
+                    'tagline' => 'Property dealer for flats, plots and shops in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} helps you buy, sell or rent flats, houses, plots and shops, with site visits and help with paperwork. Tell us what you are looking for on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Buy a home', 'detail' => 'Flats and houses that fit your budget.'],
+                        ['name' => 'Plots and land', 'detail' => 'Residential and commercial plots.'],
+                        ['name' => 'Rentals', 'detail' => 'Homes and shops on rent.'],
+                        ['name' => 'Sell your property', 'detail' => 'We find buyers and handle the visits.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can you show properties in my budget?', 'a' => 'Yes. Tell us the area, size and budget.'],
+                        ['q' => 'Do you help with documents?', 'a' => 'We guide you through the paperwork and registration steps.'],
+                        ['q' => 'Can I list my property with you?', 'a' => 'Yes. Send the details and photos on WhatsApp.'],
+                    ],
+                    'enquiry_prompt' => 'Buy, sell or rent? Tell us the area and budget',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़्लैट, प्लॉट और दुकान के प्रॉपर्टी डीलर',
+                    'about' => '{city} के {place} में {shop} फ़्लैट, मकान, प्लॉट और दुकान ख़रीदने, बेचने या किराए पर लेने में मदद करता है, साइट विज़िट और काग़ज़ात में मदद के साथ। क्या ढूँढ रहे हैं, WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'घर ख़रीदिए', 'detail' => 'आपके बजट में फ़्लैट और मकान।'],
+                        ['name' => 'प्लॉट और ज़मीन', 'detail' => 'रिहायशी और कमर्शियल प्लॉट।'],
+                        ['name' => 'किराया', 'detail' => 'किराए पर घर और दुकान।'],
+                        ['name' => 'प्रॉपर्टी बेचिए', 'detail' => 'हम ख़रीदार ढूँढते हैं और विज़िट संभालते हैं।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरे बजट में प्रॉपर्टी दिखाएँगे?', 'a' => 'हाँ। इलाका, साइज़ और बजट बताइए।'],
+                        ['q' => 'क्या काग़ज़ात में मदद करते हैं?', 'a' => 'काग़ज़ात और रजिस्ट्री के क़दमों में मार्गदर्शन करते हैं।'],
+                        ['q' => 'क्या अपनी प्रॉपर्टी आपके पास लिस्ट कर सकते हैं?', 'a' => 'हाँ। जानकारी और फ़ोटो WhatsApp कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'ख़रीदना, बेचना या किराया? इलाका और बजट बताइए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील फ्लॅट, प्लॉट आणि दुकानांसाठी प्रॉपर्टी डीलर',
+                    'about' => '{city} मधील {place} येथे {shop} फ्लॅट, घर, प्लॉट आणि दुकानं खरेदी, विक्री किंवा भाड्याने घेण्यास मदत करतं, साइट भेटी आणि कागदपत्रांतील मदतीसह. काय शोधताय ते WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'घर खरेदी', 'detail' => 'तुमच्या बजेटमधील फ्लॅट आणि घरं.'],
+                        ['name' => 'प्लॉट आणि जमीन', 'detail' => 'निवासी आणि व्यावसायिक प्लॉट.'],
+                        ['name' => 'भाडेतत्त्व', 'detail' => 'भाड्याने घरं आणि दुकानं.'],
+                        ['name' => 'प्रॉपर्टी विका', 'detail' => 'आम्ही खरेदीदार शोधतो आणि भेटी सांभाळतो.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझ्या बजेटमधील प्रॉपर्टी दाखवाल का?', 'a' => 'हो. भाग, आकार आणि बजेट सांगा.'],
+                        ['q' => 'कागदपत्रांत मदत करता का?', 'a' => 'कागदपत्रं आणि नोंदणीच्या टप्प्यांत मार्गदर्शन करतो.'],
+                        ['q' => 'माझी प्रॉपर्टी तुमच्याकडे लिस्ट करता येईल का?', 'a' => 'हो. माहिती आणि फोटो WhatsApp करा.'],
+                    ],
+                    'enquiry_prompt' => 'खरेदी, विक्री की भाडं? भाग आणि बजेट सांगा',
+                ],
+            ],
+            'building_materials' => [
+                'en' => [
+                    'tagline' => 'Building materials, hardware and sanitary in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} supplies cement, steel, tiles, sanitaryware, plumbing, electricals, paints and hardware for homes and sites. Send your list on WhatsApp for rates and delivery.',
+                    'services' => [
+                        ['name' => 'Cement, steel and sand', 'detail' => 'Core materials for construction.'],
+                        ['name' => 'Tiles and sanitaryware', 'detail' => 'Floor and wall tiles, basins, taps and fittings.'],
+                        ['name' => 'Plumbing and electricals', 'detail' => 'Pipes, wires, switches and fittings.'],
+                        ['name' => 'Paints and hardware', 'detail' => 'Paints, tools, locks and more.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I get rates on WhatsApp?', 'a' => 'Yes. Send your list with quantities.'],
+                        ['q' => 'Do you deliver to the site?', 'a' => 'Yes, nearby. Share the site location.'],
+                        ['q' => 'Do you give contractor rates?', 'a' => 'Ask us about rates for bulk and regular orders.'],
+                    ],
+                    'enquiry_prompt' => 'Send your material list with quantities',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बिल्डिंग मटेरियल, हार्डवेयर और सैनिटरी',
+                    'about' => '{city} के {place} में {shop} घरों और साइट के लिए सीमेंट, सरिया, टाइल्स, सैनिटरी, प्लंबिंग, इलेक्ट्रिकल, पेंट और हार्डवेयर देता है। रेट और डिलीवरी के लिए अपनी लिस्ट WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'सीमेंट, सरिया और रेत', 'detail' => 'निर्माण का बुनियादी सामान।'],
+                        ['name' => 'टाइल्स और सैनिटरी', 'detail' => 'फ़र्श और दीवार की टाइल्स, बेसिन, नल और फ़िटिंग।'],
+                        ['name' => 'प्लंबिंग और इलेक्ट्रिकल', 'detail' => 'पाइप, तार, स्विच और फ़िटिंग।'],
+                        ['name' => 'पेंट और हार्डवेयर', 'detail' => 'पेंट, औज़ार, ताले और भी।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर रेट मिल सकते हैं?', 'a' => 'हाँ। मात्रा के साथ लिस्ट भेजिए।'],
+                        ['q' => 'क्या साइट पर डिलीवरी करते हैं?', 'a' => 'हाँ, आस-पास। साइट की लोकेशन भेजिए।'],
+                        ['q' => 'क्या ठेकेदारों के लिए रेट हैं?', 'a' => 'थोक और नियमित ऑर्डर के रेट पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'मात्रा के साथ सामान की लिस्ट भेजिए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील बांधकाम साहित्य, हार्डवेअर आणि सॅनिटरी',
+                    'about' => '{city} मधील {place} येथे {shop} घरं आणि साइटसाठी सिमेंट, स्टील, टाइल्स, सॅनिटरी, प्लंबिंग, इलेक्ट्रिकल, रंग आणि हार्डवेअर पुरवतं. दर आणि डिलिव्हरीसाठी तुमची यादी WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'सिमेंट, स्टील आणि वाळू', 'detail' => 'बांधकामाचं मूलभूत साहित्य.'],
+                        ['name' => 'टाइल्स आणि सॅनिटरी', 'detail' => 'फरशी आणि भिंतीच्या टाइल्स, बेसिन, नळ आणि फिटिंग.'],
+                        ['name' => 'प्लंबिंग आणि इलेक्ट्रिकल', 'detail' => 'पाइप, वायर, स्विच आणि फिटिंग.'],
+                        ['name' => 'रंग आणि हार्डवेअर', 'detail' => 'रंग, अवजारं, कुलपं आणि बरंच काही.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर दर मिळतील का?', 'a' => 'हो. प्रमाणासह यादी पाठवा.'],
+                        ['q' => 'साइटवर डिलिव्हरी देता का?', 'a' => 'हो, जवळपास. साइटचं लोकेशन पाठवा.'],
+                        ['q' => 'कॉन्ट्रॅक्टरसाठी दर आहेत का?', 'a' => 'घाऊक आणि नियमित ऑर्डरचे दर विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'प्रमाणासह साहित्याची यादी पाठवा',
+                ],
+            ],
+            'interior' => [
+                'en' => [
+                    'tagline' => 'Interior design and modular furniture in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} designs and builds interiors for homes, shops and offices: modular kitchens, wardrobes, false ceilings and furniture. Share your space and ideas on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Modular kitchens', 'detail' => 'Smart, easy-to-clean kitchens.'],
+                        ['name' => 'Wardrobes and storage', 'detail' => 'Made to fit your rooms.'],
+                        ['name' => 'False ceiling and lighting', 'detail' => 'Clean ceilings and good light.'],
+                        ['name' => 'Shop and office interiors', 'detail' => 'Spaces that work well and look good.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Will you visit and measure?', 'a' => 'Yes. Share the location on WhatsApp to fix a visit.'],
+                        ['q' => 'Can I see a design before work starts?', 'a' => 'Yes. We share the design and estimate first.'],
+                        ['q' => 'How long does the work take?', 'a' => 'It depends on the scope. We give a timeline with the estimate.'],
+                    ],
+                    'enquiry_prompt' => 'Which space, and what do you want to do?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में इंटीरियर डिज़ाइन और मॉड्यूलर फ़र्नीचर',
+                    'about' => '{city} के {place} में {shop} घर, दुकान और ऑफ़िस के इंटीरियर डिज़ाइन करता और बनाता है: मॉड्यूलर किचन, वार्डरोब, फ़ॉल्स सीलिंग और फ़र्नीचर। अपनी जगह और विचार WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'मॉड्यूलर किचन', 'detail' => 'समझदार और आसानी से साफ़ होने वाले किचन।'],
+                        ['name' => 'वार्डरोब और स्टोरेज', 'detail' => 'आपके कमरों के नाप से।'],
+                        ['name' => 'फ़ॉल्स सीलिंग और लाइटिंग', 'detail' => 'साफ़ छत और अच्छी रोशनी।'],
+                        ['name' => 'दुकान और ऑफ़िस इंटीरियर', 'detail' => 'काम की और अच्छी दिखने वाली जगह।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या आकर नाप लेंगे?', 'a' => 'हाँ। विज़िट के लिए WhatsApp पर लोकेशन भेजिए।'],
+                        ['q' => 'क्या काम से पहले डिज़ाइन देख सकते हैं?', 'a' => 'हाँ। पहले डिज़ाइन और अनुमान भेजते हैं।'],
+                        ['q' => 'काम में कितना समय लगता है?', 'a' => 'काम पर निर्भर है। अनुमान के साथ समय-सीमा बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी जगह, और क्या करवाना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील इंटिरियर डिझाइन आणि मॉड्युलर फर्निचर',
+                    'about' => '{city} मधील {place} येथे {shop} घर, दुकान आणि ऑफिसचं इंटिरियर डिझाइन करतं आणि बनवतं: मॉड्युलर किचन, वॉर्डरोब, फॉल्स सीलिंग आणि फर्निचर. तुमची जागा आणि कल्पना WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'मॉड्युलर किचन', 'detail' => 'सोयीचं आणि सहज स्वच्छ होणारं किचन.'],
+                        ['name' => 'वॉर्डरोब आणि स्टोरेज', 'detail' => 'तुमच्या खोल्यांच्या मापाने.'],
+                        ['name' => 'फॉल्स सीलिंग आणि लायटिंग', 'detail' => 'नीटनेटकं छत आणि चांगला प्रकाश.'],
+                        ['name' => 'दुकान आणि ऑफिस इंटिरियर', 'detail' => 'उपयोगी आणि छान दिसणारी जागा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'येऊन माप घ्याल का?', 'a' => 'हो. भेटीसाठी WhatsApp वर लोकेशन पाठवा.'],
+                        ['q' => 'कामाआधी डिझाइन पाहता येईल का?', 'a' => 'हो. आधी डिझाइन आणि अंदाजपत्रक पाठवतो.'],
+                        ['q' => 'कामाला किती वेळ लागतो?', 'a' => 'कामावर अवलंबून आहे. अंदाजपत्रकासोबत वेळापत्रक देतो.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती जागा, आणि काय करायचं आहे?',
+                ],
+            ],
+            'home_repairs' => [
+                'en' => [
+                    'tagline' => 'Electrician, plumber and carpenter in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} fixes everyday problems at home and in shops: electrical, plumbing, carpentry and painting. Send a photo of the problem on WhatsApp and we will tell you the next step.',
+                    'services' => [
+                        ['name' => 'Electrical work', 'detail' => 'Wiring, switches, fans, lights and fittings.'],
+                        ['name' => 'Plumbing', 'detail' => 'Leaks, taps, tanks and bathroom fittings.'],
+                        ['name' => 'Carpentry', 'detail' => 'Doors, locks, furniture repair and fitting.'],
+                        ['name' => 'Painting', 'detail' => 'Home and shop painting; ask for an estimate.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How soon can you come?', 'a' => 'WhatsApp your address and the problem, and we will give you a time.'],
+                        ['q' => 'Do you charge a visit fee?', 'a' => 'Ask us. We tell you the cost before we start work.'],
+                        ['q' => 'Can I send a photo of the problem?', 'a' => 'Yes. A photo helps us bring the right parts.'],
+                    ],
+                    'enquiry_prompt' => 'What needs fixing, and where?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में इलेक्ट्रीशियन, प्लंबर और कारपेंटर',
+                    'about' => '{city} के {place} में {shop} घर और दुकान की रोज़ की दिक्कतें ठीक करता है: बिजली, प्लंबिंग, बढ़ईगिरी और पेंटिंग। दिक्कत की फ़ोटो WhatsApp कीजिए, हम अगला क़दम बताएँगे।',
+                    'services' => [
+                        ['name' => 'बिजली का काम', 'detail' => 'वायरिंग, स्विच, पंखे, लाइट और फ़िटिंग।'],
+                        ['name' => 'प्लंबिंग', 'detail' => 'लीकेज, नल, टंकी और बाथरूम फ़िटिंग।'],
+                        ['name' => 'बढ़ईगिरी', 'detail' => 'दरवाज़े, ताले, फ़र्नीचर रिपेयर और फ़िटिंग।'],
+                        ['name' => 'पेंटिंग', 'detail' => 'घर और दुकान की पुताई; अनुमान पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कितनी जल्दी आ सकते हैं?', 'a' => 'पता और दिक्कत WhatsApp कीजिए, हम समय बताएँगे।'],
+                        ['q' => 'क्या विज़िट का पैसा लगता है?', 'a' => 'पूछिए। काम शुरू करने से पहले ख़र्च बताते हैं।'],
+                        ['q' => 'क्या दिक्कत की फ़ोटो भेज सकते हैं?', 'a' => 'हाँ। फ़ोटो से सही सामान लाने में मदद मिलती है।'],
+                    ],
+                    'enquiry_prompt' => 'क्या ठीक करवाना है, और कहाँ?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील इलेक्ट्रिशियन, प्लंबर आणि सुतार',
+                    'about' => '{city} मधील {place} येथे {shop} घर आणि दुकानातल्या रोजच्या अडचणी दूर करतं: वीज, प्लंबिंग, सुतारकाम आणि रंगकाम. अडचणीचा फोटो WhatsApp करा, आम्ही पुढचं पाऊल सांगू.',
+                    'services' => [
+                        ['name' => 'विजेचं काम', 'detail' => 'वायरिंग, स्विच, पंखे, दिवे आणि फिटिंग.'],
+                        ['name' => 'प्लंबिंग', 'detail' => 'गळती, नळ, टाकी आणि बाथरूम फिटिंग.'],
+                        ['name' => 'सुतारकाम', 'detail' => 'दारं, कुलपं, फर्निचर दुरुस्ती आणि फिटिंग.'],
+                        ['name' => 'रंगकाम', 'detail' => 'घर आणि दुकानाचं रंगकाम; अंदाज विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'किती लवकर येऊ शकता?', 'a' => 'पत्ता आणि अडचण WhatsApp करा, आम्ही वेळ सांगू.'],
+                        ['q' => 'भेटीचे पैसे लागतात का?', 'a' => 'विचारा. काम सुरू करण्याआधी खर्च सांगतो.'],
+                        ['q' => 'अडचणीचा फोटो पाठवता येईल का?', 'a' => 'हो. फोटोमुळे योग्य साहित्य आणायला मदत होते.'],
+                    ],
+                    'enquiry_prompt' => 'काय दुरुस्त करायचं आहे, आणि कुठे?',
+                ],
+            ],
+            'solar_water' => [
+                'en' => [
+                    'tagline' => 'Solar panels, water purifiers and borewell in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} installs and services solar systems, water purifiers, water heaters, pumps and borewells for homes, shops and farms. Ask for a site visit on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Solar panels and heaters', 'detail' => 'Rooftop solar and solar water heaters.'],
+                        ['name' => 'Water purifiers', 'detail' => 'RO and other purifiers, with service.'],
+                        ['name' => 'Pumps and borewell', 'detail' => 'Pump fitting, borewell and repair.'],
+                        ['name' => 'Service and AMC', 'detail' => 'Regular servicing to keep things running.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Will rooftop solar suit my home?', 'a' => 'Share your location and electricity bill, and we will guide you.'],
+                        ['q' => 'Do you service purifiers of all brands?', 'a' => 'Tell us the brand and model on WhatsApp.'],
+                        ['q' => 'Do you help with subsidy paperwork?', 'a' => 'Ask us about the current schemes and paperwork.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need: solar, purifier, pump or borewell?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में सोलर पैनल, वॉटर प्यूरीफ़ायर और बोरवेल',
+                    'about' => '{city} के {place} में {shop} घर, दुकान और खेत के लिए सोलर सिस्टम, वॉटर प्यूरीफ़ायर, गीज़र, पंप और बोरवेल लगाता और उनकी सर्विस करता है। साइट विज़िट के लिए WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'सोलर पैनल और हीटर', 'detail' => 'छत पर सोलर और सोलर वॉटर हीटर।'],
+                        ['name' => 'वॉटर प्यूरीफ़ायर', 'detail' => 'RO और दूसरे प्यूरीफ़ायर, सर्विस के साथ।'],
+                        ['name' => 'पंप और बोरवेल', 'detail' => 'पंप फ़िटिंग, बोरवेल और रिपेयर।'],
+                        ['name' => 'सर्विस और AMC', 'detail' => 'सब ठीक चलता रहे, इसके लिए नियमित सर्विस।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरे घर पर छत का सोलर ठीक रहेगा?', 'a' => 'लोकेशन और बिजली का बिल भेजिए, हम बताएँगे।'],
+                        ['q' => 'क्या सभी ब्रांड के प्यूरीफ़ायर की सर्विस करते हैं?', 'a' => 'ब्रांड और मॉडल WhatsApp कीजिए।'],
+                        ['q' => 'क्या सब्सिडी के काग़ज़ात में मदद करते हैं?', 'a' => 'अभी की योजनाओं और काग़ज़ात के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या चाहिए: सोलर, प्यूरीफ़ायर, पंप या बोरवेल?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील सोलर पॅनल, वॉटर प्युरिफायर आणि बोअरवेल',
+                    'about' => '{city} मधील {place} येथे {shop} घर, दुकान आणि शेतासाठी सोलर सिस्टम, वॉटर प्युरिफायर, गीझर, पंप आणि बोअरवेल बसवतं आणि त्यांची सर्व्हिस करतं. साइट भेटीसाठी WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'सोलर पॅनल आणि हीटर', 'detail' => 'छतावर सोलर आणि सोलर वॉटर हीटर.'],
+                        ['name' => 'वॉटर प्युरिफायर', 'detail' => 'RO आणि इतर प्युरिफायर, सर्व्हिससह.'],
+                        ['name' => 'पंप आणि बोअरवेल', 'detail' => 'पंप फिटिंग, बोअरवेल आणि दुरुस्ती.'],
+                        ['name' => 'सर्व्हिस आणि AMC', 'detail' => 'सगळं नीट चालावं म्हणून नियमित सर्व्हिस.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझ्या घरासाठी छतावरचं सोलर योग्य आहे का?', 'a' => 'लोकेशन आणि वीजबिल पाठवा, आम्ही मार्गदर्शन करू.'],
+                        ['q' => 'सर्व ब्रँडच्या प्युरिफायरची सर्व्हिस करता का?', 'a' => 'ब्रँड आणि मॉडेल WhatsApp करा.'],
+                        ['q' => 'सबसिडीच्या कागदपत्रांत मदत करता का?', 'a' => 'सध्याच्या योजना आणि कागदपत्रांबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'काय हवं आहे: सोलर, प्युरिफायर, पंप की बोअरवेल?',
+                ],
+            ],
         ],
     ],
     'services' => [
@@ -3661,6 +4215,458 @@ return [
             ],
             'enquiry_prompt' => 'आम्ही तुमची काय मदत करू शकतो?',
         ],
+        'types' => [
+            'ca_tax' => [
+                'en' => [
+                    'tagline' => 'CA, tax and accounting services in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} handles income tax returns, GST, accounting and business registrations for individuals and businesses, on time and with clear fees. Send your query on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Income tax returns', 'detail' => 'ITR filing for salaried people, professionals and businesses.'],
+                        ['name' => 'GST', 'detail' => 'Registration, returns and notices.'],
+                        ['name' => 'Accounting and bookkeeping', 'detail' => 'Monthly accounts for small businesses.'],
+                        ['name' => 'Business registration', 'detail' => 'Company, LLP, firm and other registrations.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Which documents do I need for ITR?', 'a' => 'Tell us your income type and we will send the list.'],
+                        ['q' => 'Can I share documents on WhatsApp?', 'a' => 'Yes, or visit our office.'],
+                        ['q' => 'What are your fees?', 'a' => 'It depends on the work. We tell you the fee before starting.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need help with: ITR, GST, accounts or registration?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में CA, टैक्स और अकाउंटिंग सेवाएँ',
+                    'about' => '{city} के {place} में {shop} व्यक्तियों और व्यवसायों के लिए इनकम टैक्स रिटर्न, GST, अकाउंटिंग और बिज़नेस रजिस्ट्रेशन समय पर और साफ़ फ़ीस के साथ करता है। अपना सवाल WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'इनकम टैक्स रिटर्न', 'detail' => 'नौकरीपेशा, प्रोफ़ेशनल और व्यवसायों के लिए ITR।'],
+                        ['name' => 'GST', 'detail' => 'रजिस्ट्रेशन, रिटर्न और नोटिस।'],
+                        ['name' => 'अकाउंटिंग और बहीखाता', 'detail' => 'छोटे व्यवसायों के महीने के हिसाब।'],
+                        ['name' => 'बिज़नेस रजिस्ट्रेशन', 'detail' => 'कंपनी, LLP, फ़र्म और दूसरे रजिस्ट्रेशन।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'ITR के लिए कौन-से काग़ज़ चाहिए?', 'a' => 'अपनी आय का प्रकार बताइए, हम लिस्ट भेजेंगे।'],
+                        ['q' => 'क्या WhatsApp पर काग़ज़ भेज सकते हैं?', 'a' => 'हाँ, या हमारे ऑफ़िस आइए।'],
+                        ['q' => 'आपकी फ़ीस क्या है?', 'a' => 'काम पर निर्भर है। शुरू करने से पहले फ़ीस बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'किसमें मदद चाहिए: ITR, GST, अकाउंट या रजिस्ट्रेशन?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील CA, टॅक्स आणि अकाउंटिंग सेवा',
+                    'about' => '{city} मधील {place} येथे {shop} व्यक्ती आणि व्यवसायांसाठी इन्कम टॅक्स रिटर्न, GST, अकाउंटिंग आणि व्यवसाय नोंदणी वेळेत आणि स्पष्ट फीमध्ये करतं. तुमचा प्रश्न WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'इन्कम टॅक्स रिटर्न', 'detail' => 'नोकरदार, व्यावसायिक आणि व्यवसायांसाठी ITR.'],
+                        ['name' => 'GST', 'detail' => 'नोंदणी, रिटर्न आणि नोटिसा.'],
+                        ['name' => 'अकाउंटिंग आणि हिशोब', 'detail' => 'लहान व्यवसायांचे मासिक हिशोब.'],
+                        ['name' => 'व्यवसाय नोंदणी', 'detail' => 'कंपनी, LLP, फर्म आणि इतर नोंदण्या.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'ITR साठी कोणती कागदपत्रं लागतात?', 'a' => 'तुमच्या उत्पन्नाचा प्रकार सांगा, आम्ही यादी पाठवू.'],
+                        ['q' => 'WhatsApp वर कागदपत्रं पाठवता येतील का?', 'a' => 'हो, किंवा आमच्या ऑफिसला या.'],
+                        ['q' => 'तुमची फी किती?', 'a' => 'कामावर अवलंबून आहे. सुरू करण्याआधी फी सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'कशात मदत हवी: ITR, GST, अकाउंट्स की नोंदणी?',
+                ],
+            ],
+            'lawyer' => [
+                'en' => [
+                    'tagline' => 'Lawyer and legal advice in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} gives legal advice and handles matters like property, family, documents, agreements and court cases. Share your matter on WhatsApp to fix a consultation.',
+                    'services' => [
+                        ['name' => 'Legal consultation', 'detail' => 'Understand your options before you act.'],
+                        ['name' => 'Property and documents', 'detail' => 'Sale deeds, agreements and verification.'],
+                        ['name' => 'Family matters', 'detail' => 'Advice and representation in family cases.'],
+                        ['name' => 'Notices and court cases', 'detail' => 'Drafting notices and handling cases.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do I book a consultation?', 'a' => 'WhatsApp us a short note on your matter and a good time.'],
+                        ['q' => 'Is what I share kept private?', 'a' => 'Yes. Your matter is discussed only with you.'],
+                        ['q' => 'What are your fees?', 'a' => 'It depends on the matter. We tell you before we begin.'],
+                    ],
+                    'enquiry_prompt' => 'In a few words, what is the matter about?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में वकील और क़ानूनी सलाह',
+                    'about' => '{city} के {place} में {shop} क़ानूनी सलाह देता है और प्रॉपर्टी, परिवार, दस्तावेज़, एग्रीमेंट और कोर्ट केस जैसे मामले देखता है। परामर्श तय करने के लिए अपना मामला WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'क़ानूनी परामर्श', 'detail' => 'क़दम उठाने से पहले अपने विकल्प समझिए।'],
+                        ['name' => 'प्रॉपर्टी और दस्तावेज़', 'detail' => 'सेल डीड, एग्रीमेंट और जाँच।'],
+                        ['name' => 'पारिवारिक मामले', 'detail' => 'पारिवारिक मामलों में सलाह और पैरवी।'],
+                        ['name' => 'नोटिस और कोर्ट केस', 'detail' => 'नोटिस बनाना और केस संभालना।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'परामर्श कैसे बुक करें?', 'a' => 'अपने मामले के बारे में छोटा नोट और सुविधा का समय WhatsApp कीजिए।'],
+                        ['q' => 'क्या मेरी बात गोपनीय रहेगी?', 'a' => 'हाँ। आपका मामला सिर्फ़ आपसे ही चर्चा होता है।'],
+                        ['q' => 'आपकी फ़ीस क्या है?', 'a' => 'मामले पर निर्भर है। शुरू करने से पहले बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'कुछ शब्दों में, मामला किस बारे में है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील वकील आणि कायदेशीर सल्ला',
+                    'about' => '{city} मधील {place} येथे {shop} कायदेशीर सल्ला देतं आणि मालमत्ता, कुटुंब, कागदपत्रं, करार आणि कोर्ट केस अशी प्रकरणं हाताळतं. सल्ला ठरवण्यासाठी तुमचं प्रकरण WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'कायदेशीर सल्ला', 'detail' => 'पाऊल उचलण्याआधी तुमचे पर्याय समजून घ्या.'],
+                        ['name' => 'मालमत्ता आणि कागदपत्रं', 'detail' => 'खरेदीखत, करार आणि पडताळणी.'],
+                        ['name' => 'कौटुंबिक प्रकरणं', 'detail' => 'कौटुंबिक प्रकरणांत सल्ला आणि प्रतिनिधित्व.'],
+                        ['name' => 'नोटिसा आणि कोर्ट केस', 'detail' => 'नोटिसा तयार करणं आणि केस हाताळणं.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सल्ला कसा बुक करावा?', 'a' => 'तुमच्या प्रकरणाबद्दल छोटी नोंद आणि सोयीची वेळ WhatsApp करा.'],
+                        ['q' => 'मी सांगितलेलं गोपनीय राहील का?', 'a' => 'हो. तुमच्या प्रकरणाची चर्चा फक्त तुमच्याशीच होते.'],
+                        ['q' => 'तुमची फी किती?', 'a' => 'प्रकरणावर अवलंबून आहे. सुरू करण्याआधी सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'थोडक्यात, प्रकरण कशाबद्दल आहे?',
+                ],
+            ],
+            'finance' => [
+                'en' => [
+                    'tagline' => 'Insurance, loans and investment advice in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} helps you choose insurance, apply for loans and plan investments, explaining each option in simple words. Ask your question on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Insurance', 'detail' => 'Life, health, vehicle and shop insurance.'],
+                        ['name' => 'Loans', 'detail' => 'Home, business, vehicle and personal loans.'],
+                        ['name' => 'Investments', 'detail' => 'Mutual funds and savings plans; ask what suits you.'],
+                        ['name' => 'Claims and paperwork', 'detail' => 'Help with forms, renewals and claims.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Which insurance plan is right for me?', 'a' => 'Tell us your needs and we will explain the options.'],
+                        ['q' => 'What documents do I need for a loan?', 'a' => 'Tell us the loan type and we will send the list.'],
+                        ['q' => 'Do you charge for advice?', 'a' => 'Ask us. We tell you any charges upfront.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need: insurance, a loan or investment help?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बीमा, लोन और निवेश सलाह',
+                    'about' => '{city} के {place} में {shop} बीमा चुनने, लोन के लिए आवेदन करने और निवेश की योजना बनाने में मदद करता है, हर विकल्प आसान भाषा में समझाकर। अपना सवाल WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'बीमा', 'detail' => 'जीवन, स्वास्थ्य, वाहन और दुकान का बीमा।'],
+                        ['name' => 'लोन', 'detail' => 'घर, व्यवसाय, वाहन और पर्सनल लोन।'],
+                        ['name' => 'निवेश', 'detail' => 'म्यूचुअल फ़ंड और बचत योजनाएँ; पूछिए आपके लिए क्या सही है।'],
+                        ['name' => 'क्लेम और काग़ज़ात', 'detail' => 'फ़ॉर्म, रिन्यूअल और क्लेम में मदद।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'मेरे लिए कौन-सा बीमा सही है?', 'a' => 'अपनी ज़रूरत बताइए, हम विकल्प समझाएँगे।'],
+                        ['q' => 'लोन के लिए कौन-से काग़ज़ चाहिए?', 'a' => 'लोन का प्रकार बताइए, हम लिस्ट भेजेंगे।'],
+                        ['q' => 'क्या सलाह के पैसे लगते हैं?', 'a' => 'पूछिए। कोई भी शुल्क पहले बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'क्या चाहिए: बीमा, लोन या निवेश में मदद?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील विमा, कर्ज आणि गुंतवणूक सल्ला',
+                    'about' => '{city} मधील {place} येथे {shop} विमा निवडणं, कर्जासाठी अर्ज करणं आणि गुंतवणुकीचं नियोजन करण्यात मदत करतं, प्रत्येक पर्याय सोप्या भाषेत समजावून. तुमचा प्रश्न WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'विमा', 'detail' => 'जीवन, आरोग्य, वाहन आणि दुकानाचा विमा.'],
+                        ['name' => 'कर्ज', 'detail' => 'गृह, व्यवसाय, वाहन आणि वैयक्तिक कर्ज.'],
+                        ['name' => 'गुंतवणूक', 'detail' => 'म्युच्युअल फंड आणि बचत योजना; तुमच्यासाठी काय योग्य ते विचारा.'],
+                        ['name' => 'क्लेम आणि कागदपत्रं', 'detail' => 'फॉर्म, नूतनीकरण आणि क्लेममध्ये मदत.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझ्यासाठी कोणता विमा योग्य आहे?', 'a' => 'तुमची गरज सांगा, आम्ही पर्याय समजावू.'],
+                        ['q' => 'कर्जासाठी कोणती कागदपत्रं लागतात?', 'a' => 'कर्जाचा प्रकार सांगा, आम्ही यादी पाठवू.'],
+                        ['q' => 'सल्ल्याचे पैसे लागतात का?', 'a' => 'विचारा. कोणतंही शुल्क आधी सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'काय हवं आहे: विमा, कर्ज की गुंतवणुकीत मदत?',
+                ],
+            ],
+            'printing' => [
+                'en' => [
+                    'tagline' => 'Printing, xerox and flex in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} does xerox, printing, visiting cards, banners, flex, wedding cards and stationery, quickly and neatly. Send your file or design on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Xerox and printouts', 'detail' => 'Black and white and colour, any quantity.'],
+                        ['name' => 'Visiting cards and stationery', 'detail' => 'Letterheads, bill books and stamps.'],
+                        ['name' => 'Flex and banners', 'detail' => 'Shop boards, event banners and standees.'],
+                        ['name' => 'Wedding and invitation cards', 'detail' => 'Designs to choose from, or bring your own.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I send my file on WhatsApp?', 'a' => 'Yes. Send the file and tell us the size and quantity.'],
+                        ['q' => 'How soon will it be ready?', 'a' => 'Small jobs are often the same day. We will confirm when you order.'],
+                        ['q' => 'Do you design too?', 'a' => 'Yes. Tell us what you need and we will make a design.'],
+                    ],
+                    'enquiry_prompt' => 'What do you want printed, and how many?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में प्रिंटिंग, ज़ेरॉक्स और फ़्लेक्स',
+                    'about' => '{city} के {place} में {shop} ज़ेरॉक्स, प्रिंटिंग, विज़िटिंग कार्ड, बैनर, फ़्लेक्स, शादी के कार्ड और स्टेशनरी जल्दी और साफ़-सुथरे तरीके से बनाता है। अपनी फ़ाइल या डिज़ाइन WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'ज़ेरॉक्स और प्रिंटआउट', 'detail' => 'ब्लैक एंड व्हाइट और कलर, कितनी भी मात्रा।'],
+                        ['name' => 'विज़िटिंग कार्ड और स्टेशनरी', 'detail' => 'लेटरहेड, बिल बुक और मोहर।'],
+                        ['name' => 'फ़्लेक्स और बैनर', 'detail' => 'दुकान के बोर्ड, कार्यक्रम के बैनर और स्टैंडी।'],
+                        ['name' => 'शादी और निमंत्रण कार्ड', 'detail' => 'डिज़ाइन चुनिए, या अपना लाइए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर फ़ाइल भेज सकते हैं?', 'a' => 'हाँ। फ़ाइल भेजिए और साइज़ व मात्रा बताइए।'],
+                        ['q' => 'कितनी जल्दी तैयार होगा?', 'a' => 'छोटे काम अक्सर उसी दिन। ऑर्डर पर पक्का बताएँगे।'],
+                        ['q' => 'क्या डिज़ाइन भी बनाते हैं?', 'a' => 'हाँ। क्या चाहिए बताइए, हम डिज़ाइन बना देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'क्या छपवाना है, और कितने?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये प्रिंटिंग, झेरॉक्स आणि फ्लेक्स',
+                    'about' => '{city} मधील {place} येथे {shop} झेरॉक्स, प्रिंटिंग, व्हिजिटिंग कार्ड, बॅनर, फ्लेक्स, लग्नपत्रिका आणि स्टेशनरी झटपट आणि नीटनेटकी बनवतं. तुमची फाइल किंवा डिझाइन WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'झेरॉक्स आणि प्रिंटआउट', 'detail' => 'ब्लॅक अँड व्हाइट आणि कलर, कितीही प्रमाणात.'],
+                        ['name' => 'व्हिजिटिंग कार्ड आणि स्टेशनरी', 'detail' => 'लेटरहेड, बिल बुक आणि शिक्के.'],
+                        ['name' => 'फ्लेक्स आणि बॅनर', 'detail' => 'दुकानाचे बोर्ड, कार्यक्रमाचे बॅनर आणि स्टँडी.'],
+                        ['name' => 'लग्नपत्रिका आणि निमंत्रण कार्ड', 'detail' => 'डिझाइन निवडा, किंवा तुमचं आणा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर फाइल पाठवता येईल का?', 'a' => 'हो. फाइल पाठवा आणि साइज व प्रमाण सांगा.'],
+                        ['q' => 'किती लवकर तयार होईल?', 'a' => 'लहान कामं बहुतेक त्याच दिवशी. ऑर्डर देताना नक्की सांगू.'],
+                        ['q' => 'डिझाइनही करता का?', 'a' => 'हो. काय हवं ते सांगा, आम्ही डिझाइन बनवू.'],
+                    ],
+                    'enquiry_prompt' => 'काय छापायचं आहे, आणि किती?',
+                ],
+            ],
+            'photo_studio' => [
+                'en' => [
+                    'tagline' => 'Photo and video studio in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} shoots weddings, pre-weddings, birthdays, events and portraits, and makes passport photos, albums and videos. Check your date on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Wedding photos and videos', 'detail' => 'Candid and traditional coverage, with albums.'],
+                        ['name' => 'Pre-wedding and portraits', 'detail' => 'Shoots in the studio or outdoors.'],
+                        ['name' => 'Events and birthdays', 'detail' => 'Photos and videos of your celebration.'],
+                        ['name' => 'Passport photos and prints', 'detail' => 'Quick photos and photo printing.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is my date free?', 'a' => 'WhatsApp us the date, place and type of event.'],
+                        ['q' => 'When will I get the photos?', 'a' => 'We tell you the delivery time when you book.'],
+                        ['q' => 'Can I see your past work?', 'a' => 'Yes. See the photos on this page, or ask us for more.'],
+                    ],
+                    'enquiry_prompt' => 'Your event date, place and type of shoot',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़ोटो और वीडियो स्टूडियो',
+                    'about' => '{city} के {place} में {shop} शादी, प्री-वेडिंग, जन्मदिन, कार्यक्रम और पोर्ट्रेट शूट करता है, और पासपोर्ट फ़ोटो, एल्बम और वीडियो बनाता है। अपनी तारीख़ WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'शादी की फ़ोटो और वीडियो', 'detail' => 'कैंडिड और पारंपरिक कवरेज, एल्बम के साथ।'],
+                        ['name' => 'प्री-वेडिंग और पोर्ट्रेट', 'detail' => 'स्टूडियो में या बाहर शूट।'],
+                        ['name' => 'कार्यक्रम और जन्मदिन', 'detail' => 'आपके जश्न की फ़ोटो और वीडियो।'],
+                        ['name' => 'पासपोर्ट फ़ोटो और प्रिंट', 'detail' => 'झटपट फ़ोटो और फ़ोटो प्रिंटिंग।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरी तारीख़ ख़ाली है?', 'a' => 'तारीख़, जगह और कार्यक्रम का प्रकार WhatsApp कीजिए।'],
+                        ['q' => 'फ़ोटो कब मिलेंगी?', 'a' => 'बुकिंग के समय डिलीवरी का समय बताते हैं।'],
+                        ['q' => 'क्या आपका पुराना काम देख सकते हैं?', 'a' => 'हाँ। इस पेज की फ़ोटो देखिए, या और माँगिए।'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रम की तारीख़, जगह और शूट का प्रकार',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील फोटो आणि व्हिडिओ स्टुडिओ',
+                    'about' => '{city} मधील {place} येथे {shop} लग्न, प्री-वेडिंग, वाढदिवस, कार्यक्रम आणि पोर्ट्रेटचं शूट करतं, आणि पासपोर्ट फोटो, अल्बम आणि व्हिडिओ बनवतं. तुमची तारीख WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'लग्नाचे फोटो आणि व्हिडिओ', 'detail' => 'कँडिड आणि पारंपरिक कव्हरेज, अल्बमसह.'],
+                        ['name' => 'प्री-वेडिंग आणि पोर्ट्रेट', 'detail' => 'स्टुडिओत किंवा बाहेर शूट.'],
+                        ['name' => 'कार्यक्रम आणि वाढदिवस', 'detail' => 'तुमच्या सोहळ्याचे फोटो आणि व्हिडिओ.'],
+                        ['name' => 'पासपोर्ट फोटो आणि प्रिंट', 'detail' => 'झटपट फोटो आणि फोटो प्रिंटिंग.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझी तारीख उपलब्ध आहे का?', 'a' => 'तारीख, ठिकाण आणि कार्यक्रमाचा प्रकार WhatsApp करा.'],
+                        ['q' => 'फोटो कधी मिळतील?', 'a' => 'बुकिंगच्या वेळी डिलिव्हरीची वेळ सांगतो.'],
+                        ['q' => 'तुमचं आधीचं काम पाहता येईल का?', 'a' => 'हो. या पेजवरचे फोटो पाहा, किंवा आणखी मागा.'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रमाची तारीख, ठिकाण आणि शूटचा प्रकार',
+                ],
+            ],
+            'events' => [
+                'en' => [
+                    'tagline' => 'Event planner, decoration and DJ in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} plans and decorates weddings, birthdays, engagements and corporate events, with lighting, sound and DJ. Tell us about your event on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Wedding and engagement decor', 'detail' => 'Stage, mandap, flowers and entry.'],
+                        ['name' => 'Birthday and theme parties', 'detail' => 'Balloons, themes and backdrops.'],
+                        ['name' => 'Sound, lights and DJ', 'detail' => 'Music and lighting for your event.'],
+                        ['name' => 'Full event planning', 'detail' => 'We handle the details so you can enjoy the day.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Is my date available?', 'a' => 'WhatsApp us the date, venue and type of event.'],
+                        ['q' => 'Can you work within my budget?', 'a' => 'Yes. Tell us the budget and we will suggest options.'],
+                        ['q' => 'Can I see past decorations?', 'a' => 'Yes. See the photos here, or ask us for more.'],
+                    ],
+                    'enquiry_prompt' => 'Your event date, venue and what you need',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में इवेंट प्लानर, सजावट और DJ',
+                    'about' => '{city} के {place} में {shop} शादी, जन्मदिन, सगाई और कॉर्पोरेट कार्यक्रमों की योजना और सजावट करता है, लाइटिंग, साउंड और DJ के साथ। अपने कार्यक्रम के बारे में WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'शादी और सगाई की सजावट', 'detail' => 'स्टेज, मंडप, फूल और एंट्री।'],
+                        ['name' => 'जन्मदिन और थीम पार्टी', 'detail' => 'गुब्बारे, थीम और बैकड्रॉप।'],
+                        ['name' => 'साउंड, लाइट और DJ', 'detail' => 'आपके कार्यक्रम के लिए संगीत और रोशनी।'],
+                        ['name' => 'पूरी इवेंट प्लानिंग', 'detail' => 'बारीकियाँ हम संभालते हैं, आप दिन का मज़ा लीजिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या मेरी तारीख़ ख़ाली है?', 'a' => 'तारीख़, जगह और कार्यक्रम का प्रकार WhatsApp कीजिए।'],
+                        ['q' => 'क्या मेरे बजट में काम कर सकते हैं?', 'a' => 'हाँ। बजट बताइए, हम विकल्प सुझाएँगे।'],
+                        ['q' => 'क्या पुरानी सजावट देख सकते हैं?', 'a' => 'हाँ। यहाँ की फ़ोटो देखिए, या और माँगिए।'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रम की तारीख़, जगह और क्या चाहिए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील इव्हेंट प्लॅनर, सजावट आणि DJ',
+                    'about' => '{city} मधील {place} येथे {shop} लग्न, वाढदिवस, साखरपुडा आणि कॉर्पोरेट कार्यक्रमांचं नियोजन आणि सजावट करतं, लायटिंग, साउंड आणि DJ सह. तुमच्या कार्यक्रमाबद्दल WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'लग्न आणि साखरपुड्याची सजावट', 'detail' => 'स्टेज, मंडप, फुलं आणि एंट्री.'],
+                        ['name' => 'वाढदिवस आणि थीम पार्टी', 'detail' => 'फुगे, थीम आणि बॅकड्रॉप.'],
+                        ['name' => 'साउंड, लाइट आणि DJ', 'detail' => 'तुमच्या कार्यक्रमासाठी संगीत आणि प्रकाश.'],
+                        ['name' => 'संपूर्ण इव्हेंट नियोजन', 'detail' => 'बारकावे आम्ही सांभाळतो, तुम्ही दिवसाचा आनंद घ्या.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझी तारीख उपलब्ध आहे का?', 'a' => 'तारीख, ठिकाण आणि कार्यक्रमाचा प्रकार WhatsApp करा.'],
+                        ['q' => 'माझ्या बजेटमध्ये काम कराल का?', 'a' => 'हो. बजेट सांगा, आम्ही पर्याय सुचवू.'],
+                        ['q' => 'आधीची सजावट पाहता येईल का?', 'a' => 'हो. इथले फोटो पाहा, किंवा आणखी मागा.'],
+                    ],
+                    'enquiry_prompt' => 'कार्यक्रमाची तारीख, ठिकाण आणि काय हवं आहे',
+                ],
+            ],
+            'home_services' => [
+                'en' => [
+                    'tagline' => 'Laundry, cleaning and pest control in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} offers laundry and dry cleaning, home and office cleaning, and pest control, done by trained staff. Book a slot on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Laundry and dry cleaning', 'detail' => 'Wash, iron and dry clean, with pickup on request.'],
+                        ['name' => 'Home cleaning', 'detail' => 'Deep cleaning of homes, kitchens and bathrooms.'],
+                        ['name' => 'Office and shop cleaning', 'detail' => 'Regular or one-time cleaning.'],
+                        ['name' => 'Pest control', 'detail' => 'Treatment for cockroaches, termites, mosquitoes and more.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you pick up and deliver?', 'a' => 'Ask us about pickup in your area.'],
+                        ['q' => 'Is pest control safe at home?', 'a' => 'We tell you how to prepare and how long to keep the area closed.'],
+                        ['q' => 'How do I book?', 'a' => 'WhatsApp us the service, your address and a time.'],
+                    ],
+                    'enquiry_prompt' => 'Which service, your area and a good time',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में लॉन्ड्री, सफ़ाई और पेस्ट कंट्रोल',
+                    'about' => '{city} के {place} में {shop} लॉन्ड्री और ड्राई क्लीनिंग, घर और ऑफ़िस की सफ़ाई, और पेस्ट कंट्रोल की सेवा प्रशिक्षित स्टाफ़ से देता है। WhatsApp पर स्लॉट बुक कीजिए।',
+                    'services' => [
+                        ['name' => 'लॉन्ड्री और ड्राई क्लीनिंग', 'detail' => 'धुलाई, प्रेस और ड्राई क्लीन, कहने पर पिकअप।'],
+                        ['name' => 'घर की सफ़ाई', 'detail' => 'घर, किचन और बाथरूम की गहरी सफ़ाई।'],
+                        ['name' => 'ऑफ़िस और दुकान की सफ़ाई', 'detail' => 'नियमित या एक बार की सफ़ाई।'],
+                        ['name' => 'पेस्ट कंट्रोल', 'detail' => 'कॉकरोच, दीमक, मच्छर और दूसरे कीड़ों का इलाज।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या पिकअप और डिलीवरी करते हैं?', 'a' => 'अपने इलाके में पिकअप के बारे में पूछिए।'],
+                        ['q' => 'क्या घर में पेस्ट कंट्रोल सुरक्षित है?', 'a' => 'तैयारी कैसे करें और जगह कितनी देर बंद रखें, हम बताते हैं।'],
+                        ['q' => 'बुक कैसे करें?', 'a' => 'सेवा, पता और समय WhatsApp कीजिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी सेवा, आपका इलाका और सही समय',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मध्ये लॉन्ड्री, स्वच्छता आणि पेस्ट कंट्रोल',
+                    'about' => '{city} मधील {place} येथे {shop} लॉन्ड्री आणि ड्राय क्लीनिंग, घर आणि ऑफिसची स्वच्छता, आणि पेस्ट कंट्रोलची सेवा प्रशिक्षित कर्मचाऱ्यांकडून देतं. WhatsApp वर स्लॉट बुक करा.',
+                    'services' => [
+                        ['name' => 'लॉन्ड्री आणि ड्राय क्लीनिंग', 'detail' => 'धुणं, इस्त्री आणि ड्राय क्लीन, सांगितल्यास पिकअप.'],
+                        ['name' => 'घराची स्वच्छता', 'detail' => 'घर, किचन आणि बाथरूमची सखोल स्वच्छता.'],
+                        ['name' => 'ऑफिस आणि दुकानाची स्वच्छता', 'detail' => 'नियमित किंवा एकदाची स्वच्छता.'],
+                        ['name' => 'पेस्ट कंट्रोल', 'detail' => 'झुरळं, वाळवी, डास आणि इतर कीटकांवर उपाय.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'पिकअप आणि डिलिव्हरी देता का?', 'a' => 'तुमच्या भागात पिकअपबद्दल विचारा.'],
+                        ['q' => 'घरात पेस्ट कंट्रोल सुरक्षित आहे का?', 'a' => 'तयारी कशी करावी आणि जागा किती वेळ बंद ठेवावी ते सांगतो.'],
+                        ['q' => 'बुक कसं करावं?', 'a' => 'सेवा, पत्ता आणि वेळ WhatsApp करा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती सेवा, तुमचा भाग आणि योग्य वेळ',
+                ],
+            ],
+            'agency' => [
+                'en' => [
+                    'tagline' => 'Consultant and agency services in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} helps businesses and people with expert advice and services, from planning to getting the work done. Tell us what you need on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Consultation', 'detail' => 'Understand your problem and the best way forward.'],
+                        ['name' => 'Planning', 'detail' => 'A clear plan with steps, time and cost.'],
+                        ['name' => 'Execution', 'detail' => 'We do the work, or guide your team through it.'],
+                        ['name' => 'Ongoing support', 'detail' => 'Help whenever you need it later.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do we start?', 'a' => 'WhatsApp us a short note on what you need.'],
+                        ['q' => 'How do you charge?', 'a' => 'We share a clear quote after understanding the work.'],
+                        ['q' => 'Do you work with small businesses?', 'a' => 'Yes. Tell us about yours.'],
+                    ],
+                    'enquiry_prompt' => 'Tell us in a few words what you need',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में कंसल्टेंट और एजेंसी सेवाएँ',
+                    'about' => '{city} के {place} में {shop} व्यवसायों और लोगों को विशेषज्ञ सलाह और सेवाओं से मदद करता है, योजना से लेकर काम पूरा होने तक। क्या चाहिए, WhatsApp पर बताइए।',
+                    'services' => [
+                        ['name' => 'परामर्श', 'detail' => 'अपनी समस्या और सबसे अच्छा रास्ता समझिए।'],
+                        ['name' => 'योजना', 'detail' => 'क़दम, समय और ख़र्च के साथ साफ़ योजना।'],
+                        ['name' => 'काम पूरा करना', 'detail' => 'काम हम करते हैं, या आपकी टीम को रास्ता दिखाते हैं।'],
+                        ['name' => 'आगे भी साथ', 'detail' => 'बाद में जब भी ज़रूरत हो, मदद।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'शुरुआत कैसे करें?', 'a' => 'क्या चाहिए, उसका छोटा नोट WhatsApp कीजिए।'],
+                        ['q' => 'पैसे कैसे लेते हैं?', 'a' => 'काम समझकर साफ़ कोटेशन देते हैं।'],
+                        ['q' => 'क्या छोटे व्यवसायों के साथ काम करते हैं?', 'a' => 'हाँ। अपने व्यवसाय के बारे में बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'कुछ शब्दों में बताइए क्या चाहिए',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील कन्सल्टंट आणि एजन्सी सेवा',
+                    'about' => '{city} मधील {place} येथे {shop} व्यवसाय आणि व्यक्तींना तज्ज्ञ सल्ला आणि सेवांनी मदत करतं, नियोजनापासून काम पूर्ण होईपर्यंत. काय हवं ते WhatsApp वर सांगा.',
+                    'services' => [
+                        ['name' => 'सल्ला', 'detail' => 'तुमची अडचण आणि पुढचा योग्य मार्ग समजून घ्या.'],
+                        ['name' => 'नियोजन', 'detail' => 'टप्पे, वेळ आणि खर्चासह स्पष्ट योजना.'],
+                        ['name' => 'अंमलबजावणी', 'detail' => 'काम आम्ही करतो, किंवा तुमच्या टीमला मार्गदर्शन करतो.'],
+                        ['name' => 'पुढेही साथ', 'detail' => 'नंतर गरज असेल तेव्हा मदत.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'सुरुवात कशी करावी?', 'a' => 'काय हवं त्याची छोटी नोंद WhatsApp करा.'],
+                        ['q' => 'पैसे कसे आकारता?', 'a' => 'काम समजून घेऊन स्पष्ट कोटेशन देतो.'],
+                        ['q' => 'लहान व्यवसायांसोबत काम करता का?', 'a' => 'हो. तुमच्या व्यवसायाबद्दल सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'थोडक्यात सांगा काय हवं आहे',
+                ],
+            ],
+            'other' => [
+                'en' => [
+                    'tagline' => '{shop} in {place}, {city}',
+                    'about' => '{shop} serves customers in {place}, {city} with honest prices and friendly service. See what we offer, and WhatsApp or call us with any question.',
+                    'services' => [
+                        ['name' => 'Our products and services', 'detail' => 'Ask us for details and prices.'],
+                        ['name' => 'Friendly service', 'detail' => 'We take time to understand what you need.'],
+                        ['name' => 'Fair prices', 'detail' => 'Clear prices before you decide.'],
+                        ['name' => 'Easy to reach', 'detail' => 'Call, WhatsApp, or visit us.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'What are your timings?', 'a' => 'See the timings on this page, or ask us.'],
+                        ['q' => 'How do I reach you?', 'a' => 'Use the map on this page, or ask us for directions.'],
+                        ['q' => 'Can I ask on WhatsApp?', 'a' => 'Yes. Send your question any time and we will reply.'],
+                    ],
+                    'enquiry_prompt' => 'Tell us what you are looking for',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में {shop}',
+                    'about' => '{shop} {city} के {place} में ग्राहकों को ईमानदार दाम और अपनेपन वाली सेवा देता है। हम क्या देते हैं देखिए, और कोई भी सवाल WhatsApp या कॉल पर पूछिए।',
+                    'services' => [
+                        ['name' => 'हमारे प्रोडक्ट और सेवाएँ', 'detail' => 'जानकारी और दाम पूछिए।'],
+                        ['name' => 'अपनेपन वाली सेवा', 'detail' => 'आपकी ज़रूरत ध्यान से समझते हैं।'],
+                        ['name' => 'सही दाम', 'detail' => 'फ़ैसले से पहले साफ़ दाम।'],
+                        ['name' => 'आसान संपर्क', 'detail' => 'कॉल, WhatsApp, या सीधे आइए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आपका समय क्या है?', 'a' => 'इस पेज पर समय देखिए, या पूछिए।'],
+                        ['q' => 'आप तक कैसे पहुँचें?', 'a' => 'इस पेज का मैप देखिए, या रास्ता पूछिए।'],
+                        ['q' => 'क्या WhatsApp पर पूछ सकते हैं?', 'a' => 'हाँ। कभी भी सवाल भेजिए, हम जवाब देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'बताइए आप क्या ढूँढ रहे हैं',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील {shop}',
+                    'about' => '{shop} {city} मधील {place} येथे ग्राहकांना प्रामाणिक दर आणि आपुलकीची सेवा देतं. आम्ही काय देतो ते पाहा, आणि कोणताही प्रश्न WhatsApp किंवा कॉलवर विचारा.',
+                    'services' => [
+                        ['name' => 'आमची उत्पादनं आणि सेवा', 'detail' => 'माहिती आणि दर विचारा.'],
+                        ['name' => 'आपुलकीची सेवा', 'detail' => 'तुमची गरज नीट समजून घेतो.'],
+                        ['name' => 'योग्य दर', 'detail' => 'निर्णयाआधी स्पष्ट दर.'],
+                        ['name' => 'सहज संपर्क', 'detail' => 'कॉल, WhatsApp, किंवा थेट या.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'तुमची वेळ काय आहे?', 'a' => 'या पेजवर वेळ पाहा, किंवा विचारा.'],
+                        ['q' => 'तुमच्यापर्यंत कसं पोहोचावं?', 'a' => 'या पेजवरचा नकाशा पाहा, किंवा रस्ता विचारा.'],
+                        ['q' => 'WhatsApp वर विचारता येईल का?', 'a' => 'हो. कधीही प्रश्न पाठवा, आम्ही उत्तर देऊ.'],
+                    ],
+                    'enquiry_prompt' => 'सांगा तुम्ही काय शोधताय',
+                ],
+            ],
+        ],
     ],
     'agriculture' => [
         'en' => [
@@ -3750,6 +4756,258 @@ return [
             ],
             'enquiry_prompt' => 'कोणत्या पिकासाठी किंवा उत्पादनासाठी मदत हवी आहे?',
         ],
+        'types' => [
+            'agri_inputs' => [
+                'en' => [
+                    'tagline' => 'Seeds, fertiliser and pesticides in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} supplies quality seeds, fertilisers, pesticides and crop care products, with honest advice for your crop and season. Send your crop and problem on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Seeds', 'detail' => 'Quality seeds for the season’s crops.'],
+                        ['name' => 'Fertilisers', 'detail' => 'Chemical, organic and water-soluble fertilisers.'],
+                        ['name' => 'Crop protection', 'detail' => 'Pesticides, fungicides and weed control.'],
+                        ['name' => 'Crop advice', 'detail' => 'Tell us your crop and problem; we suggest what to use.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I send a photo of my crop?', 'a' => 'Yes. Send a clear photo and we will suggest a solution.'],
+                        ['q' => 'Do you have this season’s seeds?', 'a' => 'Tell us the crop and variety and we will check stock.'],
+                        ['q' => 'Do you deliver to villages?', 'a' => 'Ask us about delivery to your village.'],
+                    ],
+                    'enquiry_prompt' => 'Which crop, and what do you need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में बीज, खाद और कीटनाशक',
+                    'about' => '{city} के {place} में {shop} अच्छे बीज, खाद, कीटनाशक और फ़सल की देखभाल का सामान देता है, आपकी फ़सल और मौसम के हिसाब से सही सलाह के साथ। अपनी फ़सल और दिक्कत WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'बीज', 'detail' => 'मौसम की फ़सलों के लिए अच्छे बीज।'],
+                        ['name' => 'खाद', 'detail' => 'रासायनिक, जैविक और पानी में घुलने वाली खाद।'],
+                        ['name' => 'फ़सल सुरक्षा', 'detail' => 'कीटनाशक, फफूँदनाशक और खरपतवार नियंत्रण।'],
+                        ['name' => 'फ़सल सलाह', 'detail' => 'फ़सल और दिक्कत बताइए; हम बताएँगे क्या डालें।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या फ़सल की फ़ोटो भेज सकते हैं?', 'a' => 'हाँ। साफ़ फ़ोटो भेजिए, हम उपाय बताएँगे।'],
+                        ['q' => 'क्या इस मौसम के बीज हैं?', 'a' => 'फ़सल और क़िस्म बताइए, हम स्टॉक देख लेंगे।'],
+                        ['q' => 'क्या गाँव तक डिलीवरी करते हैं?', 'a' => 'अपने गाँव तक डिलीवरी के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी फ़सल, और क्या चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील बियाणं, खतं आणि कीटकनाशकं',
+                    'about' => '{city} मधील {place} येथे {shop} दर्जेदार बियाणं, खतं, कीटकनाशकं आणि पीक संरक्षणाची उत्पादनं देतं, तुमच्या पिकासाठी आणि हंगामासाठी योग्य सल्ल्यासह. तुमचं पीक आणि अडचण WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'बियाणं', 'detail' => 'हंगामातील पिकांसाठी दर्जेदार बियाणं.'],
+                        ['name' => 'खतं', 'detail' => 'रासायनिक, सेंद्रिय आणि पाण्यात विरघळणारी खतं.'],
+                        ['name' => 'पीक संरक्षण', 'detail' => 'कीटकनाशकं, बुरशीनाशकं आणि तणनियंत्रण.'],
+                        ['name' => 'पीक सल्ला', 'detail' => 'पीक आणि अडचण सांगा; काय वापरावं ते सुचवू.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'पिकाचा फोटो पाठवता येईल का?', 'a' => 'हो. स्पष्ट फोटो पाठवा, आम्ही उपाय सुचवू.'],
+                        ['q' => 'या हंगामाचं बियाणं आहे का?', 'a' => 'पीक आणि वाण सांगा, आम्ही स्टॉक पाहू.'],
+                        ['q' => 'गावापर्यंत डिलिव्हरी देता का?', 'a' => 'तुमच्या गावापर्यंत डिलिव्हरीबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं पीक, आणि काय हवं आहे?',
+                ],
+            ],
+            'farm_equipment' => [
+                'en' => [
+                    'tagline' => 'Tractors, pumps and drip irrigation in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells and services farm machinery: tractors and implements, water pumps, drip and sprinkler systems and spare parts. Ask for prices on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Tractors and implements', 'detail' => 'Rotavators, cultivators, trolleys and more.'],
+                        ['name' => 'Pumps and motors', 'detail' => 'Submersible and open-well pumps.'],
+                        ['name' => 'Drip and sprinkler', 'detail' => 'Save water with the right irrigation setup.'],
+                        ['name' => 'Service and spare parts', 'detail' => 'Repairs and genuine parts.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Can I get a price on WhatsApp?', 'a' => 'Yes. Tell us the machine or model you need.'],
+                        ['q' => 'Do you install drip systems?', 'a' => 'Yes. Share your field size and crop and we will plan it.'],
+                        ['q' => 'Do you help with loans or subsidy?', 'a' => 'Ask us about current schemes and finance options.'],
+                    ],
+                    'enquiry_prompt' => 'Which machine or system do you need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में ट्रैक्टर, पंप और ड्रिप सिंचाई',
+                    'about' => '{city} के {place} में {shop} खेती की मशीनें बेचता और उनकी सर्विस करता है: ट्रैक्टर और औज़ार, पानी के पंप, ड्रिप और स्प्रिंकलर सिस्टम और स्पेयर पार्ट्स। दाम WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'ट्रैक्टर और औज़ार', 'detail' => 'रोटावेटर, कल्टीवेटर, ट्रॉली और भी।'],
+                        ['name' => 'पंप और मोटर', 'detail' => 'सबमर्सिबल और कुएँ के पंप।'],
+                        ['name' => 'ड्रिप और स्प्रिंकलर', 'detail' => 'सही सिंचाई से पानी बचाइए।'],
+                        ['name' => 'सर्विस और स्पेयर पार्ट्स', 'detail' => 'रिपेयर और असली पार्ट्स।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या WhatsApp पर दाम मिल सकता है?', 'a' => 'हाँ। कौन-सी मशीन या मॉडल चाहिए, बताइए।'],
+                        ['q' => 'क्या ड्रिप सिस्टम लगाते हैं?', 'a' => 'हाँ। खेत का आकार और फ़सल बताइए, हम योजना बनाएँगे।'],
+                        ['q' => 'क्या लोन या सब्सिडी में मदद करते हैं?', 'a' => 'अभी की योजनाओं और फ़ाइनेंस के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी मशीन या सिस्टम चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील ट्रॅक्टर, पंप आणि ठिबक सिंचन',
+                    'about' => '{city} मधील {place} येथे {shop} शेतीची यंत्रं विकतं आणि त्यांची सर्व्हिस करतं: ट्रॅक्टर आणि अवजारं, पाण्याचे पंप, ठिबक आणि तुषार सिंचन आणि स्पेअर पार्ट्स. दर WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'ट्रॅक्टर आणि अवजारं', 'detail' => 'रोटाव्हेटर, कल्टिव्हेटर, ट्रॉली आणि बरंच काही.'],
+                        ['name' => 'पंप आणि मोटर', 'detail' => 'सबमर्सिबल आणि विहिरीचे पंप.'],
+                        ['name' => 'ठिबक आणि तुषार', 'detail' => 'योग्य सिंचनाने पाणी वाचवा.'],
+                        ['name' => 'सर्व्हिस आणि स्पेअर पार्ट्स', 'detail' => 'दुरुस्ती आणि अस्सल पार्ट्स.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'WhatsApp वर दर मिळेल का?', 'a' => 'हो. कोणतं यंत्र किंवा मॉडेल हवं ते सांगा.'],
+                        ['q' => 'ठिबक सिंचन बसवता का?', 'a' => 'हो. शेताचा आकार आणि पीक सांगा, आम्ही नियोजन करू.'],
+                        ['q' => 'कर्ज किंवा अनुदानासाठी मदत करता का?', 'a' => 'सध्याच्या योजना आणि फायनान्सबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं यंत्र किंवा सिस्टम हवी आहे?',
+                ],
+            ],
+            'nursery' => [
+                'en' => [
+                    'tagline' => 'Plant nursery in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} grows and sells flowering plants, fruit plants, indoor plants, seedlings, pots and garden supplies. Ask what is in stock on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Flowering and indoor plants', 'detail' => 'Plants for homes, balconies and offices.'],
+                        ['name' => 'Fruit plants and saplings', 'detail' => 'Healthy plants for gardens and farms.'],
+                        ['name' => 'Vegetable seedlings', 'detail' => 'Ready seedlings for the season.'],
+                        ['name' => 'Pots, soil and manure', 'detail' => 'Everything to plant and care for your garden.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Which plants suit my balcony?', 'a' => 'Tell us how much sun it gets and we will suggest plants.'],
+                        ['q' => 'Do you supply in bulk?', 'a' => 'Yes, for farms, societies and landscaping. Ask for rates.'],
+                        ['q' => 'Do you deliver plants?', 'a' => 'Ask us about delivery in your area.'],
+                    ],
+                    'enquiry_prompt' => 'Which plants are you looking for, and how many?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में पौधों की नर्सरी',
+                    'about' => '{city} के {place} में {shop} फूलों के पौधे, फलदार पौधे, इनडोर पौधे, पौध, गमले और बागवानी का सामान उगाता और बेचता है। क्या स्टॉक में है, WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'फूल और इनडोर पौधे', 'detail' => 'घर, बालकनी और ऑफ़िस के लिए पौधे।'],
+                        ['name' => 'फलदार पौधे', 'detail' => 'बगीचे और खेत के लिए स्वस्थ पौधे।'],
+                        ['name' => 'सब्ज़ियों की पौध', 'detail' => 'मौसम के लिए तैयार पौध।'],
+                        ['name' => 'गमले, मिट्टी और खाद', 'detail' => 'बगीचा लगाने और संभालने का सब सामान।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'मेरी बालकनी के लिए कौन-से पौधे ठीक हैं?', 'a' => 'कितनी धूप आती है बताइए, हम पौधे सुझाएँगे।'],
+                        ['q' => 'क्या थोक में देते हैं?', 'a' => 'हाँ, खेत, सोसाइटी और लैंडस्केपिंग के लिए। रेट पूछिए।'],
+                        ['q' => 'क्या पौधों की डिलीवरी करते हैं?', 'a' => 'अपने इलाके में डिलीवरी के बारे में पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-से पौधे चाहिए, और कितने?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील रोपवाटिका',
+                    'about' => '{city} मधील {place} येथे {shop} फुलझाडं, फळझाडं, इनडोअर झाडं, रोपं, कुंड्या आणि बागकामाचं साहित्य वाढवतं आणि विकतं. स्टॉकमध्ये काय आहे ते WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'फुलझाडं आणि इनडोअर झाडं', 'detail' => 'घर, बाल्कनी आणि ऑफिससाठी झाडं.'],
+                        ['name' => 'फळझाडं आणि रोपं', 'detail' => 'बाग आणि शेतासाठी निरोगी रोपं.'],
+                        ['name' => 'भाजीपाला रोपं', 'detail' => 'हंगामासाठी तयार रोपं.'],
+                        ['name' => 'कुंड्या, माती आणि खत', 'detail' => 'बाग लावण्यासाठी आणि जपण्यासाठी सर्व साहित्य.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माझ्या बाल्कनीसाठी कोणती झाडं योग्य?', 'a' => 'किती ऊन येतं ते सांगा, आम्ही झाडं सुचवू.'],
+                        ['q' => 'घाऊक प्रमाणात देता का?', 'a' => 'हो, शेत, सोसायटी आणि लँडस्केपिंगसाठी. दर विचारा.'],
+                        ['q' => 'झाडांची डिलिव्हरी देता का?', 'a' => 'तुमच्या भागात डिलिव्हरीबद्दल विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणती झाडं हवी आहेत, आणि किती?',
+                ],
+            ],
+            'farm_produce' => [
+                'en' => [
+                    'tagline' => 'Fresh farm produce from {place}, {city}',
+                    'about' => '{shop} in {place}, {city} sells fresh produce straight from farmers: grains, pulses, vegetables, fruits and more, for homes, shops and bulk buyers. Ask for today’s stock and rates on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Grains and pulses', 'detail' => 'Clean, sorted grains and pulses.'],
+                        ['name' => 'Fruits and vegetables', 'detail' => 'Fresh from the farm, in season.'],
+                        ['name' => 'Bulk supply', 'detail' => 'For shops, hotels, traders and processors.'],
+                        ['name' => 'Farmer group sales', 'detail' => 'Produce from our member farmers.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'What is available now?', 'a' => 'WhatsApp us and we will share today’s stock and rates.'],
+                        ['q' => 'Do you supply in bulk?', 'a' => 'Yes. Tell us the item, quantity and delivery place.'],
+                        ['q' => 'Is the produce organic?', 'a' => 'Ask us about specific items and how they are grown.'],
+                    ],
+                    'enquiry_prompt' => 'Which produce, and how much do you need?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} से ताज़ी खेती की उपज',
+                    'about' => '{city} के {place} में {shop} किसानों से सीधे ताज़ी उपज बेचता है: अनाज, दालें, सब्ज़ियाँ, फल और भी, घरों, दुकानों और थोक ख़रीदारों के लिए। आज का स्टॉक और रेट WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'अनाज और दालें', 'detail' => 'साफ़ और छँटे हुए अनाज और दालें।'],
+                        ['name' => 'फल और सब्ज़ियाँ', 'detail' => 'मौसम की, खेत से ताज़ी।'],
+                        ['name' => 'थोक सप्लाई', 'detail' => 'दुकानों, होटलों, व्यापारियों और प्रोसेसर के लिए।'],
+                        ['name' => 'किसान समूह बिक्री', 'detail' => 'हमारे सदस्य किसानों की उपज।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'अभी क्या उपलब्ध है?', 'a' => 'WhatsApp कीजिए, हम आज का स्टॉक और रेट भेजेंगे।'],
+                        ['q' => 'क्या थोक में देते हैं?', 'a' => 'हाँ। चीज़, मात्रा और डिलीवरी की जगह बताइए।'],
+                        ['q' => 'क्या उपज जैविक है?', 'a' => 'ख़ास चीज़ों और उन्हें कैसे उगाया गया, यह पूछिए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सी उपज, और कितनी चाहिए?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} येथून ताजा शेतमाल',
+                    'about' => '{city} मधील {place} येथे {shop} थेट शेतकऱ्यांकडून ताजा शेतमाल विकतं: धान्य, डाळी, भाज्या, फळं आणि बरंच काही, घरं, दुकानं आणि घाऊक खरेदीदारांसाठी. आजचा स्टॉक आणि दर WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'धान्य आणि डाळी', 'detail' => 'स्वच्छ, निवडलेलं धान्य आणि डाळी.'],
+                        ['name' => 'फळं आणि भाज्या', 'detail' => 'हंगामातील, शेतातून ताज्या.'],
+                        ['name' => 'घाऊक पुरवठा', 'detail' => 'दुकानं, हॉटेल, व्यापारी आणि प्रक्रिया उद्योगांसाठी.'],
+                        ['name' => 'शेतकरी गट विक्री', 'detail' => 'आमच्या सदस्य शेतकऱ्यांचा माल.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आत्ता काय उपलब्ध आहे?', 'a' => 'WhatsApp करा, आम्ही आजचा स्टॉक आणि दर पाठवू.'],
+                        ['q' => 'घाऊक प्रमाणात देता का?', 'a' => 'हो. वस्तू, प्रमाण आणि डिलिव्हरीचं ठिकाण सांगा.'],
+                        ['q' => 'माल सेंद्रिय आहे का?', 'a' => 'विशिष्ट वस्तू आणि त्या कशा पिकवल्या ते विचारा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणता माल, आणि किती हवा आहे?',
+                ],
+            ],
+            'dairy_poultry' => [
+                'en' => [
+                    'tagline' => 'Fresh milk, dairy and poultry from {place}, {city}',
+                    'about' => '{shop} in {place}, {city} supplies fresh milk, dairy products, eggs and poultry, with daily delivery for homes and regular supply for shops. Ask about daily delivery on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Fresh milk', 'detail' => 'Cow and buffalo milk, delivered daily.'],
+                        ['name' => 'Dairy products', 'detail' => 'Curd, paneer, ghee and buttermilk.'],
+                        ['name' => 'Eggs and poultry', 'detail' => 'Fresh eggs and poultry; ask about stock.'],
+                        ['name' => 'Bulk supply', 'detail' => 'Regular supply for shops, hotels and sweet shops.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Do you deliver milk every day?', 'a' => 'Yes, in nearby areas. Share your address and quantity.'],
+                        ['q' => 'Can I pay monthly?', 'a' => 'Ask us about monthly billing for daily delivery.'],
+                        ['q' => 'Do you supply shops and hotels?', 'a' => 'Yes. Tell us what you need and how often.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need, and how much each day?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} से ताज़ा दूध, डेयरी और पोल्ट्री',
+                    'about' => '{city} के {place} में {shop} ताज़ा दूध, डेयरी उत्पाद, अंडे और पोल्ट्री देता है, घरों के लिए रोज़ डिलीवरी और दुकानों के लिए नियमित सप्लाई के साथ। रोज़ की डिलीवरी WhatsApp पर पूछिए।',
+                    'services' => [
+                        ['name' => 'ताज़ा दूध', 'detail' => 'गाय और भैंस का दूध, रोज़ घर तक।'],
+                        ['name' => 'डेयरी उत्पाद', 'detail' => 'दही, पनीर, घी और छाछ।'],
+                        ['name' => 'अंडे और पोल्ट्री', 'detail' => 'ताज़े अंडे और पोल्ट्री; स्टॉक पूछिए।'],
+                        ['name' => 'थोक सप्लाई', 'detail' => 'दुकानों, होटलों और मिठाई की दुकानों के लिए नियमित सप्लाई।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या रोज़ दूध पहुँचाते हैं?', 'a' => 'हाँ, आस-पास के इलाकों में। पता और मात्रा बताइए।'],
+                        ['q' => 'क्या महीने में भुगतान कर सकते हैं?', 'a' => 'रोज़ की डिलीवरी के लिए महीने के बिल के बारे में पूछिए।'],
+                        ['q' => 'क्या दुकानों और होटलों को देते हैं?', 'a' => 'हाँ। क्या और कितनी बार चाहिए, बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'क्या चाहिए, और रोज़ कितना?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} येथून ताजं दूध, डेअरी आणि पोल्ट्री',
+                    'about' => '{city} मधील {place} येथे {shop} ताजं दूध, दुग्धजन्य पदार्थ, अंडी आणि पोल्ट्री पुरवतं, घरांसाठी रोज डिलिव्हरी आणि दुकानांसाठी नियमित पुरवठ्यासह. रोजच्या डिलिव्हरीबद्दल WhatsApp वर विचारा.',
+                    'services' => [
+                        ['name' => 'ताजं दूध', 'detail' => 'गाय आणि म्हशीचं दूध, रोज घरपोच.'],
+                        ['name' => 'दुग्धजन्य पदार्थ', 'detail' => 'दही, पनीर, तूप आणि ताक.'],
+                        ['name' => 'अंडी आणि पोल्ट्री', 'detail' => 'ताजी अंडी आणि पोल्ट्री; स्टॉक विचारा.'],
+                        ['name' => 'घाऊक पुरवठा', 'detail' => 'दुकानं, हॉटेल आणि मिठाईच्या दुकानांसाठी नियमित पुरवठा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'रोज दूध पोहोचवता का?', 'a' => 'हो, जवळच्या भागात. पत्ता आणि प्रमाण सांगा.'],
+                        ['q' => 'महिन्याला पैसे देता येतील का?', 'a' => 'रोजच्या डिलिव्हरीसाठी मासिक बिलाबद्दल विचारा.'],
+                        ['q' => 'दुकानं आणि हॉटेलना पुरवता का?', 'a' => 'हो. काय आणि किती वेळा हवं ते सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'काय हवं आहे, आणि रोज किती?',
+                ],
+            ],
+        ],
     ],
     'industrial' => [
         'en' => [
@@ -3838,6 +5096,158 @@ return [
                 ['name' => 'मोठ्या ऑर्डर', 'detail' => 'मोठं प्रमाण, नियोजित डिलिव्हरीसह.'],
             ],
             'enquiry_prompt' => 'तुम्हाला काय हवं, आणि किती?',
+        ],
+        'types' => [
+            'manufacturer' => [
+                'en' => [
+                    'tagline' => 'Manufacturer in {place}, {city}',
+                    'about' => '{shop} is a manufacturer in {place}, {city}, making quality products for traders, businesses and bulk buyers, with steady supply and fair rates. Send your requirement on WhatsApp for a quote.',
+                    'services' => [
+                        ['name' => 'Our products', 'detail' => 'Ask for the product list and specifications.'],
+                        ['name' => 'Bulk and regular orders', 'detail' => 'Steady supply for dealers and businesses.'],
+                        ['name' => 'Custom orders', 'detail' => 'Made to your size, design or packaging.'],
+                        ['name' => 'Quality checks', 'detail' => 'Every batch checked before dispatch.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'What is the minimum order?', 'a' => 'Tell us the product and we will share the minimum quantity.'],
+                        ['q' => 'Can you make to our design?', 'a' => 'Yes, for many products. Send the details for a quote.'],
+                        ['q' => 'Do you dispatch to other cities?', 'a' => 'Yes. Share the delivery location.'],
+                    ],
+                    'enquiry_prompt' => 'Which product, what quantity, and where to deliver?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में निर्माता',
+                    'about' => '{shop} {city} के {place} में निर्माता है, जो व्यापारियों, व्यवसायों और थोक ख़रीदारों के लिए अच्छी क्वालिटी के प्रोडक्ट बनाता है, लगातार सप्लाई और सही रेट के साथ। कोटेशन के लिए अपनी ज़रूरत WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'हमारे प्रोडक्ट', 'detail' => 'प्रोडक्ट लिस्ट और स्पेसिफ़िकेशन माँगिए।'],
+                        ['name' => 'थोक और नियमित ऑर्डर', 'detail' => 'डीलरों और व्यवसायों के लिए लगातार सप्लाई।'],
+                        ['name' => 'कस्टम ऑर्डर', 'detail' => 'आपके साइज़, डिज़ाइन या पैकिंग के हिसाब से।'],
+                        ['name' => 'क्वालिटी जाँच', 'detail' => 'भेजने से पहले हर बैच की जाँच।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'कम से कम ऑर्डर कितना है?', 'a' => 'प्रोडक्ट बताइए, हम न्यूनतम मात्रा बताएँगे।'],
+                        ['q' => 'क्या हमारे डिज़ाइन पर बना सकते हैं?', 'a' => 'हाँ, कई प्रोडक्ट में। कोटेशन के लिए जानकारी भेजिए।'],
+                        ['q' => 'क्या दूसरे शहरों में भेजते हैं?', 'a' => 'हाँ। डिलीवरी की जगह बताइए।'],
+                    ],
+                    'enquiry_prompt' => 'कौन-सा प्रोडक्ट, कितनी मात्रा, और कहाँ भेजना है?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील उत्पादक',
+                    'about' => '{shop} हे {city} मधील {place} येथील उत्पादक आहे, जे व्यापारी, व्यवसाय आणि घाऊक खरेदीदारांसाठी दर्जेदार उत्पादनं बनवतं, सातत्यपूर्ण पुरवठा आणि योग्य दरांसह. कोटेशनसाठी तुमची गरज WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'आमची उत्पादनं', 'detail' => 'उत्पादनांची यादी आणि तपशील मागवा.'],
+                        ['name' => 'घाऊक आणि नियमित ऑर्डर', 'detail' => 'डीलर आणि व्यवसायांसाठी सातत्यपूर्ण पुरवठा.'],
+                        ['name' => 'कस्टम ऑर्डर', 'detail' => 'तुमच्या साइज, डिझाइन किंवा पॅकिंगनुसार.'],
+                        ['name' => 'गुणवत्ता तपासणी', 'detail' => 'पाठवण्याआधी प्रत्येक बॅचची तपासणी.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'किमान ऑर्डर किती?', 'a' => 'उत्पादन सांगा, आम्ही किमान प्रमाण सांगू.'],
+                        ['q' => 'आमच्या डिझाइनप्रमाणे बनवता का?', 'a' => 'हो, अनेक उत्पादनांत. कोटेशनसाठी तपशील पाठवा.'],
+                        ['q' => 'इतर शहरांत पाठवता का?', 'a' => 'हो. डिलिव्हरीचं ठिकाण सांगा.'],
+                    ],
+                    'enquiry_prompt' => 'कोणतं उत्पादन, किती प्रमाण, आणि कुठे पाठवायचं?',
+                ],
+            ],
+            'wholesaler' => [
+                'en' => [
+                    'tagline' => 'Wholesaler and distributor in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} is a wholesaler and distributor supplying retailers and businesses with trusted brands at wholesale rates, with regular delivery. Send your order list on WhatsApp.',
+                    'services' => [
+                        ['name' => 'Wholesale supply', 'detail' => 'Trusted brands at wholesale rates.'],
+                        ['name' => 'Retailer orders', 'detail' => 'Regular stock for shops in the area.'],
+                        ['name' => 'Delivery', 'detail' => 'Delivery to shops on a regular route.'],
+                        ['name' => 'Credit for regular buyers', 'detail' => 'Ask us about terms.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'How do I get your rate list?', 'a' => 'WhatsApp us your shop name and the items you need.'],
+                        ['q' => 'Is there a minimum order?', 'a' => 'Ask us. It depends on the product.'],
+                        ['q' => 'Which areas do you deliver to?', 'a' => 'Tell us your location and we will confirm.'],
+                    ],
+                    'enquiry_prompt' => 'Your shop name, location and the items you need',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में थोक व्यापारी और डिस्ट्रीब्यूटर',
+                    'about' => '{city} के {place} में {shop} थोक व्यापारी और डिस्ट्रीब्यूटर है, जो दुकानदारों और व्यवसायों को भरोसेमंद ब्रांड थोक रेट पर नियमित डिलीवरी के साथ देता है। ऑर्डर लिस्ट WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'थोक सप्लाई', 'detail' => 'भरोसेमंद ब्रांड थोक रेट पर।'],
+                        ['name' => 'दुकानदारों के ऑर्डर', 'detail' => 'इलाके की दुकानों के लिए नियमित स्टॉक।'],
+                        ['name' => 'डिलीवरी', 'detail' => 'तय रूट पर दुकानों तक डिलीवरी।'],
+                        ['name' => 'नियमित ख़रीदारों के लिए उधार', 'detail' => 'शर्तें पूछिए।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'आपकी रेट लिस्ट कैसे मिलेगी?', 'a' => 'दुकान का नाम और चाहिए सामान WhatsApp कीजिए।'],
+                        ['q' => 'क्या न्यूनतम ऑर्डर है?', 'a' => 'पूछिए। प्रोडक्ट पर निर्भर है।'],
+                        ['q' => 'कहाँ-कहाँ डिलीवरी करते हैं?', 'a' => 'अपनी लोकेशन बताइए, हम पक्का कर देंगे।'],
+                    ],
+                    'enquiry_prompt' => 'दुकान का नाम, लोकेशन और चाहिए सामान',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील घाऊक व्यापारी आणि वितरक',
+                    'about' => '{city} मधील {place} येथे {shop} घाऊक व्यापारी आणि वितरक आहे, जे किरकोळ दुकानदार आणि व्यवसायांना विश्वासार्ह ब्रँड घाऊक दरात नियमित डिलिव्हरीसह पुरवतं. ऑर्डरची यादी WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'घाऊक पुरवठा', 'detail' => 'विश्वासार्ह ब्रँड घाऊक दरात.'],
+                        ['name' => 'दुकानदारांच्या ऑर्डर', 'detail' => 'भागातील दुकानांसाठी नियमित स्टॉक.'],
+                        ['name' => 'डिलिव्हरी', 'detail' => 'ठरलेल्या मार्गावर दुकानांपर्यंत डिलिव्हरी.'],
+                        ['name' => 'नियमित खरेदीदारांसाठी उधारी', 'detail' => 'अटी विचारा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'तुमची दरयादी कशी मिळेल?', 'a' => 'दुकानाचं नाव आणि हवा असलेला माल WhatsApp करा.'],
+                        ['q' => 'किमान ऑर्डर आहे का?', 'a' => 'विचारा. उत्पादनावर अवलंबून आहे.'],
+                        ['q' => 'कुठे-कुठे डिलिव्हरी देता?', 'a' => 'तुमचं लोकेशन सांगा, आम्ही नक्की करू.'],
+                    ],
+                    'enquiry_prompt' => 'दुकानाचं नाव, लोकेशन आणि हवा असलेला माल',
+                ],
+            ],
+            'fabrication' => [
+                'en' => [
+                    'tagline' => 'Fabrication and engineering works in {place}, {city}',
+                    'about' => '{shop} in {place}, {city} does fabrication, welding and machining: gates, grills, sheds, structures and job work for homes, farms and factories. Send your drawing or photo on WhatsApp for a quote.',
+                    'services' => [
+                        ['name' => 'Gates, grills and railings', 'detail' => 'Made to measure for homes and shops.'],
+                        ['name' => 'Sheds and structures', 'detail' => 'Industrial sheds, roofing and steel structures.'],
+                        ['name' => 'Welding and machining', 'detail' => 'Job work and repairs for machines and parts.'],
+                        ['name' => 'Custom fabrication', 'detail' => 'Tell us what you need built.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'Will you visit to take measurements?', 'a' => 'Yes. Share your location on WhatsApp.'],
+                        ['q' => 'How do you price the work?', 'a' => 'By material and size. We give a quote after seeing the drawing or site.'],
+                        ['q' => 'How long will it take?', 'a' => 'It depends on the job. We confirm a date with the quote.'],
+                    ],
+                    'enquiry_prompt' => 'What do you need made, and where?',
+                ],
+                'hi' => [
+                    'tagline' => '{place}, {city} में फ़ैब्रिकेशन और इंजीनियरिंग वर्क्स',
+                    'about' => '{city} के {place} में {shop} फ़ैब्रिकेशन, वेल्डिंग और मशीनिंग करता है: गेट, ग्रिल, शेड, स्ट्रक्चर और घर, खेत व फ़ैक्ट्री के लिए जॉब वर्क। कोटेशन के लिए ड्रॉइंग या फ़ोटो WhatsApp कीजिए।',
+                    'services' => [
+                        ['name' => 'गेट, ग्रिल और रेलिंग', 'detail' => 'घर और दुकान के लिए नाप से।'],
+                        ['name' => 'शेड और स्ट्रक्चर', 'detail' => 'इंडस्ट्रियल शेड, छत और स्टील स्ट्रक्चर।'],
+                        ['name' => 'वेल्डिंग और मशीनिंग', 'detail' => 'मशीन और पार्ट्स के लिए जॉब वर्क और रिपेयर।'],
+                        ['name' => 'कस्टम फ़ैब्रिकेशन', 'detail' => 'बताइए क्या बनवाना है।'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'क्या नाप लेने आएँगे?', 'a' => 'हाँ। WhatsApp पर लोकेशन भेजिए।'],
+                        ['q' => 'काम का दाम कैसे तय करते हैं?', 'a' => 'सामान और साइज़ से। ड्रॉइंग या साइट देखकर कोटेशन देते हैं।'],
+                        ['q' => 'कितना समय लगेगा?', 'a' => 'काम पर निर्भर है। कोटेशन के साथ तारीख़ बताते हैं।'],
+                    ],
+                    'enquiry_prompt' => 'क्या बनवाना है, और कहाँ?',
+                ],
+                'mr' => [
+                    'tagline' => '{place}, {city} मधील फॅब्रिकेशन आणि इंजिनिअरिंग वर्क्स',
+                    'about' => '{city} मधील {place} येथे {shop} फॅब्रिकेशन, वेल्डिंग आणि मशिनिंग करतं: गेट, ग्रिल, शेड, स्ट्रक्चर आणि घर, शेत व कारखान्यांसाठी जॉब वर्क. कोटेशनसाठी ड्रॉइंग किंवा फोटो WhatsApp करा.',
+                    'services' => [
+                        ['name' => 'गेट, ग्रिल आणि रेलिंग', 'detail' => 'घर आणि दुकानासाठी मापानुसार.'],
+                        ['name' => 'शेड आणि स्ट्रक्चर', 'detail' => 'इंडस्ट्रियल शेड, छप्पर आणि स्टील स्ट्रक्चर.'],
+                        ['name' => 'वेल्डिंग आणि मशिनिंग', 'detail' => 'यंत्रं आणि पार्ट्ससाठी जॉब वर्क आणि दुरुस्ती.'],
+                        ['name' => 'कस्टम फॅब्रिकेशन', 'detail' => 'काय बनवायचं ते सांगा.'],
+                    ],
+                    'faqs' => [
+                        ['q' => 'माप घ्यायला याल का?', 'a' => 'हो. WhatsApp वर लोकेशन पाठवा.'],
+                        ['q' => 'कामाचा दर कसा ठरवता?', 'a' => 'साहित्य आणि साइजनुसार. ड्रॉइंग किंवा साइट पाहून कोटेशन देतो.'],
+                        ['q' => 'किती वेळ लागेल?', 'a' => 'कामावर अवलंबून आहे. कोटेशनसोबत तारीख सांगतो.'],
+                    ],
+                    'enquiry_prompt' => 'काय बनवायचं आहे, आणि कुठे?',
+                ],
+            ],
         ],
     ],
 ];
