@@ -53,14 +53,12 @@ onMounted(async () => {
 const canShareFiles = computed(() => import.meta.client && !!file.value && !!navigator.canShare?.({ files: [file.value] }));
 
 async function copyWords(silent = false) {
-    try {
-        await navigator.clipboard.writeText(caption.value);
-        if (!silent) toast.ok(t('posts.share.copied'));
-        return true;
-    } catch {
-        if (!silent) toast.error(t('posts.share.copyFailed'));
-        return false;
+    const ok = await copyText(caption.value);
+    if (!silent) {
+        if (ok) toast.ok(t('posts.share.copied'));
+        else toast.error(t('posts.share.copyFailed'));
     }
+    return ok;
 }
 
 function download() {

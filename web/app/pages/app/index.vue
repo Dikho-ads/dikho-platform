@@ -121,12 +121,8 @@ const siteShort = computed(() => siteLink.value.replace(/^https?:\/\//, ''));
 const taps = computed(() => (data.value ? data.value.week.calls + data.value.week.chats : 0));
 const shareWa = computed(() => 'https://wa.me/?text=' + encodeURIComponent(t('home.today.site.shareText', { name: shop.value?.name || '', url: siteLink.value })));
 async function copyLink() {
-    try {
-        await navigator.clipboard.writeText(siteLink.value);
-        toast.ok(t('home.today.site.copied'));
-    } catch {
-        toast.info(siteLink.value);
-    }
+    if (await copyText(siteLink.value)) toast.ok(t('home.today.site.copied'));
+    else toast.info(siteLink.value);
 }
 
 // ---------- reviews ----------

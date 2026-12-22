@@ -66,6 +66,10 @@
             "qrOpen": "Open large QR",
             "google": "Your Google review link is set, so happy customers can also post there.",
             "noGoogle": "Add your Google review link in Website to let happy customers also post on Google."
+        },
+        "qr": {
+            "title": "Review QR code",
+            "hint": "Print it and keep it at your counter. Customers scan it and rate you in 10 seconds."
         }
     }
 }

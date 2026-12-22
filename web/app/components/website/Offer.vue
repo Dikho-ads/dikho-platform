@@ -32,12 +32,8 @@ const page = computed(() => {
 const shareLink = computed(() => (page.value ? `https://wa.me/?text=${encodeURIComponent(`${form.value.title}\n${page.value}`)}` : null));
 async function copyPage() {
     if (!page.value) return;
-    try {
-        await navigator.clipboard.writeText(page.value);
-        toast.ok(t('website.status.copied'));
-    } catch {
-        toast.info(page.value);
-    }
+    if (await copyText(page.value)) toast.ok(t('website.status.copied'));
+    else toast.info(page.value);
 }
 
 const saving = ref(false);

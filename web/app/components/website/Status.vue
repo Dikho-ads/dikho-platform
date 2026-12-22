@@ -25,16 +25,11 @@ const waLink = computed(() => `https://wa.me/?text=${encodeURIComponent(shareTex
 const shortUrl = computed(() => props.url.replace(/^https?:\/\//, ''));
 
 async function copy() {
-    try {
-        await navigator.clipboard.writeText(props.url);
-        toast.ok(t('website.status.copied'));
-    } catch {
-        toast.info(props.url);
-    }
+    if (await copyText(props.url)) toast.ok(t('website.status.copied'));
+    else toast.info(props.url);
 }
 
 const qrOpen = ref(false);
-const qrSrc = computed(() => `/qr?text=${encodeURIComponent(props.url + (props.url.includes('?') ? '&' : '?') + 'src=qr')}&size=480`);
 
 const ICON = {
     wa: 'M4 20l1.3-3.9A8 8 0 1 1 8 19zM9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 9.5z',
@@ -87,29 +82,17 @@ const ICON = {
             <button type="button" class="btn bg md" :disabled="props.busy" @click="emit('unpublish')">{{ t('website.status.unpublish') }}</button>
         </div>
 
-        <Teleport to="body">
-            <div v-if="qrOpen" class="o-sheet-bg" @click.self="qrOpen = false">
-                <div class="o-sheet" role="dialog" aria-modal="true" :aria-label="t('website.qr.title')">
-                    <div class="o-sheet__head">
-                        <b class="o-h3" style="flex: 1">{{ t('website.qr.title') }}</b>
-                        <button type="button" class="btn bg ib lg" :aria-label="t('website.qr.close')" @click="qrOpen = false">
-                            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                        </button>
-                    </div>
-                    <div class="o-sheet__body qr">
-                        <img :src="qrSrc" :alt="t('website.qr.alt', { name: props.shopName })" width="280" height="280" />
-                        <b class="o-h3">{{ props.shopName }}</b>
-                        <span class="o-small">{{ shortUrl }}</span>
-                        <p class="o-text">{{ t('website.qr.hint') }}</p>
-                        <p v-if="!props.published" class="o-banner amber">{{ t('website.qr.notLive') }}</p>
-                    </div>
-                    <div class="o-sheet__foot">
-                        <a class="btn bs xl" :href="qrSrc" :download="`${props.shopName}-qr.svg`">{{ t('website.qr.download') }}</a>
-                        <button type="button" class="btn bp xl" @click="qrOpen = false">{{ t('website.qr.done') }}</button>
-                    </div>
-                </div>
-            </div>
-        </Teleport>
+        <QrSheet
+            :open="qrOpen"
+            :link="props.url"
+            :title="t('website.qr.title')"
+            :name="props.shopName"
+            :hint="t('website.qr.hint')"
+            :alt="t('website.qr.alt', { name: props.shopName })"
+            :warning="props.published ? null : t('website.qr.notLive')"
+            :file-name="`${props.shopName}-qr`"
+            @close="qrOpen = false"
+        />
     </section>
 </template>
 
@@ -127,9 +110,6 @@ const ICON = {
 .wst__note { margin-top: -6px; }
 .wst__prev { display: none; }
 .wst__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
-.qr { align-items: center; text-align: center; }
-.qr img { width: min(280px, 70vw); height: auto; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: #fff; }
-.qr .o-banner { width: 100%; }
 @media (max-width: 899px) {
     .wst { padding: 16px; }
     .wst__pub { width: 100%; }

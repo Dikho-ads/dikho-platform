@@ -15,16 +15,12 @@ const origin = ref('');
 onMounted(() => (origin.value = window.location.origin));
 const link = computed(() => (/^https?:/.test(props.feedbackUrl) ? props.feedbackUrl : origin.value + props.feedbackUrl));
 const qrSrc = computed(() => (link.value ? `/qr?text=${encodeURIComponent(link.value + '?src=qr')}&size=360` : ''));
-const qrBig = computed(() => (link.value ? `/qr?text=${encodeURIComponent(link.value + '?src=qr')}&size=1024` : ''));
+const qrOpen = ref(false);
 const waHref = computed(() => `https://wa.me/?text=${encodeURIComponent(SHARE[props.lang].replace('{shop}', props.shopName).replace('{url}', link.value))}`);
 
 async function copy() {
-    try {
-        await navigator.clipboard.writeText(link.value);
-        toast.ok(t('reviews.ask.copied'));
-    } catch {
-        window.prompt(t('reviews.ask.link'), link.value);
-    }
+    if (await copyText(link.value)) toast.ok(t('reviews.ask.copied'));
+    else toast.info(link.value);
 }
 </script>
 
@@ -43,11 +39,21 @@ async function copy() {
             </div>
             <p class="o-small ar__g">{{ googleUrl ? t('reviews.ask.google') : t('reviews.ask.noGoogle') }}</p>
         </div>
-        <a v-if="qrSrc" :href="qrBig" target="_blank" rel="noopener" class="ar__qr">
+        <button v-if="qrSrc" type="button" class="ar__qr" :aria-label="t('reviews.ask.qrOpen')" @click="qrOpen = true">
             <img :src="qrSrc" width="148" height="148" :alt="t('reviews.ask.qrAlt')" />
             <span class="o-small">{{ t('reviews.ask.qrText') }}</span>
             <b>{{ t('reviews.ask.qrOpen') }}</b>
-        </a>
+        </button>
+        <QrSheet
+            :open="qrOpen"
+            :link="link"
+            :title="t('reviews.qr.title')"
+            :name="props.shopName"
+            :hint="t('reviews.qr.hint')"
+            :alt="t('reviews.ask.qrAlt')"
+            :file-name="`${props.shopName}-review-qr`"
+            @close="qrOpen = false"
+        />
     </section>
 </template>
 
@@ -59,7 +65,8 @@ async function copy() {
 .ar__btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .ar__wa { background: #25d366; color: #052e16; border: 0; gap: 10px; }
 .ar__wa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ar__qr { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 172px; flex-shrink: 0; text-align: center; text-decoration: none; color: var(--ink); }
+.ar__qr { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 172px; flex-shrink: 0; text-align: center; text-decoration: none; color: var(--ink); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; border-radius: 14px; }
+.ar__qr:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .ar__qr img { border-radius: 12px; border: 1px solid var(--line-2); padding: 6px; background: #fff; }
 .ar__qr b { font: 600 13.5px/1 var(--f); text-decoration: underline; }
 @media (max-width: 699px) {
