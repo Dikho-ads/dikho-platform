@@ -408,6 +408,266 @@
                 "body": "Your changes to this guide will be lost.",
                 "confirm": "Leave"
             }
+        },
+        "home": {
+            "nav": {
+                "features": "Features",
+                "how": "How it works",
+                "kinds": "Businesses",
+                "pricing": "Pricing",
+                "menu": "Menu",
+                "close": "Close menu"
+            },
+            "hero": {
+                "title": "Your shop, seen by the whole town.",
+                "sub": "Tell Dikho what you sell. It makes your posts, your website and your WhatsApp replies, in English, हिन्दी or मराठी. You run the shop. Dikho does the marketing.",
+                "how": "See how it works",
+                "notes": {
+                    "free": "Free plan to start",
+                    "skill": "No design skills needed",
+                    "time": "Ready in a few minutes"
+                }
+            },
+            "press": {
+                "pick": "See it for a kind of shop",
+                "cats": {
+                    "mobile": "Mobile shop",
+                    "kirana": "Kirana store",
+                    "beauty": "Beauty parlour",
+                    "food": "Restaurant"
+                },
+                "out": {
+                    "share": "Share"
+                },
+                "pause": "Pause",
+                "play": "Play",
+                "shops": {
+                    "mobile": {
+                        "name": "Sai Mobile Point",
+                        "sells": "Phones, covers and repairs",
+                        "area": "College Road, Nashik",
+                        "who": "Priya",
+                        "ask": "Is the Galaxy A15 available on EMI?"
+                    },
+                    "kirana": {
+                        "name": "Annapurna Kirana",
+                        "sells": "Groceries, staples, daily needs",
+                        "area": "Ausa Road, Latur",
+                        "who": "Sunil",
+                        "ask": "Can you deliver to Shivaji Nagar today?"
+                    },
+                    "beauty": {
+                        "name": "Aarohi Beauty Parlour",
+                        "sells": "Facials, bridal makeup, mehendi",
+                        "area": "Aundh, Pune",
+                        "who": "Neha",
+                        "ask": "Is 14 February free for a bridal trial?"
+                    },
+                    "food": {
+                        "name": "Kesar Kitchen",
+                        "sells": "Thalis, family lunch and dinner",
+                        "area": "Rajarampuri, Kolhapur",
+                        "who": "Amit",
+                        "ask": "A table for 6 at Sunday lunch?"
+                    }
+                }
+            },
+            "app": {
+                "status": "Status",
+                "shared": "Shared",
+                "new": "New enquiry",
+                "jan": "Jan",
+                "sankranti": "Makar Sankranti",
+                "idea": "A post idea is ready"
+            },
+            "facts": {
+                "kinds": "kinds of business, each with its own website design",
+                "langs": "languages for the app, your website and your posts",
+                "free": "to start, on a free plan that stays free",
+                "one": "app for posts, website, enquiries and reviews",
+                "label": "Dikho in numbers"
+            },
+            "chores": {
+                "title": "Running a shop is one full-time job. Marketing it is another.",
+                "with": "With Dikho",
+                "solTitle": "Dikho takes the second job.",
+                "solSub": "The same list, handled. You check, tap share, and get back to your customers.",
+                "items": {
+                    "poster": {
+                        "todo": "Make a Diwali poster",
+                        "done": "Festival posts arrive ready, in your shop’s colours"
+                    },
+                    "lang": {
+                        "todo": "Write it again in Marathi",
+                        "done": "Every post in English, हिन्दी and मराठी"
+                    },
+                    "price": {
+                        "todo": "Answer every “price?” message",
+                        "done": "Enquiries in one list, answered on WhatsApp"
+                    },
+                    "review": {
+                        "todo": "Ask happy customers for a review",
+                        "done": "One review link, the best reviews on your website"
+                    },
+                    "online": {
+                        "todo": "Get the shop on the internet",
+                        "done": "A website made for your kind of business"
+                    }
+                }
+            },
+            "studio": {
+                "occ": "Pick an occasion",
+                "lang": "Pick a language",
+                "kinds": {
+                    "sankranti": "Makar Sankranti",
+                    "diwali": "Diwali",
+                    "mobile": "New stock",
+                    "wedding": "Wedding season",
+                    "thali": "Sunday special"
+                },
+                "when": {
+                    "sankranti": "Sweet shop",
+                    "diwali": "Kirana store",
+                    "mobile": "Mobile shop",
+                    "wedding": "Beauty parlour",
+                    "thali": "Restaurant"
+                },
+                "making": "Laying out your post",
+                "ready": "Ready for you to check",
+                "colours": "Your shop’s colours",
+                "goes": "Then share it to",
+                "status": "WhatsApp status",
+                "insta": "Instagram",
+                "fb": "Facebook"
+            },
+            "site": {
+                "find": {
+                    "mobile": "mobile shop in Nashik",
+                    "food": "thali in Kolhapur",
+                    "beauty": "bridal makeup in Pune"
+                },
+                "open": "Open today till 9",
+                "scan": "Scan to see our shop"
+            },
+            "feat": {
+                "from": "From your website",
+                "a1": "Yes, it is. ₹999 down payment, and we have it in blue too.",
+                "a2": "Keep one for me, coming at 6.",
+                "back": "Call back today at 6",
+                "r1": "They set up the new phone for my mother. Very patient.",
+                "yes": "Said yes"
+            },
+            "plans": {
+                "here": "Start here"
+            },
+            "compare": {
+                "own": "On your own",
+                "slide": "Drag to compare a day without Dikho and with Dikho",
+                "head": "Chats",
+                "unknown": "Unknown number",
+                "m1": "Price?",
+                "m2": "Are you open on Sunday?",
+                "m3": "Do you have it in blue?",
+                "m4": "I asked yesterday also",
+                "n2": "Suresh",
+                "n4": "Rekha",
+                "missed": "3 missed calls",
+                "poster": "Diwali poster",
+                "notyet": "Not started"
+            },
+            "find": {
+                "label": "Find your kind of business",
+                "ph": "Type salon, clinic, garage",
+                "none": "Nothing matches that. Pick the closest group, you can change every word later.",
+                "clear": "Clear"
+            },
+            "show": {
+                "title": "One app. Everything your shop needs to be seen.",
+                "sub": "Everything below is Dikho at work for sample shops. Try the posts yourself.",
+                "site": {
+                    "t": "A website that works while you sleep"
+                }
+            },
+            "extras": {
+                "festivals": {
+                    "t": "Festival and event ideas",
+                    "d": "Dikho knows the festivals and local events coming up, and suggests posts for them."
+                },
+                "qr": {
+                    "t": "A QR code for your counter",
+                    "d": "Print it once. Customers scan it to see your website, offers and review page."
+                },
+                "offers": {
+                    "t": "A page for every offer",
+                    "d": "Each offer gets its own link, so people can ask about it straight away."
+                },
+                "search": {
+                    "t": "Built to be found on Google",
+                    "d": "Your website is made to show up when people nearby search for your kind of shop."
+                },
+                "team": {
+                    "t": "Your team, with roles",
+                    "d": "Add a manager and staff. Everyone sees what they need, and no more."
+                },
+                "gbp": {
+                    "t": "Google Business Profile",
+                    "d": "Bring your Google reviews into Dikho and reply from one place.",
+                    "soon": "Coming soon"
+                }
+            },
+            "steps": {
+                "n": "Step {n} of 3"
+            },
+            "kinds": {
+                "title": "Made for your kind of business",
+                "sub": "79 kinds of business, each with its own website design, words and posts. Pick yours and have a look.",
+                "all": "Popular",
+                "groups": "Kinds of business",
+                "open": "See this design",
+                "loading": "Loading kinds of business",
+                "note": "Shop names and photos in the samples are for illustration."
+            },
+            "why": {
+                "title": "Why Dikho",
+                "simple": {
+                    "t": "Simple",
+                    "d": "If you can use WhatsApp, you can use Dikho. No design or marketing skills needed."
+                },
+                "afford": {
+                    "t": "Affordable",
+                    "d": "Start on the free plan. Paid plans start at {price} a month, less than a cup of chai a day.",
+                    "dFree": "Start on the free plan and move to a paid plan only when you want more."
+                },
+                "lang": {
+                    "t": "In your language",
+                    "d": "Your posts, your website and the app itself, in English, हिन्दी or मराठी."
+                },
+                "auto": {
+                    "t": "Automatic",
+                    "d": "Posts are ready before you ask. Nothing goes out without your say."
+                }
+            },
+            "faq": {
+                "whatsapp": {
+                    "q": "Do customers message my own WhatsApp?",
+                    "a": "Yes. The buttons on your website and posts open a chat with your own business number."
+                },
+                "website": {
+                    "q": "I don’t have a website. Do I need one?",
+                    "a": "No. Dikho makes one for you, made for your kind of business, with your timings, map and products."
+                }
+            },
+            "final": {
+                "title": "Let the whole town see your shop.",
+                "sub": "Set up your website and your first posts today. It takes a few minutes."
+            },
+            "footer": {
+                "product": "Product",
+                "learn": "Learn",
+                "company": "Dikho",
+                "guides": "Guides for shop owners",
+                "made": "Made in India for local businesses."
+            }
         }
     }
 }
