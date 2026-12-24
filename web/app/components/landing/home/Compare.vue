@@ -2,7 +2,8 @@
 // The problem and the answer, on a stage in two halves: grey for a day on your own, lit blue for the same
 // day with Dikho. An owner's phone stands on the border; drag the line and the border, the phone's screen
 // and the ground all move with it. Each chore on the left faces the same chore done on the right. The
-// line moves once by itself when the section comes on screen.
+// line moves once by itself when the section comes on screen. Heading and stage fit one laptop screen, so
+// the phone shows its top part and stands behind the lower edge.
 const { t } = useI18n();
 const ITEMS = ['poster', 'lang', 'price', 'review', 'online'];
 // One line for each job.
@@ -77,38 +78,44 @@ const CHATS = [
 
 <style scoped>
 .dkc {
-    /* where the line is, from the middle of the screen: the phone's glass is 300px wide */
-    --glass: 300;
+    /* where the line is, from the middle of the screen: the phone's glass is 244px wide */
+    --glass: 244;
     --x: calc(50% + (var(--n) - 50) * var(--glass) * 0.01px);
     position: relative;
     background: #fff;
     color: var(--ink);
-    padding-top: 104px;
+    padding-top: 56px;
 }
 .dkc__head {
     text-align: center;
+}
+.dkc__head .dk-h2 {
+    font-size: clamp(33px, 3.1vw, 46px);
+}
+.dk.deva .dkc__head .dk-h2 {
+    font-size: clamp(29px, 2.7vw, 40px);
 }
 .dkc__head .dk-h2 span {
     display: block;
 }
 .dkc__head .dk-lead {
-    max-width: 58ch;
-    margin: 20px auto 0;
+    max-width: 92ch;
+    margin: 10px auto 0;
     color: var(--ink-2);
 }
 .dkc__stage {
     position: relative;
     isolation: isolate;
-    margin-top: 76px;
+    margin-top: 50px;
     /* one street along the foot of the stage: shut on the left, open for business on the right */
-    background: #dfe4ee url('/images/landing/street-shut.svg') center bottom / auto 214px repeat-x;
+    background: #dfe4ee url('/images/landing/street-shut.svg') center bottom / auto 98px repeat-x;
 }
 .dkc__lit {
     position: absolute;
     z-index: -1;
     inset: 0;
     background:
-        url('/images/landing/street-open.svg') center bottom / auto 214px repeat-x,
+        url('/images/landing/street-open.svg') center bottom / auto 98px repeat-x,
         radial-gradient(70% 62% at 74% 100%, rgba(120, 150, 255, 0.62), transparent),
         linear-gradient(180deg, #1c37b4, #2a4bd6);
     clip-path: inset(0 0 0 var(--x));
@@ -126,20 +133,20 @@ const CHATS = [
 }
 .dkc__in {
     position: relative;
-    padding-top: 40px;
-    padding-bottom: 246px;
+    padding-top: 20px;
+    padding-bottom: 92px;
 }
 .dkc__heads,
 .dkc__list li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 452px;
+    gap: 372px;
 }
 .dkc__heads {
-    padding-bottom: 14px;
+    padding-bottom: 10px;
 }
 .dkc__heads b {
-    font: 650 24px/1.2 var(--fp);
+    font: 650 21px/1.2 var(--fp);
     font-stretch: 88%;
 }
 .dkc__heads b:first-child {
@@ -157,10 +164,10 @@ const CHATS = [
 .dkc__list span {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 66px;
-    padding: 12px 0;
-    font: 400 18px/1.42 var(--f);
+    gap: 13px;
+    min-height: 48px;
+    padding: 6px 0;
+    font: 400 16.5px/1.35 var(--f);
 }
 .dkc__list .todo {
     justify-content: flex-end;
@@ -175,9 +182,9 @@ const CHATS = [
 }
 .dkc__list svg {
     flex: none;
-    width: 30px;
-    height: 30px;
-    padding: 6px;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
     border-radius: 50%;
     fill: none;
     stroke: currentColor;
@@ -201,18 +208,19 @@ const CHATS = [
     white-space: nowrap;
 }
 
-/* the phone stands on the pavement and reaches out over the top of the stage */
+/* the phone reaches out over the top of the stage; its lower part is behind the stage's edge */
 .dkc__phone {
     position: absolute;
     left: 50%;
-    bottom: 7px;
-    width: 320px;
-    height: 676px;
-    margin-left: -160px;
+    top: -28px;
+    bottom: 0;
+    width: 260px;
+    margin-left: -130px;
+    clip-path: inset(-60px -60px 0);
     color: var(--ink);
 }
 .dkc__phone :deep(.lph) {
-    --w: 320;
+    --w: 260;
 }
 .dkc__scr {
     position: absolute;
@@ -328,8 +336,8 @@ const CHATS = [
 .dkc__line {
     position: absolute;
     z-index: 2;
-    top: 9px;
-    bottom: 9px;
+    top: 7px;
+    bottom: 0;
     left: calc(50% + (var(--n) - 50) * var(--glass) * 0.01px);
     width: 2px;
     margin-left: -1px;
@@ -342,9 +350,9 @@ const CHATS = [
     top: 56%;
     display: grid;
     place-items: center;
-    width: 46px;
-    height: 46px;
-    margin: -23px 0 0 -23px;
+    width: 42px;
+    height: 42px;
+    margin: -21px 0 0 -21px;
     border-radius: 50%;
     background: var(--mari);
     box-shadow: 0 10px 22px -8px rgba(13, 19, 51, 0.6);
@@ -384,17 +392,17 @@ const CHATS = [
 @media (min-width: 1000px) and (max-width: 1199px) {
     .dkc__heads,
     .dkc__list li {
-        gap: 388px;
+        gap: 320px;
     }
     .dkc__list span {
-        font-size: 16.5px;
+        font-size: 15.5px;
     }
 }
 /* narrower: the phone first, on the two halves, then every chore with its answer on the lit ground */
 @media (max-width: 999px) {
     .dkc {
-        --top: 412px;
-        padding-top: 72px;
+        --top: 296px;
+        padding-top: 60px;
     }
     .dkc__head {
         text-align: left;
@@ -403,12 +411,12 @@ const CHATS = [
         margin-left: 0;
     }
     .dkc__stage {
-        margin-top: 74px;
+        margin-top: 50px;
         background: #dfe4ee;
     }
     .dkc__lit {
         background-size:
-            auto 136px,
+            auto 88px,
             auto,
             auto;
         clip-path: polygon(var(--x) 0, 100% 0, 100% 100%, 0 100%, 0 var(--top), var(--x) var(--top));
@@ -418,27 +426,25 @@ const CHATS = [
         height: var(--top);
     }
     .dkc__in {
-        padding-top: calc(var(--top) + 22px);
-        padding-bottom: 160px;
+        padding-top: calc(var(--top) + 10px);
+        padding-bottom: 96px;
     }
     .dkc__phone {
-        top: -44px;
         bottom: auto;
-        clip-path: inset(-60px -60px 0);
-        height: calc(var(--top) + 44px);
+        height: calc(var(--top) + 28px);
     }
     .dkc__heads {
         position: absolute;
         top: 22px;
         left: var(--gut);
         right: var(--gut);
-        gap: 340px;
+        gap: 290px;
     }
     .dkc__list li {
         display: block;
         max-width: 640px;
         margin: 0 auto;
-        padding: 13px 0 14px 46px;
+        padding: 10px 0 11px 40px;
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         position: relative;
     }
@@ -462,8 +468,8 @@ const CHATS = [
         text-decoration-thickness: 1.5px;
     }
     .dkc__list .done {
-        margin-top: 2px;
-        font-size: 16.5px;
+        margin-top: 1px;
+        font-size: 16px;
     }
     .todo svg {
         display: none;
@@ -471,23 +477,15 @@ const CHATS = [
     .done svg {
         position: absolute;
         left: 0;
-        top: 20px;
+        top: 16px;
     }
 }
 @media (max-width: 699px) {
     .dkc {
-        --glass: 261;
-        --top: 384px;
+        --top: 262px;
     }
     .dkc__heads {
         display: none;
-    }
-    .dkc__phone {
-        width: 278px;
-        margin-left: -139px;
-    }
-    .dkc__phone :deep(.lph) {
-        --w: 278;
     }
 }
 </style>

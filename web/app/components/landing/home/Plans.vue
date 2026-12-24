@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Plans straight from GET packages (cheapest first): four shops on one ground line, each bigger than the last. On a phone the
 // shops stand in one street; tap one, or swipe the plan, and it is written underneath, starting with the first paid plan.
-// Below them two sliders work out which plan is enough.
 type Pkg = { id: string; name: string; price_paise: number; credits: number; blurb?: string; features?: string[] };
 const props = defineProps<{ plans: Pkg[]; ctaTo: string }>();
 const { t } = useI18n();
@@ -30,18 +29,8 @@ function touchEnd(e: TouchEvent) {
     picked.value = Math.min(list.value.length - 1, Math.max(0, pick.value + (x < 0 ? 1 : -1)));
 }
 
-/* which plan is enough: a post costs 2 credits and a message 1, as on the pricing page */
+/** Credits for one post, as on the pricing page. */
 const POST = 2;
-const MESSAGE = 1;
-const posts = ref(4);
-const people = ref(100);
-const need = computed(() => Math.round((posts.value * 52) / 12) * POST + people.value * MESSAGE);
-const fits = computed(() => {
-    const paid = list.value.map((p, n) => ({ p, n })).filter((x) => x.p.price_paise > 0);
-    return paid.find((x) => x.p.credits >= need.value) ?? paid[paid.length - 1] ?? null;
-});
-const short = computed(() => !!fits.value && fits.value.p.credits < need.value);
-const fill = (v: number, min: number, max: number) => ({ '--v': `${((v - min) / (max - min)) * 100}%` });
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 </script>
 
@@ -82,29 +71,6 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
                     </article>
                 </div>
 
-                <div v-if="fits" class="dkpl__fit">
-                    <div class="dkpl__ask">
-                        <h3 class="dk-h3">{{ t('public.home.plans.fit') }}</h3>
-                        <label>
-                            <span>{{ t('public.home.plans.fitPosts') }}<output>{{ posts }}</output></span>
-                            <input v-model.number="posts" type="range" min="1" max="14" step="1" :style="fill(posts, 1, 14)" />
-                        </label>
-                        <label>
-                            <span>{{ t('public.home.plans.fitPeople') }}<output>{{ people }}</output></span>
-                            <input v-model.number="people" type="range" min="0" max="800" step="25" :style="fill(people, 0, 800)" />
-                        </label>
-                        <p>{{ t('public.home.plans.fitNote') }}</p>
-                    </div>
-                    <div class="dkpl__ans" aria-live="polite">
-                        <LandingArtShop :key="fits.n" :n="fits.n" />
-                        <div>
-                            <p class="dkpl__is">{{ t('public.home.plans.fits', { name: fits.p.name }) }}</p>
-                            <p class="dkpl__pay"><b>{{ inr(fits.p.price_paise) }}</b> {{ t('public.landing.price.month') }}</p>
-                            <span class="dkpl__bar" aria-hidden="true"><i :style="{ width: `${Math.min(100, (need / fits.p.credits) * 100)}%` }"></i></span>
-                            <p class="dkpl__use">{{ t(short ? 'public.home.plans.fitMore' : 'public.home.plans.fitUse', { n: num(need), all: num(fits.p.credits) }) }}</p>
-                        </div>
-                    </div>
-                </div>
                 <p class="dkpl__more"><NuxtLink to="/pricing">{{ t('public.landing.price.plans') }}</NuxtLink></p>
             </template>
             <p v-else class="dkpl__empty">{{ t('public.plansEmptyHint') }}</p>
@@ -298,142 +264,6 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
     border-radius: 6px;
 }
 
-/* which plan is enough */
-.dkpl__fit {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    margin-top: 40px;
-    border-radius: 24px;
-    background: var(--night);
-    color: #fff;
-    overflow: hidden;
-}
-.dkpl__ask {
-    display: grid;
-    gap: 24px;
-    padding: 42px 48px 38px;
-}
-.dkpl__ask label {
-    display: grid;
-    gap: 8px;
-}
-.dkpl__ask label > span {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    font: 500 16px/1.4 var(--f);
-}
-.dkpl__ask output {
-    font: 650 24px/1 var(--fp);
-    font-stretch: 88%;
-    color: var(--mari);
-}
-.dkpl__ask p {
-    margin: 0;
-    font: 400 14.5px/1.5 var(--f);
-    color: var(--n-mute);
-}
-.dkpl__ask input {
-    appearance: none;
-    width: 100%;
-    height: 30px;
-    margin: 0;
-    background: linear-gradient(90deg, var(--mari) var(--v), rgba(255, 255, 255, 0.2) var(--v)) 0 50% / 100% 6px no-repeat;
-    border-radius: 6px;
-    cursor: pointer;
-}
-.dkpl__ask input::-webkit-slider-thumb {
-    appearance: none;
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 5px var(--night);
-}
-.dkpl__ask input::-moz-range-thumb {
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 5px var(--night);
-}
-.dkpl__ask input:focus-visible {
-    outline: 2px solid var(--mari);
-    outline-offset: 6px;
-}
-.dkpl__ans {
-    display: grid;
-    grid-template-columns: 210px minmax(0, 1fr);
-    align-items: end;
-    gap: 30px;
-    padding: 34px 48px 0 34px;
-    background: linear-gradient(180deg, #ffcb62, var(--mari));
-    color: var(--ink);
-}
-.dkpl__ans > .lsh {
-    align-self: end;
-    height: 158px;
-    animation: dkpl-up 0.45s var(--ease);
-}
-@keyframes dkpl-up {
-    from {
-        transform: translateY(26px);
-        opacity: 0;
-    }
-}
-.dkpl__ans > div {
-    align-self: center;
-    padding-bottom: 34px;
-}
-.dkpl__is {
-    margin: 0;
-    font: 650 clamp(26px, 2.5vw, 34px) / 1.1 var(--fp);
-    font-stretch: 88%;
-    text-wrap: balance;
-}
-.dkpl__pay {
-    margin: 8px 0 0;
-    font: 400 16px/1.4 var(--f);
-}
-.dkpl__pay b {
-    font-weight: 650;
-}
-.dkpl__bar {
-    display: block;
-    height: 8px;
-    margin: 20px 0 10px;
-    border-radius: 8px;
-    background: rgba(13, 19, 51, 0.18);
-    overflow: hidden;
-}
-.dkpl__bar i {
-    display: block;
-    height: 100%;
-    border-radius: 8px;
-    background: var(--ink);
-    transition: width 0.35s var(--ease);
-}
-.dkpl__use {
-    margin: 0;
-    font: 500 14.5px/1.45 var(--f);
-}
-
-@media (max-width: 1239px) {
-    .dkpl__ans {
-        grid-template-columns: 150px minmax(0, 1fr);
-        gap: 22px;
-        padding-right: 30px;
-    }
-    .dkpl__ans > .lsh {
-        height: 120px;
-    }
-    .dkpl__ask {
-        padding: 36px;
-    }
-}
 @media (min-width: 600px) and (max-width: 1099px) {
     .dkpl__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -473,15 +303,8 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
     .dkpl {
         padding: 76px 0 24px;
     }
-    .dkpl__head,
-    .dkpl__fit {
+    .dkpl__head {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .dkpl__ans {
-        padding: 26px 36px 0;
-    }
-    .dkpl__ans > div {
-        padding-bottom: 26px;
     }
 }
 @media (max-width: 599px) {
@@ -604,36 +427,13 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
     .dkpl__cr {
         margin-bottom: 14px;
     }
-    .dkpl__fit {
-        margin: 20px 0 0;
-        border-radius: 20px;
-    }
-    .dkpl__ask {
-        gap: 20px;
-        padding: 26px 20px 24px;
-    }
-    .dkpl__ans {
-        grid-template-columns: 104px minmax(0, 1fr);
-        gap: 18px;
-        padding: 20px 20px 0;
-    }
-    .dkpl__ans > .lsh {
-        height: 92px;
-    }
-    .dkpl__ans > div {
-        padding-bottom: 20px;
-    }
-    .dkpl__bar {
-        margin: 14px 0 8px;
-    }
     .dkpl__more {
         margin-top: 16px;
         text-align: center;
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .dkpl__plan,
-    .dkpl__ans > .lsh {
+    .dkpl__plan {
         animation: none !important;
     }
 }

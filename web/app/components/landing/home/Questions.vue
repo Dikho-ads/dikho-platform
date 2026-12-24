@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The questions owners ask before they start. One answer is open at a time: the row grows to the height of its answer, the
+// The questions owners ask before they start. All start closed and one answer is open at a time: the row grows to the height of its answer, the
 // words follow it, the plus turns into a minus. Closed answers stay in the page for search engines but out of the tab order.
 import { LEGAL_EMAIL } from '~/utils/legal';
 const props = defineProps<{ price: string | null }>();
@@ -16,7 +16,7 @@ const QUESTIONS = computed(() =>
         { id: 'languages', q: t('public.landing.faq.languages.q'), a: t('public.landing.faq.languages.a') },
     ].filter((x): x is { id: string; q: string; a: string } => !!x),
 );
-const open = ref<string | null>('guarantee');
+const open = ref<string | null>(null);
 const uid = useId();
 </script>
 
