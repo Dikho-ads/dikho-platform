@@ -59,7 +59,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
                             <span>/ {{ t('public.landing.price.month') }}<small v-if="p.price_paise">{{ t('public.home.plans.day', { n: num(perDay(p)) }) }}</small></span>
                         </p>
                         <p v-if="p.blurb" class="dkpl__blurb">{{ p.blurb }}</p>
-                        <NuxtLink class="dk-btn dkpl__btn" :class="i === best && p.price_paise ? 'mari' : 'paper'" :to="props.ctaTo">{{ label(p) }}</NuxtLink>
+                        <NuxtLink class="dk-btn dkpl__btn" :class="{ paper: !(i === best && p.price_paise) }" :to="props.ctaTo">{{ label(p) }}</NuxtLink>
                         <div class="dkpl__get">
                             <p v-if="p.credits" class="dkpl__cr"><b>{{ t('public.landing.price.credits', { n: num(p.credits) }) }}</b>{{ t('public.home.plans.posts', { n: num(Math.floor(p.credits / POST)) }) }}</p>
                             <ul v-if="features(p).length">
@@ -134,7 +134,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 }
 /* the plan we would pick: its shop has the lights on */
 .dkpl__plan.best {
-    background: linear-gradient(180deg, #ffe9b3, #fff3d3 190px, #fffaf0 190px, #fffdf8);
+    background: linear-gradient(180deg, #d3defd, #e6ecfe 190px, #f1f4ff 190px, #f8faff);
     border-radius: 22px 22px 18px 18px;
 }
 .dkpl__art {
@@ -164,7 +164,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 .dkpl__name span {
     padding: 5px 9px;
     border-radius: 7px;
-    background: var(--ink);
+    background: #2342cb;
     color: #fff;
     font: 600 12.5px/1.1 var(--f);
 }
@@ -200,13 +200,20 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
     margin-top: 20px;
     font-size: 15.5px;
 }
+.best .dkpl__btn {
+    background: #2342cb;
+    color: #fff;
+}
+.best .dkpl__btn:hover {
+    background: #1a34a8;
+}
 .dkpl__get {
     margin-top: 24px;
     padding-top: 20px;
     border-top: 1px solid var(--p-line);
 }
 .best .dkpl__get {
-    border-color: #efdcae;
+    border-color: #cdd8f8;
 }
 .dkpl__cr {
     margin: 0 0 16px;
@@ -363,7 +370,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
         margin: 0;
         padding: 22px 20px 24px;
         border-radius: 20px;
-        background: #fff5da;
+        background: #e9eefe;
     }
     .dkpl__grid::before {
         content: '';
@@ -422,7 +429,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
     .dkpl__get {
         margin-top: 20px;
         padding-top: 18px;
-        border-color: #efdcae;
+        border-color: #cdd8f8;
     }
     .dkpl__cr {
         margin-bottom: 14px;
