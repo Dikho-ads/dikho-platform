@@ -1,54 +1,45 @@
 <script setup lang="ts">
-// The running offer, right under the first screen. The template sets the colours: --so-bg, --so-fg, --so-tag, --so-tag-fg.
-import type { PublicSite, SiteCopy } from '~/utils/site';
-
-defineProps<{ site: PublicSite; t: SiteCopy }>();
+// The running offer, as one quiet line under the first screen.
+const { s, t } = useSitePage();
 </script>
 
 <template>
-    <component :is="site.offer.url ? 'a' : 'div'" v-if="site.offer" :href="site.offer.url || undefined" class="so">
-        <span class="so__tag">{{ t('offer') }}</span>
-        <b>{{ site.offer.title }}</b>
-        <span v-if="site.offer.detail">{{ site.offer.detail }}</span>
-        <span v-if="site.offer.ends_on" class="so__till">{{ t('offerTill', { date: site.offer.ends_on }) }}</span>
+    <component :is="s.offer.url ? 'a' : 'div'" v-if="s.offer" class="sxo" :href="s.offer.url || undefined">
+        <span class="sx-in">
+            <b>{{ s.offer.title }}</b>
+            <span v-if="s.offer.detail">{{ s.offer.detail }}</span>
+            <span v-if="s.offer.ends_on" class="sxo__till">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
+        </span>
     </component>
 </template>
 
 <style>
-.so.so {
+.sxo {
+    display: block;
+    background: var(--acc);
+    font-size: 16px;
+    line-height: 1.4;
+}
+.sx .sxo {
+    color: var(--on-acc);
+}
+.sxo .sx-in {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    padding: 18px 22px;
-    border-radius: var(--so-radius, 14px);
-    background: var(--so-bg);
-    color: var(--so-fg);
-    text-decoration: none;
-    font-size: 16px;
-    line-height: 1.35;
+    align-items: baseline;
+    gap: 2px 18px;
+    padding-block: 15px;
 }
-.so b {
-    font-family: var(--sk-head, inherit);
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.2;
+.sxo b {
+    font-size: 18px;
 }
-.so .so__tag {
-    background: var(--so-tag);
-    color: var(--so-tag-fg);
-    font-size: 13px;
-    line-height: 1;
-    font-weight: 700;
-    padding: 7px 10px;
-    border-radius: calc(var(--so-radius, 14px) / 2);
-}
-.so .so__till {
+.sxo__till {
     margin-left: auto;
-    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
-@media (max-width: 760px) {
-    .so .so__till {
+@media (max-width: 719px) {
+    .sxo__till {
         margin-left: 0;
     }
 }

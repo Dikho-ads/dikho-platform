@@ -7,7 +7,8 @@ use App\Models\Shop;
 /**
  * The exact sentence a visitor agrees to when they tick "send me offers" on a shop's website. The
  * public site shows it and the enquiry form stores the same words with the consent, so the record
- * always says what the person actually saw.
+ * always says what the person actually saw. Doctors, clinics and advocates may not promote with offers
+ * (SiteRules), so their sentence asks for updates only.
  */
 class ConsentText
 {
@@ -20,6 +21,14 @@ class ConsentText
     {
         $language = self::language($shop, $language);
         $name = in_array($language, ['hi', 'mr'], true) && filled($shop->name_local) ? $shop->name_local : $shop->name;
+
+        if (app(SiteRules::class)->covers('no_offers', (string) $shop->business_type)) {
+            return match ($language) {
+                'hi' => "हाँ, {$name} मुझे WhatsApp पर जानकारी भेज सकते हैं। STOP भेजकर इसे कभी भी बंद किया जा सकता है।",
+                'mr' => "हो, {$name} मला WhatsApp वर माहिती पाठवू शकतात. STOP पाठवून हे कधीही बंद करता येईल.",
+                default => "Yes, {$name} may send me updates on WhatsApp. I can stop them any time by replying STOP.",
+            };
+        }
 
         return match ($language) {
             'hi' => "हाँ, {$name} मुझे WhatsApp पर ऑफ़र और नई जानकारी भेज सकते हैं। STOP भेजकर इन्हें कभी भी बंद किया जा सकता है।",

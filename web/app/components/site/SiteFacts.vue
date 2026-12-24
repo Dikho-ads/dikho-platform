@@ -1,115 +1,45 @@
 <script setup lang="ts">
-// The facts that make a visitor trust a shop in one look: open now, stars, years. Only what is true for this business.
-import type { PublicSite, SiteCopy } from '~/utils/site';
-
-defineProps<{ site: PublicSite; t: SiteCopy }>();
+// What makes a visitor trust a business in one look: the rating, whether it is open, the years. Only what is true for it.
+const { s, t } = useSitePage();
 </script>
 
 <template>
-    <ul v-if="site.open_now || site.rating || site.years" class="sf">
-        <li v-if="site.rating" class="sf__rate">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.600l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.9z" /></svg>
-            <b>{{ site.rating.value }}</b>
-            <span>{{ t('ratingBy', { count: site.rating.count, source: site.rating.source }) }}</span>
-        </li>
-        <li v-if="site.open_now" class="sf__open" :class="{ shut: !site.open_now.open }"><i aria-hidden="true"></i>{{ site.open_now.label }}</li>
-        <li v-if="site.years && site.years > 1" class="sf__years">{{ t('years', { n: site.years }) }}</li>
+    <ul v-if="s.open_now || s.rating || s.years" class="sxf">
+        <li v-if="s.rating"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.600l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.9z" /></svg><b>{{ s.rating.value }}</b> {{ t('ratingBy', { count: s.rating.count, source: s.rating.source }) }}</li>
+        <li v-if="s.open_now" class="sxf__open" :class="{ shut: !s.open_now.open }">{{ s.open_now.label }}</li>
+        <li v-if="s.years && s.years > 1">{{ t('sinceShort', { year: s.since_year }) }}</li>
     </ul>
 </template>
 
 <style>
-.sf {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.sxf {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 20px;
+    gap: 6px 26px;
     font-size: 15px;
-    line-height: 1.3;
+    line-height: 1.4;
 }
-.sf li {
+.sxf li {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    margin: 0;
+    gap: 6px;
 }
-.sf__rate svg {
-    color: var(--sf-star, #f5a524);
-    flex: none;
-}
-.sf__rate b {
+.sxf b {
     font-weight: 700;
-    font-size: 17px;
+    color: var(--ink);
 }
-.sf__rate span,
-.sf__years {
-    opacity: 0.92;
+.sxf svg {
+    color: var(--ink);
 }
-.sf__open i {
-    width: 9px;
-    height: 9px;
+.sxf__open::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-right: 2px;
     border-radius: 50%;
-    background: #22a559;
-    box-shadow: 0 0 0 4px rgb(34 165 89 / 0.2);
-    flex: none;
+    background: #22a35a;
 }
-.sf__open.shut i {
-    background: #e0523f;
-    box-shadow: 0 0 0 4px rgb(224 82 63 / 0.2);
-}
-.sf__open {
-    font-weight: 600;
-}
-@media (max-width: 760px) {
-    .sf {
-        gap: 8px 14px;
-        font-size: 14px;
-    }
-}
-
-/* ---- shared by every template; it lives here because every template shows the facts ---- */
-.sk-vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-/* Hindi and Marathi letters have marks above and below: big headings need more room between lines than English ones. */
-:is([lang='hi'], [lang='mr'])[lang][lang] h1 {
-    line-height: 1.16;
-    letter-spacing: 0;
-}
-:is([lang='hi'], [lang='mr'])[lang][lang] :is(h2, h3) {
-    line-height: 1.25;
-    letter-spacing: 0;
-}
-/* A row to swipe on phones; a normal grid above that. */
-@media (max-width: 760px) {
-    .sk-rail.sk-rail.sk-rail {
-        display: flex;
-        gap: 12px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        margin-inline: calc(var(--px, 20px) * -1);
-        padding-inline: var(--px, 20px);
-        scroll-padding-inline: var(--px, 20px);
-        scrollbar-width: none;
-    }
-    .sk-rail.sk-rail::-webkit-scrollbar {
-        display: none;
-    }
-    .sk-rail.sk-rail.sk-rail > * {
-        flex: 0 0 min(78%, 320px);
-        scroll-snap-align: start;
-        box-sizing: border-box;
-    }
-    .sk-rail.sk-rail.sk-rail > :only-child {
-        flex-basis: 100%;
-    }
+.sxf__open.shut::before {
+    background: #c9554a;
 }
 </style>

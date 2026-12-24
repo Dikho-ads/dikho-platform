@@ -189,7 +189,7 @@ const GROUPS: Record<string, Partial<Record<SiteWordKey, Words>>> = {
         productsNav: ['Available here', 'यहाँ उपलब्ध', 'इथे उपलब्ध'],
         productsTitle: ['Available here', 'यहाँ उपलब्ध', 'इथे उपलब्ध'],
         photosTitle: ['Inside the clinic', 'क्लिनिक के अंदर', 'दवाखान्याच्या आत'],
-        whyTitle: ['Why patients trust us', 'मरीज़ हम पर भरोसा क्यों करते हैं', 'रुग्ण आमच्यावर विश्वास का ठेवतात'],
+        whyTitle: ['What to expect', 'यहाँ क्या मिलेगा', 'इथे काय मिळेल'],
         stepsTitle: ['How a visit works', 'विज़िट कैसे होती है', 'भेट कशी होते'],
         reviewsTitle: ['What patients say', 'मरीज़ क्या कहते हैं', 'रुग्ण काय म्हणतात'],
         faqTitle: ['Before you visit', 'आने से पहले', 'येण्यापूर्वी'],
@@ -288,6 +288,8 @@ const GROUPS: Record<string, Partial<Record<SiteWordKey, Words>>> = {
         servicesNote: ['Rates may change on weekends and holidays. Ask us for your dates.', 'वीकेंड और छुट्टियों में दरें बदल सकती हैं। अपनी तारीख़ों के लिए पूछें।', 'शनिवार-रविवार आणि सुट्ट्यांमध्ये दर बदलू शकतात. तुमच्या तारखांसाठी विचारा.'],
         productsNav: ['Rooms', 'कमरे', 'खोल्या'],
         productsTitle: ['Rooms', 'कमरे', 'खोल्या'],
+        productsNote: ['Send us your dates for the best rate.', 'सही दर के लिए अपनी तारीख़ें भेजें।', 'योग्य दरासाठी तुमच्या तारखा पाठवा.'],
+        productsSee: ['See the rooms', 'कमरे देखें', 'खोल्या पाहा'],
         photosTitle: ['Photos', 'फ़ोटो', 'फोटो'],
         whyTitle: ['At the hotel', 'होटल में', 'हॉटेलमध्ये'],
         stepsTitle: ['How booking works', 'बुकिंग कैसे होती है', 'बुकिंग कशी होते'],
@@ -720,6 +722,7 @@ const TYPES: Record<string, Partial<Record<SiteWordKey, Words>>> = {
         reviewsTitle: ['What residents say', 'यहाँ रहने वाले क्या कहते हैं', 'रहिवासी काय म्हणतात'],
     },
     banquet: {
+        productsSee: ['See the halls', 'हॉल देखें', 'हॉल पाहा'],
         cta: ['Check the date on WhatsApp', 'तारीख़ WhatsApp पर पूछें', 'तारीख WhatsApp वर विचारा'],
         ctaShort: ['Ask for dates', 'तारीख़ पूछें', 'तारीख विचारा'],
         productsNav: ['Halls', 'हॉल', 'हॉल'],
@@ -727,6 +730,9 @@ const TYPES: Record<string, Partial<Record<SiteWordKey, Words>>> = {
         whyTitle: ['What you get', 'आपको क्या मिलेगा', 'तुम्हाला काय मिळेल'],
     },
     travel_agency: {
+        ctaHead: ['Plan a trip', 'ट्रिप प्लान करें', 'ट्रिप प्लॅन करा'],
+        productsSee: ['See the tours', 'टूर देखें', 'टूर पाहा'],
+        productsNote: ['Prices change with dates. Ask us for yours.', 'दाम तारीख़ के साथ बदलते हैं। अपनी तारीख़ पूछें।', 'दर तारखेनुसार बदलतात. तुमची तारीख विचारा.'],
         cta: ['Plan your trip on WhatsApp', 'WhatsApp पर ट्रिप प्लान करें', 'WhatsApp वर ट्रिप ठरवा'],
         ctaShort: ['Ask for dates', 'तारीख़ पूछें', 'तारीख विचारा'],
         productsNav: ['Tours', 'टूर', 'टूर'],
@@ -792,8 +798,10 @@ const TYPES: Record<string, Partial<Record<SiteWordKey, Words>>> = {
         hoursTitle: ['Office timings', 'ऑफ़िस का समय', 'ऑफिसची वेळ'],
     },
     lawyer: {
-        cta: ['Book a consultation on WhatsApp', 'WhatsApp पर परामर्श बुक करें', 'WhatsApp वर सल्ला बुक करा'],
-        ctaShort: ['Book consultation', 'परामर्श बुक करें', 'सल्ला बुक करा'],
+        cta: ['Contact on WhatsApp', 'WhatsApp पर संपर्क करें', 'WhatsApp वर संपर्क करा'],
+        ctaHead: ['Contact', 'संपर्क', 'संपर्क'],
+        ctaShort: ['WhatsApp', 'WhatsApp', 'WhatsApp'],
+        whyTitle: ['How we work', 'हम कैसे काम करते हैं', 'आम्ही कसं काम करतो'],
         servicesTitle: ['Practice areas', 'काम के क्षेत्र', 'कामाची क्षेत्रं'],
     },
     finance: {

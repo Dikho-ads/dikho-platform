@@ -11,6 +11,8 @@ const form = reactive({ name: '', phone: '', message: props.prefill ?? '', birth
 const state = ref<'idle' | 'sending' | 'done' | 'error'>('idle');
 const error = ref('');
 
+/** a birthday is for shops that send a wish or a small gift, not for a clinic, an advocate or a factory */
+const asksBirthday = computed(() => ['food', 'grocery', 'retail', 'beauty', 'fitness', 'electronics'].includes(props.site.type.group));
 const phoneOk = computed(() => /^[6-9]\d{9}$/.test(form.phone.replace(/\D/g, '').slice(-10)));
 const canSend = computed(() => form.name.trim().length >= 2 && phoneOk.value && state.value !== 'sending');
 
@@ -62,7 +64,7 @@ async function send() {
                 <span>{{ site.enquiry_prompt || t('message') }}</span>
                 <textarea v-model="form.message" rows="2" maxlength="500"></textarea>
             </label>
-            <label v-if="!compact" class="se__f se__bday">
+            <label v-if="!compact && asksBirthday" class="se__f se__bday">
                 <span>{{ t('birthday') }}</span>
                 <input v-model="form.birthday" type="date" />
             </label>
@@ -80,68 +82,81 @@ async function send() {
 
 <style scoped>
 .se {
-    --_bg: var(--se-bg, #fff);
-    --_fg: var(--se-fg, #18181b);
-    --_muted: var(--se-muted, #52525b);
-    --_line: var(--se-line, #d4d4d8);
-    --_acc: var(--se-acc, #18181b);
-    --_acc-fg: var(--se-acc-fg, #fff);
-    --_r: var(--se-radius, 12px);
+    --_bg: var(--se-bg, var(--paper, #fff));
+    --_fg: var(--se-fg, var(--ink, #18181b));
+    --_muted: var(--se-muted, var(--muted, #52525b));
+    --_line: var(--se-line, var(--line, #d4d4d8));
+    --_acc: var(--se-acc, var(--acc, #18181b));
+    --_acc-fg: var(--se-acc-fg, var(--on-acc, #fff));
+    --_r: var(--se-radius, var(--r, 10px));
     color: var(--_fg);
     font-family: var(--se-font, inherit);
 }
-.se__form {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-.se__row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-}
+.se__form,
 .se__f {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font: 500 14px/1.3 inherit;
-    color: var(--_muted);
+}
+.se__form {
+    gap: 18px;
+}
+.se__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 18px;
+}
+.se__f {
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--_fg);
 }
 .se__f input,
 .se__f textarea {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--_line);
-    border-radius: var(--_r);
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--_fg) 30%, transparent);
+    border-radius: min(var(--_r), 10px);
+    outline: none;
     background: var(--_bg);
     color: var(--_fg);
-    font: 400 16px/1.4 inherit;
-    padding: 12px 14px;
-    min-height: 48px;
-    outline: none;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+}
+.se__f textarea {
+    resize: vertical;
+}
+.se__f input::placeholder {
+    color: var(--_muted);
+    opacity: 0.75;
 }
 .se__f input:focus,
 .se__f textarea:focus {
-    border-color: var(--_acc);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--_acc) 22%, transparent);
+    border-color: var(--_fg);
+    box-shadow: 0 0 0 1px var(--_fg);
 }
 .se__bday {
-    max-width: 260px;
+    max-width: 280px;
 }
 .se__consent {
     display: flex;
-    gap: 10px;
     align-items: flex-start;
-    font: 400 13.5px/1.45 inherit;
+    gap: 11px;
+    font-size: 14px;
+    line-height: 1.5;
     color: var(--_muted);
     cursor: pointer;
 }
 .se__consent input {
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    margin: 1px 0 0;
     accent-color: var(--_acc);
-    flex-shrink: 0;
 }
 .se__hp {
     position: absolute;
@@ -151,35 +166,36 @@ async function send() {
     opacity: 0;
 }
 .se__btn {
-    height: 52px;
+    min-height: 54px;
     border: 0;
     border-radius: var(--_r);
     background: var(--_acc);
     color: var(--_acc-fg);
-    font: 600 16px/1 inherit;
+    font: inherit;
+    font-size: 16.5px;
+    font-weight: 600;
     cursor: pointer;
 }
 .se__btn:disabled {
-    opacity: 0.55;
     cursor: not-allowed;
+    opacity: 0.62;
 }
 .se__err {
     margin: 0;
+    font-size: 15px;
     color: #b91c1c;
-    font-size: 14px;
 }
 .se__done {
-    margin: 0;
     display: flex;
-    gap: 10px;
     align-items: center;
-    padding: 18px;
-    border-radius: var(--_r);
-    border: 1px solid var(--_line);
-    font: 500 16px/1.4 inherit;
+    gap: 12px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.45;
 }
 .se__done svg {
-    color: var(--_acc);
-    flex-shrink: 0;
+    flex: none;
+    color: #22a35a;
 }
 </style>

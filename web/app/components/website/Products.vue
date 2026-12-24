@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Editor step "Products & services". Products (with photo and price) save at once through the
 // products API; the short list of services (name, detail, price as text) saves with the Save button.
-type Product = { id: number; name: string; description: string | null; price_paise: number | null; mrp_paise: number | null; offer: string | null; image_url: string | null; media_id: number | null; sort: number | null };
+type Product = { id: number; name: string; description: string | null; price_paise: number | null; mrp_paise: number | null; offer: string | null; image_url: string | null; media_id: number | null; sort: number | null; label?: Record<string, string> | null };
 type Service = { name: string; detail: string; price: string };
 const props = defineProps<{ settings: any; open: boolean; save: (site: Record<string, any>) => Promise<boolean> }>();
 const emit = defineEmits<{ toggle: []; changed: [] }>();
@@ -38,14 +38,17 @@ const toPaise = (v: string) => {
     return v.trim() && Number.isFinite(n) ? Math.round(n * 100) : null;
 };
 
-const editing = ref<null | { id: number | null; name: string; price: string; mrp: string; description: string; media_id: number | null; image_url: string | null }>(null);
+/** What the label of a packed product says; the law asks for it where such products are sold. */
+const LABEL = ['net_quantity', 'unit_price', 'maker', 'origin', 'best_before'] as const;
+const labelOf = (p?: Product) => Object.fromEntries(LABEL.map((k) => [k, p?.label?.[k] ?? ''])) as Record<(typeof LABEL)[number], string>;
+const editing = ref<null | { label: Record<(typeof LABEL)[number], string>; id: number | null; name: string; price: string; mrp: string; description: string; media_id: number | null; image_url: string | null }>(null);
 const busy = ref(false);
 const photoBusy = ref(false);
 
 function openEdit(p?: Product) {
     editing.value = p
-        ? { id: p.id, name: p.name, price: p.price_paise != null ? String(p.price_paise / 100) : '', mrp: p.mrp_paise != null ? String(p.mrp_paise / 100) : '', description: p.description ?? '', media_id: p.media_id, image_url: p.image_url }
-        : { id: null, name: '', price: '', mrp: '', description: '', media_id: null, image_url: null };
+        ? { id: p.id, name: p.name, price: p.price_paise != null ? String(p.price_paise / 100) : '', mrp: p.mrp_paise != null ? String(p.mrp_paise / 100) : '', description: p.description ?? '', media_id: p.media_id, image_url: p.image_url, label: labelOf(p) }
+        : { id: null, name: '', price: '', mrp: '', description: '', media_id: null, image_url: null, label: labelOf() };
 }
 
 function pickPhoto() {
@@ -84,7 +87,7 @@ async function saveProduct() {
         toast.error(t('website.products.nameNeeded'));
         return;
     }
-    const body = { name: e.name.trim(), description: e.description.trim() || null, price_paise: toPaise(e.price), mrp_paise: toPaise(e.mrp), media_id: e.media_id };
+    const body = { name: e.name.trim(), description: e.description.trim() || null, price_paise: toPaise(e.price), mrp_paise: toPaise(e.mrp), media_id: e.media_id, label: e.label };
     busy.value = true;
     try {
         if (e.id) {
@@ -257,6 +260,14 @@ const sub = computed(() => (loaded.value && products.value.length ? t('website.p
                             <span>{{ t('website.products.description') }}</span>
                             <textarea v-model="editing.description" class="o-input" rows="3" maxlength="500" :placeholder="t('website.products.descriptionPh')"></textarea>
                         </label>
+                        <details class="lb" :open="Object.values(editing.label).some(Boolean)">
+                            <summary>{{ t('website.products.label') }}</summary>
+                            <p class="o-small">{{ t('website.products.labelHint') }}</p>
+                            <label v-for="k in LABEL" :key="k" class="o-field">
+                                <span>{{ t(`website.products.label_${k}`) }}</span>
+                                <input v-model="editing.label[k]" class="o-input" maxlength="160" :placeholder="t(`website.products.label_${k}_ph`)" />
+                            </label>
+                        </details>
                     </div>
                     <div class="o-sheet__foot">
                         <button v-if="editing.id" type="button" class="btn bdg xl" style="margin-right: auto" @click="removeProduct(products.find((p) => p.id === editing!.id)!)">{{ t('website.products.remove') }}</button>
@@ -269,6 +280,9 @@ const sub = computed(() => (loaded.value && products.value.length ? t('website.p
 </template>
 
 <style scoped>
+.lb { display: grid; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.lb summary { min-height: 48px; padding: 13px 0; font-weight: 600; cursor: pointer; }
+.lb .o-field { margin: 10px 0; }
 .pl { overflow: hidden; }
 .pl__row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
 .pl__row:first-child { border-top: 0; }

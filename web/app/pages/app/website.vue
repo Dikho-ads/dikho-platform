@@ -135,6 +135,14 @@ async function applyTemplate(key: string) {
 const open = ref<string | null>(null);
 const toggle = (key: string) => (open.value = open.value === key ? null : key);
 
+// What the law asks this kind of business to show and is still empty; each one opens its step.
+const STEP: Record<string, string> = { fssai: 'legal', rera: 'legal', rates: 'clinic', people: 'clinic' };
+const missing = computed<string[]>(() => settings.value?.rules?.missing ?? []);
+function openStep(key: string) {
+    open.value = key;
+    nextTick(() => document.getElementById(`step-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
 // Phone: the preview opens over the page.
 const phonePreview = ref(false);
 watch(phonePreview, (on) => {
@@ -176,6 +184,11 @@ onBeforeUnmount(() => {
                         <p class="o-small">{{ t('website.edit.headingSub') }}</p>
                     </div>
 
+                    <div v-if="missing.length" class="o-banner amber wb__law">
+                        <p>{{ t('website.legal.missing') }}</p>
+                        <button v-for="k in missing" :key="k" type="button" class="btn bs md" @click="openStep(STEP[k]!)">{{ t(`website.legal.missing_${k}`) }}</button>
+                    </div>
+
                     <WebsiteSection
                         :title="t('website.design.title')"
                         :sub="templateName ? t('website.design.current', { name: templateName }) : t('website.design.sub')"
@@ -202,6 +215,9 @@ onBeforeUnmount(() => {
                     <WebsitePhotos :preview="preview" :open="open === 'photos'" @toggle="toggle('photos')" @changed="version = Date.now()" />
                     <WebsiteProducts :settings="settings" :open="open === 'products'" :save="saveSite" @toggle="toggle('products')" @changed="version = Date.now()" />
                     <WebsiteHighlights :settings="settings" :draft="draft" :open="open === 'highlights'" :save="saveSite" @toggle="toggle('highlights')" />
+                    <WebsiteFaqs :settings="settings" :preview="preview" :group="group" :draft="draft" :open="open === 'faqs'" :save="saveSite" @toggle="toggle('faqs')" />
+                    <WebsiteClinic v-if="settings.rules?.people" id="step-clinic" :settings="settings" :type="preview?.type?.key ?? shop?.business_type ?? ''" :open="open === 'clinic'" :save="saveSite" @toggle="toggle('clinic')" />
+                    <WebsiteLegal id="step-legal" :settings="settings" :open="open === 'legal'" :save="saveSite" @toggle="toggle('legal')" />
                     <WebsiteOffer :settings="settings" :preview="preview" :published="published" :origin="origin" :open="open === 'offer'" :save="saveSite" @toggle="toggle('offer')" />
                     <WebsiteSocials :settings="settings" :open="open === 'socials'" :save="saveSite" @toggle="toggle('socials')" />
                     <WebsiteEnquiry :settings="settings" :open="open === 'enquiry'" :save="saveSite" @toggle="toggle('enquiry')" />
@@ -236,6 +252,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.wb__law { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wb__law p { flex: 1 1 100%; }
+[id^='step-'] { scroll-margin-top: 84px; }
 .wb { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; align-items: start; }
 .wb__edit { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .wb__intro { display: flex; flex-direction: column; gap: 4px; padding: 6px 2px 2px; }

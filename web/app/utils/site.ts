@@ -2,6 +2,7 @@
 // docs/work/real-platform-build/API.md "Public website") and the helpers templates share. Templates live in
 // components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
 // only: words that depend on the kind of business come from site-words.ts.
+import { siteFaqs } from './site-faqs';
 import { siteWord, type SiteWordKey } from './site-words';
 
 export type SiteLang = 'en' | 'hi' | 'mr';
@@ -39,10 +40,14 @@ export interface PublicSite {
     highlights: { title: string; text: string }[];
     services: { name: string; detail: string | null; price: string | null }[];
     steps: { title: string; text: string }[];
-    products: { id: number; name: string; description: string | null; price: string | null; mrp: string | null; offer: string | null; image_url: string | null; category: string | null }[];
+    products: { id: number; name: string; description: string | null; price: string | null; mrp: string | null; offer: string | null; image_url: string | null; category: string | null; label?: ProductLabel | null }[];
     gallery: { url: string; caption: string | null }[];
     reviews: { name: string; rating: number; text: string; when: string; source: string }[];
     faqs: { q: string; a: string }[];
+    /** also answer timings and address from the business's details (default yes) */
+    faq_basics?: boolean;
+    /** the enquiry form (default yes) */
+    show_enquiry?: boolean;
     brands: string[];
     offer: SiteOffer | null;
     offers: SiteOffer[];
@@ -51,7 +56,26 @@ export interface PublicSite {
     feedback_url: string | null;
     enquiry_prompt: string | null;
     consent_text: string;
+    legal: SiteLegalDetails;
+    /** a clinic's rate list, in three languages */
+    rates: { en: string; hi: string; mr: string; price: string }[];
+    rates_updated_on: string | null;
+    /** doctors or advocates */
+    people: { name: string; qualification: string; registration: string; timing: string }[];
     seo: { title: string; description: string; canonical: string; image: string | null; opening_hours?: { days: string[]; opens: string; closes: string }[] };
+}
+
+/** What a packed product's label says. */
+export type ProductLabel = Partial<Record<'net_quantity' | 'unit_price' | 'maker' | 'origin' | 'best_before', string>>;
+
+/** Details the law asks for, only those that fit the type of business (App\Services\SiteRules). */
+export interface SiteLegalDetails {
+    fssai: string | null;
+    rera: { name: string; number: string; url: string | null }[];
+    rera_site: string | null;
+    finance: { sebi?: string; irdai?: string; amfi?: string } | null;
+    grievance: { name?: string; phone?: string; email?: string } | null;
+    company: { name?: string; cin?: string; office?: string; email?: string; phone?: string } | null;
 }
 
 /** An offer on the website; each has its own page (url). `key` is "main" for the owner's banner or "c<id>" for a campaign. */
@@ -107,6 +131,53 @@ const COMMON: Record<string, Record<SiteLang, string>> = {
     madeWith: { en: 'Website by Dikho', hi: 'वेबसाइट: Dikho', mr: 'वेबसाइट: Dikho' },
     allRights: { en: '© {year} {name}', hi: '© {year} {name}', mr: '© {year} {name}' },
     closed: { en: 'Closed', hi: 'बंद', mr: 'बंद' },
+    sections: { en: 'Sections', hi: 'सेक्शन', mr: 'विभाग' },
+    explore: { en: 'On this website', hi: 'इस वेबसाइट पर', mr: 'या वेबसाइटवर' },
+    aboutNav: { en: 'About', hi: 'हमारे बारे में', mr: 'आमच्याबद्दल' },
+    faqNav: { en: 'Questions', hi: 'सवाल-जवाब', mr: 'प्रश्न-उत्तरे' },
+    ratesNav: { en: 'Charges', hi: 'शुल्क', mr: 'शुल्क' },
+    doctorsNav: { en: 'Doctors', hi: 'डॉक्टर', mr: 'डॉक्टर' },
+    advocatesNav: { en: 'Advocates', hi: 'वकील', mr: 'वकील' },
+    website: { en: 'Website', hi: 'वेबसाइट', mr: 'वेबसाइट' },
+    sinceShort: { en: 'Since {year}', hi: '{year} से', mr: '{year} पासून' },
+    writeReview: { en: 'Write a review on Google', hi: 'Google पर रिव्यू लिखें', mr: 'Google वर रिव्ह्यू लिहा' },
+    mapOf: { en: 'Map: {name}, {place}', hi: 'नक्शा: {name}, {place}', mr: 'नकाशा: {name}, {place}' },
+    faqMore: { en: 'Did not find your answer? Ask us directly.', hi: 'जवाब नहीं मिला? सीधे हमसे पूछें।', mr: 'उत्तर मिळालं नाही? थेट आम्हाला विचारा.' },
+    faqHoursQ: { en: 'What are your timings?', hi: 'आपका समय क्या है?', mr: 'तुमची वेळ काय आहे?' },
+    faqWhereQ: { en: 'Where is {name}?', hi: '{name} कहाँ है?', mr: '{name} कुठे आहे?' },
+    samplePhotos: { en: 'Photos are for illustration.', hi: 'तस्वीरें सिर्फ़ उदाहरण के लिए हैं।', mr: 'फोटो फक्त उदाहरणासाठी आहेत.' },
+    allTaxes: { en: 'Incl. of all taxes', hi: 'सभी टैक्स सहित', mr: 'सर्व करांसह' },
+    net_quantity: { en: 'Net quantity:', hi: 'शुद्ध मात्रा:', mr: 'निव्वळ प्रमाण:' },
+    unit_price: { en: 'Unit price:', hi: 'यूनिट कीमत:', mr: 'एकक किंमत:' },
+    maker: { en: 'Made or imported by:', hi: 'निर्माता या आयातक:', mr: 'उत्पादक किंवा आयातदार:' },
+    origin: { en: 'Country of origin:', hi: 'किस देश में बना:', mr: 'मूळ देश:' },
+    best_before: { en: 'Best before:', hi: 'इस तारीख तक उपयोग करें:', mr: 'या तारखेपूर्वी वापरा:' },
+    ratesTitle: { en: 'Our charges', hi: 'हमारे शुल्क', mr: 'आमचे शुल्क' },
+    ratesNote: { en: 'You can ask for an itemised bill.', hi: 'आप हर मद का अलग बिल माँग सकते हैं।', mr: 'तुम्ही प्रत्येक बाबीचं वेगळं बिल मागू शकता.' },
+    ratesUpdated: { en: 'Updated on {date}', hi: '{date} को अपडेट किया', mr: '{date} रोजी अपडेट केलं' },
+    charge: { en: 'Charge', hi: 'शुल्क', mr: 'शुल्क' },
+    doctorsTitle: { en: 'Doctors', hi: 'डॉक्टर', mr: 'डॉक्टर' },
+    advocatesTitle: { en: 'Advocates', hi: 'वकील', mr: 'वकील' },
+    regNo: { en: 'Reg. no.', hi: 'पंजीकरण क्र.', mr: 'नोंदणी क्र.' },
+    fssaiLic: { en: 'FSSAI licence no.', hi: 'FSSAI लाइसेंस नं.', mr: 'FSSAI परवाना क्र.' },
+    fssaiReg: { en: 'FSSAI registration no.', hi: 'FSSAI पंजीकरण नं.', mr: 'FSSAI नोंदणी क्र.' },
+    reraNo: { en: 'RERA registration no.', hi: 'RERA पंजीकरण नं.', mr: 'RERA नोंदणी क्र.' },
+    reraTitle: { en: 'RERA registration', hi: 'RERA पंजीकरण', mr: 'RERA नोंदणी' },
+    reraNote: { en: 'Check the details on the authority’s website:', hi: 'जानकारी प्राधिकरण की वेबसाइट पर जाँचें:', mr: 'माहिती प्राधिकरणाच्या वेबसाइटवर तपासा:' },
+    reraSee: { en: 'See the registration', hi: 'पंजीकरण देखें', mr: 'नोंदणी पाहा' },
+    reraQr: { en: 'QR code of the RERA page of {name}', hi: '{name} के RERA पेज का QR कोड', mr: '{name} च्या RERA पानाचा QR कोड' },
+    sebiNo: { en: 'SEBI registration no.', hi: 'SEBI पंजीकरण नं.', mr: 'SEBI नोंदणी क्र.' },
+    irdaiNo: { en: 'IRDAI registration no.', hi: 'IRDAI पंजीकरण नं.', mr: 'IRDAI नोंदणी क्र.' },
+    amfiNo: { en: 'AMFI registration no. (ARN)', hi: 'AMFI पंजीकरण नं. (ARN)', mr: 'AMFI नोंदणी क्र. (ARN)' },
+    company: { en: 'Company', hi: 'कंपनी', mr: 'कंपनी' },
+    office: { en: 'Registered office', hi: 'पंजीकृत कार्यालय', mr: 'नोंदणीकृत कार्यालय' },
+    companyContact: { en: 'Company contact', hi: 'कंपनी संपर्क', mr: 'कंपनी संपर्क' },
+    grievance: { en: 'For complaints', hi: 'शिकायत के लिए', mr: 'तक्रारीसाठी' },
+    barNote: {
+        en: 'The rules of the Bar Council of India do not allow advocates to advertise or ask for work. This website gives information only, to people who look for it themselves. It is not legal advice and does not make you a client.',
+        hi: 'बार काउंसिल ऑफ़ इंडिया के नियम वकीलों को विज्ञापन देने या काम माँगने की अनुमति नहीं देते। यह वेबसाइट सिर्फ़ जानकारी के लिए है, उनके लिए जो खुद इसे देखते हैं। यह कानूनी सलाह नहीं है।',
+        mr: 'बार कौन्सिल ऑफ इंडियाच्या नियमांनुसार वकिलांना जाहिरात करता येत नाही किंवा काम मागता येत नाही. ही वेबसाइट फक्त माहितीसाठी आहे, जे स्वतःहून ती पाहतात त्यांच्यासाठी. हा कायदेशीर सल्ला नाही.',
+    },
 };
 
 export type SiteCopy = (key: string, params?: Record<string, string | number | null | undefined>, lang?: SiteLang) => string;
@@ -185,8 +256,9 @@ function offerCatalog(site: PublicSite): Record<string, any> | undefined {
     return items.length ? { '@type': 'OfferCatalog', name: site.type.label, itemListElement: items } : undefined;
 }
 
-/** schema.org JSON-LD for the business and its FAQs. */
+/** schema.org JSON-LD for the business and its FAQs (the ones on the page, ready answers included). */
 export function siteJsonLd(site: PublicSite): Record<string, any>[] {
+    const faqs = siteFaqs(site, useSiteCopy(site));
     const business: Record<string, any> = {
         '@context': 'https://schema.org',
         '@type': site.type.schema || 'LocalBusiness',
@@ -223,11 +295,11 @@ export function siteJsonLd(site: PublicSite): Record<string, any>[] {
         hasOfferCatalog: offerCatalog(site),
     };
     const out: Record<string, any>[] = [JSON.parse(JSON.stringify(business))];
-    if (site.faqs.length) {
+    if (faqs.length) {
         out.push({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: site.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+            mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
         });
     }
     return out;

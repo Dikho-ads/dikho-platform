@@ -9,6 +9,8 @@ The list lives in `web/app/utils/photoSlots.ts`; keep the two in step.
 ## Rules for every photo
 
 - Real shops, real people, real products. No stock-site images (they need licences and look fake to customers).
+  Business websites are the one exception: until the owner adds photos they show free-licensed ones from Unsplash and Pexels
+  (`docs/PHOTO_CREDITS.md`), never as pictures of that shop.
 - People who can be recognised must have agreed to appear. Customers quoted in posts need written consent.
 - No deity images next to prices; no national flag in ads (Flag Code).
 - JPG, sRGB, at least the minimum size below, under 600 KB after compression. Keep the subject centred: slots crop to

@@ -23,6 +23,9 @@ watch(
 const today = new Date().toISOString().slice(0, 10);
 const expired = computed(() => !!form.value.ends_on && form.value.ends_on < today);
 
+// Doctors, clinics and advocates may not promote with offers (App\Services\SiteRules).
+const notAllowed = computed(() => props.settings?.rules?.offers === false);
+
 // The saved offer's own page (/business/<slug>/offer/main): a link to share on WhatsApp and Status.
 const toast = useToast();
 const page = computed(() => {
@@ -52,14 +55,16 @@ async function save() {
         :sub="form.on && form.title ? form.title : t('website.offer.sub')"
         icon="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1zM17 8.5a5 5 0 0 1 0 7"
         :open="props.open"
-        :done="form.on && !!form.title && !expired"
+        :no-save="notAllowed"
+        :done="!notAllowed && form.on && !!form.title && !expired"
         :dirty="dirty"
         :saving="saving"
         @toggle="emit('toggle')"
         @save="save"
     >
-        <WebsiteToggle v-model="form.on" :label="t('website.offer.show')" :hint="t('website.offer.showHint')" />
-        <template v-if="form.on">
+        <p v-if="notAllowed" class="o-banner amber">{{ t('website.offer.notAllowed') }}</p>
+        <WebsiteToggle v-else v-model="form.on" :label="t('website.offer.show')" :hint="t('website.offer.showHint')" />
+        <template v-if="form.on && !notAllowed">
             <label class="o-field">
                 <span>{{ t('website.offer.headline') }}</span>
                 <input v-model="form.title" class="o-input" maxlength="80" :placeholder="t('website.offer.headlinePh')" />

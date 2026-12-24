@@ -1,9 +1,9 @@
-// A website design for every business type. Each one is a base layout (components/site/templates) with its own
-// colours and fonts: the layout's colour custom properties are worked out here from two or three seed colours, and set
-// on the layout's root element. The 14 base layouts stay as they are and can still be picked.
+// A website design for every business type: a base layout (components/site/templates) with one accent colour, one dark
+// colour and two fonts. Everything else (page, lines, soft sections, text) is worked out here and stays near neutral, so
+// the photos carry the colour. SiteShell sets the result as custom properties on the page.
 // Design keys: a base layout's key ('care') or a business type's key ('dental'); config/business.php `types`
 // keys must never equal a base layout's key.
-import { SITE_THEMES, readableOn, type SiteTheme } from './site-themes';
+import type { SiteTheme } from './site-themes';
 import type { SiteTemplateKey } from './site';
 
 /* ---------- colour ---------- */
@@ -19,10 +19,6 @@ function hex([r, g, b]: [number, number, number]): string {
 export function mix(a: string, b: string, t: number): string {
     const [x, y] = [rgb(a), rgb(b)];
     return hex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]);
-}
-function alpha(a: string, t: number): string {
-    const [r, g, b] = rgb(a);
-    return `rgba(${r}, ${g}, ${b}, ${t})`;
 }
 function luminance(a: string): number {
     const [r, g, b] = rgb(a).map((v) => {
@@ -105,265 +101,135 @@ export type SiteFontKey = keyof typeof SITE_FONTS;
 
 /* ---------- base layouts ---------- */
 
-type Seeds = Record<string, string>;
 interface Base {
-    /** CSS custom properties that hold the display (headings) and body fonts; one property when the layout uses one font */
-    display: string;
-    body: string;
-    fonts: { display: SiteFontKey; body: SiteFontKey; extra?: SiteFontKey[] };
-    /** seed colours of the layout as designed */
-    seeds: Seeds;
-    /** the layout's colour properties from seed colours */
-    vars: (s: Seeds) => Record<string, string>;
-    /** tokens for the pages beside the website (review page, offer pages) */
-    theme: (s: Seeds) => Partial<SiteTheme>;
+    accent: string;
+    dark: string;
+    display: SiteFontKey;
+    body: SiteFontKey;
+    /** corner radius of cards, photos and buttons */
+    radius: number;
+    /** headings in capitals (condensed faces) */
+    caps?: boolean;
+    /** the whole page is dark */
+    night?: boolean;
 }
 
-const W = '#ffffff';
-const K = '#000000';
-
 const BASES: Record<SiteTemplateKey, Base> = {
-    rasoi: {
-        display: '--head', body: '--body', fonts: { display: 'bricolage', body: 'inter' },
-        seeds: { bg: '#14231c', acc: '#e9b44c' },
-        vars: ({ bg, acc }) => ({
-            '--bg': bg!, '--bg2': mix(bg!, W, 0.05), '--bg3': mix(bg!, W, 0.09), '--line': mix(bg!, W, 0.1), '--line2': mix(bg!, W, 0.25),
-            '--ink': bg!, '--ink2': mix(bg!, W, 0.25), '--soft': mix(bg!, W, 0.7), '--fg2': mix(bg!, W, 0.84), '--fg3': mix(bg!, W, 0.77), '--fg-soft': mix(bg!, W, 0.88),
-            '--dots': mix(bg!, W, 0.6), '--star-off': mix(bg!, W, 0.18), '--bg-veil': alpha(bg!, 0.78),
-            '--acc': acc!, '--acc-hover': mix(acc!, W, 0.15), '--acc-dim': mix(acc!, bg!, 0.55),
-        }),
-        theme: ({ bg, acc }) => ({ bg: bg!, surface: mix(bg!, W, 0.05), line: mix(bg!, W, 0.1), muted: mix(bg!, W, 0.7), accent: acc!, onAccent: bg!, star: acc!, head: bg! }),
-    },
-    dukaan: {
-        display: '--font', body: '--font', fonts: { display: 'archivo', body: 'archivo' },
-        seeds: { acc: '#e8553e' },
-        vars: ({ acc }) => ({ '--acc': acc! }),
-        theme: ({ acc }) => ({ accent: acc!, onAccent: readableOn(acc!), star: acc! }),
-    },
-    circuit: {
-        display: '--head', body: '--body', fonts: { display: 'spaceGrotesk', body: 'inter' },
-        seeds: { acc: '#4f8cff' },
-        vars: ({ acc }) => ({ '--acc': acc!, '--acc2': mix(acc!, W, 0.4), '--acc-hover': mix(acc!, W, 0.16), '--ph-bg': mix('#0e1116', acc!, 0.1), '--ph-glow': mix('#161b22', acc!, 0.18) }),
-        theme: ({ acc }) => ({ accent: acc!, onAccent: '#0e1116', star: acc! }),
-    },
-    care: {
-        display: '--font', body: '--font', fonts: { display: 'jakarta', body: 'jakarta' },
-        seeds: { acc: '#0f766e', dark: '#0b4f49' },
-        vars: ({ acc, dark }) => {
-            const fg = mix(dark!, K, 0.45);
-            return {
-                '--acc': acc!, '--acc-dark': dark!, '--fg': fg, '--body': mix(fg, W, 0.2), '--muted': mix(fg, W, 0.27),
-                '--mint': mix(acc!, W, 0.955), '--mint2': mix(acc!, W, 0.9), '--line': mix(acc!, W, 0.86), '--line2': mix(acc!, W, 0.6),
-                '--tint-ink': mix(acc!, W, 0.75), '--ph-ink': mix(acc!, W, 0.5), '--foot-line': mix(fg, acc!, 0.4), '--foot-muted': mix(acc!, W, 0.62),
-            };
-        },
-        theme: ({ acc, dark }) => ({ bg: mix(acc!, W, 0.955), ink: mix(dark!, K, 0.45), muted: mix(mix(dark!, K, 0.45), W, 0.27), line: mix(acc!, W, 0.86), accent: acc!, star: acc!, head: dark! }),
-    },
-    glow: {
-        display: '--serif', body: '--sans', fonts: { display: 'playfair', body: 'dmSans' },
-        seeds: { plum: '#4a1d3f', bronze: '#b98a5e', bg: '#f7ece8' },
-        vars: ({ plum, bronze, bg }) => {
-            const fg = mix(plum!, K, 0.42);
-            return {
-                '--plum': plum!, '--plum2': mix(plum!, W, 0.08), '--plum-line': mix(plum!, W, 0.2), '--fg': fg, '--body': mix(plum!, W, 0.12), '--muted': readable(mix(plum!, W, 0.2), bg!, 5),
-                '--bg': bg!, '--bg2': mix(bg!, bronze!, 0.1), '--bg3': mix(bg!, bronze!, 0.08), '--bg-hi': mix(bg!, W, 0.8), '--bg-hi2': mix(bg!, W, 0.6),
-                '--line': mix(bg!, plum!, 0.1), '--line2': mix(bg!, plum!, 0.07), '--line3': mix(bg!, plum!, 0.15),
-                '--bronze': readable(bronze!, bg!, 2.4), '--gold': mix(bronze!, W, 0.35), '--bronze-wash': alpha(bronze!, 0.1), '--on-plum': readable(mix(plum!, W, 0.8), plum!, 4.8), '--on-plum2': readable(mix(plum!, W, 0.86), plum!, 4.8),
-            };
-        },
-        theme: ({ plum, bronze, bg }) => ({ bg: bg!, surface: mix(bg!, W, 0.8), ink: mix(plum!, K, 0.42), muted: readable(mix(plum!, W, 0.2), bg!, 5), line: mix(bg!, plum!, 0.1), accent: plum!, onAccent: W, star: readable(bronze!, bg!, 2.4), head: plum!, onHead: bg! }),
-    },
-    counsel: {
-        display: '--serif', body: '--sans', fonts: { display: 'plexSerif', body: 'plexSans' },
-        seeds: { navy: '#1b2a4a', brass: '#c58b2a' },
-        vars: ({ navy, brass }) => ({
-            '--navy': navy!, '--navy2': mix(navy!, K, 0.25), '--navy-hover': mix(navy!, W, 0.08), '--navy-hi': mix(navy!, W, 0.06), '--navy-map': mix(navy!, W, 0.06),
-            '--ink2': mix(navy!, W, 0.17), '--muted': readable(mix(navy!, W, 0.28), '#f5f6f8', 4.8), '--line2': mix(navy!, W, 0.62),
-            '--on-navy': readable(mix(navy!, W, 0.8), navy!, 4.8), '--on-navy-muted': readable(mix(navy!, W, 0.65), navy!, 4.5), '--navy-line': mix(navy!, W, 0.18), '--navy-line2': mix(navy!, W, 0.38),
-            '--brass': brass!, '--brass-ink': readable(mix(brass!, K, 0.22), '#ffffff', 4.5), '--brass-light': mix(brass!, W, 0.6), '--brass-hover': mix(brass!, W, 0.1),
-        }),
-        theme: ({ navy, brass }) => ({ ink: navy!, muted: readable(mix(navy!, W, 0.28), '#f5f6f8', 4.8), accent: navy!, star: brass!, head: mix(navy!, K, 0.25) }),
-    },
-    build: {
-        display: '--cond', body: '--sans', fonts: { display: 'barlowCond', body: 'barlow' },
-        seeds: { acc: '#f05a28' },
-        vars: ({ acc }) => ({ '--org': acc!, '--org-hover': mix(acc!, W, 0.12) }),
-        theme: ({ acc }) => ({ accent: acc!, onAccent: '#161616', star: acc! }),
-    },
-    vidya: {
-        display: '--font', body: '--font', fonts: { display: 'lexend', body: 'lexend' },
-        seeds: { blue: '#1e3a8a', yellow: '#facc15' },
-        vars: ({ blue, yellow }) => {
-            const navy = mix(blue!, K, 0.5);
-            return {
-                '--blue': blue!, '--blue2': mix(blue!, W, 0.05), '--blue-hover': mix(blue!, W, 0.06), '--navy': navy, '--navy2': mix(blue!, K, 0.3), '--ink': navy,
-                '--muted': mix(mix(blue!, K, 0.55), W, 0.3), '--tint': mix(blue!, W, 0.93), '--line': mix(blue!, W, 0.88), '--line2': mix(blue!, W, 0.72),
-                '--blue-line': mix(blue!, W, 0.28), '--on-blue': readable(mix(blue!, W, 0.84), blue!, 4.8), '--blue-pale': mix(blue!, W, 0.84), '--navy-line': mix(blue!, W, 0.12),
-                '--yellow': yellow!, '--yellow-hover': mix(yellow!, W, 0.25), '--yellow-pale': mix(yellow!, W, 0.8), '--yellow-ink': readable(mix(yellow!, K, 0.45), '#ffffff', 4.5),
-            };
-        },
-        theme: ({ blue, yellow }) => ({ bg: mix(blue!, W, 0.93), ink: mix(blue!, K, 0.5), muted: mix(mix(blue!, K, 0.55), W, 0.3), line: mix(blue!, W, 0.88), accent: blue!, star: yellow!, head: blue! }),
-    },
-    stay: {
-        display: '--serif', body: '--sans', fonts: { display: 'marcellus', body: 'karla' },
-        seeds: { green: '#1f3a2e', terra: '#b5643c' },
-        vars: ({ green, terra }) => ({
-            '--green': green!, '--green-hover': mix(green!, W, 0.08), '--green-mid': mix(green!, W, 0.2), '--green-line': mix(green!, W, 0.15), '--on-green': readable(mix(green!, W, 0.78), green!, 4.8),
-            '--sage': mix(green!, W, 0.5), '--sage-pale': mix(green!, W, 0.83),
-            '--terra': terra!, '--terra-pale': mix(terra!, W, 0.75), '--terra-ink': mix(terra!, K, 0.3), '--terra-light': mix(terra!, W, 0.3),
-        }),
-        theme: ({ green, terra }) => ({ accent: green!, star: terra!, head: green! }),
-    },
-    garage: {
-        display: '--cond', body: '--body', fonts: { display: 'sairaCond', body: 'saira' },
-        seeds: { acc: '#ffc400' },
-        vars: ({ acc }) => ({ '--acc': acc!, '--acc-hover': mix(acc!, W, 0.25) }),
-        theme: ({ acc }) => ({ accent: acc!, star: acc! }),
-    },
-    fit: {
-        display: '--disp', body: '--body', fonts: { display: 'anton', body: 'inter' },
-        seeds: { acc: '#c6f432' },
-        vars: ({ acc }) => ({ '--acc': acc!, '--acc-hover': mix(acc!, W, 0.2), '--acc-ink': readable(mix(acc!, K, 0.5), '#ffffff', 4.5) }),
-        theme: ({ acc }) => ({ accent: acc!, star: acc! }),
-    },
-    kirana: {
-        display: '--font', body: '--font', fonts: { display: 'figtree', body: 'figtree' },
-        seeds: { green: '#166534', amber: '#f59e0b' },
-        vars: ({ green, amber }) => {
-            const fg = mix(green!, K, 0.55);
-            return {
-                '--green': green!, '--green-hover': mix(green!, K, 0.25), '--fg': fg, '--soft': mix(fg, W, 0.25), '--fg2': mix(fg, W, 0.17), '--line2': mix(green!, W, 0.75),
-                '--on-green': readable(mix(green!, W, 0.82), green!, 4.8), '--on-green-muted': readable(mix(green!, W, 0.7), green!, 3.6), '--on-green2': readable(mix(green!, W, 0.75), green!, 4.5), '--green-line': mix(green!, W, 0.15),
-                '--amber': amber!, '--sun': mix(amber!, W, 0.8), '--amber-light': mix(amber!, W, 0.35), '--star': readable(mix(amber!, K, 0.12), '#ffffff', 2.6),
-                '--amber-ink': readable(mix(amber!, K, 0.6), mix(amber!, W, 0.8), 6), '--amber-ink2': readable(mix(amber!, K, 0.48), '#fffdf5', 5),
-            };
-        },
-        theme: ({ green, amber }) => ({ ink: mix(green!, K, 0.55), accent: green!, star: readable(mix(amber!, K, 0.12), '#ffffff', 2.6), head: green! }),
-    },
-    krishi: {
-        display: '--head', body: '--body', fonts: { display: 'martel', body: 'hind' },
-        seeds: { acc: '#3f6212', soil: '#5b3a1e', sand: '#e2c99a' },
-        vars: ({ acc, soil, sand }) => ({
-            '--acc': acc!, '--acc-line': mix(acc!, W, 0.18), '--acc-hover': mix(acc!, W, 0.1), '--on-acc': readable(mix(acc!, W, 0.8), acc!, 4.8), '--on-acc2': readable(mix(acc!, W, 0.84), acc!, 4.8), '--acc-pale': mix(acc!, W, 0.88),
-            '--soil': soil!, '--sand': sand!, '--sand-pale': mix(sand!, W, 0.45), '--foot-ink': mix(soil!, W, 0.75),
-        }),
-        theme: ({ acc, soil }) => ({ accent: acc!, head: acc!, star: readable(mix(soil!, '#b7791f', 0.7), '#ffffff', 2.6) }),
-    },
-    forge: {
-        display: '--sans', body: '--sans', fonts: { display: 'interTight', body: 'interTight' },
-        seeds: { acc: '#0047ff' },
-        vars: ({ acc }) => ({
-            '--acc': acc!, '--acc-hover': mix(acc!, K, 0.2), '--acc-light': mix(acc!, W, 0.5), '--acc-pale': mix(acc!, W, 0.86),
-            '--acc-grid': alpha(acc!, 0.07), '--acc-wash': mix(acc!, W, 0.93), '--acc-mute': mix(acc!, '#b4b8c0', 0.75),
-        }),
-        theme: ({ acc }) => ({ accent: acc!, star: acc! }),
-    },
+    rasoi: { accent: '#c79a4b', dark: '#1c1512', display: 'marcellus', body: 'karla', radius: 2 },
+    stay: { accent: '#8f6b2f', dark: '#16281f', display: 'cormorant', body: 'karla', radius: 2 },
+    glow: { accent: '#4a1d3f', dark: '#26101f', display: 'playfair', body: 'dmSans', radius: 3 },
+    care: { accent: '#0f766e', dark: '#0d2b28', display: 'jakarta', body: 'jakarta', radius: 10 },
+    counsel: { accent: '#1b2a4a', dark: '#121c33', display: 'plexSerif', body: 'plexSans', radius: 2 },
+    build: { accent: '#f05a28', dark: '#161616', display: 'barlowCond', body: 'barlow', radius: 0, caps: true },
+    vidya: { accent: '#1e3a8a', dark: '#111c40', display: 'lexend', body: 'lexend', radius: 8 },
+    garage: { accent: '#ffc400', dark: '#141414', display: 'sairaCond', body: 'saira', radius: 2, caps: true },
+    fit: { accent: '#c6f432', dark: '#0d0e10', display: 'anton', body: 'inter', radius: 2, caps: true, night: true },
+    kirana: { accent: '#166534', dark: '#12261a', display: 'figtree', body: 'figtree', radius: 10 },
+    krishi: { accent: '#3f6212', dark: '#1c2612', display: 'martel', body: 'hind', radius: 4 },
+    forge: { accent: '#0047ff', dark: '#111827', display: 'interTight', body: 'interTight', radius: 0 },
+    dukaan: { accent: '#e8553e', dark: '#141414', display: 'archivo', body: 'archivo', radius: 0 },
+    circuit: { accent: '#1d4ed8', dark: '#0d1017', display: 'spaceGrotesk', body: 'inter', radius: 12 },
 };
 
 /* ---------- a design per business type ---------- */
 
-interface TypeDesign {
-    base: SiteTemplateKey;
-    colours: Seeds;
-    display?: SiteFontKey;
-    body?: SiteFontKey;
-}
+type TypeDesign = readonly [base: SiteTemplateKey, accent: string, dark: string, display: SiteFontKey, body: SiteFontKey];
 
 /** Keyed by business type (config/business.php `types`). */
 export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     // Food & sweets
-    restaurant: { base: 'rasoi', colours: { bg: '#2b1410', acc: '#f2a93b' }, display: 'rozha', body: 'mukta' },
-    cafe: { base: 'rasoi', colours: { bg: '#24170f', acc: '#e9a978' }, display: 'fraunces', body: 'dmSans' },
-    sweet_shop: { base: 'glow', colours: { plum: '#8a1538', bronze: '#b7791f', bg: '#fff4e6' }, display: 'rozha', body: 'mukta' },
-    bakery: { base: 'kirana', colours: { green: '#9d2b4a', amber: '#f4b860' }, display: 'baloo', body: 'baloo' },
-    tiffin: { base: 'kirana', colours: { green: '#b4410c', amber: '#facc15' }, display: 'mukta', body: 'mukta' },
-    juice_icecream: { base: 'kirana', colours: { green: '#0e7490', amber: '#fda4af' }, display: 'baloo', body: 'baloo' },
-    caterer: { base: 'stay', colours: { green: '#3d2817', terra: '#a8741d' }, display: 'cormorant', body: 'karla' },
+    restaurant: ['rasoi', '#c79a4b', '#1c1512', 'marcellus', 'karla'],
+    cafe: ['rasoi', '#c08552', '#211812', 'fraunces', 'dmSans'],
+    sweet_shop: ['glow', '#8a1538', '#34101c', 'playfair', 'mukta'],
+    bakery: ['kirana', '#a8324a', '#2e1519', 'dmSerif', 'dmSans'],
+    tiffin: ['kirana', '#b4410c', '#2b1a10', 'mukta', 'mukta'],
+    juice_icecream: ['kirana', '#0e7490', '#0d2a33', 'outfit', 'outfit'],
+    caterer: ['stay', '#9a6b1f', '#2a1d12', 'cormorant', 'karla'],
     // Grocery & daily needs
-    kirana_store: { base: 'kirana', colours: { green: '#b91c1c', amber: '#facc15' }, display: 'baloo', body: 'baloo' },
-    supermarket: { base: 'dukaan', colours: { acc: '#16a34a' }, display: 'outfit', body: 'outfit' },
-    dairy: { base: 'kirana', colours: { green: '#1e3a8a', amber: '#fde68a' }, display: 'nunito', body: 'nunito' },
-    fruits_vegetables: { base: 'krishi', colours: { acc: '#15803d', soil: '#7c2d12', sand: '#fcd34d' }, body: 'mukta' },
-    meat_fish: { base: 'dukaan', colours: { acc: '#b91c1c' }, display: 'rubik', body: 'rubik' },
-    dry_fruits: { base: 'glow', colours: { plum: '#5b3a1a', bronze: '#c28840', bg: '#f8f0e3' }, display: 'laila', body: 'mukta' },
+    kirana_store: ['kirana', '#b91c1c', '#2a1414', 'figtree', 'figtree'],
+    supermarket: ['dukaan', '#15803d', '#10251a', 'outfit', 'outfit'],
+    dairy: ['kirana', '#1e40af', '#111c3d', 'nunito', 'nunito'],
+    fruits_vegetables: ['krishi', '#15803d', '#14281b', 'mukta', 'mukta'],
+    meat_fish: ['dukaan', '#b91c1c', '#1d1414', 'rubik', 'rubik'],
+    dry_fruits: ['glow', '#7a4a18', '#2e1f10', 'laila', 'mukta'],
     // Mobile & electronics
-    mobile_shop: { base: 'circuit', colours: { acc: '#a78bfa' }, display: 'outfit', body: 'inter' },
-    mobile_repair: { base: 'garage', colours: { acc: '#22d3ee' }, display: 'khand', body: 'rajdhani' },
-    electronics_store: { base: 'forge', colours: { acc: '#dc2626' }, display: 'manrope', body: 'manrope' },
-    computer_shop: { base: 'circuit', colours: { acc: '#34d399' }, display: 'rajdhani', body: 'inter' },
-    appliance_repair: { base: 'garage', colours: { acc: '#60a5fa' }, display: 'barlowCond', body: 'saira' },
+    mobile_shop: ['circuit', '#1d4ed8', '#0d1017', 'outfit', 'inter'],
+    mobile_repair: ['garage', '#22b8cf', '#0f171a', 'khand', 'inter'],
+    electronics_store: ['forge', '#dc2626', '#18181b', 'manrope', 'manrope'],
+    computer_shop: ['circuit', '#047857', '#0d1512', 'interTight', 'inter'],
+    appliance_repair: ['garage', '#5b9bff', '#101722', 'barlowCond', 'barlow'],
     // Clothes, shoes & shopping
-    clothing: { base: 'dukaan', colours: { acc: '#7c3aed' }, display: 'jost', body: 'jost' },
-    footwear: { base: 'dukaan', colours: { acc: '#ea580c' }, display: 'rubik', body: 'rubik' },
-    jewellery: { base: 'glow', colours: { plum: '#6b0f1a', bronze: '#b8901f', bg: '#fbf6ec' }, display: 'cormorant', body: 'mukta' },
-    boutique_tailor: { base: 'glow', colours: { plum: '#831843', bronze: '#c2577f', bg: '#fdf2f8' }, display: 'dmSerif', body: 'dmSans' },
-    gifts_stationery: { base: 'kirana', colours: { green: '#6d28d9', amber: '#fbbf24' }, display: 'baloo', body: 'baloo' },
-    furniture: { base: 'stay', colours: { green: '#3f2e1e', terra: '#b8692f' }, display: 'fraunces', body: 'karla' },
-    optical: { base: 'care', colours: { acc: '#1d4ed8', dark: '#1e3a8a' }, display: 'manrope', body: 'manrope' },
+    clothing: ['dukaan', '#141414', '#141414', 'jost', 'jost'],
+    footwear: ['dukaan', '#c2410c', '#161311', 'archivo', 'archivo'],
+    jewellery: ['glow', '#6b0f1a', '#2b0a10', 'cormorant', 'mukta'],
+    boutique_tailor: ['glow', '#831843', '#2c1020', 'dmSerif', 'dmSans'],
+    gifts_stationery: ['kirana', '#0f766e', '#10201e', 'figtree', 'figtree'],
+    furniture: ['stay', '#8a5a2b', '#241a12', 'fraunces', 'karla'],
+    optical: ['care', '#1d4ed8', '#0f1b3d', 'manrope', 'manrope'],
     // Beauty & salon
-    salon: { base: 'glow', colours: { plum: '#1f2937', bronze: '#b08155', bg: '#f5f0eb' }, display: 'dmSerif', body: 'dmSans' },
-    beauty_parlour: { base: 'glow', colours: { plum: '#9d174d', bronze: '#c9735f', bg: '#fdf0f3' }, display: 'laila', body: 'poppins' },
-    spa: { base: 'care', colours: { acc: '#3f6b5c', dark: '#2a4a40' }, display: 'lora', body: 'lora' },
-    makeup_mehendi: { base: 'glow', colours: { plum: '#7c2d12', bronze: '#c2410c', bg: '#fff7ed' }, display: 'playfair', body: 'mukta' },
+    salon: ['glow', '#1f2937', '#151a22', 'dmSerif', 'dmSans'],
+    beauty_parlour: ['glow', '#9d174d', '#34101f', 'playfair', 'poppins'],
+    spa: ['care', '#3f6b5c', '#1d312a', 'lora', 'lora'],
+    makeup_mehendi: ['glow', '#8a3412', '#2c130a', 'playfair', 'mukta'],
     // Health & medical
-    clinic: { base: 'care', colours: { acc: '#0369a1', dark: '#0c4a6e' }, display: 'mukta', body: 'mukta' },
-    dental: { base: 'care', colours: { acc: '#0e7490', dark: '#164e63' }, display: 'nunito', body: 'nunito' },
-    pharmacy: { base: 'care', colours: { acc: '#047857', dark: '#064e3b' }, display: 'poppins', body: 'poppins' },
-    diagnostic: { base: 'counsel', colours: { navy: '#1e3a5f', brass: '#38bdf8' }, display: 'sora', body: 'inter' },
-    physio: { base: 'fit', colours: { acc: '#38bdf8' }, display: 'oswald', body: 'inter' },
-    ayurveda: { base: 'krishi', colours: { acc: '#4d7c0f', soil: '#713f12', sand: '#e9d5a0' }, display: 'eczar', body: 'hind' },
-    vet: { base: 'kirana', colours: { green: '#7c3aed', amber: '#fbbf24' }, display: 'nunito', body: 'nunito' },
+    clinic: ['care', '#0369a1', '#0b2a3d', 'mukta', 'mukta'],
+    dental: ['care', '#0e7490', '#0e2b33', 'nunito', 'nunito'],
+    pharmacy: ['care', '#047857', '#0b2a20', 'poppins', 'poppins'],
+    diagnostic: ['counsel', '#1e3a5f', '#12233a', 'sora', 'inter'],
+    physio: ['care', '#0f766e', '#0f2a28', 'jakarta', 'jakarta'],
+    ayurveda: ['krishi', '#4d7c0f', '#1f2a12', 'eczar', 'hind'],
+    vet: ['kirana', '#b4530a', '#2a1a12', 'nunito', 'nunito'],
     // Education & classes
-    coaching: { base: 'vidya', colours: { blue: '#b91c1c', yellow: '#fbbf24' }, display: 'poppins', body: 'poppins' },
-    tuition: { base: 'vidya', colours: { blue: '#047857', yellow: '#fde047' }, display: 'nunito', body: 'nunito' },
-    school: { base: 'vidya', colours: { blue: '#7c3aed', yellow: '#fcd34d' }, display: 'baloo', body: 'baloo' },
-    computer_institute: { base: 'circuit', colours: { acc: '#22d3ee' }, display: 'sora', body: 'inter' },
-    music_dance: { base: 'glow', colours: { plum: '#4c1d95', bronze: '#d97706', bg: '#faf5ff' }, display: 'eczar', body: 'poppins' },
-    driving_school: { base: 'garage', colours: { acc: '#f97316' }, display: 'teko', body: 'saira' },
+    coaching: ['vidya', '#b91c1c', '#1b1a2b', 'poppins', 'poppins'],
+    tuition: ['vidya', '#047857', '#0f2620', 'nunito', 'nunito'],
+    school: ['vidya', '#1d4ed8', '#12204a', 'nunito', 'nunito'],
+    computer_institute: ['circuit', '#0e7490', '#0c1a20', 'sora', 'inter'],
+    music_dance: ['glow', '#7c2d5a', '#26122a', 'eczar', 'poppins'],
+    driving_school: ['garage', '#f97316', '#171412', 'teko', 'saira'],
     // Fitness & sports
-    gym: { base: 'fit', colours: { acc: '#f97316' }, display: 'bebas', body: 'inter' },
-    yoga: { base: 'care', colours: { acc: '#9a3412', dark: '#7c2d12' }, display: 'mukta', body: 'mukta' },
-    sports_academy: { base: 'fit', colours: { acc: '#22c55e' }, display: 'teko', body: 'rajdhani' },
-    sports_shop: { base: 'dukaan', colours: { acc: '#2563eb' }, display: 'barlow', body: 'barlow' },
+    gym: ['fit', '#f97316', '#0f0e0d', 'bebas', 'inter'],
+    yoga: ['care', '#9a3412', '#2d1710', 'lora', 'mukta'],
+    sports_academy: ['fit', '#22c55e', '#0c110e', 'teko', 'rajdhani'],
+    sports_shop: ['dukaan', '#2563eb', '#0f1729', 'barlow', 'barlow'],
     // Vehicles & garage
-    car_service: { base: 'garage', colours: { acc: '#ef4444' }, display: 'oswald', body: 'saira' },
-    bike_service: { base: 'garage', colours: { acc: '#84cc16' }, display: 'teko', body: 'rajdhani' },
-    vehicle_dealer: { base: 'circuit', colours: { acc: '#fb7185' }, display: 'sora', body: 'inter' },
-    tyres_batteries: { base: 'garage', colours: { acc: '#fb923c' }, display: 'khand', body: 'saira' },
-    car_wash: { base: 'circuit', colours: { acc: '#38bdf8' }, display: 'outfit', body: 'inter' },
+    car_service: ['garage', '#dc2626', '#141414', 'oswald', 'saira'],
+    bike_service: ['garage', '#84cc16', '#141611', 'teko', 'rajdhani'],
+    vehicle_dealer: ['circuit', '#b91c1c', '#12131a', 'sora', 'inter'],
+    tyres_batteries: ['garage', '#fb923c', '#161412', 'khand', 'saira'],
+    car_wash: ['circuit', '#0369a1', '#0c151c', 'outfit', 'inter'],
     // Hotels, halls & travel
-    hotel: { base: 'stay', colours: { green: '#1e3a5f', terra: '#a8803f' }, display: 'cormorant', body: 'karla' },
-    homestay: { base: 'stay', colours: { green: '#3f6212', terra: '#c2410c' }, display: 'fraunces', body: 'karla' },
-    hostel_pg: { base: 'vidya', colours: { blue: '#0f766e', yellow: '#fbbf24' }, display: 'outfit', body: 'outfit' },
-    banquet: { base: 'glow', colours: { plum: '#7f1d1d', bronze: '#b8860b', bg: '#fff8ee' }, display: 'rozha', body: 'mukta' },
-    travel_agency: { base: 'stay', colours: { green: '#0c4a6e', terra: '#ea580c' }, display: 'dmSerif', body: 'karla' },
+    hotel: ['stay', '#8f6b2f', '#14243a', 'cormorant', 'karla'],
+    homestay: ['stay', '#4d6b1c', '#1f2a14', 'fraunces', 'karla'],
+    hostel_pg: ['vidya', '#0f766e', '#11231f', 'outfit', 'outfit'],
+    banquet: ['glow', '#7f1d1d', '#2b0f0f', 'playfair', 'mukta'],
+    travel_agency: ['stay', '#c2410c', '#0c2a3d', 'dmSerif', 'karla'],
     // Home & construction
-    builder: { base: 'build', colours: { acc: '#facc15' }, display: 'oswald', body: 'barlow' },
-    real_estate: { base: 'counsel', colours: { navy: '#0f3d3e', brass: '#d4a373' }, display: 'playfair', body: 'inter' },
-    building_materials: { base: 'forge', colours: { acc: '#c2410c' }, display: 'workSans', body: 'workSans' },
-    interior: { base: 'stay', colours: { green: '#2f2a24', terra: '#a16207' }, display: 'dmSerif', body: 'karla' },
-    home_repairs: { base: 'build', colours: { acc: '#38bdf8' }, display: 'teko', body: 'barlow' },
-    solar_water: { base: 'forge', colours: { acc: '#0369a1' }, display: 'manrope', body: 'manrope' },
+    builder: ['build', '#facc15', '#161616', 'oswald', 'barlow'],
+    real_estate: ['counsel', '#0f3d3e', '#0c2526', 'playfair', 'inter'],
+    building_materials: ['forge', '#c2410c', '#1a1614', 'workSans', 'workSans'],
+    interior: ['stay', '#7a5a34', '#211d18', 'dmSerif', 'karla'],
+    home_repairs: ['build', '#38bdf8', '#10181f', 'oswald', 'barlow'],
+    solar_water: ['forge', '#0369a1', '#0c2231', 'manrope', 'manrope'],
     // Professional services
-    ca_tax: { base: 'counsel', colours: { navy: '#14532d', brass: '#ca8a04' }, display: 'lora', body: 'plexSans' },
-    lawyer: { base: 'counsel', colours: { navy: '#3b0d11', brass: '#c9a227' }, display: 'cormorant', body: 'inter' },
-    finance: { base: 'counsel', colours: { navy: '#0c4a6e', brass: '#f59e0b' }, display: 'sora', body: 'inter' },
-    printing: { base: 'dukaan', colours: { acc: '#db2777' }, display: 'spaceGrotesk', body: 'spaceGrotesk' },
-    photo_studio: { base: 'fit', colours: { acc: '#fbbf24' }, display: 'oswald', body: 'inter' },
-    events: { base: 'glow', colours: { plum: '#581c87', bronze: '#b8860b', bg: '#fdf4ff' }, display: 'dmSerif', body: 'poppins' },
-    home_services: { base: 'care', colours: { acc: '#15803d', dark: '#14532d' }, display: 'poppins', body: 'poppins' },
-    agency: { base: 'forge', colours: { acc: '#7c3aed' }, display: 'sora', body: 'sora' },
-    other: { base: 'counsel', colours: { navy: '#1f2937', brass: '#d97706' }, display: 'poppins', body: 'inter' },
+    ca_tax: ['counsel', '#14532d', '#0d2417', 'lora', 'plexSans'],
+    lawyer: ['counsel', '#4a1217', '#22090c', 'cormorant', 'inter'],
+    finance: ['counsel', '#0c4a6e', '#0a2536', 'sora', 'inter'],
+    printing: ['dukaan', '#be185d', '#1a1216', 'spaceGrotesk', 'spaceGrotesk'],
+    photo_studio: ['fit', '#fbbf24', '#0f0f10', 'oswald', 'inter'],
+    events: ['glow', '#6b2140', '#22101a', 'dmSerif', 'poppins'],
+    home_services: ['care', '#15803d', '#11261a', 'poppins', 'poppins'],
+    agency: ['forge', '#4338ca', '#15151c', 'sora', 'sora'],
+    other: ['counsel', '#b45309', '#1f2937', 'poppins', 'inter'],
     // Farming & agriculture
-    agri_inputs: { base: 'krishi', colours: { acc: '#166534', soil: '#78350f', sand: '#fcd34d' }, display: 'baloo', body: 'hind' },
-    farm_equipment: { base: 'garage', colours: { acc: '#ea580c' }, display: 'teko', body: 'rajdhani' },
-    nursery: { base: 'krishi', colours: { acc: '#15803d', soil: '#3f6212', sand: '#bbf7d0' }, display: 'fraunces', body: 'mukta' },
-    farm_produce: { base: 'kirana', colours: { green: '#3f6212', amber: '#f59e0b' }, display: 'mukta', body: 'mukta' },
-    dairy_poultry: { base: 'krishi', colours: { acc: '#1e40af', soil: '#78350f', sand: '#fde68a' } },
+    agri_inputs: ['krishi', '#166534', '#15251a', 'mukta', 'hind'],
+    farm_equipment: ['garage', '#f97316', '#15130f', 'teko', 'rajdhani'],
+    nursery: ['krishi', '#15803d', '#17281b', 'fraunces', 'mukta'],
+    farm_produce: ['kirana', '#4d7c0f', '#1d2612', 'mukta', 'mukta'],
+    dairy_poultry: ['krishi', '#1e40af', '#14203f', 'martel', 'hind'],
     // Manufacturing & wholesale
-    manufacturer: { base: 'forge', colours: { acc: '#0f766e' }, display: 'plexSans', body: 'plexSans' },
-    wholesaler: { base: 'dukaan', colours: { acc: '#1d4ed8' }, display: 'workSans', body: 'workSans' },
-    fabrication: { base: 'build', colours: { acc: '#fb923c' }, display: 'khand', body: 'barlow' },
+    manufacturer: ['forge', '#0f766e', '#11201e', 'plexSans', 'plexSans'],
+    wholesaler: ['dukaan', '#1d4ed8', '#111a2e', 'workSans', 'workSans'],
+    fabrication: ['build', '#fb923c', '#171412', 'khand', 'barlow'],
 };
 
 /* ---------- resolving a design ---------- */
@@ -371,25 +237,25 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
 export interface ResolvedDesign {
     key: string;
     base: SiteTemplateKey;
-    /** custom properties for the layout's root element (empty for a base layout) */
+    /** custom properties for the website's root element (SiteShell) */
     style: Record<string, string>;
     fontHref: string;
+    /** tokens for the pages beside the website (review page, offer pages) */
     theme: SiteTheme;
 }
 
-function isBase(key: string): key is SiteTemplateKey {
-    return Object.prototype.hasOwnProperty.call(BASES, key);
-}
+const own = (o: object, key: string) => Object.prototype.hasOwnProperty.call(o, key);
+const isBase = (key: string): key is SiteTemplateKey => own(BASES, key);
 
 /** Whether the key names a design (a base layout or a business type's design). */
 export function isDesign(key: string | null | undefined): boolean {
-    return !!key && (isBase(key) || Object.prototype.hasOwnProperty.call(TYPE_DESIGNS, key));
+    return !!key && (isBase(key) || own(TYPE_DESIGNS, key));
 }
 
 export function designBase(key: string | null | undefined): SiteTemplateKey {
     if (!key) return 'counsel';
     if (isBase(key)) return key;
-    return TYPE_DESIGNS[key]?.base ?? 'counsel';
+    return TYPE_DESIGNS[key]?.[0] ?? 'counsel';
 }
 
 function fontHref(keys: SiteFontKey[]): string {
@@ -397,9 +263,11 @@ function fontHref(keys: SiteFontKey[]): string {
     return `https://fonts.googleapis.com/css2?${families.join('&')}&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap`;
 }
 
+const W = '#ffffff';
+const K = '#000000';
 const cache = new Map<string, ResolvedDesign>();
 
-/** Everything a page needs to show a design: its layout, the layout's colours and fonts, and its theme tokens. */
+/** Everything a page needs to show a design: its layout, colours, fonts and theme tokens. */
 export function resolveDesign(key: string | null | undefined): ResolvedDesign {
     const k = isDesign(key) ? key! : 'counsel';
     const hit = cache.get(k);
@@ -407,40 +275,36 @@ export function resolveDesign(key: string | null | undefined): ResolvedDesign {
 
     const baseKey = designBase(k);
     const base = BASES[baseKey];
-    const type = isBase(k) ? null : TYPE_DESIGNS[k]!;
-    const display = type?.display ?? base.fonts.display;
-    const body = type?.body ?? (type?.display && base.display === base.body ? type.display : base.fonts.body);
+    const [accent, dark, display, body] = isBase(k) ? [base.accent, base.dark, base.display, base.body] : TYPE_DESIGNS[k]!.slice(1) as [string, string, SiteFontKey, SiteFontKey];
 
-    const style: Record<string, string> = {};
-    let theme: SiteTheme = { ...SITE_THEMES[baseKey] };
-    if (type) {
-        const seeds = { ...base.seeds, ...type.colours };
-        Object.assign(style, base.vars(seeds));
-        if (base.display === base.body) {
-            style[base.body] = SITE_FONTS[body].css;
-        } else {
-            style[base.display] = SITE_FONTS[display].css;
-            style[base.body] = SITE_FONTS[body].css;
-        }
-        theme = { ...theme, ...base.theme(seeds), display: SITE_FONTS[display].css, body: SITE_FONTS[body].css };
-    }
-
-    const fonts: SiteFontKey[] = base.display === base.body ? [body] : [display, body];
-    const resolved: ResolvedDesign = { key: k, base: baseKey, style, fontHref: fontHref([...fonts, ...(base.fonts.extra ?? [])]), theme };
+    const onAccent = contrast(accent, W) >= 4.5 ? W : mix(dark, K, 0.3);
+    const page = base.night
+        ? { paper: dark, soft: mix(dark, W, 0.05), ink: '#ffffff', text: mix(dark, W, 0.78), muted: mix(dark, W, 0.62), line: mix(dark, W, 0.15) }
+        : { paper: W, soft: mix(dark, W, 0.96), ink: mix(dark, K, 0.1), text: mix(dark, W, 0.22), muted: readable(mix(dark, W, 0.38), mix(dark, W, 0.96), 4.8), line: mix(dark, W, 0.87) };
+    // on the dark footer and over photos the accent is used only when it stands out there
+    const onDark = contrast(accent, dark) >= 3.4 ? accent : W;
+    const deep = base.night ? mix(dark, K, 0.45) : dark;
+    const style: Record<string, string> = {
+        '--paper': page.paper, '--soft': page.soft, '--ink': page.ink, '--text': page.text, '--muted': page.muted, '--line': page.line,
+        '--acc': accent, '--on-acc': onAccent, '--acc-hover': mix(accent, onAccent === W ? K : W, 0.14), '--acc-ink': readable(accent, page.soft, 4.6),
+        '--dark': deep, '--dark-2': mix(deep, W, 0.06), '--dark-line': mix(deep, W, 0.17), '--dark-text': mix(deep, W, 0.76), '--dark-muted': mix(deep, W, 0.62),
+        '--hot': onDark, '--on-hot': onDark === W ? dark : onAccent, '--hot-hover': onDark === W ? mix(W, dark, 0.1) : mix(onDark, W, 0.14),
+        '--r': `${base.radius}px`, '--head': SITE_FONTS[display].css, '--body': SITE_FONTS[body].css, '--case': base.caps ? 'uppercase' : 'none',
+    };
+    const theme: SiteTheme = {
+        bg: page.soft, surface: base.night ? mix(dark, W, 0.08) : W, ink: page.ink, muted: page.muted, line: page.line,
+        accent, onAccent, star: base.night ? accent : '#d98a04', head: deep, onHead: W, radius: Math.max(base.radius, 2),
+        display: SITE_FONTS[display].css, body: SITE_FONTS[body].css, caps: base.caps, dark: base.night,
+    };
+    const resolved: ResolvedDesign = { key: k, base: baseKey, style, fontHref: fontHref([display, body]), theme };
     cache.set(k, resolved);
     return resolved;
 }
 
-/** The second colour of a design, beside its main one (brass, terracotta, yellow…); null when it has only one. */
-export function secondColour(key: string): string | null {
-    const seeds: Seeds = { ...BASES[designBase(key)].seeds, ...TYPE_DESIGNS[key]?.colours };
-    return seeds.amber ?? seeds.yellow ?? seeds.brass ?? seeds.terra ?? seeds.bronze ?? seeds.sand ?? null;
-}
-
 /** Main colours of a design: [dark, accent, light], for picker swatches. */
 export function designColours(key: string): [string, string, string] {
-    const t = resolveDesign(key).theme;
-    return [t.head, t.accent, t.bg];
+    const { style } = resolveDesign(key);
+    return [style['--dark']!, style['--acc']!, style['--soft']!];
 }
 
 /** Every design key: the base layouts, then one per business type. */

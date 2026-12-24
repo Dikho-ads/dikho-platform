@@ -54,6 +54,20 @@ const claimLink = computed(() => {
     }
 });
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
+/** The numbers the law wants on every promotion: FSSAI for food, RERA for property, and a financial adviser's. */
+const numbers = computed(() => {
+    const l = s.value.legal;
+    if (!l) return [];
+    const f = l.finance ?? {};
+    return [
+        l.fssai ? `${t(l.fssai.startsWith('2') ? 'fssaiReg' : 'fssaiLic')} ${l.fssai}` : null,
+        ...l.rera.map((r) => `${t('reraNo')} ${r.number}${r.name ? ` (${r.name})` : ''}`),
+        l.rera.length && l.rera_site ? new URL(l.rera_site).host : null,
+        f.sebi ? `${t('sebiNo')} ${f.sebi}` : null,
+        f.irdai ? `${t('irdaiNo')} ${f.irdai}` : null,
+        f.amfi ? `${t('amfiNo')} ${f.amfi}` : null,
+    ].filter((x): x is string => !!x);
+});
 const siteUrl = computed(() => `/business/${s.value.slug}`);
 const image = computed(() => offer.value?.image_url || s.value.cover_url || null);
 
@@ -136,6 +150,7 @@ useHead(() => {
                     {{ s.address.line }}
                     <template v-if="s.address.directions_url"> · <a :href="s.address.directions_url" target="_blank" rel="noopener" @click="tap('directions')">{{ t('directions') }}</a></template>
                 </p>
+                <p v-if="numbers.length" class="of-muted"><span v-for="(n, i) in numbers" :key="i" class="of-law">{{ n }}</span></p>
                 <a href="/" class="of-made">{{ t('madeWith') }}</a>
             </footer>
         </main>
@@ -143,6 +158,9 @@ useHead(() => {
 </template>
 
 <style scoped>
+.of-law {
+    display: block;
+}
 .of { min-height: 100vh; background: var(--t-bg); color: var(--t-ink); font: 400 16px/1.5 var(--t-body); }
 .of-head { background: var(--t-head); color: var(--t-on-head); }
 .of-brand { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto; padding: 14px 20px; color: inherit; text-decoration: none; }

@@ -3,7 +3,7 @@ import { baseFixture } from './base';
 export default baseFixture({
     cover_url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%23334155'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>cover</text></svg>",
     gallery: [{ url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%23c2410c'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>one</text></svg>", caption: null },{ url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%230e7490'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>two</text></svg>", caption: null },{ url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%234d7c0f'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>three</text></svg>", caption: null },{ url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%237c3aed'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>four</text></svg>", caption: null }],
-    logo_url: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><rect width='800' height='600' fill='%23b91c1c'/><text x='400' y='320' font-size='60' text-anchor='middle' fill='white'>L</text></svg>",
+    logo_url: null,
     slug: 'deccan-precision-engineering',
     name: 'Deccan Precision Engineering',
     name_local: 'डेक्कन प्रिसिजन इंजिनिअरिंग',

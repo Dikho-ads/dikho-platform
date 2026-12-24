@@ -274,5 +274,7 @@
     "Use at most :n letters or numbers.": "ज़्यादा से ज़्यादा :n अक्षर या अंक लिखें।",
     "Use English letters and numbers, with dashes between words.": "अंग्रेज़ी अक्षर और अंक लिखें, शब्दों के बीच डैश (-) लगाएँ।",
     "This word is kept for Dikho pages. Try another.": "यह शब्द Dikho के पेजों के लिए रखा है। कोई और आज़माएँ।",
-    "Another business already uses this address. Try one of these.": "यह पता कोई दूसरा बिज़नेस इस्तेमाल कर रहा है। इनमें से कोई आज़माएँ।"
+    "Another business already uses this address. Try one of these.": "यह पता कोई दूसरा बिज़नेस इस्तेमाल कर रहा है। इनमें से कोई आज़माएँ।",
+    "An FSSAI number has 14 digits and starts with 1 or 2.": "FSSAI नंबर 14 अंकों का होता है और 1 या 2 से शुरू होता है।",
+    "Check the CIN: it has 21 letters and numbers, like U12345MH2020PTC123456.": "CIN जाँचें: इसमें 21 अक्षर और अंक होते हैं, जैसे U12345MH2020PTC123456।"
 }

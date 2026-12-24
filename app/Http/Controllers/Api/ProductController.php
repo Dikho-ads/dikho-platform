@@ -19,6 +19,9 @@ class ProductController extends Controller
 {
     public const MAX_PER_SHOP = 60;
 
+    /** What a packed product's label says, all optional. */
+    private const LABEL = ['net_quantity', 'unit_price', 'maker', 'origin', 'best_before'];
+
     public function index(Request $request): JsonResponse
     {
         $products = $this->shop($request)->products()->with('media')->orderBy('sort')->orderBy('id')->get();
@@ -76,6 +79,8 @@ class ProductController extends Controller
             'offer' => ['sometimes', 'nullable', 'string', 'max:120'],
             'media_id' => ['sometimes', 'nullable', 'integer', Rule::exists('media', 'id')->where('shop_id', $shop->id)],
             'is_hero' => ['sometimes', 'boolean'],
+            'label' => ['sometimes', 'nullable', 'array:'.implode(',', self::LABEL)],
+            'label.*' => ['nullable', 'string', 'max:160'],
         ] + ($creating ? [] : ['sort' => ['sometimes', 'integer', 'min:0', 'max:65000']]);
     }
 
@@ -91,6 +96,11 @@ class ProductController extends Controller
             if (array_key_exists($field, $data)) {
                 $data[$field] = filled($data[$field]) ? trim((string) $data[$field]) : null;
             }
+        }
+
+        if (array_key_exists('label', $data)) {
+            $label = array_filter(array_map(fn (mixed $value): string => trim((string) $value), (array) $data['label']), fn (string $value): bool => $value !== '');
+            $data['label'] = $label ?: null;
         }
 
         return $data;

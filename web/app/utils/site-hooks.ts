@@ -1,6 +1,6 @@
 // The first line a visitor reads on a business website, per business type: what the customer wants, not what the shop is.
 // No promises an owner has not made (no prices, times or guarantees). An owner's own slogan always comes first (useSiteHero).
-import { GROUP_TYPE } from './site-art/match';
+import { GROUP_TYPE } from './site-photos/match';
 import type { PublicSite, SiteLang } from './site';
 
 type Line = readonly [en: string, hi: string, mr: string];

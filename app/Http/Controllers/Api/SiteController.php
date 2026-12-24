@@ -7,6 +7,7 @@ use App\Models\Shop;
 use App\Services\BusinessTypes;
 use App\Services\SiteAddress;
 use App\Services\SitePresenter;
+use App\Services\SiteRules;
 use App\Services\StarterSite;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,9 +23,10 @@ class SiteController extends Controller
     private const SITE_KEYS = [
         'tagline', 'about', 'highlights', 'services', 'steps', 'faqs', 'brands', 'hours', 'socials', 'google_review_url',
         'maps_url', 'lat', 'lng', 'cover_id', 'gallery_ids', 'show_reviews', 'show_prices', 'enquiry_prompt', 'offer',
+        'legal', 'rates', 'people', 'faq_basics', 'show_enquiry',
     ];
 
-    public function __construct(private SitePresenter $presenter, private SiteAddress $address) {}
+    public function __construct(private SitePresenter $presenter, private SiteAddress $address, private SiteRules $siteRules) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -34,7 +36,7 @@ class SiteController extends Controller
     public function update(Request $request): JsonResponse
     {
         $shop = $this->shop($request);
-        $data = $request->validate($this->rules($shop));
+        $data = $request->validate($this->rules($shop), $this->siteRules->messages());
 
         $site = $shop->site ?? [];
         $edited = [];
@@ -45,6 +47,9 @@ class SiteController extends Controller
             $value = $this->clean($key, $data[$key]);
             if (in_array($key, StarterSite::FIELDS, true) && ($site[$key] ?? null) != $value) {
                 $edited[] = $key;
+            }
+            if ($key === 'rates' && ($site['rates'] ?? []) != $value) {
+                $site['rates_updated_on'] = $value === [] ? null : now()->toDateString();
             }
             $site[$key] = $value;
         }
@@ -183,12 +188,14 @@ class SiteController extends Controller
             'gallery_ids.*' => ['integer', $ownMedia(['photo'])],
             'show_reviews' => ['sometimes', 'boolean'],
             'show_prices' => ['sometimes', 'boolean'],
+            'show_enquiry' => ['sometimes', 'boolean'],
+            'faq_basics' => ['sometimes', 'boolean'],
             'enquiry_prompt' => ['sometimes', 'nullable', 'string', 'max:100'],
             'offer' => ['sometimes', 'nullable', 'array'],
             'offer.title' => ['required_with:offer', 'nullable', 'string', 'max:80'],
             'offer.detail' => ['nullable', 'string', 'max:160'],
             'offer.ends_on' => ['nullable', 'date_format:Y-m-d'],
-        ];
+        ] + $this->siteRules->validation();
     }
 
     /**
@@ -202,6 +209,9 @@ class SiteController extends Controller
             'tagline', 'about', 'enquiry_prompt', 'google_review_url', 'maps_url' => $text($value),
             'highlights', 'steps' => $this->rows($value, 'title', 'text'),
             'faqs' => $this->rows($value, 'q', 'a'),
+            'legal' => $this->siteRules->clean($value),
+            'rates' => $this->siteRules->cleanRates($value),
+            'people' => $this->siteRules->cleanPeople($value),
             'services' => array_values(array_filter(array_map(fn (array $s): array => [
                 'name' => trim((string) $s['name']),
                 'detail' => $text($s['detail'] ?? null) ?? '',
@@ -223,7 +233,7 @@ class SiteController extends Controller
             'lat', 'lng' => $value === null ? null : round((float) $value, 6),
             'cover_id' => $value === null ? null : (int) $value,
             'gallery_ids' => array_values(array_unique(array_map('intval', (array) $value))),
-            'show_reviews', 'show_prices' => (bool) $value,
+            'show_reviews', 'show_prices', 'show_enquiry', 'faq_basics' => (bool) $value,
             'offer' => is_array($value) && $text($value['title'] ?? null) !== null ? [
                 'title' => $text($value['title']),
                 'detail' => $text($value['detail'] ?? null),

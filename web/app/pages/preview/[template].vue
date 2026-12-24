@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // Preview of a website design with sample data: /preview/<design>?sparse=1&lang=mr&group=food&type=bakery.
 // <design> is a base layout ('care') or a business type's design ('dental'). `group` (or `sample=<template>`) shows
-// another kind of business in this design: designs are style only. `type` (and `label`) use that type's words, `photos=1`
-// shows placeholder photos.
+// another kind of business in this design: designs are style only. `type` (and `label`) use that type's words.
 // Not linked anywhere; used while building templates and to make the design picker's pictures
 // (scripts/site-previews.mjs).
 import { sparse as toSparse } from '~/utils/site-fixtures/base';
 import { siteJsonLd, SITE_TEMPLATES, type PublicSite, type SiteTemplateKey } from '~/utils/site';
 import { isDesign, resolveDesign } from '~/utils/site-designs';
 import { useFitHeadings } from '~/utils/fit-text';
+import { TYPE_PHOTOS, photoOf } from '~/utils/site-photos';
 
 definePageMeta({ layout: false });
 
@@ -37,25 +37,50 @@ const site = computed<PublicSite>(() => {
     const s = route.query.sparse ? toSparse(base) : base;
     const lang = route.query.lang;
     const typed = { ...(q('type') ? withType(s, q('type'), q('label')) : s), template: key.value };
-    const pictured = route.query.photos ? withPhotos(typed) : typed;
+    const pictured = withLegal(route.query.sparse ? typed : withPhotos(typed));
     return lang === 'hi' || lang === 'mr' ? { ...pictured, locale: lang } : pictured;
 });
 const Comp = defineAsyncComponent(components[componentPath] as any);
 
-// With ?photos=1: placeholder photos, to see each design as it looks once the owner has added some.
+// The sample's own photos (a real website shows only what the owner uploaded): the type's licensed ones.
 function withPhotos(s: PublicSite): PublicSite {
-    const photo = (n: number) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="hsl(${n * 67} 35% 45%)"/><circle cx="${160 * n}" cy="230" r="120" fill="hsl(${n * 67 + 30} 45% 65%)"/><path d="M0 600l260-260 180 170 130-110 230 200z" fill="hsl(${n * 67} 40% 28%)"/></svg>`)}`;
-    return {
-        ...s,
-        cover_url: photo(1),
-        gallery: [2, 3, 4, 5].map((n) => ({ url: photo(n), caption: null })),
-        products: s.products.map((p, i) => ({ ...p, image_url: i % 2 ? photo(i + 2) : null })),
-    };
+    const ids = TYPE_PHOTOS[s.type.key] ?? TYPE_PHOTOS.other!;
+    return { ...s, gallery: [...new Set(ids)].map((id) => ({ url: photoOf(id).src, caption: null })) };
+}
+
+// What each trade has to show, filled in with made-up numbers.
+function withLegal(s: PublicSite): PublicSite {
+    const { key, group } = s.type;
+    const legal = { ...s.legal };
+    if (group === 'food' || group === 'grocery') legal.fssai = '11526001000123';
+    if (key === 'builder' || key === 'real_estate') {
+        legal.rera = [{ name: key === 'builder' ? 'Shivneri Heights, Phase 1' : 'Real estate agent', number: key === 'builder' ? 'P52100000000' : 'A52100000000', url: 'https://maharera.maharashtra.gov.in/' }];
+        legal.rera_site = 'https://maharera.maharashtra.gov.in/';
+        if (key === 'builder') legal.company = { name: 'Shivneri Developers Private Limited', cin: 'U45200MH2006PTC000000', office: s.address.line ?? '', email: 'office@example.com', phone: '98765 43210' };
+    }
+    if (key === 'finance') {
+        legal.finance = { irdai: 'IRDAI/IND/0000000', amfi: 'ARN-000000' };
+        legal.grievance = { name: 'Asha Kulkarni', phone: '98765 43210', email: 'help@example.com' };
+    }
+    if (!['clinic', 'dental', 'physio', 'ayurveda', 'diagnostic', 'lawyer'].includes(key)) return { ...s, legal };
+    const people = key === 'lawyer'
+        ? [{ name: 'Adv. Meera Deshmukh', qualification: 'BA LLB', registration: 'MAH/0000/2004', timing: 'Mon – Sat, 5 – 8 PM' }]
+        : [
+              { name: 'Dr. Anjali Patil', qualification: key === 'dental' ? 'BDS, MDS' : key === 'physio' ? 'BPTh, MPTh' : key === 'ayurveda' ? 'BAMS, MD (Ayu)' : 'MBBS, MD (Medicine)', registration: '2009/00/0000', timing: 'Mon – Sat, 10 AM – 1 PM' },
+              { name: 'Dr. Sameer Joshi', qualification: key === 'dental' ? 'BDS' : key === 'physio' ? 'BPTh' : key === 'ayurveda' ? 'BAMS' : 'MBBS, DCH', registration: '2015/00/0000', timing: 'Mon – Fri, 6 – 9 PM' },
+          ];
+    const rates = [
+        { en: 'First consultation', hi: 'पहला परामर्श', mr: 'पहिली तपासणी', price: '₹400' },
+        { en: 'Follow-up within 7 days', hi: '7 दिन में दोबारा परामर्श', mr: '7 दिवसांत पुन्हा तपासणी', price: '₹200' },
+        { en: 'Home visit', hi: 'घर पर विज़िट', mr: 'घरी भेट', price: '₹800' },
+    ];
+    // no patient reviews, ratings or offers for these (App\Services\SiteRules)
+    return { ...s, legal, people, rates: key === 'lawyer' ? [] : rates, rates_updated_on: key === 'lawyer' ? null : '1 Dec 2026', reviews: [], rating: null, offer: null, offers: [], feedback_url: null, consent_text: 'Yes, send me updates on WhatsApp. I can stop anytime.' };
 }
 
 // With ?type=: the sample business becomes one of that type (its name and starter words, site_copy.php), so the
 // picture of a type's design shows that type. Sample words live in site-fixtures/types.json.
-type TypeSample = { name: string; label: string; highlights: { title: string; text: string }[]; steps: { title: string; text: string }[]; tagline: string; about: string; services: { name: string; detail: string }[]; faqs: { q: string; a: string }[]; products?: { name: string; price: string | null }[] };
+type TypeSample = { name: string; label: string; highlights: { title: string; text: string }[]; steps: { title: string; text: string }[]; tagline: string; about: string; services: { name: string; detail: string }[]; faqs: { q: string; a: string }[]; products?: { name: string; price: string | null; category?: string }[] };
 const typeSamples = q('type') ? ((await import('~/utils/site-fixtures/types.json')).default as Record<string, TypeSample>) : {};
 const OWN_LABEL = ['restaurant', 'hotel', 'homestay', 'clinic', 'dental', 'physio', 'ayurveda'];
 // Sample words that fit any kind of business: a jeweller's preview must not talk about shoes.
@@ -85,7 +110,7 @@ function withType(s: PublicSite, type: string, label: string): PublicSite {
         about: fill(sample.about),
         services: sample.services.map((x) => ({ name: x.name, detail: x.detail || null, price: null })),
         faqs: sample.faqs,
-        products: (sample.products ?? []).map((x, i) => ({ id: i + 1, name: x.name, description: null, price: x.price, mrp: null, offer: null, image_url: null, category: null })),
+        products: (sample.products ?? []).map((x, i) => ({ id: i + 1, name: x.name, description: null, price: x.price, mrp: null, offer: null, image_url: null, category: x.category ?? null })),
         highlights: sample.highlights.map((x) => ({ title: fill(x.title), text: fill(x.text) })),
         steps: sample.steps.map((x) => ({ title: fill(x.title), text: fill(x.text) })),
         reviews: s.reviews.map((r, i) => ({ ...r, text: SAMPLE_REVIEWS[i % SAMPLE_REVIEWS.length]! })),
@@ -107,5 +132,5 @@ useFitHeadings();
 </script>
 
 <template>
-    <component :is="Comp" :site="site" :style="design.style" />
+    <component :is="Comp" :site="site" />
 </template>

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[ObservedBy(ProductObserver::class)]
-#[Fillable(['shop_id', 'name', 'description', 'price_paise', 'mrp_paise', 'offer', 'photo_slot', 'media_id', 'is_hero', 'sort'])]
+#[Fillable(['shop_id', 'name', 'description', 'price_paise', 'mrp_paise', 'offer', 'photo_slot', 'media_id', 'is_hero', 'sort', 'label'])]
 class Product extends Model
 {
     /**
@@ -19,6 +19,7 @@ class Product extends Model
     {
         return [
             'is_hero' => 'boolean',
+            'label' => 'array',
         ];
     }
 

@@ -42,6 +42,11 @@ export default defineNuxtConfig({
         apiBase: 'http://127.0.0.1:8100/api/v1',
         // IndexNow key, served at /indexnow-key.txt (same value as INDEXNOW_KEY in the Laravel API). Set NUXT_INDEXNOW_KEY.
         indexnowKey: '',
+        public: {
+            // Google Maps Embed API key for the map on business websites (free; limit it to your domain). Works without one too.
+            // Set NUXT_PUBLIC_GOOGLE_MAPS_KEY.
+            googleMapsKey: '',
+        },
     },
     app: {
         head: {

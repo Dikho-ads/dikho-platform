@@ -28,6 +28,7 @@ class ProductResource extends JsonResource
             'media_id' => $this->media_id,
             'is_hero' => $this->is_hero,
             'sort' => $this->sort,
+            'label' => $this->label,
         ];
     }
 }

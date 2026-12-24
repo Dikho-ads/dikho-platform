@@ -37,20 +37,64 @@
         ],
         "products": [
             {
+                "name": "Paneer tikka",
+                "price": "₹240",
+                "category": "Starters"
+            },
+            {
+                "name": "Veg samosa",
+                "price": "₹60",
+                "category": "Starters"
+            },
+            {
+                "name": "Tandoori chicken",
+                "price": "₹340",
+                "category": "Starters"
+            },
+            {
                 "name": "Special thali",
-                "price": "₹180"
+                "price": "₹180",
+                "category": "Main course"
             },
             {
                 "name": "Chicken biryani",
-                "price": "₹220"
+                "price": "₹220",
+                "category": "Main course"
             },
             {
                 "name": "Paneer masala",
-                "price": "₹190"
+                "price": "₹190",
+                "category": "Main course"
             },
             {
-                "name": "Masala dosa",
-                "price": "₹90"
+                "name": "Dal tadka",
+                "price": "₹140",
+                "category": "Main course"
+            },
+            {
+                "name": "Butter naan",
+                "price": "₹45",
+                "category": "Breads"
+            },
+            {
+                "name": "Tandoori roti",
+                "price": "₹20",
+                "category": "Breads"
+            },
+            {
+                "name": "Gulab jamun",
+                "price": "₹70",
+                "category": "Sweet"
+            },
+            {
+                "name": "Masala chai",
+                "price": "₹30",
+                "category": "Drinks"
+            },
+            {
+                "name": "Fresh lime soda",
+                "price": "₹50",
+                "category": "Drinks"
             }
         ],
         "label": "Restaurant",
@@ -126,19 +170,48 @@
         "products": [
             {
                 "name": "Cappuccino",
-                "price": "₹120"
+                "price": "₹140",
+                "category": "Coffee"
+            },
+            {
+                "name": "Cold coffee",
+                "price": "₹160",
+                "category": "Coffee"
+            },
+            {
+                "name": "Filter coffee",
+                "price": "₹70",
+                "category": "Coffee"
+            },
+            {
+                "name": "Masala chai",
+                "price": "₹40",
+                "category": "Tea"
             },
             {
                 "name": "Veg burger",
-                "price": "₹99"
+                "price": "₹130",
+                "category": "Food"
             },
             {
-                "name": "Chocolate cupcake",
-                "price": "₹70"
+                "name": "Margherita pizza",
+                "price": "₹240",
+                "category": "Food"
             },
             {
-                "name": "Farmhouse pizza",
-                "price": "₹210"
+                "name": "Grilled sandwich",
+                "price": "₹120",
+                "category": "Food"
+            },
+            {
+                "name": "Butter croissant",
+                "price": "₹110",
+                "category": "Bakery"
+            },
+            {
+                "name": "Chocolate cake slice",
+                "price": "₹150",
+                "category": "Bakery"
             }
         ],
         "label": "Café & snacks",

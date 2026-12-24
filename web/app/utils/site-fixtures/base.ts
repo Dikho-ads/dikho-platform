@@ -50,6 +50,10 @@ export function baseFixture(over: Partial<PublicSite>): PublicSite {
         feedback_url: '/business/sample/feedback',
         enquiry_prompt: null,
         consent_text: 'Yes, send me offers and updates on WhatsApp. I can stop anytime.',
+        legal: { fssai: null, rera: [], rera_site: null, finance: null, grievance: null, company: null },
+        rates: [],
+        rates_updated_on: null,
+        people: [],
         seo: { title: 'Sample', description: 'Sample', canonical: 'http://localhost:3000/business/sample', image: null },
         ...over,
     };

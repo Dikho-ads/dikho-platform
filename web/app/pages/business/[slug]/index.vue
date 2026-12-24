@@ -90,5 +90,5 @@ useFitHeadings();
 </script>
 
 <template>
-    <component :is="TEMPLATES[design.base]" v-if="site" :site="site" :style="design.style" />
+    <component :is="TEMPLATES[design.base]" v-if="site" :site="site" />
 </template>

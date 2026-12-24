@@ -48,7 +48,7 @@ class SitePresenter
         ],
     ];
 
-    public function __construct(private BusinessTypes $types) {}
+    public function __construct(private BusinessTypes $types, private SiteRules $rules) {}
 
     /**
      * What the owner can edit, with the defaults a new site starts from.
@@ -93,8 +93,15 @@ class SitePresenter
             'gallery_ids' => isset($site['gallery_ids']) && is_array($site['gallery_ids']) ? array_values($site['gallery_ids']) : $photos,
             'show_reviews' => (bool) ($site['show_reviews'] ?? true),
             'show_prices' => (bool) ($site['show_prices'] ?? true),
+            'show_enquiry' => (bool) ($site['show_enquiry'] ?? true),
+            'faq_basics' => (bool) ($site['faq_basics'] ?? true),
             'enquiry_prompt' => $site['enquiry_prompt'] ?? null,
             'offer' => is_array($site['offer'] ?? null) ? $site['offer'] : null,
+            'legal' => $this->rules->clean($site['legal'] ?? []),
+            'rates' => array_values($site['rates'] ?? []),
+            'rates_updated_on' => $site['rates_updated_on'] ?? null,
+            'people' => array_values($site['people'] ?? []),
+            'rules' => $this->rules->forShop($shop),
         ];
     }
 
@@ -132,7 +139,8 @@ class SitePresenter
         $image = $cover ?? $logo;
         $city = $this->blankToNull($shop->city);
         $name = trim($shop->name);
-        $offers = $this->offers($shop, $lang);
+        $rules = $this->rules->forShop($shop);
+        $offers = $rules['offers'] ? $this->offers($shop, $lang) : [];
 
         return [
             'slug' => $shop->slug,
@@ -158,14 +166,16 @@ class SitePresenter
             'address' => $this->address($shop, $site),
             'hours' => $hours['rows'],
             'open_now' => $hours['open_now'],
-            'rating' => $this->rating($shop),
+            'rating' => $rules['reviews'] ? $this->rating($shop) : null,
             'highlights' => $this->pairs($site['highlights'] ?? [], 'title', 'text'),
             'services' => $this->services($site['services'] ?? [], $showPrices),
             'steps' => $this->pairs($site['steps'] ?? [], 'title', 'text'),
             'products' => $this->products($shop, $showPrices),
             'gallery' => $gallery,
-            'reviews' => ($site['show_reviews'] ?? true) ? $this->reviews($shop, $lang) : [],
+            'reviews' => $rules['reviews'] && ($site['show_reviews'] ?? true) ? $this->reviews($shop, $lang) : [],
             'faqs' => $this->pairs($site['faqs'] ?? [], 'q', 'a'),
+            'faq_basics' => (bool) ($site['faq_basics'] ?? true),
+            'show_enquiry' => (bool) ($site['show_enquiry'] ?? true),
             'brands' => array_values(array_filter(array_map(fn ($b): string => trim((string) $b), $site['brands'] ?? []), fn (string $b): bool => $b !== '')),
             'offer' => $offers[0] ?? null,
             'offers' => $offers,
@@ -175,10 +185,14 @@ class SitePresenter
                 'youtube' => $this->blankToNull($site['socials']['youtube'] ?? null),
                 'website' => $this->blankToNull($site['socials']['website'] ?? null),
             ],
-            'google_review_url' => $this->blankToNull($site['google_review_url'] ?? null),
-            'feedback_url' => "/business/{$shop->slug}/feedback",
+            'google_review_url' => $rules['reviews'] ? $this->blankToNull($site['google_review_url'] ?? null) : null,
+            'feedback_url' => $rules['reviews'] ? "/business/{$shop->slug}/feedback" : null,
             'enquiry_prompt' => $this->blankToNull($site['enquiry_prompt'] ?? null),
             'consent_text' => ConsentText::for($shop, $lang),
+            'legal' => $this->rules->publicLegal($shop),
+            'rates' => $rules['rates'] ? array_values($site['rates'] ?? []) : [],
+            'rates_updated_on' => $rules['rates'] && ! empty($site['rates_updated_on']) ? Carbon::parse($site['rates_updated_on'])->locale($lang)->translatedFormat('j M Y') : null,
+            'people' => $rules['people'] ? array_values($site['people'] ?? []) : [],
             'seo' => [
                 'title' => $this->seoTitle($words, $name, $typeLabel, $this->blankToNull($shop->area), $city),
                 'description' => $this->seoDescription($words, $tagline, $about, $name, $typeLabel, $this->blankToNull($shop->area), $city, $shop->phone),
@@ -301,6 +315,7 @@ class SitePresenter
                 'offer' => $this->blankToNull($product->offer),
                 'image_url' => $product->media?->url(),
                 'category' => null,
+                'label' => $product->label ?: null,
             ];
         })->all();
     }

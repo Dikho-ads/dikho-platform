@@ -161,8 +161,15 @@ setting `business_type` also sets `main_category` and `category`.
 SiteSettings: `{template, group, slug, old_addresses: string[], offer: {title, detail, ends_on}|null, published, published_at, url, views_30d, tagline, about, highlights:[{title, text}], services:[{name, detail,
 price}], steps:[{title, text}], faqs:[{q, a}], brands:[string], hours:[{days, opens, closes, closed?}] (falls back to the shop's opens_at /
 closes_at / weekly_off), socials:{instagram, facebook, youtube, website}, google_review_url, maps_url, lat, lng, cover_id, gallery_ids:[ ],
-show_reviews:bool, show_prices:bool, enquiry_prompt}`. New shops get starter content for their type in their first language at setup
+show_reviews:bool, show_prices:bool, show_enquiry:bool, faq_basics:bool (adds timings and address to the questions), enquiry_prompt,
+legal, rates:[{en, hi, mr, price}], rates_updated_on, people:[{name, qualification, registration, timing}], rules}`. New shops get starter content for their type in their first language at setup
 complete (`App\Services\StarterSite`).
+- Legal details (2026-12-24, `App\Services\SiteRules`, `config/site_rules.php`): `legal` is `{fssai (14 digits), rera:[{name, number, url}],
+  rera_site, finance:{sebi, irdai, amfi}, grievance:{name, phone, email}, company:{name, cin, office, email, phone}}`. `rules` tells the
+  editor what this type needs: `{fssai, rera, finance, rates, people, reviews, offers: bool, missing: string[]}`. For clinics, dentists,
+  physiotherapists, Ayurveda, labs and advocates `reviews` and `offers` are false: PublicSite then has no rating, reviews, offers,
+  Google review link or feedback link.
+- Products take an optional `label` for packed goods: `{net_quantity, unit_price, maker, origin, best_before}`.
 
 ## Public website (no token, throttled)
 - `GET public/sites/{slug}` → `PublicSite` (404 when the slug is unknown or the site is unpublished, unless `?preview=<signed>` is
@@ -209,14 +216,16 @@ PublicSite:
   hours:[{days, time}], open_now:{open:bool, label} | null,          // label like "Open till 9:30 PM" / "Opens at 10:00 AM"
   rating:{value, count, source} | null,
   highlights:[{title, text}], services:[{name, detail, price}], steps:[{title, text}],
-  products:[{id, name, description, price, mrp, offer, image_url, category}],   // price/mrp are display strings ("₹1,499") or null
-  gallery:[{url, caption}], reviews:[{name, rating, text, when, source}], faqs:[{q, a}], brands:[string],
+  products:[{id, name, description, price, mrp, offer, image_url, category, label}],   // price/mrp are display strings ("₹1,499") or null
+  gallery:[{url, caption}], reviews:[{name, rating, text, when, source}], faqs:[{q, a}], faq_basics, show_enquiry, brands:[string],
+  legal:{fssai, rera, rera_site, finance, grievance, company}, rates:[{en, hi, mr, price}], rates_updated_on, people:[…],
   offer:{title, detail, ends_on} | null,
   socials:{instagram, facebook, youtube, website},
   google_review_url, feedback_url, enquiry_prompt, consent_text,
   seo:{title, description, canonical, image, opening_hours:[{days, opens, closes}]} }
 ```
-Rules every template follows: a section with no data is left out (never placeholders); header, hero and footer always show; the
+Rules every template follows: a section with no data is left out (never placeholders); until the owner adds photos, licensed
+stand-in photos show (`web/app/utils/site-photos`, credits in `docs/PHOTO_CREDITS.md`); header, hero and footer always show; the
 phone sticky bar shows when a phone or WhatsApp exists; prices only when given.
 
 ## Contacts: leads and customers (token)

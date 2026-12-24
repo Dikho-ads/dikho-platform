@@ -52,6 +52,7 @@ async function save() {
             <span class="o-small hint">{{ t('website.enquiry.promptHint') }}</span>
         </label>
         <WebsiteToggle v-model="form.show_prices" :label="t('website.enquiry.prices')" :hint="t('website.enquiry.pricesHint')" />
-        <WebsiteToggle v-model="form.show_reviews" :label="t('website.enquiry.reviews')" :hint="t('website.enquiry.reviewsHint')" />
+        <p v-if="props.settings?.rules?.reviews === false" class="o-banner amber">{{ t('website.enquiry.reviewsNotAllowed') }}</p>
+        <WebsiteToggle v-else v-model="form.show_reviews" :label="t('website.enquiry.reviews')" :hint="t('website.enquiry.reviewsHint')" />
     </WebsiteSection>
 </template>
