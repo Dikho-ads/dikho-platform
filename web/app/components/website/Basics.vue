@@ -213,7 +213,7 @@ const pinLink = computed(() => (form.value.lat != null && form.value.lng != null
 .pin { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border-radius: 12px; background: var(--sunk); }
 .pin__txt { flex: 1 1 200px; display: flex; flex-direction: column; gap: 3px; }
 .pin__see { color: var(--o-blue); }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .row2 { grid-template-columns: minmax(0, 1fr); }
     .hr__t { flex: 1 1 100px; width: auto; }
     .pin .btn, .add { width: 100%; }

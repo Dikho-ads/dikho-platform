@@ -48,7 +48,7 @@ class SitePresenter
         ],
     ];
 
-    public function __construct(private BusinessTypes $types, private SiteRules $rules) {}
+    public function __construct(private BusinessTypes $types, private SiteRules $rules, private SiteCustom $custom) {}
 
     /**
      * What the owner can edit, with the defaults a new site starts from.
@@ -102,6 +102,7 @@ class SitePresenter
             'rates_updated_on' => $site['rates_updated_on'] ?? null,
             'people' => array_values($site['people'] ?? []),
             'rules' => $this->rules->forShop($shop),
+            'custom' => (object) ($site['custom'] ?? []),
         ];
     }
 
@@ -149,6 +150,7 @@ class SitePresenter
             'locale' => $lang,
             'languages' => array_values(array_intersect($shop->languages ?? ['en'], ConsentText::LANGUAGES)) ?: ['en'],
             'template' => $this->types->isDesign($template) ? $template : $this->types->shopTemplate($shop),
+            'custom' => $this->custom->public($shop, $media),
             'type' => [
                 'key' => $type,
                 'label' => $typeLabel,
@@ -432,6 +434,7 @@ class SitePresenter
             'city' => $this->blankToNull($shop->city),
             // the website's design, only when the business has a website
             'template' => $withSite ? $this->types->shopTemplate($shop) : null,
+            'custom' => $withSite ? $this->custom->style($shop) : null,
             'site_url' => $shop->isSitePublished() ? "/business/{$shop->slug}" : null,
         ];
     }

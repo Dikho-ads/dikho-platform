@@ -22,18 +22,7 @@ const { s, t, show } = provideSitePage(() => props.site);
                 <a v-if="s.services.length" class="sx-link" href="#services">{{ t('servicesSee') }}<SiteIcon name="arrow" :size="18" /></a>
             </div>
         </section>
-        <SiteOffer />
-        <SiteServices look="index" />
-        <SiteTrade tone="soft" />
-        <SiteGoods look="grid" :cols="3" ratio="4 / 3" />
-        <SiteAbout look="split" :photo="1" tone="soft" />
-        <SiteSteps />
-        <SiteWhy tone="night" />
-        <SiteGallery />
-        <SiteReviews />
-        <SiteFaq tone="soft" />
-        <SiteAsk />
-        <SiteVisit look="side" />
+        <SiteSections />
     </SiteShell>
 </template>
 

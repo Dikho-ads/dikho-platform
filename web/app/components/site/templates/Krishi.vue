@@ -21,18 +21,7 @@ const { s, t, show } = provideSitePage(() => props.site);
                 <div class="tpl-kr__bar"><SiteFacts /><a v-if="s.address.directions_url" class="sx-link" href="#visit">{{ t('visitTitle') }}<SiteIcon name="arrow" :size="18" /></a></div>
             </div>
         </section>
-        <SiteOffer />
-        <SiteGoods look="grid" />
-        <SiteAbout look="split" :photo="1" tone="soft" />
-        <SiteServices look="cards" />
-        <SiteTrade tone="soft" />
-        <SiteWhy tone="night" />
-        <SiteGallery />
-        <SiteSteps />
-        <SiteReviews tone="soft" />
-        <SiteFaq />
-        <SiteAsk :photo="2" />
-        <SiteVisit />
+        <SiteSections />
     </SiteShell>
 </template>
 

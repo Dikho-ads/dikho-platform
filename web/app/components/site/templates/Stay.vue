@@ -22,18 +22,7 @@ const stay = computed(() => s.value.type.group === 'hospitality' && s.value.type
         <div v-if="stay" class="sx-in tpl-st-book">
             <SiteBooking />
         </div>
-        <SiteOffer />
-        <SiteAbout look="statement" />
-        <SiteGoods look="grid" :cols="3" ratio="4 / 3" />
-        <SiteServices look="rows" tone="soft" :photo="1" />
-        <SiteTrade />
-        <SiteGallery />
-        <SiteWhy :photo="2" />
-        <SiteReviews look="quote" tone="soft" />
-        <SiteSteps />
-        <SiteFaq />
-        <SiteAsk :photo="3" />
-        <SiteVisit />
+        <SiteSections />
     </SiteShell>
 </template>
 

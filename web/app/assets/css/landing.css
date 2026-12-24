@@ -1,6 +1,6 @@
-/* Tokens, type scale and buttons of the public pages: the landing page (.dk), and any other page or part
+/* Tokens, type scale and buttons of the public pages: the landing page (.dk-page), and any other page or part
    that uses them (.dk-ui: the bar, the footer, the blog). Night and marigold come from the Dikho logo. */
-.dk,
+.dk-page,
 .dk-ui {
     --night: #0d1333;
     --night-2: #131a42;
@@ -29,19 +29,19 @@
     padding: 0 var(--gut);
 }
 @media (max-width: 699px) {
-    .dk,
+    .dk-page,
     .dk-ui {
         --gut: 20px;
     }
 }
 @media (min-width: 700px) and (max-width: 1099px) {
-    .dk,
+    .dk-page,
     .dk-ui {
         --gut: 32px;
     }
 }
 @media (min-width: 1700px) {
-    .dk,
+    .dk-page,
     .dk-ui {
         --wrap: 1520px;
     }
@@ -76,19 +76,19 @@
     font: 400 18px/1.6 var(--f);
     text-wrap: pretty;
 }
-:is(.dk, .dk-ui).deva .dk-h1 {
+:is(.dk-page, .dk-ui).deva .dk-h1 {
     font-size: clamp(38px, 4.5vw, 62px);
     line-height: 1.16;
     letter-spacing: 0;
     font-stretch: 94%;
 }
-:is(.dk, .dk-ui).deva .dk-h2 {
+:is(.dk-page, .dk-ui).deva .dk-h2 {
     font-size: clamp(30px, 3.3vw, 46px);
     line-height: 1.2;
     letter-spacing: 0;
     font-stretch: 94%;
 }
-:is(.dk, .dk-ui).deva .dk-h3 {
+:is(.dk-page, .dk-ui).deva .dk-h3 {
     line-height: 1.28;
     letter-spacing: 0;
     font-stretch: 94%;

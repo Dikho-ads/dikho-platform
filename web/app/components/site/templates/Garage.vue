@@ -22,18 +22,7 @@ const { s, t, show } = provideSitePage(() => props.site);
                 </ul>
             </div>
         </section>
-        <SiteOffer />
-        <SiteServices look="prices" :photo="1" />
-        <SiteTrade />
-        <SiteGoods look="grid" tone="soft" />
-        <SiteSteps tone="night" />
-        <SiteAbout look="split" :photo="2" />
-        <SiteWhy tone="soft" />
-        <SiteGallery />
-        <SiteReviews />
-        <SiteFaq tone="soft" />
-        <SiteAsk :photo="3" />
-        <SiteVisit />
+        <SiteSections />
     </SiteShell>
 </template>
 

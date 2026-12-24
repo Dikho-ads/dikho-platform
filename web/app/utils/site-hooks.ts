@@ -94,6 +94,11 @@ const SLOGAN = 38;
  * A tagline that names the place is that second line; a short one without it is the owner's slogan and becomes the big one.
  */
 export function siteHero(site: PublicSite): { big: string; small: string; long: boolean } {
+    const own = site.custom?.hero;
+    if (own?.title || own?.text) {
+        const usual = siteHero({ ...site, custom: null });
+        return hero(own.title ?? usual.big, own.text ?? usual.small);
+    }
     const names = [site.address.area, site.address.city].filter((x): x is string => !!x);
     const place = names.join(', ');
     const what = [site.type.label, place].filter(Boolean).join(' · ');

@@ -50,7 +50,7 @@ const { form, dirty, saving, save } = useSiteForm(
 .it__acts .btn { width: 44px; height: 44px; }
 .it__acts .btn:disabled { opacity: .3; }
 .add { align-self: flex-start; }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .add { width: 100%; }
 }
 </style>

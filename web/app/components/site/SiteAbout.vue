@@ -1,21 +1,25 @@
 <script setup lang="ts">
 // About the business. `look`: statement (the words large, alone) or split (beside a photo). Years and brands sit under it.
-const props = defineProps<{ look?: 'statement' | 'split'; photo?: number; tone?: 'soft' | 'night' }>();
-const { s, t, show } = useSitePage();
+import type { SitePhotoView } from '~/utils/site-photos';
+
+const props = defineProps<{ look?: 'statement' | 'split'; photo?: number | SitePhotoView; tone?: 'soft' | 'night' }>();
+const { s, t, pic: photoOf } = useSitePage();
+/** The title is for screen readers unless the owner wrote one. */
+const titled = computed(() => s.value.custom?.sections?.some((x) => x.key === 'about' && x.title));
 /** The first sentence is the statement; the rest reads as text. */
 const parts = computed(() => {
     const text = s.value.about?.trim() ?? '';
     const cut = text.search(/[.!?।](\s|$)/);
     return cut > 0 && cut < 190 ? [text.slice(0, cut + 1), text.slice(cut + 1).trim()] : [text, ''];
 });
-const pic = computed(() => show.value.photos[props.photo ?? 1]);
+const pic = computed(() => photoOf(props.photo ?? 1));
 </script>
 
 <template>
     <section v-if="s.about" id="about" class="sx-sec sxa" :class="[props.look ?? 'statement', props.tone && `sx-${props.tone}`]">
         <div class="sx-in">
             <div class="sxa__txt">
-                <h2 class="sx-vh">{{ t('aboutTitle') }}</h2>
+                <h2 :class="titled ? 'sx-h2' : 'sx-vh'">{{ t('aboutTitle') }}</h2>
                 <p class="sxa__say">{{ parts[0] }}</p>
                 <p v-if="parts[1]">{{ parts[1] }}</p>
                 <p v-if="s.since_year" class="sxa__since">{{ t('sinceLine', { year: s.since_year }) }}</p>

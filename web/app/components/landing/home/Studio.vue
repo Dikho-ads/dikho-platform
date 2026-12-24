@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
     max-width: 21ch;
     font-size: clamp(36px, 5vw, 72px);
 }
-.dk.deva .dkq__head .dk-h2 {
+.dk-page.deva .dkq__head .dk-h2 {
     font-size: clamp(32px, 4.2vw, 58px);
 }
 .dkq__head .dk-lead {

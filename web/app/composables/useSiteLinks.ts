@@ -1,17 +1,33 @@
-/** The sections a website has, in page order, for the header, the phone menu and the footer. */
+/** The sections a website has, in page order, for the header, the phone menu and the footer. A name the owner wrote is used
+ *  when it is short enough for a menu. */
 export function useSiteLinks() {
-    const { s, t } = useSitePage();
+    const { s, t, sections } = useSitePage();
+    const name = (title: string | undefined, word: string) => (title && title.length <= 22 ? title : t(word));
     return computed(() =>
-        [
-            { id: 'products', text: t('productsNav'), on: s.value.products.length },
-            { id: 'services', text: t('servicesNav'), on: s.value.services.length },
-            { id: 'people', text: t(s.value.type.key === 'lawyer' ? 'advocatesNav' : 'doctorsNav'), on: s.value.people.length },
-            { id: 'rates', text: t('ratesNav'), on: s.value.rates.length },
-            { id: 'about', text: t('aboutNav'), on: s.value.about },
-            { id: 'photos', text: t('photosNav'), on: s.value.gallery.length >= 3 },
-            { id: 'reviews', text: t('reviews'), on: s.value.reviews.length },
-            { id: 'faq', text: t('faqNav'), on: true },
-            { id: 'visit', text: t('visitNav'), on: true },
-        ].filter((l) => l.on),
+        sections.value.flatMap(({ key, own, change }) => {
+            const x = s.value;
+            const link = (id: string, text: string, on: unknown) => (on ? [{ id, text }] : []);
+            if (own) return link(key, own.title ?? '', own.title && own.title.length <= 22);
+            switch (key) {
+                case 'products':
+                    return link('products', name(change?.title, 'productsNav'), x.products.length);
+                case 'services':
+                    return link('services', name(change?.title, 'servicesNav'), x.services.length);
+                case 'trade':
+                    return [...link('people', t(x.type.key === 'lawyer' ? 'advocatesNav' : 'doctorsNav'), x.people.length), ...link('rates', t('ratesNav'), x.rates.length)];
+                case 'about':
+                    return link('about', name(change?.title, 'aboutNav'), x.about);
+                case 'photos':
+                    return link('photos', name(change?.title, 'photosNav'), x.gallery.length >= 3);
+                case 'reviews':
+                    return link('reviews', name(change?.title, 'reviews'), x.reviews.length);
+                case 'faq':
+                    return link('faq', name(change?.title, 'faqNav'), true);
+                case 'visit':
+                    return link('visit', name(change?.title, 'visitNav'), true);
+                default:
+                    return [];
+            }
+        }),
     );
 }

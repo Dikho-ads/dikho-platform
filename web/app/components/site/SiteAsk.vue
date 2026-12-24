@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // The enquiry form with what happens next beside it. `photo`: over a photo.
-const props = defineProps<{ tone?: 'soft' | 'night'; photo?: number }>();
-const { s, t, show, main, phone, tap, asks } = useSitePage();
-const pic = computed(() => (props.photo === undefined ? null : show.value.photos[props.photo]));
+import type { SitePhotoView } from '~/utils/site-photos';
+
+const props = defineProps<{ tone?: 'soft' | 'night'; photo?: number | SitePhotoView }>();
+const { s, t, pic: photoOf, main, phone, tap, asks } = useSitePage();
+const pic = computed(() => photoOf(props.photo));
 </script>
 
 <template>
-    <section v-if="asks" id="enquire" class="sx-sec sxe" :class="[props.tone && `sx-${props.tone}`, { pic }]">
+    <section v-if="s.show_enquiry !== false" id="enquire" class="sx-sec sxe" :class="[props.tone && `sx-${props.tone}`, { pic }]">
         <div v-if="pic" class="sx-cover"><SitePhoto :photo="pic" /></div>
         <div class="sx-in">
             <div class="sxe__txt" :class="{ 'sx-onphoto': pic }">

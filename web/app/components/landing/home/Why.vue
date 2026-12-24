@@ -165,7 +165,7 @@ const STAR = 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.900l-5.200
     letter-spacing: -0.01em;
     text-wrap: balance;
 }
-.dk.deva .dkw__txt h3 {
+.dk-page.deva .dkw__txt h3 {
     font-size: 21px;
     line-height: 1.3;
     letter-spacing: 0;

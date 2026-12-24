@@ -84,7 +84,7 @@ const lacking = computed(() => form.value.rates.filter((r) => r.price.trim() && 
 .cl__two, .cl__rate { flex: 1; min-width: 0; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
 .cl__ready { display: flex; flex-wrap: wrap; gap: 8px; }
 .add { align-self: flex-start; }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .cl__two { grid-template-columns: 1fr; }
     .add { width: 100%; }
 }

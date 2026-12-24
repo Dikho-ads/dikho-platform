@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Services. `look`: rows (a photo that stays beside the list), cards (a photo of each), index (large names in two columns)
 // or prices (a price list). Cards show only when every service has a photo; otherwise the index does.
-const props = withDefaults(defineProps<{ look?: 'rows' | 'cards' | 'index' | 'prices'; tone?: 'soft' | 'night'; photo?: number }>(), { look: 'rows', photo: 2 });
-const { s, t, show, main, tap } = useSitePage();
+import type { SitePhotoView } from '~/utils/site-photos';
+
+const props = withDefaults(defineProps<{ look?: 'rows' | 'cards' | 'index' | 'prices'; tone?: 'soft' | 'night'; photo?: number | SitePhotoView }>(), { look: 'rows' });
+const { s, t, show, main, tap, pic: photoOf } = useSitePage();
 const rows = computed(() => {
     const pics = s.value.services.map((_, i) => show.value.services[i] ?? null);
     // a few still without one take the page's other sample photos
@@ -14,7 +16,7 @@ const rows = computed(() => {
     return s.value.services.map((x, i) => ({ ...x, pic: pics[i] ?? null }));
 });
 const shape = computed(() => (props.look === 'cards' && !(rows.value.length > 1 && rows.value.every((r) => r.pic)) ? 'index' : props.look));
-const side = computed(() => (shape.value === 'rows' || shape.value === 'prices' ? show.value.photos[props.photo] ?? show.value.photos[1] : null));
+const side = computed(() => (shape.value === 'rows' || shape.value === 'prices' ? photoOf(props.photo) : null));
 </script>
 
 <template>
@@ -40,7 +42,7 @@ const side = computed(() => (shape.value === 'rows' || shape.value === 'prices' 
                         <b v-if="r.price">{{ r.price }}</b>
                         <p v-if="r.detail">{{ r.detail }}</p>
                     </li>
-                    <li class="sxv__ask"><a class="sx-link" :href="main.href" @click="tap(main.kind)">{{ t('cta') }}<SiteIcon name="arrow" :size="18" /></a></li>
+                    <li class="sxv__ask"><a class="sx-link" :href="main.href" @click="tap(main.kind)">{{ main.text }}<SiteIcon name="arrow" :size="18" /></a></li>
                 </ul>
             </div>
         </div>

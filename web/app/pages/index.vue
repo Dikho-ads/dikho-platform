@@ -33,7 +33,7 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
 </script>
 
 <template>
-    <div class="dk" :class="{ deva }">
+    <div class="dk-page" :class="{ deva }">
         <LandingHomeNav />
         <main>
             <LandingHomeHero :cta-to="ctaTo" :cta-label="ctaLabel" />
@@ -58,7 +58,7 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
 <style src="~/assets/css/landing.css"></style>
 <style>
 /* Tokens, type scale and buttons are in assets/css/landing.css, shared with the other public pages. */
-.dk {
+.dk-page {
     min-height: 100vh;
     background: var(--night);
     color: var(--ink);
@@ -66,15 +66,15 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
-.dk ::selection {
+.dk-page ::selection {
     background: var(--mari);
     color: var(--night);
 }
-.dk [id] {
+.dk-page [id] {
     scroll-margin-top: 80px;
 }
 @media (prefers-reduced-motion: no-preference) {
-    html:has(.dk) {
+    html:has(.dk-page) {
         scroll-behavior: smooth;
     }
 }

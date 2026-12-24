@@ -121,7 +121,7 @@ const done = computed(() => !(rules.value.missing ?? []).some((k: string) => k =
 .lw__grid .wide { grid-column: 1 / -1; }
 .bad { color: #b91c1c; }
 .add { align-self: flex-start; }
-@media (max-width: 699px) {
+@container step (max-width: 560px) {
     .lw__grid { grid-template-columns: 1fr; }
     .add { width: 100%; }
 }

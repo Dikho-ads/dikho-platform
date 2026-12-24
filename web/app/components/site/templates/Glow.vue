@@ -17,18 +17,7 @@ const { s, show } = provideSitePage(() => props.site);
             </div>
             <div class="tpl-gl__pic"><SitePhoto :photo="show.photos[0]" sizes="(max-width: 899px) 100vw, 54vw" eager /></div>
         </section>
-        <SiteOffer />
-        <SiteAbout look="statement" />
-        <SiteGoods look="grid" ratio="4 / 5" />
-        <SiteServices look="prices" tone="soft" :photo="1" />
-        <SiteTrade />
-        <SiteGallery />
-        <SiteWhy :photo="2" />
-        <SiteReviews look="quote" tone="night" />
-        <SiteSteps />
-        <SiteFaq />
-        <SiteAsk tone="soft" />
-        <SiteVisit />
+        <SiteSections />
     </SiteShell>
 </template>
 

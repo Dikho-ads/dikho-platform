@@ -3,7 +3,7 @@
 import type { PublicSite } from '~/utils/site';
 
 const props = defineProps<{ site: PublicSite }>();
-const { s, t, show, asks } = provideSitePage(() => props.site);
+const { s, t, show } = provideSitePage(() => props.site);
 </script>
 
 <template>
@@ -17,24 +17,13 @@ const { s, t, show, asks } = provideSitePage(() => props.site);
                     <SiteFacts />
                     <SiteActions second="call" />
                 </div>
-                <div v-if="asks" class="tpl-bu__form">
+                <div v-if="s.show_enquiry !== false" class="tpl-bu__form">
                     <h2>{{ t('enquireBand') }}</h2>
                     <SiteEnquiry :site="s" :t="t" compact />
                 </div>
             </div>
         </section>
-        <SiteOffer />
-        <SiteAbout look="split" :photo="1" />
-        <SiteGoods look="grid" :cols="3" ratio="4 / 3" />
-        <SiteServices look="cards" tone="soft" />
-        <SiteTrade />
-        <SiteWhy tone="night" />
-        <SiteGallery />
-        <SiteSteps />
-        <SiteReviews />
-        <SiteFaq tone="soft" />
-        <SiteAsk :photo="2" />
-        <SiteVisit look="side" />
+        <SiteSections />
     </SiteShell>
 </template>
 

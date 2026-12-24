@@ -19,7 +19,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
                 <div class="ln"><span class="muted">{{ t('common.confirm.cost') }}</span><span>{{ pending.cost }}</span></div>
             </div>
             <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
-                <button type="button" class="btn bs" @click="answer(false)">{{ t('common.confirm.cancel') }}</button>
+                <button type="button" class="btn bs" @click="answer(false)">{{ pending.cancel || t('common.confirm.cancel') }}</button>
                 <button type="button" class="btn bp" :style="pending.danger ? 'background: #b91c1c' : ''" autofocus @click="answer(true)">{{ pending.confirm || t('common.confirm.confirm') }}</button>
             </div>
         </div>

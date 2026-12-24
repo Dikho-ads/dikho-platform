@@ -142,10 +142,10 @@ setting `business_type` also sets `main_category` and `category`.
   Results are cached per text for a day. Always returns at least one suggestion (`other` as the last resort).
 
 ## Photos (token)
-- `GET media?kind=` → `{data:[Media]}`; Media: `{id, kind:'logo'|'cover'|'photo'|'product', url, width, height, caption, sort}`.
+- `GET media?kind=` → `{data:[Media]}`; Media: `{id, kind:'logo'|'cover'|'photo'|'product'|'section', url, width, height, caption, sort}`.
 - `POST media` multipart `{file (jpg|png|webp, ≤ 8 MB), kind, caption?}` → `{data: Media}`. Images are resized to max 1600 px and
   stored as JPEG/WebP on the public disk under `shops/{shop_id}/`. A `logo` upload also sets `shops.logo_path`; one `cover` per shop
-  (the newest wins).
+  (the newest wins). `section` photos stand in one section of the website and are never in the gallery (30 per shop).
 - `PATCH media/{id}` `{caption?, sort?}`; `DELETE media/{id}`.
 - URLs are relative (`/storage/shops/…`); the Nuxt server proxies `/storage/*` to Laravel.
 
@@ -162,13 +162,23 @@ SiteSettings: `{template, group, slug, old_addresses: string[], offer: {title, d
 price}], steps:[{title, text}], faqs:[{q, a}], brands:[string], hours:[{days, opens, closes, closed?}] (falls back to the shop's opens_at /
 closes_at / weekly_off), socials:{instagram, facebook, youtube, website}, google_review_url, maps_url, lat, lng, cover_id, gallery_ids:[ ],
 show_reviews:bool, show_prices:bool, show_enquiry:bool, faq_basics:bool (adds timings and address to the questions), enquiry_prompt,
-legal, rates:[{en, hi, mr, price}], rates_updated_on, people:[{name, qualification, registration, timing}], rules}`. New shops get starter content for their type in their first language at setup
+legal, rates:[{en, hi, mr, price}], rates_updated_on, people:[{name, qualification, registration, timing}], rules, custom}`. New shops get starter content for their type in their first language at setup
 complete (`App\Services\StarterSite`).
 - Legal details (2026-12-24, `App\Services\SiteRules`, `config/site_rules.php`): `legal` is `{fssai (14 digits), rera:[{name, number, url}],
   rera_site, finance:{sebi, irdai, amfi}, grievance:{name, phone, email}, company:{name, cin, office, email, phone}}`. `rules` tells the
   editor what this type needs: `{fssai, rera, finance, rates, people, reviews, offers: bool, missing: string[]}`. For clinics, dentists,
   physiotherapists, Ayurveda, labs and advocates `reviews` and `offers` are false: PublicSite then has no rating, reviews, offers,
   Google review link or feedback link.
+- The owner's own look (2026-12-24, `App\Services\SiteCustom`, `web/app/utils/site-sections.ts`): `custom` is `{accent, dark (#rrggbb),
+  fonts, corners:'square'|'soft'|'round', mode:'light'|'dark', hero:{title, text, second:'products'|'services'|'call'|'visit'|'none',
+  facts:bool, line:bool}, button:{text, short, to:'whatsapp'|'call'|'form'}, sections:[{key, on, title, text, look, tone:'plain'|'soft'|
+  'night', photo_id, button, link}]}`. `PATCH site {custom}` changes only the parts it is sent; `null` puts a part back to the design's
+  own and `custom: null` clears everything. Anything not set follows the design. `sections` is the whole list in the owner's order;
+  keys are `about, products, services, trade, why, photos, steps, reviews, faq, ask, visit` or `own_…` (a section the owner wrote, at
+  most 6). `trade` (rates, doctors, RERA) cannot be hidden. `photo_id: 0` means no photo. PublicSite has the same shape with `photo`
+  (a link, or false) in place of `photo_id`, or null; the review page gets the colours and fonts only.
+- The editor's preview is the website itself in a frame: `/app/website` posts `dikho:custom` and `dikho:show` to it, so changes show
+  before they are saved.
 - Products take an optional `label` for packed goods: `{net_quantity, unit_price, maker, origin, best_before}`.
 
 ## Public website (no token, throttled)
@@ -184,7 +194,7 @@ complete (`App\Services\StarterSite`).
 - `POST public/sites/{slug}/tap` `{kind:'call'|'whatsapp'|'directions'}` → `204`. Counts `calls` / `chats` in `daily_metrics` (channel
   `website`).
 - `GET public/sites/{slug}/feedback` → the review page: `{slug, name, name_local, locale, logo_url, brand_color, google_review_url,
-  type:{key, group, label}, city, template (the website's design, null when the business has no website: Free plan or not published),
+  type:{key, group, label}, city, template (the website's design, null when the business has no website: Free plan or not published), custom (its colours and fonts),
   site_url}`. Old addresses answer `404 {code:'moved', slug}`. Reviews (GET and POST `feedback`) work for every business that finished
   setup, with or without a published website.
 - `GET public/sitemap` → `{urls: [{path, updated_at}]}`: published websites and blog guides; the web app serves `/sitemap.xml` and
@@ -208,7 +218,7 @@ complete (`App\Services\StarterSite`).
   `/sitemap.xml` (listed in `/robots.txt`): submit it once in Google Search Console for the Dikho domain.
 PublicSite:
 ```
-{ slug, name, name_local, locale, languages, template,
+{ slug, name, name_local, locale, languages, template, custom,
   type:{key, label, group, group_label, schema},
   tagline, about, since_year, years, logo_url, cover_url,
   contact:{phone, whatsapp, tel_link, whatsapp_link},              // whatsapp_link = https://wa.me/91XXXXXXXXXX?text=…

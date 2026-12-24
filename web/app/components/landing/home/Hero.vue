@@ -539,7 +539,7 @@ const OUT = [
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.dk.deva .dkh__copy .dk-h1 {
+.dk-page.deva .dkh__copy .dk-h1 {
     max-width: 10ch;
     font-size: clamp(44px, 5vw, 74px);
     line-height: 1.12;
@@ -600,7 +600,7 @@ const OUT = [
         max-width: 9ch;
         font-size: clamp(50px, 14.6vw, 72px);
     }
-    .dk.deva .dkh__copy .dk-h1 {
+    .dk-page.deva .dkh__copy .dk-h1 {
         font-size: clamp(40px, 11.4vw, 56px);
     }
     .dkh__lead {

@@ -27,7 +27,7 @@ export const SCENES: Record<string, string[]> = {
 };
 /** For a type that is not listed (new types): its group's best known kind. */
 export const GROUP_TYPE: Record<string, string> = {
-    food: 'restaurant', grocery: 'kirana_store', electronics: 'electronics_store', retail: 'gifts_stationery', beauty: 'beauty_parlour', health: 'clinic', education: 'coaching', fitness: 'gym', auto: 'card car_service',
+    food: 'restaurant', grocery: 'kirana_store', electronics: 'electronics_store', retail: 'gifts_stationery', beauty: 'beauty_parlour', health: 'clinic', education: 'coaching', fitness: 'gym', auto: 'car_service',
     hospitality: 'hotel', construction: 'builder', services: 'other', agriculture: 'agri_inputs', industrial: 'manufacturer',
 };
 

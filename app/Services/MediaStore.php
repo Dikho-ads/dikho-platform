@@ -17,13 +17,14 @@ use Illuminate\Validation\ValidationException;
  */
 class MediaStore
 {
-    public const KINDS = ['logo', 'cover', 'photo', 'product'];
+    /** `section` photos stand beside the text of a website section; they are not in the gallery. */
+    public const KINDS = ['logo', 'cover', 'photo', 'product', 'section'];
 
     /** Longest side in pixels, per kind. */
-    public const MAX_SIDE = ['logo' => 512, 'cover' => 1600, 'photo' => 1600, 'product' => 1600];
+    public const MAX_SIDE = ['logo' => 512, 'cover' => 1600, 'photo' => 1600, 'product' => 1600, 'section' => 1600];
 
     /** How many files of each kind a shop may keep. */
-    public const LIMITS = ['photo' => 40, 'product' => 60];
+    public const LIMITS = ['photo' => 40, 'product' => 60, 'section' => 30];
 
     /** Images with more pixels than this are refused (decoding needs about 4 bytes per pixel). */
     private const MAX_PIXELS = 36_000_000;

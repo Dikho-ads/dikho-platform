@@ -1,7 +1,6 @@
 {
     "website": {
         "title": "Website",
-        "sub": "Your shop's page on the internet. Share the link with customers.",
         "status": {
             "live": "Your website is live",
             "notLive": "Your website is not live yet",
@@ -20,9 +19,7 @@
             "copied": "Link copied",
             "qr": "QR code",
             "open": "Open",
-            "preview": "Preview",
-            "shareAfter": "Publish your website to share it.",
-            "hideHint": "Want to stop showing it?"
+            "preview": "Preview"
         },
         "qr": {
             "title": "QR code",
@@ -34,8 +31,6 @@
             "done": "Done"
         },
         "edit": {
-            "heading": "Make it yours",
-            "headingSub": "Open one step at a time. Each step saves on its own.",
             "saved": "Saved",
             "saving": "Saving…",
             "save": "Save",
@@ -46,6 +41,12 @@
             "remove": "Remove"
         },
         "design": {
+            "others": "Other kinds of business",
+            "count": "{n} design | {n} designs",
+            "freshTitle": "Use the new design’s colours and fonts?",
+            "freshBody": "You chose your own colours or fonts. Keep them on the new design, or start with the design’s own look?",
+            "freshYes": "Use the design’s",
+            "freshNo": "Keep mine",
             "title": "Design",
             "sub": "Pick how your website looks",
             "current": "Using {name}",
@@ -55,8 +56,6 @@
             "inUse": "In use",
             "use": "Use this",
             "yours": "Made for your kind of business",
-            "more": "View more designs ({n})",
-            "less": "Show fewer designs",
             "moreNote": "These designs were made for other kinds of business. Your words, sections and photos stay yours: only the look changes.",
             "madeFor": "Made for {group}",
             "pictureAlt": "{name} design with your kind of business",
@@ -64,9 +63,14 @@
             "pictureAltType": "Picture of the {name} design"
         },
         "preview": {
+            "phone": "Mobile",
+            "laptop": "Laptop",
+            "big": "Open big",
             "title": "Preview",
             "refresh": "Refresh",
             "noteLive": "This is what customers see.",
+            "noteTry": "With your changes. Save to keep them.",
+            "both": "See it on a mobile and a laptop",
             "noteDraft": "This is how it will look once you publish.",
             "back": "Back",
             "live": "Live website",
@@ -197,13 +201,7 @@
             "itemText": "Details",
             "textPh": "One short line",
             "addHighlight": "Add a point",
-            "faqs": "Common questions",
-            "faqsHint": "Answer what customers often ask.",
-            "q": "Question",
-            "qPh": "e.g. Do you give a bill?",
-            "a": "Answer",
-            "aPh": "Your answer",
-            "addFaq": "Add a question"
+            "a": "Answer"
         },
         "offer": {
             "notAllowed": "Offers do not show on your website. The rules for doctors, clinics and advocates do not allow discounts or limited-time offers in promotion.",
@@ -328,6 +326,188 @@
             "grievance": "Contact for complaints",
             "grievanceHint": "The person customers can reach with a complaint.",
             "person": "Name"
+        },
+        "menu": {
+            "look": "Look",
+            "content": "Content",
+            "more": "More",
+            "done": "{n} of {all} ready",
+            "ready": "Ready"
+        },
+        "leave": {
+            "title": "Leave without saving?",
+            "body": "You have changes that are not saved yet.",
+            "yes": "Leave",
+            "no": "Stay here"
+        },
+        "pick": {
+            "design": "As designed",
+            "none": "No photo",
+            "upload": "Upload",
+            "use": "Use this photo"
+        },
+        "style": {
+            "title": "Colours and fonts",
+            "sub": "Make the design match your shop",
+            "colours": "Colours",
+            "own": "As designed",
+            "accent": "Main colour",
+            "accentHint": "Buttons and links",
+            "dark": "Dark colour",
+            "darkHint": "Footer and dark parts",
+            "safe": "We adjust the text on your colours, so it can always be read.",
+            "fonts": "Fonts",
+            "corners": "Corners",
+            "page": "Page",
+            "reset": "Go back to the design’s own look",
+            "font": {
+                "modern": "Modern",
+                "clean": "Clean",
+                "friendly": "Friendly",
+                "round": "Round",
+                "elegant": "Elegant",
+                "classic": "Classic",
+                "royal": "Royal",
+                "warm": "Warm",
+                "bold": "Bold",
+                "strong": "Strong",
+                "sporty": "Sporty",
+                "local": "Simple"
+            },
+            "corner": {
+                "square": "Square",
+                "soft": "Soft",
+                "round": "Round"
+            },
+            "mode": {
+                "light": "Light",
+                "dark": "Dark"
+            }
+        },
+        "first": {
+            "title": "First screen",
+            "sub": "What people see first",
+            "photo": "Big photo",
+            "photoYours": "Your own photo.",
+            "photoSample": "A sample photo. Add one of your shop or your work.",
+            "change": "Change photo",
+            "big": "Big line",
+            "small": "Line under it",
+            "boast": "The rules for doctors, clinics and advocates do not allow words like “best”, “No. 1” or “guaranteed”. Please use plain facts.",
+            "button": "Main button",
+            "buttonHint": "It shows at the top, in the menu and at the bottom of a phone.",
+            "to": {
+                "whatsapp": "WhatsApp",
+                "call": "Phone call",
+                "form": "Message form"
+            },
+            "btn": "Words on the button",
+            "short": "Short words, for small places",
+            "second": "Second button",
+            "seconds": {
+                "auto": "As designed",
+                "products": "Go to products",
+                "services": "Go to services",
+                "call": "Call",
+                "visit": "Go to address",
+                "none": "No second button"
+            },
+            "facts": "Rating, opening time and years",
+            "factsHint": "One small line on the first screen.",
+            "line": "Line above the menu",
+            "lineHint": "Your address, opening time and phone at the very top."
+        },
+        "steps": {
+            "title": "How it works",
+            "sub": "What a customer does, step by step",
+            "titlePh": "e.g. Send us a photo",
+            "textPh": "One short line",
+            "add": "Add a step"
+        },
+        "sections": {
+            "title": "Sections",
+            "sub": "Move, hide, rename or add parts",
+            "hint": "Your website from top to bottom. Tap a section to change it, and see it in the preview.",
+            "show": "Show",
+            "hidden": "Hidden",
+            "empty": "Empty, so it does not show yet",
+            "emptyPhotos": "Shows when you have 3 photos",
+            "locked": "The law asks for this, so it always shows",
+            "ownNew": "Your own section",
+            "ownLine": "Your own section",
+            "titleF": "Heading",
+            "note": "Line under the heading",
+            "words": "Words",
+            "ownTitlePh": "e.g. Our story",
+            "ownTextPh": "Write a few lines. Start a new line for a new paragraph.",
+            "layout": "Layout",
+            "back": "Background",
+            "photo": "Photo",
+            "button": "Button (optional)",
+            "buttonPh": "e.g. See our work",
+            "goes": "The button opens",
+            "address": "Web address",
+            "edit": "Change what is in it",
+            "remove": "Delete this section",
+            "add": "Add your own section",
+            "reset": "Back to the design’s order",
+            "names": {
+                "about": "About",
+                "products": "Products",
+                "services": "Services",
+                "trade": "Licences and charges",
+                "why": "Why choose you",
+                "photos": "Photos",
+                "steps": "How it works",
+                "reviews": "Reviews",
+                "faq": "Questions",
+                "ask": "Message form",
+                "visit": "Address and map"
+            },
+            "tones": {
+                "plain": "Plain",
+                "soft": "Light",
+                "night": "Dark"
+            },
+            "looks": {
+                "about": {
+                    "split": "With a photo",
+                    "statement": "Words only"
+                },
+                "products": {
+                    "grid": "Pictures",
+                    "menu": "Price list"
+                },
+                "services": {
+                    "rows": "List beside a photo",
+                    "cards": "Pictures",
+                    "index": "Two columns",
+                    "prices": "Price list"
+                },
+                "reviews": {
+                    "cards": "Side by side",
+                    "quote": "One big review"
+                },
+                "visit": {
+                    "over": "Map across the page",
+                    "side": "Map beside the address"
+                },
+                "own": {
+                    "split": "Photo on the right",
+                    "flip": "Photo on the left",
+                    "center": "In the middle"
+                }
+            },
+            "links": {
+                "main": "Same as the main button",
+                "products": "Products",
+                "services": "Services",
+                "photos": "Photos",
+                "faq": "Questions",
+                "visit": "Address and map",
+                "enquire": "Message form",
+                "web": "Another web address"
+            }
         },
         "address": {
             "title": "Web address",

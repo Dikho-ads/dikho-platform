@@ -68,7 +68,7 @@ const packed = (p: Product) => p.label || p.mrp;
                 <span v-if="s.legal?.fssai">{{ t(s.legal.fssai.startsWith('2') ? 'fssaiReg' : 'fssaiLic') }} <b>{{ s.legal.fssai }}</b></span>
                 <span v-if="sample">{{ t('samplePhotos') }}</span>
             </p>
-            <p class="sxg__more"><a class="sx-btn line" :href="main.href" @click="tap(main.kind)"><SiteIcon v-if="main.kind === 'whatsapp'" name="whatsapp" />{{ t('cta') }}</a></p>
+            <p class="sxg__more"><a class="sx-btn line" :href="main.href" @click="tap(main.kind)"><SiteIcon v-if="main.kind === 'whatsapp'" name="whatsapp" />{{ main.text }}</a></p>
         </div>
     </section>
 </template>

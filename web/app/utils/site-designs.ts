@@ -5,6 +5,7 @@
 // keys must never equal a base layout's key.
 import type { SiteTheme } from './site-themes';
 import type { SiteTemplateKey } from './site';
+import type { SiteStyle } from './site-sections';
 
 /* ---------- colour ---------- */
 
@@ -232,6 +233,39 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     fabrication: ['build', '#fb923c', '#171412', 'khand', 'barlow'],
 };
 
+/* ---------- what an owner can choose instead ---------- */
+
+/** Font pairs of the Website module (App\Services\SiteCustom::FONTS). All of them read well in Hindi and Marathi. */
+export const FONT_PAIRS: Record<string, { display: SiteFontKey; body: SiteFontKey; caps?: boolean }> = {
+    modern: { display: 'jakarta', body: 'jakarta' },
+    clean: { display: 'inter', body: 'inter' },
+    friendly: { display: 'nunito', body: 'nunito' },
+    round: { display: 'poppins', body: 'poppins' },
+    elegant: { display: 'playfair', body: 'dmSans' },
+    classic: { display: 'cormorant', body: 'karla' },
+    royal: { display: 'marcellus', body: 'karla' },
+    warm: { display: 'fraunces', body: 'dmSans' },
+    bold: { display: 'anton', body: 'inter', caps: true },
+    strong: { display: 'barlowCond', body: 'barlow', caps: true },
+    sporty: { display: 'teko', body: 'rajdhani', caps: true },
+    local: { display: 'mukta', body: 'mukta' },
+};
+/** Ready colours: [main, dark]. */
+export const COLOUR_PAIRS: readonly (readonly [string, string])[] = [
+    ['#1d4ed8', '#111a2e'],
+    ['#0f766e', '#0d2b28'],
+    ['#166534', '#12261a'],
+    ['#b91c1c', '#2a1414'],
+    ['#a8324a', '#2e1519'],
+    ['#7c3aed', '#1e1433'],
+    ['#c2410c', '#2b1a10'],
+    ['#8f6b2f', '#1c1512'],
+    ['#be185d', '#2d0f1e'],
+    ['#334155', '#0f172a'],
+];
+const CORNERS = { square: 0, soft: 8, round: 18 } as const;
+const HEX = /^#[0-9a-f]{6}$/i;
+
 /* ---------- resolving a design ---------- */
 
 export interface ResolvedDesign {
@@ -263,24 +297,43 @@ function fontHref(keys: SiteFontKey[]): string {
     return `https://fonts.googleapis.com/css2?${families.join('&')}&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap`;
 }
 
+/** All the font pairs in one request, for the picker in the Website module. */
+export const fontPairsHref = () => fontHref(Object.values(FONT_PAIRS).flatMap((p) => [p.display, p.body]));
+
 const W = '#ffffff';
 const K = '#000000';
 const cache = new Map<string, ResolvedDesign>();
 
-/** Everything a page needs to show a design: its layout, colours, fonts and theme tokens. */
-export function resolveDesign(key: string | null | undefined): ResolvedDesign {
+/** Everything a page needs to show a design: its layout, colours, fonts and theme tokens. `own`: the owner's choices, which
+ *  take the place of the design's. */
+export function resolveDesign(key: string | null | undefined, own?: SiteStyle | null): ResolvedDesign {
     const k = isDesign(key) ? key! : 'counsel';
-    const hit = cache.get(k);
+    const id = own ? [k, own.accent, own.dark, own.fonts, own.corners, own.mode].join('|') : k;
+    const hit = cache.get(id);
     if (hit) return hit;
 
     const baseKey = designBase(k);
-    const base = BASES[baseKey];
-    const [accent, dark, display, body] = isBase(k) ? [base.accent, base.dark, base.display, base.body] : TYPE_DESIGNS[k]!.slice(1) as [string, string, SiteFontKey, SiteFontKey];
+    const pair = FONT_PAIRS[own?.fonts ?? ''];
+    const base: Base = {
+        ...BASES[baseKey],
+        ...(pair ? { caps: pair.caps } : {}),
+        ...(own?.corners ? { radius: CORNERS[own.corners] ?? BASES[baseKey].radius } : {}),
+        ...(own?.mode ? { night: own.mode === 'dark' } : {}),
+    };
+    const [designAccent, designDark, designDisplay, designBody] = isBase(k) ? [base.accent, base.dark, base.display, base.body] : TYPE_DESIGNS[k]!.slice(1) as [string, string, SiteFontKey, SiteFontKey];
 
-    const onAccent = contrast(accent, W) >= 4.5 ? W : mix(dark, K, 0.3);
+    const picked = own?.accent && HEX.test(own.accent) ? own.accent.toLowerCase() : designAccent;
+    // white words stand on it (footer, dark sections), so a light pick is darkened
+    const dark = own?.dark && HEX.test(own.dark) ? readable(own.dark.toLowerCase(), W, 11.8) : designDark;
+    const [display, body] = pair ? [pair.display, pair.body] : [designDisplay, designBody];
+
     const page = base.night
         ? { paper: dark, soft: mix(dark, W, 0.05), ink: '#ffffff', text: mix(dark, W, 0.78), muted: mix(dark, W, 0.62), line: mix(dark, W, 0.15) }
         : { paper: W, soft: mix(dark, W, 0.96), ink: mix(dark, K, 0.1), text: mix(dark, W, 0.22), muted: readable(mix(dark, W, 0.38), mix(dark, W, 0.96), 4.8), line: mix(dark, W, 0.87) };
+    // a button of the page's own colour would not be seen: it takes the colour of the words
+    const accent = contrast(picked, page.paper) >= 1.2 ? picked : page.ink;
+    // words on it: white, else a dark shade, else black (one of them always reads on any colour)
+    const onAccent = [W, mix(dark, K, 0.3)].find((c) => contrast(accent, c) >= 4.5) ?? K;
     // on the dark footer and over photos the accent is used only when it stands out there
     const onDark = contrast(accent, dark) >= 3.4 ? accent : W;
     const deep = base.night ? mix(dark, K, 0.45) : dark;
@@ -297,7 +350,8 @@ export function resolveDesign(key: string | null | undefined): ResolvedDesign {
         display: SITE_FONTS[display].css, body: SITE_FONTS[body].css, caps: base.caps, dark: base.night,
     };
     const resolved: ResolvedDesign = { key: k, base: baseKey, style, fontHref: fontHref([display, body]), theme };
-    cache.set(k, resolved);
+    if (cache.size > 300) cache.clear();
+    cache.set(id, resolved);
     return resolved;
 }
 

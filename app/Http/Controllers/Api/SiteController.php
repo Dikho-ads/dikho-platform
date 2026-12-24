@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Shop;
 use App\Services\BusinessTypes;
 use App\Services\SiteAddress;
+use App\Services\SiteCustom;
 use App\Services\SitePresenter;
 use App\Services\SiteRules;
 use App\Services\StarterSite;
@@ -26,7 +27,7 @@ class SiteController extends Controller
         'legal', 'rates', 'people', 'faq_basics', 'show_enquiry',
     ];
 
-    public function __construct(private SitePresenter $presenter, private SiteAddress $address, private SiteRules $siteRules) {}
+    public function __construct(private SitePresenter $presenter, private SiteAddress $address, private SiteRules $siteRules, private SiteCustom $custom) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -52,6 +53,9 @@ class SiteController extends Controller
                 $site['rates_updated_on'] = $value === [] ? null : now()->toDateString();
             }
             $site[$key] = $value;
+        }
+        if (array_key_exists('custom', $data)) {
+            $site['custom'] = $this->custom->merge($site['custom'] ?? [], $data['custom']);
         }
         $site = StarterSite::markEdited($site, $edited);
 
@@ -195,7 +199,7 @@ class SiteController extends Controller
             'offer.title' => ['required_with:offer', 'nullable', 'string', 'max:80'],
             'offer.detail' => ['nullable', 'string', 'max:160'],
             'offer.ends_on' => ['nullable', 'date_format:Y-m-d'],
-        ] + $this->siteRules->validation();
+        ] + $this->siteRules->validation() + $this->custom->validation($shop);
     }
 
     /**

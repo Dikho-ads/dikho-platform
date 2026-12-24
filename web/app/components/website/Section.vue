@@ -1,52 +1,73 @@
 <script setup lang="ts">
-// One step of the Website editor: a big tappable header that opens and closes (one open at a time,
-// controlled by the page) and a footer with the step's own Save button.
+// The panel of one step of the Website module: title, the form, and a bar with Save (and, where the preview is not beside
+// it, Preview). Only the open step shows; the others keep what was typed and tell the menu how they stand.
 const props = defineProps<{ title: string; sub?: string; icon: string; open: boolean; done?: boolean; dirty?: boolean; saving?: boolean; noSave?: boolean; blocked?: boolean }>();
 const emit = defineEmits<{ toggle: []; save: [] }>();
 const { t } = useI18n();
-const id = useId();
+const studio = useWebsiteStudio();
+const step = useWebsiteStep();
+
+onMounted(() =>
+    watchEffect(() => {
+        studio.state[step] = { done: !!props.done, dirty: !!props.dirty, sub: props.sub ?? '' };
+    }),
+);
 </script>
 
 <template>
-    <section class="o-card ws" :class="{ open: props.open }">
-        <button type="button" class="ws__head" :aria-expanded="props.open" :aria-controls="id" @click="emit('toggle')">
-            <span class="o-bub" :class="props.done ? 'green' : ''">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="props.done ? 'M5 12.5l4.5 4.5L19 7.5' : props.icon" /></svg>
-            </span>
-            <span class="ws__txt">
-                <b class="o-h3">{{ props.title }}</b>
-                <span v-if="props.sub" class="o-small">{{ props.sub }}</span>
-            </span>
-            <span v-if="props.dirty && !props.open" class="o-pill amber">{{ t('website.edit.unsaved') }}</span>
-            <svg class="o-chev ws__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
-        <div v-if="props.open" :id="id" class="ws__body">
-            <slot />
-        </div>
-        <div v-if="props.open && !props.noSave" class="ws__foot">
-            <span class="o-small grow">{{ props.dirty ? t('website.edit.unsavedHint') : t('website.edit.savedHint') }}</span>
-            <button type="button" class="btn bp xl" :disabled="props.saving || !props.dirty || props.blocked" @click="emit('save')">
+    <section v-if="props.open" class="ws" :aria-label="props.title">
+        <header class="ws__head">
+            <button type="button" class="ws__back" :aria-label="t('website.preview.back')" @click="emit('toggle')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <div>
+                <h2>{{ props.title }}</h2>
+                <p v-if="props.sub" class="o-small">{{ props.sub }}</p>
+            </div>
+        </header>
+        <div class="ws__body"><slot /></div>
+        <footer class="ws__foot" :class="{ quiet: props.noSave }">
+            <span v-if="!props.noSave" class="o-small ws__say" :class="{ dirty: props.dirty }">{{ props.dirty ? t('website.edit.unsavedHint') : t('website.edit.savedHint') }}</span>
+            <button type="button" class="btn bs xl ws__see" @click="studio.see()">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5 12 5s9.500 7 9.500 7-3.500 7-9.500 7-9.500-7-9.500-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" /></svg>{{ t('website.status.preview') }}
+            </button>
+            <button v-if="!props.noSave" type="button" class="btn bp xl ws__save" :disabled="props.saving || !props.dirty || props.blocked" @click="emit('save')">
                 {{ props.saving ? t('website.edit.saving') : t('website.edit.save') }}
             </button>
-        </div>
+        </footer>
     </section>
 </template>
 
 <style scoped>
-.ws { overflow: hidden; }
-.ws__head { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 20px; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; }
-.ws__head:hover { background: #fafbfc; }
-.ws__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.ws__chev { transition: transform .2s var(--ease); }
-.open .ws__chev { transform: rotate(180deg); }
-.ws__body { padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
-.ws__foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); background: #fbfcfd; position: sticky; bottom: 0; }
-.ws__foot .grow { flex: 1; min-width: 0; }
-.ws__foot .btn[disabled] { opacity: .5; cursor: default; }
-@media (max-width: 899px) {
-    .ws__head { padding: 14px 16px; }
-    .ws__body { padding: 4px 16px 16px; }
-    .ws__foot { padding: 12px 16px; bottom: calc(63px + env(safe-area-inset-bottom)); }
-    .ws__foot .btn { min-width: 120px; }
+.ws { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--o-shadow); min-width: 0; }
+.ws__head { display: flex; align-items: center; gap: 6px; padding: 22px 24px 4px; }
+.ws__head h2 { margin: 0; font: 650 22px/1.2 var(--fp); letter-spacing: -.015em; color: var(--ink); }
+.ws__head p { margin-top: 4px; }
+.ws__back { display: none; }
+/* the forms inside fold by the room this panel has, not by the screen */
+.ws__body { container: step / inline-size; display: flex; flex-direction: column; gap: 18px; padding: 16px 24px 24px; min-width: 0; }
+.ws__foot { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--line); border-radius: 0 0 18px 18px; background: #fff; }
+.ws__say { flex: 1; min-width: 0; }
+.ws__say.dirty { color: var(--o-amber); font-weight: 600; }
+.ws__save { min-width: 116px; }
+.ws__save[disabled] { opacity: .45; cursor: default; }
+.ws__see { display: none; }
+.ws__foot.quiet { display: none; }
+@media (max-width: 1179px) {
+    .ws__see { display: inline-flex; }
+    .ws__foot.quiet { display: flex; }
 }
+@media (max-width: 899px) {
+    .ws { padding-bottom: 84px; border: 0; border-radius: 0; box-shadow: none; background: none; }
+    .ws__head { position: sticky; top: 56px; z-index: 6; padding: 10px 0; background: var(--o-page-bg); }
+    .ws__head h2 { font-size: 19px; }
+    .ws__head p { display: none; }
+    .ws__back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+    .ws__back svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .ws__body { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); animation: ws-in .22s var(--ease); }
+    /* Preview and Save, always in reach above the app's tabs */
+    .ws__foot, .ws__foot.quiet { position: fixed; left: 0; right: 0; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 12; margin: 0; padding: 10px 16px; border-radius: 0; box-shadow: 0 -10px 24px -18px rgba(15, 23, 42, .4); }
+    .ws__say { display: none; }
+    .ws__foot .btn { flex: 1; }
+}
+@keyframes ws-in { from { opacity: 0; transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { .ws__body { animation: none; } }
 </style>

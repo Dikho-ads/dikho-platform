@@ -24,18 +24,7 @@ const { s, t, show, phone, tap } = provideSitePage(() => props.site);
                 <div v-if="s.contact.tel_link"><dt>{{ t('callPlace') }}</dt><dd><a :href="s.contact.tel_link" @click="tap('call')">{{ phone }}</a></dd></div>
             </dl>
         </section>
-        <SiteOffer />
-        <SiteGoods look="grid" ratio="4 / 3" />
-        <SiteServices look="cards" tone="soft" />
-        <SiteTrade />
-        <SiteAbout look="split" :photo="1" />
-        <SiteSteps tone="night" />
-        <SiteWhy />
-        <SiteGallery />
-        <SiteReviews tone="soft" />
-        <SiteFaq />
-        <SiteAsk :photo="2" />
-        <SiteVisit look="side" />
+        <SiteSections />
     </SiteShell>
 </template>
 

@@ -78,7 +78,7 @@ const CHATS = [
 .dkc__head .dk-h2 {
     font-size: clamp(33px, 3.1vw, 46px);
 }
-.dk.deva .dkc__head .dk-h2 {
+.dk-page.deva .dkc__head .dk-h2 {
     font-size: clamp(29px, 2.7vw, 40px);
 }
 .dkc__head .dk-h2 span {

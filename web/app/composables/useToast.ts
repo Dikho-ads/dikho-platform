@@ -28,7 +28,7 @@ export function useToast() {
     };
 }
 
-type ConfirmRequest = { title: string; body?: string; confirm?: string; cost?: string; danger?: boolean; resolve: (ok: boolean) => void };
+type ConfirmRequest = { title: string; body?: string; confirm?: string; cancel?: string; cost?: string; danger?: boolean; resolve: (ok: boolean) => void };
 
 /** await confirm({ title, body, cost }) -> true when the person agrees. Use before spending credits or wallet money. */
 export function useConfirm() {

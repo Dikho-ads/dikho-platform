@@ -77,7 +77,7 @@ textarea.o-input { min-height: 76px; }
 .fq__ideas button { min-height: 42px; padding: 9px 15px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: inherit; font: 500 14.5px/1.35 inherit; font-family: inherit; text-align: left; cursor: pointer; }
 .fq__ideas button::before { content: '+ '; color: #64748b; }
 .fq__ideas button:hover { border-color: #64748b; }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .fq__add { width: 100%; }
 }
 </style>

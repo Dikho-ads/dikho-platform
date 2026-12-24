@@ -9,9 +9,9 @@ const { s, t, design, main, tap } = useSitePage();
         <SiteTop :look="top" />
         <main><slot /></main>
         <SiteFoot />
-        <div v-if="main.kind" class="sxs">
+        <div v-if="main.kind || s.contact.tel_link" class="sxs">
             <a v-if="s.contact.tel_link" class="sx-btn line" :href="s.contact.tel_link" @click="tap('call')"><SiteIcon name="phone" />{{ t('callShort') }}</a>
-            <a v-if="main.kind === 'whatsapp'" class="sx-btn" :href="main.href" @click="tap('whatsapp')"><SiteIcon name="whatsapp" />{{ t('ctaShort') }}</a>
+            <a v-if="main.kind !== 'call'" class="sx-btn" :href="main.href" @click="tap(main.kind)"><SiteIcon v-if="main.kind" name="whatsapp" />{{ main.kind ? t('ctaShort') : main.short }}</a>
         </div>
     </div>
 </template>

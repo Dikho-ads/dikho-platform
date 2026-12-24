@@ -300,7 +300,7 @@ const sub = computed(() => (loaded.value && products.value.length ? t('website.p
 .ph__img img { width: 100%; height: 100%; object-fit: cover; }
 .ph__img svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .ph__acts { display: flex; flex-direction: column; gap: 8px; flex: 1; }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .add { width: 100%; }
     .sv { grid-template-columns: 1fr 48px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
     .sv .o-input { grid-column: 1; }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // The business's good points, as plain columns. With `photo` they stand beside a picture.
-const props = defineProps<{ photo?: number; tone?: 'soft' | 'night' }>();
-const { s, t, show } = useSitePage();
-const pic = computed(() => (props.photo === undefined ? null : show.value.photos[props.photo]));
+import type { SitePhotoView } from '~/utils/site-photos';
+
+const props = defineProps<{ photo?: number | SitePhotoView; tone?: 'soft' | 'night' }>();
+const { s, t, pic: photoOf } = useSitePage();
+const pic = computed(() => photoOf(props.photo));
 </script>
 
 <template>

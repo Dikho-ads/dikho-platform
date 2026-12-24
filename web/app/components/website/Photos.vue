@@ -230,7 +230,7 @@ const sub = computed(() => {
 .drop { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px; border: 2px dashed var(--line-2); border-radius: 14px; background: #fbfcfd; cursor: pointer; font: inherit; color: inherit; }
 .drop:hover { border-color: var(--ink-4); background: var(--sunk); }
 .drop:disabled { opacity: .6; cursor: default; }
-@media (max-width: 899px) {
+@container step (max-width: 560px) {
     .two { grid-template-columns: minmax(0, 1fr); }
     .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

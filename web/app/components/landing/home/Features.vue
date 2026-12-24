@@ -341,7 +341,7 @@ const TOOLS = [
     font-stretch: 88%;
     letter-spacing: -0.014em;
 }
-.dk.deva .dkx__cell > h3 {
+.dk-page.deva .dkx__cell > h3 {
     font-size: 28px;
     line-height: 1.3;
     letter-spacing: 0;
@@ -660,7 +660,7 @@ const TOOLS = [
     .dkx__cell > h3 {
         font-size: 28px;
     }
-    .dk.deva .dkx__cell > h3 {
+    .dk-page.deva .dkx__cell > h3 {
         font-size: 25px;
     }
     .dkx__work {

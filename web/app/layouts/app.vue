@@ -431,6 +431,9 @@ function signOut() {
     .side .brand :deep(.dk-logo__label) {
         display: none;
     }
+    .side :deep(.shop .lbl) {
+        display: none;
+    }
     .side :deep(.shop) {
         width: 44px;
         justify-content: center;

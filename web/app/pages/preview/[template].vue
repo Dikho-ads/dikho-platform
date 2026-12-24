@@ -16,6 +16,14 @@ const route = useRoute();
 const key = computed(() => String(route.params.template));
 if (!isDesign(key.value)) throw createError({ statusCode: 404, fatal: true });
 const design = resolveDesign(key.value);
+// ?custom=<json>: the owner's choices, for checking them on every design
+const custom = ((): PublicSite['custom'] => {
+    try {
+        return typeof route.query.custom === 'string' ? JSON.parse(route.query.custom) : null;
+    } catch {
+        return null;
+    }
+})();
 
 const fixtures = import.meta.glob('~/utils/site-fixtures/*.ts');
 const components = import.meta.glob('~/components/site/templates/*.vue');
@@ -36,7 +44,7 @@ const base = ((await fixtures[fixturePath]!()) as { default: PublicSite }).defau
 const site = computed<PublicSite>(() => {
     const s = route.query.sparse ? toSparse(base) : base;
     const lang = route.query.lang;
-    const typed = { ...(q('type') ? withType(s, q('type'), q('label')) : s), template: key.value };
+    const typed = { ...(q('type') ? withType(s, q('type'), q('label')) : s), template: key.value, custom };
     const pictured = withLegal(route.query.sparse ? typed : withPhotos(typed));
     return lang === 'hi' || lang === 'mr' ? { ...pictured, locale: lang } : pictured;
 });

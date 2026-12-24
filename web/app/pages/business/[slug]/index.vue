@@ -2,6 +2,7 @@
 // A business's public website: /business/{slug}. Server-rendered, works without JavaScript, and shows
 // only the sections the business has data for. The template comes from the business type (or the
 // owner's pick in Website); each one is a design from the "Business Presence Websites" canvas.
+import type { SiteCustom } from '~/utils/site-sections';
 import { movedSlug, siteJsonLd, type PublicSite, type SiteTemplateKey } from '~/utils/site';
 import { resolveDesign } from '~/utils/site-designs';
 import { useFitHeadings } from '~/utils/fit-text';
@@ -47,8 +48,36 @@ if (error.value || !site.value) {
     throw createError({ statusCode: 404, statusMessage: 'This business page does not exist.', fatal: true });
 }
 
+// Inside the Website module's preview the editor sends what the owner is changing (WebsitePreview), so it shows before it is
+// saved. Only the same website's own editor is listened to.
+const draft = ref<SiteCustom | null | undefined>(undefined);
+const view = computed<PublicSite>(() => (draft.value === undefined ? site.value! : { ...site.value!, custom: draft.value }));
+let wanted = '';
+function onEditor(e: MessageEvent) {
+    if (e.origin !== window.location.origin || e.source !== window.parent) return;
+    if (e.data?.type === 'dikho:custom') draft.value = e.data.custom ?? null;
+    else if (e.data?.type === 'dikho:show') wanted = String(e.data.id ?? '');
+    else return;
+    // a section the owner has just added stands on the page only once it has words
+    nextTick(() => {
+        const section = wanted ? document.getElementById(wanted) : null;
+        if (!section) return;
+        wanted = '';
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+}
+onMounted(() => {
+    if (window.parent === window) return;
+    window.addEventListener('message', onEditor);
+    window.parent.postMessage({ type: 'dikho:ready' }, window.location.origin);
+});
+onBeforeUnmount(() => window.removeEventListener('message', onEditor));
+
 // A business type's design is a base layout with its own colours and fonts (custom properties on the layout's root).
-const design = computed(() => resolveDesign(site.value!.template));
+const design = computed(() => resolveDesign(view.value.template, view.value.custom));
+// the phone drawn around the preview takes the page's colour at its top and bottom, as a real one does
+const paint = () => window.parent !== window && window.parent.postMessage({ type: 'dikho:paper', paper: design.value.style['--paper'], dark: design.value.theme.dark }, window.location.origin);
+onMounted(() => watch(design, paint, { immediate: true }));
 
 useHead(() => {
     const s = site.value!;
@@ -90,5 +119,5 @@ useFitHeadings();
 </script>
 
 <template>
-    <component :is="TEMPLATES[design.base]" v-if="site" :site="site" />
+    <component :is="TEMPLATES[design.base]" v-if="site" :site="view" />
 </template>

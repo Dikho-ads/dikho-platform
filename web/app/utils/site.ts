@@ -2,6 +2,7 @@
 // docs/work/real-platform-build/API.md "Public website") and the helpers templates share. Templates live in
 // components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
 // only: words that depend on the kind of business come from site-words.ts.
+import { sectionHidden, type SiteCustom } from './site-sections';
 import { siteFaqs } from './site-faqs';
 import { siteWord, type SiteWordKey } from './site-words';
 
@@ -44,6 +45,8 @@ export interface PublicSite {
     gallery: { url: string; caption: string | null }[];
     reviews: { name: string; rating: number; text: string; when: string; source: string }[];
     faqs: { q: string; a: string }[];
+    /** what the owner changed about the design (Website module) */
+    custom?: SiteCustom | null;
     /** also answer timings and address from the business's details (default yes) */
     faq_basics?: boolean;
     /** the enquiry form (default yes) */
@@ -258,7 +261,7 @@ function offerCatalog(site: PublicSite): Record<string, any> | undefined {
 
 /** schema.org JSON-LD for the business and its FAQs (the ones on the page, ready answers included). */
 export function siteJsonLd(site: PublicSite): Record<string, any>[] {
-    const faqs = siteFaqs(site, useSiteCopy(site));
+    const faqs = sectionHidden(site, 'faq') ? [] : siteFaqs(site, useSiteCopy(site));
     const business: Record<string, any> = {
         '@context': 'https://schema.org',
         '@type': site.type.schema || 'LocalBusiness',

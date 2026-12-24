@@ -24,7 +24,7 @@ watch(open, (o) => (document.documentElement.style.overflow = o ? 'hidden' : '')
 </script>
 
 <template>
-    <div v-if="props.look !== 'over' && (s.address.line || s.open_now || s.contact.tel_link)" class="sxt-line">
+    <div v-if="props.look !== 'over' && s.custom?.hero?.line !== false && (s.address.line || s.open_now || s.contact.tel_link)" class="sxt-line">
         <div class="sx-in">
             <span v-if="s.address.line" class="sxt-line__at"><SiteIcon name="pin" :size="15" />{{ s.address.line }}</span>
             <span v-if="s.open_now"><SiteIcon name="clock" :size="15" />{{ s.open_now.label }}</span>
@@ -42,7 +42,7 @@ watch(open, (o) => (document.documentElement.style.overflow = o ? 'hidden' : '')
             </nav>
             <div class="sxt__end">
                 <a v-if="s.contact.tel_link" class="sxt__tel" :href="s.contact.tel_link" @click="tap('call')"><SiteIcon name="phone" :size="17" />{{ phone }}</a>
-                <a class="sx-btn small" :href="main.href" @click="tap(main.kind)">{{ t('ctaHead') }}</a>
+                <a class="sx-btn small" :href="main.href" @click="tap(main.kind)">{{ main.short }}</a>
             </div>
             <button type="button" class="sxt__burger" :aria-expanded="open" aria-controls="sx-panel" :aria-label="t('openMenu')" @click="open = !open"><SiteIcon :name="open ? 'close' : 'menu'" :size="26" /></button>
         </div>
@@ -54,7 +54,7 @@ watch(open, (o) => (document.documentElement.style.overflow = o ? 'hidden' : '')
                 <p v-if="s.open_now">{{ s.open_now.label }}</p>
                 <p v-if="s.address.line">{{ s.address.line }}</p>
                 <div class="sx-acts">
-                    <a class="sx-btn" :href="main.href" @click="tap(main.kind)">{{ t('cta') }}</a>
+                    <a class="sx-btn" :href="main.href" @click="tap(main.kind)">{{ main.text }}</a>
                     <a v-if="s.contact.tel_link && main.kind !== 'call'" class="sx-btn line" :href="s.contact.tel_link" @click="tap('call')">{{ t('callNumber', { phone }) }}</a>
                 </div>
             </div>

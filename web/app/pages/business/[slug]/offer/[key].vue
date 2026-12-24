@@ -40,7 +40,7 @@ const WORDS: Record<string, Record<SiteLang, string>> = {
 };
 const t = useSiteCopy(site.value, WORDS);
 
-const theme = computed(() => resolveDesign(s.value.template).theme);
+const theme = computed(() => resolveDesign(s.value.template, s.value.custom).theme);
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const claimLink = computed(() => {
     const base = s.value.contact.whatsapp_link;
@@ -83,7 +83,7 @@ useHead(() => {
         htmlAttrs: { lang: s.value.locale === 'en' ? 'en-IN' : `${s.value.locale}-IN` },
         link: [
             { rel: 'canonical', href: `${new URL(s.value.seo.canonical).origin}${siteUrl.value}/offer/${key.value}` },
-            { rel: 'stylesheet', href: resolveDesign(s.value.template).fontHref },
+            { rel: 'stylesheet', href: resolveDesign(s.value.template, s.value.custom).fontHref },
             ...(s.value.logo_url ? [{ rel: 'icon', href: s.value.logo_url }] : []),
         ],
         meta: [

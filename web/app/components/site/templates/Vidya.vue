@@ -29,18 +29,7 @@ const { s, t, show, phone, tap } = provideSitePage(() => props.site);
                 </dl>
             </div>
         </section>
-        <SiteOffer />
-        <SiteServices look="index" tone="soft" />
-        <SiteTrade />
-        <SiteGoods look="grid" :cols="3" ratio="4 / 3" />
-        <SiteAbout look="split" :photo="2" />
-        <SiteWhy tone="night" />
-        <SiteSteps />
-        <SiteGallery />
-        <SiteReviews tone="soft" />
-        <SiteFaq />
-        <SiteAsk :photo="3" />
-        <SiteVisit />
+        <SiteSections />
     </SiteShell>
 </template>
 

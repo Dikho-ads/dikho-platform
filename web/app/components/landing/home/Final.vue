@@ -106,7 +106,7 @@ onMounted(() => (armed.value = true));
         text-shadow 0.4s ease 0.7s,
         color 0.4s ease 0.7s;
 }
-.dk.deva .dkf__title {
+.dk-page.deva .dkf__title {
     font-size: clamp(40px, 4.6vw, 64px);
     line-height: 1.18;
     letter-spacing: 0;
@@ -276,7 +276,7 @@ onMounted(() => (armed.value = true));
         max-width: 14ch;
         font-size: clamp(36px, 10.4vw, 64px);
     }
-    .dk.deva .dkf__title {
+    .dk-page.deva .dkf__title {
         max-width: 16ch;
         font-size: clamp(31px, 8.8vw, 54px);
     }

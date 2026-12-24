@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // A builder's or agent's RERA registrations: number, the project's page with its QR code, and the authority's website.
+const props = defineProps<{ tone?: 'soft' | 'night' }>();
 const { s, t } = useSitePage();
 const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 </script>
 
 <template>
-    <section v-if="s.legal.rera.length" id="rera" class="sx-sec sx-soft sxh">
+    <section v-if="s.legal.rera.length" id="rera" class="sx-sec sxh" :class="props.tone && `sx-${props.tone}`">
         <div class="sx-in">
             <div class="sx-head">
                 <h2 class="sx-h2">{{ t('reraTitle') }}</h2>

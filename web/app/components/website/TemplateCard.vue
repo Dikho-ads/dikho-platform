@@ -37,11 +37,11 @@ const loaded = ref(false);
                 @load="loaded = true"
                 @error="emit('failed')"
             />
-            <span v-if="props.recommended" class="o-pill ink tc__rec">{{ t('website.design.recommended') }}</span>
         </div>
         <div class="tc__meta">
             <b class="o-h3">{{ props.tpl.name }}</b>
-            <span v-if="props.madeFor" class="o-small">{{ props.other ? t('website.design.madeFor', { group: props.madeFor }) : props.madeFor }}</span>
+            <span v-if="props.recommended" class="tc__rec">{{ t('website.design.recommended') }}</span>
+            <span v-else-if="props.madeFor" class="o-small">{{ props.other ? t('website.design.madeFor', { group: props.madeFor }) : props.madeFor }}</span>
         </div>
         <span v-if="props.current" class="o-pill green dot tc__act">{{ t('website.design.inUse') }}</span>
         <button v-else type="button" class="btn bs xl tc__act" :disabled="!!props.busy" @click="emit('apply')">
@@ -61,10 +61,12 @@ const loaded = ref(false);
 .tc__swatch i b { position: absolute; left: 10px; bottom: 10px; width: 40%; height: 12px; border-radius: 6px; }
 .tc__swatch span { display: block; height: 8px; width: 70%; border-radius: 4px; opacity: 0.8; }
 .tc__swatch span.s { width: 40%; }
-.tc__rec { position: absolute; top: 8px; left: 8px; }
-.tc__meta { display: flex; flex-direction: column; gap: 2px; min-height: 42px; }
+.tc__rec { font: 600 13px/1.35 var(--f); color: #15803d; }
+.tc__meta { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.tc__meta b { font-size: 15px; line-height: 1.3; }
 .tc__act { width: 100%; justify-content: center; }
-.o-pill.tc__act { height: 48px; border-radius: 12px; font-size: 14px; }
+.btn.tc__act { height: 44px; min-height: 44px; }
+.o-pill.tc__act { height: 44px; border-radius: 12px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
     .tc__thumb img { transition: none; }
 }

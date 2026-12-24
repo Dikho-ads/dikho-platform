@@ -36,7 +36,7 @@ const href = computed(() => {
         <label><span>{{ w(hall ? 'date' : 'checkIn') }}</span><input v-model="form.from" type="date" /></label>
         <label v-if="!hall"><span>{{ w('checkOut') }}</span><input v-model="form.to" type="date" :min="form.from || undefined" /></label>
         <label><span>{{ w('guests') }}</span><input v-model.number="form.n" type="number" inputmode="numeric" min="1" :max="hall ? 5000 : 40" /></label>
-        <a class="sx-btn" :href="href" @click="tap(main.kind)"><SiteIcon v-if="main.kind === 'whatsapp'" name="whatsapp" />{{ main.kind === 'whatsapp' ? w('ask') : t('cta') }}</a>
+        <a class="sx-btn" :href="href" @click="tap(main.kind)"><SiteIcon v-if="main.kind === 'whatsapp'" name="whatsapp" />{{ main.kind === 'whatsapp' ? w('ask') : main.text }}</a>
     </div>
 </template>
 

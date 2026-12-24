@@ -16,7 +16,7 @@ export function siteShow(site: PublicSite) {
         ...(site.cover_url ? [ownPhoto(site.cover_url, site.name)] : []),
         ...site.gallery.map((g) => ownPhoto(g.url, g.caption || site.name)),
     ].filter((p, i, all) => all.findIndex((x) => x.src === p.src) === i);
-    const standIns = TYPE_PHOTOS[type]!.map(photoOf);
+    const standIns = (TYPE_PHOTOS[type] ?? TYPE_PHOTOS.other!).map(photoOf);
 
     /** Photos for the big places on the page, best first; owner photos fill them before stand-ins do. */
     const photos = [...owners, ...standIns.filter((_, i) => i >= owners.length || owners.length === 0)];
