@@ -78,12 +78,13 @@ export const useAuth = defineStore('auth', {
         },
         /**
          * Opens another business. Every screen's data belongs to one business, so the app reloads
-         * fully rather than risk showing the previous business's cached data.
+         * fully rather than risk showing the previous business's cached data. It opens on Today, or on
+         * `stayOn` (e.g. the settings tab the switch was made from).
          */
-        async switchBusiness(id: number) {
+        async switchBusiness(id: number, stayOn = '/app') {
             const res = await useApi()<{ account: Account }>(`businesses/${id}/switch`, { method: 'POST' });
             this.account = res.account;
-            await reloadNuxtApp({ path: res.account.shop?.setup_complete ? '/app' : '/setup', force: true });
+            await reloadNuxtApp({ path: res.account.shop?.setup_complete ? stayOn : '/setup', force: true });
         },
         async addBusiness(name: string) {
             const res = await useApi()<{ account: Account }>('businesses', { method: 'POST', body: { name } });

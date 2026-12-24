@@ -473,7 +473,6 @@
                     "wedding": "Beauty parlour",
                     "thali": "Restaurant"
                 },
-                "making": "Laying out your post",
                 "ready": "Ready for you to check",
                 "colours": "Your shop’s colours",
                 "goes": "Then share it to",
@@ -523,6 +522,10 @@
                 "clear": "Clear",
                 "prev": "Previous designs",
                 "next": "More designs"
+            },
+            "after": {
+                "title": "Give people a reason to come back.",
+                "sub": "Reviews, wishes, offers and your team, all in the same app."
             },
             "story": {
                 "title": "One post. A customer who keeps coming back.",

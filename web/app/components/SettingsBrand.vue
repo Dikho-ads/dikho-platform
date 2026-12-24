@@ -3,7 +3,7 @@
 // and message Dikho makes (dikho-backend gets it with the shop). Logo uploads at once (POST media,
 // kind "logo"); colours, look (feel), voice and tagline save together (PATCH shop {brand}).
 // Read-only for roles without the "business" ability.
-const emit = defineEmits<{ status: [[string, string]] }>();
+const emit = defineEmits<{ status: [[string, string]]; unsaved: [boolean] }>();
 const api = useApi();
 const auth = useAuth();
 const toast = useToast();
@@ -50,6 +50,7 @@ const changes = computed(() => {
         (b.tagline || null) === next.tagline;
     return same ? null : next;
 });
+watch(changes, (now) => emit('unsaved', !!now));
 
 // ---- logo ---------------------------------------------------------------------------------------
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];

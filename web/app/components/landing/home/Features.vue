@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The rest of the app, laid open on the page instead of in boxes: the enquiry desk running off the
-// right edge with a chat that becomes a sale, the review score with a review whose "show on website"
-// switch really works, wishes for people who said yes, and the smaller tools.
+// The rest of the app: the enquiry desk running off the right edge with a chat that becomes a sale, then
+// one sheet for everything after the sale. Its two halves share the same lines (title, words, picture):
+// the review score with a review whose "show on website" switch really works, and wishes for people who
+// said yes; the smaller tools stand in the row below, on the same grid.
 const { t } = useI18n();
 const chat = ref<HTMLElement | null>(null);
 //  0 the question · 1 typing · 2 the answer · 3 she says yes · 4 a call back is noted
@@ -50,29 +51,36 @@ const TOOLS = [
                 </div>
             </div>
 
-            <div class="dkx__two">
-                <div class="dkx__rev">
-                    <div class="dkx__sum" aria-hidden="true">
-                        <b>4.8</b>
-                        <div>
-                            <span class="dkx__stars"><svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="STAR" /></svg></span>
-                            <ul><li v-for="(d, i) in DIST" :key="i"><i :style="{ width: `${d}%` }"></i></li></ul>
-                            <small>{{ t('public.landing.screen.rev.avg', { n: 28 }) }}</small>
+            <!-- everything after the sale, in one sheet: two tools shown at work, the smaller ones below -->
+            <header class="dkx__head">
+                <h2 class="dk-h2">{{ t('public.home.after.title') }}</h2>
+                <p class="dk-lead">{{ t('public.home.after.sub') }}</p>
+            </header>
+            <div class="dkx__sheet">
+                <article class="dkx__cell">
+                    <h3>{{ t('public.landing.story.reviews.t') }}</h3>
+                    <p>{{ t('public.landing.story.reviews.d') }}</p>
+                    <div class="dkx__work">
+                        <div class="dkx__sum" aria-hidden="true">
+                            <b>4.8</b>
+                            <span><span class="dkx__stars"><svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="STAR" /></svg></span>{{ t('public.landing.screen.rev.avg', { n: 28 }) }}</span>
+                            <ul><li v-for="(d, i) in DIST" :key="i">{{ 5 - i }}<i><b :style="{ width: `${d}%` }"></b></i></li></ul>
                         </div>
+                        <blockquote>
+                            <p>{{ t('public.home.feat.r1') }}</p>
+                            <footer>
+                                <span aria-hidden="true">{{ t('public.landing.demo.revName').slice(0, 1) }}</span>
+                                <b>{{ t('public.landing.demo.revName') }}</b>
+                                <button type="button" role="switch" :aria-checked="onSite" @click="onSite = !onSite">{{ onSite ? t('public.landing.screen.rev.onSite') : t('public.landing.demo.showOnSite') }}<i></i></button>
+                            </footer>
+                        </blockquote>
                     </div>
-                    <h3 class="dk-h2">{{ t('public.landing.story.reviews.t') }}</h3>
-                    <p class="dk-lead">{{ t('public.landing.story.reviews.d') }}</p>
-                    <blockquote>
-                        <p>{{ t('public.home.feat.r1') }}</p>
-                        <footer>
-                            <b>{{ t('public.landing.demo.revName') }}</b>
-                            <button type="button" role="switch" :aria-checked="onSite" @click="onSite = !onSite"><i></i>{{ onSite ? t('public.landing.screen.rev.onSite') : t('public.landing.demo.showOnSite') }}</button>
-                        </footer>
-                    </blockquote>
-                </div>
+                </article>
 
-                <div class="dkx__wish">
-                    <div class="dkx__list" aria-hidden="true">
+                <article class="dkx__cell">
+                    <h3>{{ t('public.landing.story.wishes.t') }}</h3>
+                    <p>{{ t('public.landing.story.wishes.d') }}</p>
+                    <div class="dkx__work dkx__list" aria-hidden="true">
                         <p>{{ t('public.landing.screen.wish.head') }}</p>
                         <div v-for="p in PEOPLE" :key="p.id" :class="{ no: !p.yes }">
                             <i>{{ t(`public.landing.screen.wish.${p.id}`).slice(0, 1) }}</i>
@@ -80,25 +88,23 @@ const TOOLS = [
                             <em v-if="p.yes"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>{{ t('public.landing.screen.wish.sent') }}</em>
                         </div>
                     </div>
-                    <h3 class="dk-h2">{{ t('public.landing.story.wishes.t') }}</h3>
-                    <p class="dk-lead">{{ t('public.landing.story.wishes.d') }}</p>
-                </div>
-            </div>
+                </article>
 
-            <ul class="dkx__more">
-                <li v-for="d in TOOLS" :key="d.id">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="d.d" /></svg>
-                    <h3>{{ t(`public.home.extras.${d.id}.t`) }}<span v-if="d.id === 'gbp'">{{ t('public.home.extras.gbp.soon') }}</span></h3>
-                    <p>{{ t(`public.home.extras.${d.id}.d`) }}</p>
-                </li>
-            </ul>
+                <ul class="dkx__more">
+                    <li v-for="d in TOOLS" :key="d.id">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="d.d" /></svg>
+                        <h3>{{ t(`public.home.extras.${d.id}.t`) }}<span v-if="d.id === 'gbp'">{{ t('public.home.extras.gbp.soon') }}</span></h3>
+                        <p>{{ t(`public.home.extras.${d.id}.d`) }}</p>
+                    </li>
+                </ul>
+            </div>
         </div>
     </section>
 </template>
 
 <style scoped>
 .dkx {
-    background: linear-gradient(180deg, #fff, #fff 46%, #eaf0fa);
+    background: linear-gradient(180deg, #fff, #fff 34%, #eaf0fa 62%);
     color: var(--ink);
     padding: 132px 0 112px;
     overflow: clip;
@@ -299,100 +305,150 @@ const TOOLS = [
     width: 20px;
 }
 
-/* reviews and wishes, side by side on the open page */
-.dkx__two {
+/* after the sale: one white sheet, ruled into two halves and a row of four */
+.dkx__head {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: 48px 120px;
-    margin-top: 132px;
+    gap: 14px;
+    margin-top: 128px;
 }
-.dkx__rev,
-.dkx__wish {
+.dkx .dkx__head .dk-lead {
+    margin: 0;
+    max-width: 60ch;
+}
+.dkx__sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr auto;
+    margin-top: 40px;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px #d8dfee,
+        0 50px 80px -60px rgba(13, 19, 51, 0.5);
+}
+.dkx__cell {
+    display: grid;
+    grid-row: 1 / 4;
+    grid-template-rows: subgrid;
+    padding: 44px 48px 40px;
+}
+.dkx__cell + .dkx__cell {
+    border-left: 1px solid #e1e6f2;
+}
+.dkx__cell > h3 {
+    margin: 0;
+    font: 650 34px/1.08 var(--fp);
+    font-stretch: 88%;
+    letter-spacing: -0.014em;
+}
+.dk.deva .dkx__cell > h3 {
+    font-size: 28px;
+    line-height: 1.3;
+    letter-spacing: 0;
+}
+.dkx__cell > p {
+    margin: 12px 0 0;
+    max-width: 50ch;
+    font: 400 16.5px/1.58 var(--f);
+    color: var(--ink-2);
+}
+.dkx__work {
     display: flex;
     flex-direction: column;
-}
-.dkx__sum,
-.dkx__list {
-    min-height: 236px;
-    margin-bottom: 34px;
+    justify-content: space-between;
+    margin-top: 30px;
 }
 .dkx__sum {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
-    gap: 30px;
+    gap: 22px;
+    padding-bottom: 22px;
 }
 .dkx__sum > b {
-    font: 650 210px/0.78 var(--fp);
-    font-stretch: 82%;
-    letter-spacing: -0.045em;
+    font: 650 92px/0.8 var(--fp);
+    font-stretch: 84%;
+    letter-spacing: -0.04em;
 }
-.dkx__sum > div {
-    flex: 1;
-    max-width: 250px;
+.dkx__sum > span {
+    font: 400 14px/1.4 var(--f);
+    color: var(--ink-3);
 }
 .dkx__stars {
     display: flex;
-    gap: 2px;
+    gap: 1px;
+    margin-bottom: 5px;
 }
 .dkx .dkx__stars svg {
-    width: 26px;
+    width: 21px;
     fill: var(--mari);
     stroke: none;
 }
 .dkx__sum ul {
     display: grid;
-    gap: 7px;
-    margin: 14px 0 12px;
-    padding: 0;
+    gap: 5px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    border-left: 1px solid #e1e6f2;
     list-style: none;
 }
 .dkx__sum li {
-    height: 6px;
-    border-radius: 3px;
-    background: #e5e9f4;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font: 500 11.5px/1 var(--f);
+    color: var(--ink-3);
 }
 .dkx__sum li i {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: #e8ecf6;
+}
+.dkx__sum li b {
     display: block;
     height: 100%;
     border-radius: 3px;
     background: var(--mari);
 }
-.dkx__sum small {
-    font: 400 14.5px/1.3 var(--f);
-    color: var(--ink-3);
-}
 .dkx blockquote {
-    margin: 30px 0 0;
-    padding: 4px 0 0 22px;
-    border-left: 3px solid var(--mari);
+    margin: 0;
+    padding: 20px 22px 12px;
+    border-radius: 16px;
+    background: var(--paper);
 }
 .dkx blockquote p {
     margin: 0;
-    max-width: 34ch;
-    font: 500 20px/1.45 var(--f);
+    font: 500 18px/1.45 var(--f);
 }
 .dkx blockquote footer {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px 24px;
+    gap: 10px;
     margin-top: 10px;
-    font: 400 15px/1.3 var(--f);
+    font: 600 15px/1.3 var(--f);
 }
-.dkx blockquote b {
-    font-weight: 500;
-    color: var(--ink-3);
+.dkx blockquote footer > span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #dde3f2;
+    color: var(--ink-2);
+    font: 600 13.5px/1 var(--f);
 }
 .dkx blockquote button {
     display: flex;
     align-items: center;
     gap: 11px;
     min-height: 44px;
+    margin-left: auto;
     padding: 0;
     border: 0;
     background: none;
     color: var(--ink);
-    font: 600 15px/1.2 var(--f);
+    font: 500 15px/1.2 var(--f);
     cursor: pointer;
 }
 .dkx blockquote button i {
@@ -427,15 +483,19 @@ const TOOLS = [
     border-radius: 6px;
 }
 .dkx__list > p {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
     font: 600 15px/1.3 var(--f);
 }
 .dkx__list > div {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 14px;
-    padding: 13px 0;
-    border-top: 1px solid var(--p-line);
+    min-height: 66px;
+    border-top: 1px solid #e1e6f2;
+}
+.dkx__list > div:last-child {
+    margin-bottom: -12px;
 }
 .dkx__list span {
     flex: 1;
@@ -462,26 +522,38 @@ const TOOLS = [
     stroke-width: 2.8;
 }
 
-/* the smaller tools */
+/* the smaller tools: the last row of the sheet, two under each half */
 .dkx__more {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 34px 44px;
-    margin: 112px 0 0;
-    padding: 40px 0 0;
-    border-top: 1px solid #cfd7e8;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #e1e6f2;
+    border-radius: 0 0 26px 26px;
+    background: #f8f9fd;
     list-style: none;
+}
+.dkx__more li {
+    padding: 32px 24px 34px 48px;
+}
+.dkx__more li + li {
+    border-left: 1px solid #e1e6f2;
+}
+.dkx__more li:nth-child(even) {
+    padding: 32px 36px 34px 32px;
 }
 .dkx__more svg {
     width: 28px;
+    color: #2447c9;
 }
 .dkx__more h3 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 5px 9px;
-    margin: 16px 0 0;
-    font: 600 17.5px/1.3 var(--f);
+    margin: 14px 0 0;
+    font: 600 17px/1.3 var(--f);
 }
 .dkx__more h3 span {
     padding: 4px 8px;
@@ -491,7 +563,7 @@ const TOOLS = [
     font: 600 12px/1.1 var(--f);
 }
 .dkx__more p {
-    margin: 7px 0 0;
+    margin: 6px 0 0;
     font: 400 15px/1.55 var(--f);
     color: var(--ink-2);
 }
@@ -504,30 +576,55 @@ const TOOLS = [
     .dkx__enq .dk-lead {
         max-width: 60ch;
     }
-    .dkx__two {
-        gap: 48px 64px;
+    .dkx__head {
+        margin-top: 96px;
     }
-    .dkx__sum > b {
-        font-size: 150px;
+    .dkx__cell {
+        padding: 34px 32px 30px;
     }
     .dkx__more {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin-top: 88px;
+    }
+    .dkx__more li,
+    .dkx__more li:nth-child(even) {
+        padding: 26px 32px 28px;
+    }
+    .dkx__more li:nth-child(odd) {
+        border-left: 0;
+    }
+    .dkx__more li:nth-child(n + 3) {
+        border-top: 1px solid #e1e6f2;
+    }
+    .dkx__sum {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .dkx__sum ul {
+        display: none;
     }
 }
 @media (max-width: 899px) {
     .dkx {
         padding: 76px 0 80px;
     }
-    .dkx__two {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 80px;
-        margin-top: 80px;
+    .dkx__head {
+        margin-top: 76px;
     }
-    .dkx__sum,
-    .dkx__list {
-        min-height: 0;
-        margin-bottom: 26px;
+    .dkx__sheet {
+        display: block;
+        margin-top: 30px;
+    }
+    .dkx__cell {
+        display: block;
+    }
+    .dkx__cell + .dkx__cell {
+        border-left: 0;
+        border-top: 1px solid #e1e6f2;
+    }
+    .dkx__sum {
+        grid-template-columns: auto auto minmax(0, 1fr);
+    }
+    .dkx__sum ul {
+        display: grid;
     }
 }
 @media (max-width: 699px) {
@@ -553,28 +650,51 @@ const TOOLS = [
     .dkx__msg {
         max-width: 84%;
     }
+    .dkx__sheet {
+        margin-inline: calc(var(--gut) * -1 + 8px);
+        border-radius: 22px;
+    }
+    .dkx__cell {
+        padding: 28px 20px 26px;
+    }
+    .dkx__cell > h3 {
+        font-size: 28px;
+    }
+    .dk.deva .dkx__cell > h3 {
+        font-size: 25px;
+    }
+    .dkx__work {
+        margin-top: 24px;
+    }
     .dkx__sum {
-        gap: 22px;
+        gap: 16px;
     }
     .dkx__sum > b {
-        font-size: 116px;
+        font-size: 74px;
+    }
+    .dkx__sum ul {
+        padding-left: 16px;
     }
     .dkx .dkx__stars svg {
-        width: 21px;
+        width: 18px;
     }
-    .dkx blockquote p {
-        font-size: 18px;
+    .dkx blockquote {
+        padding: 18px 16px 10px;
     }
     .dkx__more {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-        margin-top: 68px;
-        padding-top: 30px;
+        display: block;
+        padding: 10px 20px 14px;
     }
-    .dkx__more li {
+    .dkx__more li,
+    .dkx__more li:nth-child(even) {
         display: grid;
         grid-template-columns: 28px minmax(0, 1fr);
         gap: 0 16px;
+        padding: 16px 0;
+    }
+    .dkx__more li + li {
+        border-left: 0;
+        border-top: 1px solid #e1e6f2;
     }
     .dkx__more h3 {
         margin: 2px 0 0;

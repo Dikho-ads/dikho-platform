@@ -541,8 +541,14 @@ const BOWLS = [
 .lap__words,
 .lap__foot {
     transition:
-        opacity 0.45s ease,
-        translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+        opacity 0.2s ease,
+        translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* a new post starts at once: the old parts do not fade out first */
+.b0 .lap__pic,
+.b0 .lap__words,
+.b0 .lap__foot {
+    transition: none;
 }
 .b0 .lap__pic,
 .b0 .lap__words,

@@ -43,7 +43,7 @@ const CHATS = [
         </header>
 
         <div class="dkc__stage">
-            <div class="dkc__lit" aria-hidden="true"><img src="/images/landing/night-town.webp" width="1920" height="880" alt="" loading="lazy" decoding="async" /></div>
+            <div class="dkc__lit" aria-hidden="true"></div>
             <i class="dkc__beam" aria-hidden="true"></i>
             <div ref="root" class="dk-in dkc__in">
                 <div class="dkc__heads" aria-hidden="true"><b>{{ t('public.home.compare.own') }}</b><b>{{ t('public.home.chores.with') }}</b></div>
@@ -99,25 +99,19 @@ const CHATS = [
 .dkc__stage {
     position: relative;
     isolation: isolate;
-    margin-top: 108px;
-    background: #dfe4ee;
+    margin-top: 76px;
+    /* one street along the foot of the stage: shut on the left, open for business on the right */
+    background: #dfe4ee url('/images/landing/street-shut.svg') center bottom / auto 214px repeat-x;
 }
 .dkc__lit {
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: linear-gradient(180deg, #2a4bd6, #1a2f9c);
+    background:
+        url('/images/landing/street-open.svg') center bottom / auto 214px repeat-x,
+        radial-gradient(70% 62% at 74% 100%, rgba(120, 150, 255, 0.62), transparent),
+        linear-gradient(180deg, #1c37b4, #2a4bd6);
     clip-path: inset(0 0 0 var(--x));
-}
-.dkc__lit img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    mix-blend-mode: screen;
-    opacity: 0.5;
-    -webkit-mask-image: linear-gradient(180deg, transparent 24%, #000);
-    mask-image: linear-gradient(180deg, transparent 24%, #000);
 }
 /* the line of the phone, carried through the stage */
 .dkc__beam {
@@ -132,8 +126,8 @@ const CHATS = [
 }
 .dkc__in {
     position: relative;
-    padding-top: 44px;
-    padding-bottom: 52px;
+    padding-top: 40px;
+    padding-bottom: 246px;
 }
 .dkc__heads,
 .dkc__list li {
@@ -164,7 +158,7 @@ const CHATS = [
     display: flex;
     align-items: center;
     gap: 16px;
-    min-height: 82px;
+    min-height: 66px;
     padding: 12px 0;
     font: 400 18px/1.42 var(--f);
 }
@@ -207,15 +201,14 @@ const CHATS = [
     white-space: nowrap;
 }
 
-/* the phone rises from the foot of the stage and stands out over its top */
+/* the phone stands on the pavement and reaches out over the top of the stage */
 .dkc__phone {
     position: absolute;
     left: 50%;
-    top: -56px;
-    bottom: 0;
+    bottom: 7px;
     width: 320px;
+    height: 676px;
     margin-left: -160px;
-    clip-path: inset(-60px -60px 0);
     color: var(--ink);
 }
 .dkc__phone :deep(.lph) {
@@ -336,7 +329,7 @@ const CHATS = [
     position: absolute;
     z-index: 2;
     top: 9px;
-    bottom: 0;
+    bottom: 9px;
     left: calc(50% + (var(--n) - 50) * var(--glass) * 0.01px);
     width: 2px;
     margin-left: -1px;
@@ -411,8 +404,13 @@ const CHATS = [
     }
     .dkc__stage {
         margin-top: 74px;
+        background: #dfe4ee;
     }
     .dkc__lit {
+        background-size:
+            auto 136px,
+            auto,
+            auto;
         clip-path: polygon(var(--x) 0, 100% 0, 100% 100%, 0 100%, 0 var(--top), var(--x) var(--top));
     }
     .dkc__beam {
@@ -421,11 +419,12 @@ const CHATS = [
     }
     .dkc__in {
         padding-top: calc(var(--top) + 22px);
-        padding-bottom: 44px;
+        padding-bottom: 160px;
     }
     .dkc__phone {
         top: -44px;
         bottom: auto;
+        clip-path: inset(-60px -60px 0);
         height: calc(var(--top) + 44px);
     }
     .dkc__heads {

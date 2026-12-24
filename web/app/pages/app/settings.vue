@@ -2,6 +2,9 @@
 // Settings for the current business: one panel with tabs (?tab=shop|brand|billing|team|channels|account).
 // Each tab is its own component that loads only its data: SettingsShop, SettingsBrand,
 // SettingsBilling (owner only), SettingsTeam, SettingsChannels. The account tab (sign out) lives here.
+// The dropdown at the top right says which business these settings belong to and opens another one's.
+import type { Account } from '~/stores/auth';
+
 definePageMeta({ layout: 'app', title: 'common.nav.settings' });
 
 const route = useRoute();
@@ -31,7 +34,21 @@ function go(key: string) {
 
 // Each tab reports a short status for the bar above it.
 const status = ref<[string, string]>(['st', '']);
-watch(tab, () => (status.value = ['st', '']));
+const unsaved = ref(false);
+watch(tab, () => {
+    status.value = ['st', ''];
+    unsaved.value = false;
+});
+
+// The API keeps one open business per account. If another browser tab opened a different one, this page
+// must not save the old business's details into it: on coming back, show the settings of the open one.
+async function checkBusiness() {
+    if (document.visibilityState !== 'visible') return;
+    const account = await useApi()<Account>('me').catch(() => null);
+    if (account?.shop && auth.shop && account.shop.id !== auth.shop.id) await reloadNuxtApp({ path: route.fullPath, force: true });
+}
+onMounted(() => document.addEventListener('visibilitychange', checkBusiness));
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', checkBusiness));
 const roleLabel = computed(() => (auth.user?.role ? t(`settings.team.roles.${auth.user.role}`) : auth.user?.role_label));
 const accountStatus = computed<[string, string]>(() => ['st ok', roleLabel.value || t('settings.account.signedIn')]);
 
@@ -44,9 +61,15 @@ async function signOut() {
 
 <template>
     <div class="wrap">
-        <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
-            <span class="eyb"><b>{{ t('settings.eyebrow') }}</b>·<span>{{ (auth.shop?.name || '').toUpperCase() }}</span></span>
-            <h1 class="h-lg">{{ t('common.nav.settings') }}</h1>
+        <div class="rise shead">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+                <span class="eyb"><b>{{ t('settings.eyebrow') }}</b>·<span>{{ (auth.shop?.name || '').toUpperCase() }}</span></span>
+                <h1 class="h-lg">{{ t('common.nav.settings') }}</h1>
+            </div>
+            <div class="sfor">
+                <span class="sfor__l">{{ t('settings.forBusiness') }}</span>
+                <BusinessMenu page :unsaved="unsaved" />
+            </div>
         </div>
         <div class="panel rise d1 sbox">
             <nav class="snav" :aria-label="t('settings.sectionsAria')">
@@ -61,8 +84,8 @@ async function signOut() {
                     <ClientOnly v-else><span v-if="status[1]" :class="status[0]">{{ status[1] }}</span></ClientOnly>
                 </div>
 
-                <SettingsShop v-if="tab === 'shop'" @status="status = $event" />
-                <SettingsBrand v-else-if="tab === 'brand'" @status="status = $event" />
+                <SettingsShop v-if="tab === 'shop'" @status="status = $event" @unsaved="unsaved = $event" />
+                <SettingsBrand v-else-if="tab === 'brand'" @status="status = $event" @unsaved="unsaved = $event" />
                 <SettingsBilling v-else-if="tab === 'billing'" @status="status = $event" />
                 <SettingsTeam v-else-if="tab === 'team'" @status="status = $event" />
                 <SettingsChannels v-else-if="tab === 'channels'" @status="status = $event" />
@@ -93,6 +116,30 @@ async function signOut() {
 </template>
 
 <style scoped>
+.shead {
+    /* the open menu lies over the panel below */
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+}
+.sfor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.sfor__l {
+    font: 500 12.5px/1.3 var(--f);
+    color: var(--ink-3);
+}
+@media (max-width: 640px) {
+    .sfor {
+        width: 100%;
+    }
+}
 .sbox {
     display: flex;
     flex-wrap: wrap;

@@ -1,6 +1,7 @@
 {
     "settings": {
         "eyebrow": "SETTINGS",
+        "forBusiness": "Settings for",
         "sectionsAria": "Settings sections",
         "upiNote": "Recorded as paid by UPI. No payment gateway is connected in this build, so no money moves.",
         "tabs": {

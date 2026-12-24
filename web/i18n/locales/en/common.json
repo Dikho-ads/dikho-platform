@@ -115,7 +115,11 @@
             "addHint": "It gets its own setup and its own plan.",
             "addCta": "Add and set up",
             "adding": "Adding…",
-            "cancel": "Cancel"
+            "cancel": "Cancel",
+            "unsavedTitle": "You have changes that are not saved",
+            "unsavedBody": "If you open another business now, the changes to {name} are lost.",
+            "unsavedLeave": "Open without saving",
+            "pageHint": "Picking a business opens the whole app for it."
         },
         "plan": {
             "free": "Free",

@@ -4,7 +4,7 @@
 // colours, look, voice, tagline) has its own tab, SettingsBrand. The business type is picked with
 // the BusinessTypePicker (in a sheet); it decides the website design suggestion and post ideas.
 // Products are edited on the Website page.
-const emit = defineEmits<{ status: [[string, string]] }>();
+const emit = defineEmits<{ status: [[string, string]]; unsaved: [boolean] }>();
 const api = useApi();
 const auth = useAuth();
 const toast = useToast();
@@ -56,6 +56,7 @@ const changes = computed(() => {
     return out;
 });
 const dirty = computed(() => Object.keys(changes.value).length > 0);
+watch(dirty, (now) => emit('unsaved', now));
 
 // ---- business type ----------------------------------------------------------------------------
 type Catalog = { groups: { key: string; label: string; icon: string; template: string; types: { key: string; label: string; template: string }[] }[]; templates: { key: string; name: string; for: string }[] };

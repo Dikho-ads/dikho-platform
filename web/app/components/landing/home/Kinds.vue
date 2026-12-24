@@ -73,7 +73,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
                         <span class="dkk__name">{{ k.label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500" /></svg></span>
                         <span class="dkk__pic">
                             <span class="dkk__bar" aria-hidden="true">10:15<svg viewBox="0 0 24 12"><rect x="1" y="1" width="18" height="10" rx="3" /><path d="M4 4v4M7.500 4v4M11 4v4M22 4.500v3" /></svg></span>
-                            <img :src="`/images/site-designs/phone/${k.key}.jpg`" width="312" height="676" alt="" loading="lazy" decoding="async" />
+                            <img :src="`/images/site-designs/phone/${k.key}.jpg`" width="312" height="560" alt="" loading="lazy" decoding="async" />
                         </span>
                     </NuxtLink>
                 </li>
@@ -89,7 +89,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 <style scoped>
 .dkk {
     /* the row stands half on the night of the next section */
-    --drop: 210px;
+    --drop: 172px;
     position: relative;
     z-index: 1;
     background: linear-gradient(180deg, #fff calc(100% - var(--drop)), #0a0e2c 0);
@@ -240,7 +240,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     outline-offset: 3px;
 }
 .dkk__wall {
-    min-height: 590px;
+    min-height: 506px;
 }
 .dkk__row {
     display: flex;
@@ -306,14 +306,14 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     content: '';
     position: absolute;
     right: -2px;
-    top: 118px;
+    top: 98px;
     width: 3px;
     height: 58px;
     border-radius: 0 2px 2px 0;
     background: #59627f;
 }
 .dkk__pic::after {
-    top: 194px;
+    top: 172px;
     height: 34px;
 }
 .dkk__bar {
@@ -346,7 +346,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 312 / 676;
+    aspect-ratio: 312 / 560;
     border-radius: 7px 7px 28px 28px;
 }
 .dkk__pic.wait::before,
@@ -354,7 +354,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     display: none;
 }
 .dkk__pic.wait {
-    aspect-ratio: 238 / 522;
+    aspect-ratio: 238 / 440;
     background: #dfe5f2;
     box-shadow: none;
 }
@@ -386,7 +386,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 }
 @media (max-width: 819px) {
     .dkk {
-        --drop: 180px;
+        --drop: 150px;
         padding: 24px 0 0;
     }
     .dkk__head {
@@ -408,7 +408,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
         font-size: 13px;
     }
     .dkk__wall {
-        min-height: 520px;
+        min-height: 440px;
     }
     .dkk__row {
         gap: 14px;

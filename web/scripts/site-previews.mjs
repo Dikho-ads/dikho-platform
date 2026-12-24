@@ -2,13 +2,13 @@
 // - every base layout (template) with every kind of business (group): layouts are style only, so the picker shows
 //   them with the owner's own kind of business. Writes public/images/site-designs/<template>-<group>.jpg.
 // - every business type's own design with that type: public/images/site-designs/<type>.jpg.
-// - the same at the height of a real phone, for the landing page: public/images/site-designs/phone/<type>.jpg.
+// - the same in the shape of a phone, for the landing page: public/images/site-designs/phone/<type>.jpg.
 //
 //   npm run dev                      (in another terminal)
 //   npx -y playwright@1 install chromium
 //   node scripts/site-previews.mjs   [--base http://localhost:3000] [--only fit,rasoi,dental] [--layouts] [--types] [--phones]
 //
-// 312×416 JPEGs (phones: 312×676). FONTS_DIR=<node_modules/@fontsource> serves the fonts from disk when Google Fonts cannot be reached.
+// 312×416 JPEGs (phones: 312×560). FONTS_DIR=<node_modules/@fontsource> serves the fonts from disk when Google Fonts cannot be reached.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -73,7 +73,7 @@ for (const type of doTypes ? TYPES.filter((t) => !only.length || only.includes(t
 if (doTypes) console.log(' types');
 
 if (doPhones) {
-    await page.setViewportSize({ width: 390, height: 845 });
+    await page.setViewportSize({ width: 390, height: 700 });
     for (const type of TYPES.filter((t) => !only.length || only.includes(t.key))) {
         await shoot(`${base}/preview/${type.key}?group=${type.group}&type=${type.key}&label=${encodeURIComponent(type.label)}`, `phone/${type.key}.jpg`);
     }

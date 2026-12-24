@@ -2,15 +2,19 @@
 // The business menu at the top of the sidebar: every business this account owns or works in,
 // switching between them, business settings, and adding a new business (GET/POST businesses,
 // POST businesses/{id}/switch). Each business has its own plan; switching reloads the app.
-// `inline` renders the list without the trigger (the phone menu sheet).
+// `inline` renders the list without the trigger (the phone menu sheet). `page` is the dropdown at the top
+// of Settings: it opens under its own button, and the sidebar's link to settings is left out. Switching from
+// the settings page stays on the same tab, now for the picked business; `unsaved` asks before edits are lost.
 import type { Business } from '~/stores/auth';
 
-const props = withDefaults(defineProps<{ inline?: boolean }>(), { inline: false });
+const props = withDefaults(defineProps<{ inline?: boolean; page?: boolean; unsaved?: boolean }>(), { inline: false, page: false, unsaved: false });
 
 const { t } = useI18n();
 const auth = useAuth();
 const api = useApi();
 const toast = useToast();
+const route = useRoute();
+const { confirm } = useConfirm();
 
 const open = ref(props.inline);
 const list = ref<Business[] | null>(null);
@@ -47,7 +51,7 @@ function place() {
     popStyle.value = { position: 'fixed', top: `${Math.round(r.bottom + 6)}px`, left: `${Math.round(Math.max(8, Math.min(r.left, window.innerWidth - width - 8)))}px`, width: `${width}px` };
 }
 function toggle() {
-    if (!open.value) place();
+    if (!open.value && !props.page) place();
     open.value = !open.value;
 }
 function onResize() {
@@ -67,9 +71,13 @@ watch(
 
 async function pick(b: Business) {
     if (b.current || busy.value) return;
+    if (props.unsaved) {
+        const leave = await confirm({ title: t('common.business.unsavedTitle'), body: t('common.business.unsavedBody', { name: shop.value?.name ?? '' }), confirm: t('common.business.unsavedLeave') });
+        if (!leave) return;
+    }
     busy.value = b.id;
     try {
-        await auth.switchBusiness(b.id);
+        await auth.switchBusiness(b.id, route.path === '/app/settings' ? route.fullPath : undefined);
     } catch (e) {
         toast.error(toApiError(e).message);
         busy.value = null;
@@ -112,7 +120,6 @@ onBeforeUnmount(() => {
     document.removeEventListener('mousedown', onDoc);
     window.removeEventListener('resize', onResize);
 });
-const route = useRoute();
 watch(
     () => route.fullPath,
     () => {
@@ -122,7 +129,7 @@ watch(
 </script>
 
 <template>
-    <div ref="root" class="bm" :class="{ 'bm--inline': inline }">
+    <div ref="root" class="bm" :class="{ 'bm--inline': inline, 'bm--page': page }">
         <button v-if="!inline" ref="trigger" type="button" class="shop bm__trigger" :aria-expanded="open" aria-haspopup="true" :aria-label="t('common.business.openMenu')" :title="shop?.name" @click="toggle">
             <img v-if="shop?.logo_url" class="bm__logo" :src="shop.logo_url" alt="" />
             <span v-else class="mt sm">{{ shop?.initials }}</span>
@@ -130,8 +137,9 @@ watch(
             <svg class="i s lbl" viewBox="0 0 24 24" aria-hidden="true" style="color: #94a3b8"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg>
         </button>
 
-        <div v-if="open" class="bm__pop" :class="{ panel: !inline }" :style="inline ? undefined : popStyle" role="group" :aria-label="t('common.business.title')">
+        <div v-if="open" class="bm__pop" :class="{ panel: !inline }" :style="inline || page ? undefined : popStyle" role="group" :aria-label="t('common.business.title')">
             <span class="bm__head">{{ t('common.business.title') }}</span>
+            <span v-if="page" class="bm__hint">{{ t('common.business.pageHint') }}</span>
 
             <LoadState v-if="loading && !list" :pending="true" :rows="2" />
             <ul v-else class="bm__list">
@@ -152,7 +160,7 @@ watch(
             </ul>
 
             <div class="bm__foot">
-                <NuxtLink class="bm__act" to="/app/settings?tab=shop">
+                <NuxtLink v-if="!page" class="bm__act" to="/app/settings?tab=shop">
                     <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0z"></path></svg>
                     {{ auth.can('business') ? t('common.business.settings') : t('common.business.details') }}
                 </NuxtLink>
@@ -209,6 +217,48 @@ watch(
     width: auto;
     padding: 0;
     box-shadow: none;
+}
+/* the dropdown at the top of Settings, opening from its right edge */
+.bm--page {
+    width: 300px;
+    max-width: 100%;
+}
+.bm--page .bm__trigger {
+    min-height: 50px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.bm--page .bm__trigger:hover,
+.bm--page .bm__trigger[aria-expanded='true'] {
+    border-color: var(--ink-3);
+}
+.bm--page .bm__trigger:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+/* never an icon rail here: the name always shows */
+.bm--page .bm__trigger .lbl {
+    display: block;
+    min-width: 0;
+}
+.bm--page .bm__trigger b,
+.bm--page .bm__trigger .lbl > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.bm--page .bm__trigger .lbl > span {
+    display: block;
+}
+.bm--page .bm__pop {
+    left: auto;
+    right: 0;
+    width: 320px;
+    max-width: calc(100vw - 28px);
+}
+.bm__hint {
+    padding: 0 8px 6px;
+    font: 400 12.5px/1.45 var(--f);
+    color: var(--ink-3);
 }
 .bm__head {
     padding: 6px 8px 4px;
@@ -326,6 +376,13 @@ watch(
     justify-content: flex-end;
     gap: 6px;
     margin-top: 2px;
+}
+@media (max-width: 640px) {
+    .bm--page,
+    .bm--page .bm__pop {
+        width: 100%;
+        max-width: none;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     .bm__spin {

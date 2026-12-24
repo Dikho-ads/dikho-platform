@@ -36,9 +36,9 @@ function make() {
     build.value = 0;
     const next = () => {
         build.value += 1;
-        if (build.value < 3) timer = setTimeout(next, 620);
+        if (build.value < 3) timer = setTimeout(next, 70);
     };
-    timer = setTimeout(next, 480);
+    timer = setTimeout(next, 40);
 }
 watch(seen, (now) => now && make());
 function pickKind(k: PostKind) {
@@ -82,7 +82,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 
                 <div class="dkq__work" aria-hidden="true">
                     <div class="dkq__top">
-                        <span class="dkq__state"><i></i>{{ build === 3 ? t('public.home.studio.ready') : t('public.home.studio.making') }}</span>
+                        <span class="dkq__state"><i></i>{{ t('public.home.studio.ready') }}</span>
                         <span class="dkq__cols">{{ t('public.home.studio.colours') }}<i v-for="(c, i) in KINDS[at]!.colours" :key="i" :style="{ background: c }"></i></span>
                     </div>
                     <div class="dkq__row" :style="{ '--at': at }">
@@ -279,7 +279,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     display: flex;
     gap: var(--gap);
     transform: translateX(calc(var(--at) * (var(--post) + var(--gap)) * -1));
-    transition: transform 0.7s var(--ease);
+    transition: transform 0.45s var(--ease);
 }
 .dkq__post {
     position: relative;
@@ -292,8 +292,8 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     transform: translateX(calc(var(--k) * var(--post) * -0.14)) scale(0.86);
     transform-origin: 0 100%;
     transition:
-        transform 0.7s var(--ease),
-        opacity 0.4s;
+        transform 0.45s var(--ease),
+        opacity 0.25s;
 }
 .dkq__post.now {
     opacity: 1;
@@ -314,7 +314,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     position: absolute;
     inset: -9px;
     border: 1.5px solid #3d63f2;
-    transition: opacity 0.35s 0.2s;
+    transition: opacity 0.25s 0.1s;
 }
 .made .dkq__sel {
     opacity: 0;
@@ -364,10 +364,10 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     opacity: 1;
 }
 .made .dkq__goes .ig {
-    transition-delay: 0.14s;
+    transition-delay: 0.05s;
 }
 .made .dkq__goes .fb {
-    transition-delay: 0.28s;
+    transition-delay: 0.1s;
 }
 .dkq__goes i {
     display: grid;
