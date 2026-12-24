@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // How to start: a road with three kilometre stones. At each one stands a phone with the real screen of
 // that step (setup, the website going live, sharing the link). The centre line of the road turns
-// marigold up to the last stone as the section comes on screen. On a phone the road runs down the side.
+// marigold up to the last stone as the section comes on screen. On a phone the same road is travelled by
+// swiping: one stone at a time, the line filling as you go, with the three stones below to jump to.
 const { t } = useI18n();
 const road = ref<HTMLElement | null>(null);
 const seen = useInView(road, { margin: '0px 0px -20% 0px' });
@@ -10,6 +11,22 @@ const STEPS = [
     { id: 'site', title: 'public.landing.story.site.t', text: 'public.landing.story.site.d', turn: [4, 0, 0] },
     { id: 'share', title: 'public.landing.steps.share.t', text: 'public.landing.steps.share.d', turn: [4, -14, 2] },
 ] as const;
+const way = ref<HTMLElement | null>(null);
+const at = ref(0);
+const gone = ref(0);
+function onWay() {
+    const el = way.value;
+    if (!el) return;
+    const room = el.scrollWidth - el.clientWidth;
+    gone.value = room > 0 ? Math.min(1, Math.max(0, el.scrollLeft / room)) : 0;
+    at.value = Math.round(gone.value * (STEPS.length - 1));
+}
+function go(i: number) {
+    const el = way.value;
+    if (!el) return;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: ((el.scrollWidth - el.clientWidth) * i) / (STEPS.length - 1), behavior: calm ? 'auto' : 'smooth' });
+}
 const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
 </script>
 
@@ -21,14 +38,15 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
                 <p class="dk-lead">{{ t('public.landing.steps.sub') }}</p>
             </header>
 
-            <div class="dkst__way">
+            <div ref="way" class="dkst__way" @scroll.passive="onWay">
+                <div class="dkst__strip" :style="{ '--gone': gone }">
         <svg class="dkst__land" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 420V250Q220 150 470 214t470-16 660 6v216z" fill="#d3e0f4" /><path d="M0 420V318q250-70 520-20t560-14 520 10v126z" fill="#c0d2ec" />
         </svg>
 
         <div ref="road" class="dkst__road" aria-hidden="true"><i></i></div>
             <ol class="dkst__list">
-                <li v-for="(s, i) in STEPS" :key="s.id" class="dkst__step" :data-n="i + 1">
+                <li v-for="(s, i) in STEPS" :key="s.id" class="dkst__step" :class="{ here: at === i }">
                     <div class="dkst__scene" aria-hidden="true">
                         <LandingArtPhone class="dkst__phone" :turn="[...s.turn]" :tone="i === 1 ? 'ink' : 'steel'" :class="s.id">
                             <div v-if="s.id === 'setup'" class="dkst__app"><LandingDemoSetup /><div class="dkst__keys"><span v-for="(row, ri) in KEYS" :key="ri"><b v-for="k in row" :key="k">{{ k }}</b></span></div></div>
@@ -48,6 +66,11 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
                     </div>
                 </li>
             </ol>
+                </div>
+            </div>
+
+            <div class="dkst__nav">
+                <button v-for="(s, i) in STEPS" :key="s.id" type="button" :class="{ on: at === i, done: i < at }" :aria-current="at === i ? 'step' : undefined" :aria-label="`${t('public.home.steps.n', { n: i + 1 })}: ${t(s.title)}`" @click="go(i)"><span>{{ i + 1 }}</span></button>
             </div>
         </div>
     </section>
@@ -127,6 +150,9 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
 .seen .dkst__road i {
     clip-path: inset(0);
     transition: clip-path 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+}
+.dkst__nav {
+    display: none;
 }
 .dkst__list {
     position: relative;
@@ -290,91 +316,147 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
         font-size: 15px;
     }
 }
-/* phone: the road runs down the left side, a stone at each step */
+/* phone: the same road, travelled by swiping */
 @media (max-width: 699px) {
     .dkst {
-        background: #e8eff9;
+        --scene: 372px;
+        --road: 58px;
+        --slide: min(312px, 82vw);
+        --side: calc((100vw - var(--slide)) / 2);
+        background: linear-gradient(180deg, #dfe9f8, #eef3fb 60%, #fff 60%);
     }
     .dkst__in {
         padding-top: 72px;
-        padding-bottom: 0;
+        padding-bottom: 72px;
     }
     .dkst__head {
         grid-template-columns: minmax(0, 1fr);
     }
     .dkst__way {
-        margin: 34px calc(var(--gut) * -1) 0;
+        margin: 30px calc(var(--gut) * -1) 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
     }
-    .dkst__way::before,
-    .dkst__land {
+    .dkst__way::-webkit-scrollbar,
+    .dkst__way::before {
         display: none;
+    }
+    .dkst__strip {
+        position: relative;
+        width: max-content;
+        background: linear-gradient(180deg, transparent calc(var(--scene) + var(--road) - 1px), #fff 0);
+    }
+    .dkst__land {
+        left: 0;
+        top: calc(var(--scene) - 210px);
+        width: 100%;
+        height: 212px;
+        margin: 0;
     }
     .dkst__road {
         left: 0;
-        top: 0;
-        bottom: 0;
-        width: 58px;
-        height: auto;
+        width: 100%;
         margin: 0;
         background:
-            repeating-linear-gradient(180deg, #8c95ad 0 26px, transparent 26px 52px) 27px 0 / 4px 100% no-repeat,
-            linear-gradient(90deg, #323a52 calc(100% - 3px), #fff calc(100% - 3px));
+            repeating-linear-gradient(90deg, #8c95ad 0 30px, transparent 30px 60px) 0 27px / 100% 4px no-repeat,
+            linear-gradient(180deg, #fff 0 3px, #323a52 3px calc(100% - 3px), #fff calc(100% - 3px));
     }
-    .dkst__road i {
-        left: 27px;
-        top: 0;
-        width: 4px;
-        height: 74%;
-        background: repeating-linear-gradient(180deg, var(--mari) 0 26px, transparent 26px 52px);
-        clip-path: inset(0 0 100% 0);
-    }
+    /* filled up to the stone you are at */
+    .dkst__road i,
     .seen .dkst__road i {
-        clip-path: inset(0);
-        transition-duration: 5s;
+        top: 27px;
+        width: 100%;
+        background: repeating-linear-gradient(90deg, var(--mari) 0 30px, transparent 30px 60px);
+        clip-path: inset(0 calc(100% - var(--side) - 46px - var(--gone) * 2 * var(--slide)) 0 0);
+        transition: none;
     }
     .dkst__list {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(3, var(--slide));
+        gap: 0;
+        padding: 0 var(--side);
     }
     .dkst__step {
-        display: flex;
-        flex-direction: column;
-        padding: 30px var(--gut) 0 82px;
-    }
-    .dkst__txt {
-        order: -1;
-        padding: 0;
+        scroll-snap-align: center;
     }
     .dkst__scene {
-        height: 326px;
-        margin-top: 24px;
-        clip-path: inset(-60px 0 0);
-        border-bottom: 1px solid #c3cfe4;
-    }
-    .dkst__step:last-child .dkst__scene {
-        border: 0;
+        clip-path: inset(-80px 0 0);
     }
     .dkst__phone {
         --w: 206;
-        left: 0;
-        margin-left: 8px;
+        margin-left: -76px;
+        top: 14px;
     }
     .dkst__stone {
-        display: none;
+        left: 2px;
+        width: 66px;
     }
-    /* the stone, at the head of each step */
-    .dkst__step::before {
-        content: attr(data-n);
+    .dkst__txt {
+        padding: calc(var(--road) + 24px) 14px 0;
+        opacity: 0.16;
+        transition: opacity 0.3s;
+    }
+    .here .dkst__txt {
+        opacity: 1;
+    }
+    /* the three stones to jump to */
+    .dkst__nav {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 24px;
+    }
+    .dkst__nav::before {
+        content: '';
         position: absolute;
-        left: 7px;
+        left: calc(50% - 84px);
+        width: 168px;
+        bottom: 7px;
+        height: 3px;
+        border-radius: 2px;
+        background: #cfd7e8;
+    }
+    .dkst__nav button {
+        position: relative;
+        width: 44px;
+        height: 50px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+    .dkst__nav span {
         display: grid;
         place-items: end center;
-        width: 44px;
-        height: 58px;
-        padding-bottom: 7px;
-        border-radius: 22px 22px 3px 3px;
-        background: linear-gradient(180deg, var(--mari) 0 21px, #fff 21px);
-        box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.6);
-        font: 700 25px/1 var(--fp);
+        width: 34px;
+        height: 42px;
+        margin: 0 auto;
+        padding-bottom: 4px;
+        border-radius: 17px 17px 3px 3px;
+        background: linear-gradient(180deg, #c3cde2 0 15px, #fff 15px);
+        box-shadow: inset 0 0 0 1.5px #c3cde2;
+        font: 700 18px/1 var(--fp);
+        color: var(--ink-3);
+        transform-origin: 50% 100%;
+        transition:
+            transform 0.3s var(--ease),
+            color 0.2s;
+    }
+    .dkst__nav .on span,
+    .dkst__nav .done span {
+        background: linear-gradient(180deg, var(--mari) 0 15px, #fff 15px);
+        box-shadow: inset 0 0 0 1.5px var(--mari);
+        color: var(--ink);
+    }
+    .dkst__nav .on span {
+        transform: scale(1.22);
+    }
+    .dkst__nav button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+        border-radius: 8px;
     }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Every kind of business has its own website design. Search by name or browse by group; the pictures
 // are the real designs (public/images/site-designs/<type>.jpg, made by scripts/site-previews.mjs) and
-// each opens its live sample. Kinds and names come from GET business-types, in the page language.
+// each opens its live sample. They stand in one row from edge to edge, down into the next section. Kinds and names come from GET business-types, in the page language.
 type Catalog = { groups: { key: string; label: string; types: { key: string; label: string }[] }[] };
 const POPULAR = ['mobile_shop', 'restaurant', 'salon', 'kirana_store', 'clinic', 'coaching', 'gym', 'beauty_parlour'];
 
@@ -22,6 +22,21 @@ function browse(key: string) {
     q.value = '';
     pick.value = key;
 }
+const row = ref<HTMLElement | null>(null);
+const edge = ref({ start: true, end: false });
+function onRow() {
+    const el = row.value;
+    if (el) edge.value = { start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 };
+}
+function walk(dir: number) {
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    row.value?.scrollBy({ left: dir * Math.max(260, row.value.clientWidth * 0.6), behavior: calm ? 'auto' : 'smooth' });
+}
+watch(shown, () => nextTick(() => {
+    row.value?.scrollTo({ left: 0 });
+    onRow();
+}));
+onMounted(onRow);
 const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}`));
 </script>
 
@@ -43,28 +58,39 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
                 <button v-for="g in groups" :key="g.key" type="button" :class="{ on: !words.length && pick === g.key }" :aria-pressed="!words.length && pick === g.key" @click="browse(g.key)">{{ g.label }}</button>
             </div>
 
-            <ul v-if="shown.length" class="dkk__grid" aria-live="polite">
+            <div class="dkk__walk">
+                <p>{{ t('public.home.kinds.note') }}</p>
+                <button type="button" :disabled="edge.start" :aria-label="t('public.home.find.prev')" @click="walk(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11.500 6l-6 6 6 6" /></svg></button>
+                <button type="button" :disabled="edge.end" :aria-label="t('public.home.find.next')" @click="walk(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6" /></svg></button>
+            </div>
+        </div>
+
+        <div class="dkk__wall">
+            <ul v-if="shown.length" ref="row" class="dkk__row" aria-live="polite" @scroll.passive="onRow">
                 <li v-for="k in shown" :key="k.key">
                     <NuxtLink class="dkk__card" :to="`/preview/${k.key}?group=${k.group}&type=${k.key}${lang}`">
-                        <span class="dkk__pic"><img :src="`/images/site-designs/${k.key}.jpg`" width="312" height="416" alt="" loading="lazy" decoding="async" /></span>
                         <span class="dkk__name">{{ k.label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500" /></svg></span>
+                        <span class="dkk__pic"><img :src="`/images/site-designs/${k.key}.jpg`" width="312" height="416" alt="" loading="lazy" decoding="async" /></span>
                     </NuxtLink>
                 </li>
             </ul>
             <p v-else-if="words.length" class="dkk__none" role="status">{{ t('public.home.find.none') }}</p>
-            <ul v-else class="dkk__grid" :aria-busy="pending" :aria-label="t('public.home.kinds.loading')">
-                <li v-for="n in 8" :key="n"><span class="dkk__pic wait"></span></li>
+            <ul v-else class="dkk__row" :aria-busy="pending" :aria-label="t('public.home.kinds.loading')">
+                <li v-for="n in 6" :key="n"><span class="dkk__name">&nbsp;</span><span class="dkk__pic wait"></span></li>
             </ul>
-            <p class="dkk__note">{{ t('public.home.kinds.note') }}</p>
         </div>
     </section>
 </template>
 
 <style scoped>
 .dkk {
-    background: #fff;
+    /* the row stands half on the night of the next section */
+    --drop: 176px;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, #fff calc(100% - var(--drop)), #0a0e2c 0);
     color: var(--ink);
-    padding: 120px 0;
+    padding: 96px 0 0;
 }
 .dkk__head {
     display: grid;
@@ -143,7 +169,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 20px 0 44px;
+    margin: 20px 0 0;
 }
 .dkk__chips button {
     height: 40px;
@@ -175,13 +201,60 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     outline: 2px solid var(--ink);
     outline-offset: 3px;
 }
-.dkk__grid {
+.dkk__walk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+}
+.dkk__walk p {
+    margin: 0 auto 0 0;
+    font: 400 14px/1.4 var(--f);
+    color: var(--ink-3);
+}
+.dkk__walk button {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 36px 28px;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--night);
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.dkk__walk button:disabled {
+    opacity: 0.22;
+    cursor: default;
+}
+.dkk__walk svg {
+    width: 20px;
+}
+.dkk__walk button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+.dkk__wall {
+    min-height: 460px;
+}
+.dkk__row {
+    display: flex;
+    gap: 26px;
     margin: 0;
-    padding: 0;
+    padding: 20px var(--bleed) 30px;
     list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--bleed);
+    scrollbar-width: none;
+}
+.dkk__row::-webkit-scrollbar {
+    display: none;
+}
+.dkk__row li {
+    flex: 0 0 292px;
+    scroll-snap-align: start;
 }
 .dkk__card {
     display: block;
@@ -189,39 +262,14 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     text-decoration: none;
     border-radius: 26px;
 }
-.dkk__pic {
-    display: block;
-    padding: 7px;
-    border-radius: 27px;
-    background: #05070f;
-    box-shadow:
-        inset 0 0 0 1.5px #aeb7d0,
-        inset 0 0 0 3px #2a3150,
-        0 32px 40px -30px rgba(13, 19, 51, 0.6);
-    transition: transform 0.35s var(--ease);
-}
-.dkk__pic img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    border-radius: 20px;
-}
-.dkk__pic.wait {
-    aspect-ratio: 3 / 4.1;
-    background: #e9edf6;
-    box-shadow: none;
-}
-.dkk__card:hover .dkk__pic {
-    transform: translateY(-5px);
-}
 .dkk__name {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 14px;
-    padding: 0 6px;
+    min-height: 24px;
+    margin-bottom: 12px;
+    padding: 0 8px;
     font: 600 16px/1.3 var(--f);
 }
 .dkk__name svg {
@@ -236,28 +284,44 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     color: var(--ink);
     transform: translate(2px, -2px);
 }
-.dkk__none {
-    margin: 0;
-    padding: 34px 28px;
-    border-radius: 16px;
-    background: var(--paper);
-    font: 400 17px/1.55 var(--f);
-    color: var(--ink-2);
+.dkk__pic {
+    display: block;
+    padding: 7px;
+    border-radius: 28px;
+    background: #05070f;
+    box-shadow:
+        inset 0 0 0 1.5px #aeb7d0,
+        inset 0 0 0 3px #2a3150,
+        0 40px 50px -34px rgba(3, 6, 28, 0.8);
+    transition: transform 0.35s var(--ease);
 }
-.dkk__note {
-    margin: 32px 0 0;
-    font: 400 13.5px/1.4 var(--f);
-    color: var(--ink-3);
+.dkk__pic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: 21px;
+}
+.dkk__pic.wait {
+    aspect-ratio: 3 / 4.06;
+    background: #dfe5f2;
+    box-shadow: none;
+}
+.dkk__card:hover .dkk__pic {
+    transform: translateY(-5px);
+}
+.dkk__none {
+    margin: 20px var(--bleed) 0;
+    max-width: 60ch;
+    font: 400 19px/1.55 var(--f);
+    color: var(--ink-2);
 }
 
 @media (max-width: 999px) {
-    .dkk__grid {
-        gap: 26px 16px;
-    }
     .dkk__chips {
         flex-wrap: nowrap;
         overflow-x: auto;
-        margin: 16px calc(var(--gut) * -1) 32px;
+        margin: 16px calc(var(--gut) * -1) 0;
         padding: 2px var(--gut);
         scrollbar-width: none;
     }
@@ -271,7 +335,8 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 }
 @media (max-width: 819px) {
     .dkk {
-        padding: 76px 0;
+        --drop: 130px;
+        padding: 24px 0 0;
     }
     .dkk__head {
         grid-template-columns: minmax(0, 1fr);
@@ -282,38 +347,36 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     }
 }
 @media (max-width: 599px) {
-    /* a swipe row keeps the page short on a phone */
-    .dkk__grid {
-        display: flex;
-        gap: 14px;
-        margin: 0 calc(var(--gut) * -1);
-        padding: 0 var(--gut) 22px;
-        overflow-x: auto;
-        scroll-snap-type: x proximity;
-        scroll-padding-inline: var(--gut);
-        scrollbar-width: none;
+    .dkk__walk {
+        margin-top: 22px;
     }
-    .dkk__grid::-webkit-scrollbar {
+    .dkk__walk button {
         display: none;
     }
-    .dkk__grid li {
-        flex: 0 0 min(216px, 58vw);
-        scroll-snap-align: start;
+    .dkk__walk p {
+        font-size: 13px;
+    }
+    .dkk__wall {
+        min-height: 350px;
+    }
+    .dkk__row {
+        gap: 14px;
+        padding: 18px var(--gut) 24px;
+    }
+    .dkk__row li {
+        flex-basis: min(222px, 60vw);
     }
     .dkk__pic {
         padding: 5px;
-        border-radius: 20px;
+        border-radius: 21px;
     }
     .dkk__pic img {
-        border-radius: 15px;
+        border-radius: 16px;
     }
     .dkk__name {
-        margin-top: 10px;
-        padding: 0 2px;
+        margin-bottom: 9px;
+        padding: 0 4px;
         font-size: 14.5px;
-    }
-    .dkk__note {
-        margin-top: 10px;
     }
 }
 @media (prefers-reduced-motion: reduce) {

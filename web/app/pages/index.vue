@@ -37,7 +37,6 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
         <LandingHomeNav :cta-to="ctaTo" :cta-label="ctaLabel" />
         <main>
             <LandingHomeHero :cta-to="ctaTo" :cta-label="ctaLabel" />
-            <LandingHomeFacts />
             <!-- Each section below comes alive only when it is near the screen, so the page starts fast on
                  a budget phone (not the two that wait for data, so nothing jumps). The key redraws sections
                  that are still asleep when the language changes. -->
@@ -72,7 +71,10 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     --ink-2: #3b4466;
     --ink-3: #5d6585;
     --p-line: #dde2ef;
-    --wrap: 1240px;
+    /* wide content: sections run edge to edge, the words keep a comfortable margin */
+    --wrap: 1360px;
+    /* from the content's edge to the screen's edge, for things that run off the side */
+    --bleed: max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)));
     --gut: 40px;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     min-height: 100vh;
@@ -172,40 +174,6 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     background: var(--mari);
     color: var(--night);
 }
-/* the logo's dot, which turns into an arrow when the button is about to be pressed */
-.dk-btn.go {
-    padding-right: 10px;
-    gap: 14px;
-}
-.dk-btn.go i {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--night);
-    color: var(--mari);
-    transform: scale(0.3);
-    transition: transform 0.3s var(--ease);
-}
-.dk-btn.go svg {
-    width: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    transition: opacity 0.2s;
-}
-.dk-btn.go:hover i,
-.dk-btn.go:focus-visible i {
-    transform: none;
-}
-.dk-btn.go:hover svg,
-.dk-btn.go:focus-visible svg {
-    opacity: 1;
-}
 .dk-btn.mari:hover {
     background: var(--mari-hi);
     transform: translateY(-1px);
@@ -246,6 +214,11 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
 @media (min-width: 700px) and (max-width: 1099px) {
     .dk {
         --gut: 32px;
+    }
+}
+@media (min-width: 1700px) {
+    .dk {
+        --wrap: 1520px;
     }
 }
 @media (prefers-reduced-motion: no-preference) {

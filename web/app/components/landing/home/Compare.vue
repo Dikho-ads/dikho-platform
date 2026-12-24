@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The problem and the answer on one phone: drag the line to compare an owner's phone without Dikho
-// (unanswered questions, a poster not started) with the same phone with Dikho. The lists on each
-// side say it in words. The line moves once by itself when the section comes on screen.
+// The problem and the answer: drag the line to compare an owner's phone without Dikho (unanswered
+// questions, a poster not started) with the same phone with Dikho. The line runs through the whole
+// section: on its left the towns of the hero are dark, on its right they are lit. The lists say it in
+// words. The line moves once by itself when the section comes on screen.
 const { t } = useI18n();
 const ITEMS = ['poster', 'lang', 'price', 'review', 'online'];
 const root = ref<HTMLElement | null>(null);
@@ -33,14 +34,19 @@ const CHATS = [
 </script>
 
 <template>
-    <section class="dkc">
-        <div class="dk-in">
+    <section class="dkc" :class="{ easing }" :style="{ '--n': x }">
+        <div class="dkc__bg" aria-hidden="true">
+            <img class="dark" src="/images/landing/night-town.webp" width="1920" height="880" alt="" loading="lazy" decoding="async" />
+            <img class="lit" src="/images/landing/night-town.webp" width="1920" height="880" alt="" loading="lazy" decoding="async" />
+            <i class="dkc__beam"></i>
+        </div>
+        <div class="dk-in dkc__in">
             <header class="dkc__head">
                 <h2 class="dk-h2">{{ t('public.home.chores.title') }}</h2>
                 <p class="dk-lead">{{ t('public.home.chores.solTitle') }} {{ t('public.home.chores.solSub') }}</p>
             </header>
 
-            <div ref="root" class="dkc__grid" :class="{ easing }" :style="{ '--n': x }">
+            <div ref="root" class="dkc__grid">
                 <div class="dkc__side own">
                     <h3>{{ t('public.home.compare.own') }}</h3>
                     <ul>
@@ -78,32 +84,78 @@ const CHATS = [
 
 <style scoped>
 .dkc {
-    background: #fff;
-    color: var(--ink);
-    padding: 120px 0 104px;
+    /* where the line is, from the middle of the screen: the phone's glass is 282px wide */
+    --glass: 282;
+    --x: calc(50% + (var(--n) - 50) * var(--glass) * 0.01px);
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    background: #0a0e2c;
+    color: #fff;
+}
+.dkc__bg {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+}
+.dkc__bg img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.dkc__bg .dark {
+    opacity: 0.34;
+    filter: grayscale(0.85) brightness(0.55);
+}
+.dkc__bg .lit {
+    clip-path: inset(0 0 0 var(--x));
+    filter: brightness(1.5);
+}
+.dkc__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, #0a0e2c, rgba(10, 14, 44, 0.78) 26%, rgba(10, 14, 44, 0.1) 60%, transparent),
+        linear-gradient(270deg, rgba(10, 14, 44, 0.62), rgba(10, 14, 44, 0.56) 30%, transparent 48%);
+}
+/* the line of the phone, carried through the section */
+.dkc__beam {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: var(--x);
+    width: 2px;
+    margin-left: -1px;
+    background: linear-gradient(180deg, transparent 30%, rgba(247, 179, 43, 0.8) 54%);
+}
+.dkc__in {
+    padding-top: 92px;
 }
 .dkc__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 20px 72px;
-}
-.dkc__head .dk-h2 {
-    max-width: 17ch;
+    max-width: 1080px;
+    margin: 0 auto;
+    text-align: center;
 }
 .dkc__head .dk-lead {
-    max-width: 42ch;
-    color: var(--ink-2);
+    max-width: 58ch;
+    margin: 20px auto 0;
+    color: #c9d0ea;
 }
 .dkc__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr);
     align-items: center;
-    gap: 64px;
-    margin-top: 72px;
+    gap: clamp(36px, 7vw, 104px);
+    margin-top: 60px;
 }
 .dkc__side h3 {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font: 600 17px/1.3 var(--f);
 }
 .dkc__side ul {
@@ -113,21 +165,18 @@ const CHATS = [
 }
 .dkc__side li {
     display: flex;
-    gap: 12px;
-    min-height: 76px;
+    gap: 14px;
+    min-height: 72px;
     align-items: center;
     padding: 12px 0;
-    border-top: 1px solid var(--p-line);
-    font: 400 16.5px/1.45 var(--f);
-}
-.dkc__side li:last-child {
-    border-bottom: 1px solid var(--p-line);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font: 400 17px/1.42 var(--f);
 }
 .dkc__side svg {
     flex: none;
-    width: 24px;
-    height: 24px;
-    padding: 4px;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
     border-radius: 50%;
     fill: none;
     stroke: currentColor;
@@ -135,22 +184,32 @@ const CHATS = [
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+.own {
+    padding-bottom: 84px;
+}
 .own h3,
 .own li {
-    color: var(--ink-3);
+    color: #a9b1cf;
 }
 .own svg {
-    background: #eceff7;
+    background: rgba(255, 255, 255, 0.1);
+}
+.with {
+    padding-bottom: 84px;
 }
 .with li {
     font-weight: 500;
 }
 .with svg {
     background: var(--mari);
+    color: var(--night);
 }
 
+/* the phone stands over the edge of the next section */
 .dkc__phone {
     position: relative;
+    margin-bottom: -76px;
+    color: var(--ink);
 }
 .dkc__phone :deep(.lph) {
     --w: 300;
@@ -271,7 +330,7 @@ const CHATS = [
     z-index: 2;
     top: 9px;
     bottom: 9px;
-    left: calc(9px + (100% - 18px) / 100 * var(--n));
+    left: calc(50% + (var(--n) - 50) * var(--glass) * 0.01px);
     width: 2px;
     margin-left: -1px;
     background: var(--mari);
@@ -314,36 +373,51 @@ const CHATS = [
     outline-offset: 3px;
 }
 .easing .before,
+.easing .lit,
+.easing .dkc__beam,
 .easing .dkc__line {
     transition:
         clip-path 1.6s cubic-bezier(0.5, 0, 0.2, 1),
         left 1.6s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-@media (max-width: 1099px) {
-    .dkc__grid {
-        gap: 36px;
-    }
-}
 @media (max-width: 899px) {
-    .dkc {
-        padding: 76px 0;
+    .dkc__in {
+        padding-top: 72px;
+        padding-bottom: 64px;
     }
     .dkc__head {
-        grid-template-columns: minmax(0, 1fr);
+        text-align: left;
+    }
+    .dkc__head .dk-lead {
+        margin-left: 0;
     }
     .dkc__grid {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 44px 36px;
-        margin-top: 44px;
+        margin-top: 40px;
     }
     .dkc__phone {
         grid-column: 1 / -1;
         grid-row: 1;
         justify-self: center;
+        margin: 0;
+    }
+    .own,
+    .with {
+        padding: 0;
+    }
+    .dkc__bg::after {
+        background: linear-gradient(180deg, #0a0e2c, rgba(10, 14, 44, 0.7) 26%, rgba(10, 14, 44, 0.3) 44%, rgba(10, 14, 44, 0.84) 66%);
+    }
+    .dkc__beam {
+        background: linear-gradient(180deg, transparent 18%, rgba(247, 179, 43, 0.75) 40%, transparent 66%);
     }
 }
 @media (max-width: 599px) {
+    .dkc {
+        --glass: 253;
+    }
     .dkc__grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 34px;

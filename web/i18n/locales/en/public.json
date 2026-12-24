@@ -140,37 +140,8 @@
                 "websites": "Website designs"
             },
             "hero": {
-                "title": "Customers find you. They message you. They come back.",
                 "sub": "Dikho gives your business a website, ready-to-share posts and WhatsApp messages in your language, so you can look after the shop and not the marketing.",
-                "start": "Start free",
-                "samples": "See sample websites",
-                "facts": {
-                    "lang": "English, हिन्दी and मराठी",
-                    "wa": "Your own WhatsApp number",
-                    "time": "Ready in a few minutes"
-                }
-            },
-            "examples": {
-                "title": "A website made for your kind of business",
-                "sub": "14 designs, one for each kind of business. These are live samples: tap one to see it the way your customers will.",
-                "note": "Shop names and photos in the samples are for illustration.",
-                "open": "Open sample",
-                "rasoi": "Food and sweets",
-                "circuit": "Mobile and electronics",
-                "care": "Health and medical",
-                "glow": "Beauty and salon",
-                "garage": "Vehicles and garage",
-                "kirana": "Grocery and daily needs",
-                "prev": "Previous designs",
-                "next": "More designs",
-                "dukaan": "Clothes, shoes and shopping",
-                "vidya": "Education and classes",
-                "fit": "Fitness and sports",
-                "stay": "Hotels, halls and travel",
-                "build": "Home and construction",
-                "counsel": "Professional services",
-                "krishi": "Farming and agriculture",
-                "forge": "Manufacturing and wholesale"
+                "start": "Start free"
             },
             "price": {
                 "sub": "Start free and move to a paid plan only when you want more.",
@@ -203,47 +174,13 @@
                 "terms": "Terms"
             },
             "demo": {
-                "sample": "Sample shop",
-                "stage": "A sample shop using Dikho through the day",
                 "signName": "Sai Mobile Point",
-                "signSub": "Mobile sales and repair, Nashik",
-                "home": "Home",
-                "hello": "Namaste, Ramesh ji",
-                "left": "{n} thing for today | {n} things for today",
-                "allDone": "All done for today",
                 "toast": "New enquiry from your website",
-                "now": "now",
-                "enqTitle": "Priya asked a question",
                 "enqMsg": "Is the Galaxy A15 available on EMI?",
-                "reply": "Reply on WhatsApp",
-                "replied": "Replied to Priya",
                 "postTitle": "Today’s post is ready",
-                "share": "Share",
-                "shared": "Shared to WhatsApp status",
-                "revTitle": "Meera left a 5★ review",
-                "revText": "Best price in Nashik, and they set up the phone for my mother.",
                 "showOnSite": "Show on website",
-                "revDone": "Review added to your website",
-                "site": "Your website",
-                "live": "Live",
                 "visits": "visits this week",
-                "scene": {
-                    "enquiry": "Enquiries",
-                    "post": "Posts",
-                    "review": "Reviews",
-                    "site": "Website"
-                },
-                "cap": {
-                    "enquiry": "A customer asks on your website. You answer on WhatsApp in one tap.",
-                    "post": "Today’s post is already made for your shop. Check it and share it.",
-                    "review": "A happy customer leaves a review. Put it on your website for others to see.",
-                    "site": "Your website keeps bringing people in while you run the shop."
-                },
-                "pause": "Pause",
-                "play": "Play",
-                "revName": "Meera",
-                "weekEnq": "enquiries this week",
-                "weekTaps": "calls and chats"
+                "revName": "Meera"
             },
             "story": {
                 "setup": {
@@ -320,10 +257,6 @@
                     "msg": "Our shop is online now. See this week’s offers and send us a question here:"
                 }
             },
-            "features": {
-                "title": "Everything your shop needs, working together",
-                "sub": "Each tile below is the real app at work, shown with a sample shop."
-            },
             "steps": {
                 "title": "Set up once. Dikho keeps working.",
                 "sub": "Three steps and a few minutes. No designer, no marketing team.",
@@ -331,12 +264,6 @@
                     "t": "Share it and get messages",
                     "d": "Send your link on WhatsApp and put the QR code on the counter. Questions come straight to your app, with the person’s number."
                 }
-            },
-            "facts": {
-                "designs": "website designs, one for each kind of business",
-                "langs": "languages for the app, your website and your posts",
-                "free": "to start, on a free plan that stays free",
-                "open": "your website stays open, even when the shutter is down"
             }
         },
         "blog": {
@@ -419,7 +346,8 @@
                 "close": "Close menu"
             },
             "hero": {
-                "title": "Your shop, seen by the whole town.",
+                "title": "Your shop, seen everywhere.",
+                "speaks": "Works in English, हिन्दी and मराठी",
                 "sub": "Tell Dikho what you sell. It makes your posts, your website and your WhatsApp replies, in English, हिन्दी or मराठी. You run the shop. Dikho does the marketing.",
                 "how": "See how it works",
                 "notes": {
@@ -488,7 +416,7 @@
                 "label": "Dikho in numbers"
             },
             "chores": {
-                "title": "Running a shop is one full-time job. Marketing it is another.",
+                "title": "Running a shop is one full⁠-⁠time job. Marketing it is another.",
                 "with": "With Dikho",
                 "solTitle": "Dikho takes the second job.",
                 "solSub": "The same list, handled. You check, tap share, and get back to your customers.",
@@ -579,7 +507,56 @@
                 "label": "Find your kind of business",
                 "ph": "Type salon, clinic, garage",
                 "none": "Nothing matches that. Pick the closest group, you can change every word later.",
-                "clear": "Clear"
+                "clear": "Clear",
+                "prev": "Previous designs",
+                "next": "More designs"
+            },
+            "story": {
+                "title": "One post. A customer who keeps coming back.",
+                "sub": "Most tools do one job: a poster, a website, a reminder. In Dikho each one leads to the next, so nobody gets lost on the way.",
+                "who": "Priya’s week",
+                "prev": "Back",
+                "next": "Next",
+                "s1": {
+                    "at": "Monday, 9:12 am",
+                    "t": "Priya sees your post",
+                    "d": "Dikho had it ready before you opened the shop. You only tapped share."
+                },
+                "s2": {
+                    "at": "9:13 am",
+                    "t": "She opens your website",
+                    "d": "The same shop, the same colours, with your timings and prices already there."
+                },
+                "s3": {
+                    "at": "9:14 am",
+                    "t": "She asks on WhatsApp",
+                    "d": "Her name, number and question are saved in your app. Nothing to write down."
+                },
+                "s4": {
+                    "at": "6:30 pm",
+                    "t": "She buys in your shop",
+                    "d": "Dikho reminded you to call her, so the phone was kept aside when she came."
+                },
+                "s5": {
+                    "at": "The next day",
+                    "t": "She leaves a review",
+                    "d": "You sent one link. Now her review is on your website, where the next customer reads it."
+                },
+                "s6": {
+                    "at": "On her birthday",
+                    "t": "She hears from you again",
+                    "d": "She said yes to messages, so a wish goes out. And she sees your next post."
+                },
+                "kept": "Kept aside for Priya",
+                "wish": "Happy birthday, Priya!",
+                "usual": "The usual way",
+                "u1": "A poster designer",
+                "u2": "A website developer",
+                "u3": "A notebook of phone numbers",
+                "u4": "Asking for reviews one by one",
+                "u5": "A festival calendar",
+                "one": "With Dikho",
+                "oneT": "One app, already joined up."
             },
             "show": {
                 "title": "One app. Everything your shop needs to be seen.",
@@ -627,26 +604,6 @@
                 "loading": "Loading kinds of business",
                 "note": "Shop names and photos in the samples are for illustration."
             },
-            "why": {
-                "title": "Why Dikho",
-                "simple": {
-                    "t": "Simple",
-                    "d": "If you can use WhatsApp, you can use Dikho. No design or marketing skills needed."
-                },
-                "afford": {
-                    "t": "Affordable",
-                    "d": "Start on the free plan. Paid plans start at {price} a month, less than a cup of chai a day.",
-                    "dFree": "Start on the free plan and move to a paid plan only when you want more."
-                },
-                "lang": {
-                    "t": "In your language",
-                    "d": "Your posts, your website and the app itself, in English, हिन्दी or मराठी."
-                },
-                "auto": {
-                    "t": "Automatic",
-                    "d": "Posts are ready before you ask. Nothing goes out without your say."
-                }
-            },
             "faq": {
                 "whatsapp": {
                     "q": "Do customers message my own WhatsApp?",
@@ -658,7 +615,7 @@
                 }
             },
             "final": {
-                "title": "Let the whole town see your shop.",
+                "title": "Open your shop to everyone.",
                 "sub": "Set up your website and your first posts today. It takes a few minutes."
             },
             "footer": {

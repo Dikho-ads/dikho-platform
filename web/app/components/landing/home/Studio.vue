@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Posts being made: pick an occasion and a language, and the post is laid out on the canvas, ground
-// first, then the picture, the words and the shop's name. When it is ready it shows up where the
-// owner can share it. Plays once when it comes on screen, then only when something is picked.
+// Posts being made: pick an occasion and a language, and the post is laid out, ground first, then the
+// picture, the words and the shop's name. The next ones wait beside it and run off the screen. When it
+// is ready the places to share it light up. Plays once on screen, then only when something is picked.
 import type { PostKind } from '../art/Post.vue';
 const { t, locale } = useI18n();
 const KINDS: { id: PostKind; colours: [string, string, string] }[] = [
@@ -49,6 +49,8 @@ function pickLang(l: Lang) {
     lang.value = l;
     make();
 }
+// The row shows the picked post first and the others after it, round and round.
+const ROW = [...KINDS, ...KINDS.slice(0, 4)];
 onBeforeUnmount(() => timer && clearTimeout(timer));
 </script>
 
@@ -68,8 +70,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                     <p id="dkq-occ" class="dkq__lab">{{ t('public.home.studio.occ') }}</p>
                     <div class="dkq__occ" role="group" aria-labelledby="dkq-occ">
                         <button v-for="k in KINDS" :key="k.id" type="button" :class="{ on: kind === k.id }" :aria-pressed="kind === k.id" @click="pickKind(k.id)">
-                            <i aria-hidden="true"><LandingArtPost :kind="k.id" lang="en" :build="1" /></i>
-                            <span><b>{{ t(`public.home.studio.kinds.${k.id}`) }}</b><small>{{ t(`public.home.studio.when.${k.id}`) }}</small></span>
+                            <i aria-hidden="true" :style="{ background: `linear-gradient(135deg, ${k.colours[0]} 50%, ${k.colours[1]} 50%)` }"></i><b>{{ t(`public.home.studio.kinds.${k.id}`) }}</b><small>{{ t(`public.home.studio.when.${k.id}`) }}</small>
                         </button>
                     </div>
 
@@ -79,30 +80,22 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                     </div>
                 </div>
 
-                <div class="dkq__canvas" aria-hidden="true">
+                <div class="dkq__work" aria-hidden="true">
                     <div class="dkq__top">
                         <span class="dkq__state"><i></i>{{ build === 3 ? t('public.home.studio.ready') : t('public.home.studio.making') }}</span>
                         <span class="dkq__cols">{{ t('public.home.studio.colours') }}<i v-for="(c, i) in KINDS[at]!.colours" :key="i" :style="{ background: c }"></i></span>
                     </div>
-                    <div class="dkq__post">
-                        <LandingArtPost :kind="kind" :lang="lang" :build="build" />
-                        <span class="dkq__sel"><i v-for="n in 4" :key="n"></i></span>
+                    <div class="dkq__row" :style="{ '--at': at }">
+                        <div v-for="(k, i) in ROW" :key="i" class="dkq__post" :class="{ now: i === at, gone: i < at }" :style="{ '--k': Math.max(0, i - at - 1) }">
+                            <LandingArtPost :kind="k.id" :lang="lang" :build="i === at ? build : 3" />
+                            <span v-if="i === at" class="dkq__sel"><i v-for="n in 4" :key="n"></i></span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="dkq__goes" aria-hidden="true">
-                    <p class="dkq__lab">{{ t('public.home.studio.goes') }}</p>
-                    <div class="dkq__to wa">
-                        <span class="dkq__ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="35.500" pathLength="100" /></svg><LandingArtPost :kind="kind" :lang="lang" /></span>
-                        <b>{{ t('public.home.studio.status') }}</b>
-                    </div>
-                    <div class="dkq__to ig">
-                        <span class="dkq__frame"><em><i></i><u></u></em><LandingArtPost :kind="kind" :lang="lang" /></span>
-                        <b>{{ t('public.home.studio.insta') }}</b>
-                    </div>
-                    <div class="dkq__to fb">
-                        <span class="dkq__frame"><em><i></i><u></u></em><LandingArtPost :kind="kind" :lang="lang" /></span>
-                        <b>{{ t('public.home.studio.fb') }}</b>
+                    <div class="dkq__goes">
+                        <span>{{ t('public.home.studio.goes') }}</span>
+                        <b class="wa"><i><svg viewBox="0 0 24 24"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></svg></i>{{ t('public.home.studio.status') }}</b>
+                        <b class="ig"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.700" /><path d="M16.700 7.300h.01" /></svg></i>{{ t('public.home.studio.insta') }}</b>
+                        <b class="fb"><i><svg viewBox="0 0 24 24"><path d="M14.500 8H17V4.500h-2.500C12 4.500 10.500 6.200 10.500 8.500V11H8v3.500h2.500V21H14v-6.500h2.600L17 11h-3V9c0-.6.200-1 .5-1z" /></svg></i>{{ t('public.home.studio.fb') }}</b>
                     </div>
                 </div>
             </div>
@@ -114,100 +107,100 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 .dkq {
     background: var(--paper);
     color: var(--ink);
-    padding: 120px 0 0;
-}
-.dkq__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 20px 72px;
+    padding: 188px 0 172px;
+    overflow: clip;
 }
 .dkq__head .dk-h2 {
-    max-width: 16ch;
+    max-width: 21ch;
+    font-size: clamp(36px, 5vw, 72px);
+}
+.dk.deva .dkq__head .dk-h2 {
+    font-size: clamp(32px, 4.2vw, 58px);
 }
 .dkq__head .dk-lead {
-    max-width: 42ch;
+    margin-top: 20px;
+    max-width: 60ch;
     color: var(--ink-2);
 }
 .dkq__app {
+    --post: 408px;
+    --gap: 28px;
     display: grid;
-    grid-template-columns: 336px minmax(0, 1fr) 172px;
-    margin-top: 56px;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow:
-        0 0 0 1px var(--p-line),
-        0 50px 70px -60px rgba(13, 19, 51, 0.5);
-    overflow: hidden;
-}
-.dkq__side {
-    padding: 34px 28px 32px 32px;
+    grid-template-columns: 372px minmax(0, 1fr);
+    gap: 84px;
+    margin-top: 60px;
 }
 .dkq__side > p:nth-child(2) {
     margin: 12px 0 0;
-    font: 400 15.5px/1.55 var(--f);
+    font: 400 16px/1.56 var(--f);
     color: var(--ink-2);
 }
 .dkq__lab {
-    margin: 26px 0 10px;
-    font: 600 14px/1.2 var(--f);
+    margin: 28px 0 8px;
+    font: 600 14.5px/1.2 var(--f);
 }
 .dkq__occ {
-    display: grid;
-    gap: 2px;
-    margin: 0 -10px;
+    border-bottom: 1px solid #d3d9e8;
 }
 .dkq__occ button {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 7px 10px;
+    width: 100%;
+    height: 52px;
+    padding: 0;
     border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: inherit;
+    border-top: 1px solid #d3d9e8;
+    background: none;
+    color: var(--ink-2);
     text-align: left;
     cursor: pointer;
-    transition: background 0.18s;
-}
-.dkq__occ button:hover {
-    background: var(--paper);
-}
-.dkq__occ button.on {
-    background: #e9edf8;
+    transition:
+        color 0.18s,
+        padding 0.3s var(--ease);
 }
 .dkq__occ i {
     flex: none;
-    display: block;
-    width: 34px;
-    border-radius: 6px;
-    overflow: hidden;
-}
-.dkq__occ i :deep(.lap) {
-    border-radius: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transition: transform 0.3s var(--ease);
 }
 .dkq__occ b {
-    display: block;
-    font: 600 15px/1.25 var(--f);
+    font: 500 16px/1.25 var(--f);
 }
 .dkq__occ small {
-    font: 400 13px/1.35 var(--f);
+    margin-left: auto;
+    font: 400 14px/1.3 var(--f);
     color: var(--ink-3);
+}
+.dkq__occ button:hover {
+    color: var(--ink);
+}
+.dkq__occ button.on {
+    padding-left: 8px;
+    color: var(--ink);
+}
+.dkq__occ .on b {
+    font-weight: 650;
+}
+.dkq__occ .on i {
+    transform: scale(1.7);
 }
 .dkq__langs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     padding: 4px;
     border-radius: 12px;
-    background: #e9edf8;
+    background: #e2e7f4;
 }
 .dkq__langs button {
-    height: 40px;
+    height: 42px;
     border: 0;
     border-radius: 9px;
     background: transparent;
     color: var(--ink-2);
-    font: 500 14.5px/1 var(--f);
+    font: 500 15px/1 var(--f);
     cursor: pointer;
     transition:
         background 0.18s,
@@ -223,39 +216,34 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     outline-offset: 2px;
 }
 
-.dkq__canvas {
-    display: flex;
-    flex-direction: column;
-    background: radial-gradient(#cbd3e8 1.1px, transparent 1.6px) 0 0 / 20px 20px #eef1f9;
-    border-inline: 1px solid var(--p-line);
+.dkq__work {
+    margin-right: calc(var(--bleed) * -1);
 }
 .dkq__top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 56px;
-    padding: 0 22px;
-    background: #fff;
-    border-bottom: 1px solid var(--p-line);
-    font: 500 14px/1.2 var(--f);
+    gap: 34px;
+    height: 30px;
+    margin-bottom: 26px;
+    font: 500 15px/1.2 var(--f);
 }
 .dkq__state,
 .dkq__cols {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
 }
 .dkq__cols {
     color: var(--ink-3);
 }
 .dkq__cols i {
-    width: 18px;
-    height: 18px;
-    margin-left: -3px;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-left: -4px;
     border-radius: 50%;
     box-shadow:
-        0 0 0 2px #fff,
+        0 0 0 2px var(--paper),
         inset 0 0 0 1px rgba(13, 19, 51, 0.12);
     transition: background 0.3s;
 }
@@ -263,8 +251,9 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     margin-left: 2px;
 }
 .dkq__state i {
-    width: 9px;
-    height: 9px;
+    flex: none;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--mari);
     transition: background 0.2s;
@@ -272,12 +261,32 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 .made .dkq__state i {
     background: #1fa855;
 }
+/* the picked post stands first, full size; the rest wait smaller and go on past the screen's edge */
+.dkq__row {
+    display: flex;
+    gap: var(--gap);
+    transform: translateX(calc(var(--at) * (var(--post) + var(--gap)) * -1));
+    transition: transform 0.7s var(--ease);
+}
 .dkq__post {
     position: relative;
-    width: 372px;
-    margin: auto;
-    border-radius: 14px;
-    box-shadow: 0 34px 46px -28px rgba(13, 19, 51, 0.65);
+    flex: none;
+    width: var(--post);
+    border-radius: 16px;
+    box-shadow: 0 34px 46px -30px rgba(13, 19, 51, 0.6);
+    opacity: 0.94;
+    transform: translateX(calc(var(--k) * var(--post) * -0.14)) scale(0.86);
+    transform-origin: 0 100%;
+    transition:
+        transform 0.7s var(--ease),
+        opacity 0.4s;
+}
+.dkq__post.now {
+    opacity: 1;
+    transform: none;
+}
+.dkq__post.gone {
+    opacity: 0;
 }
 /* the selection frame of a design tool, while the post is being laid out */
 .dkq__sel {
@@ -315,187 +324,154 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 }
 .dkq__goes {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 18px;
-    padding: 20px 20px 26px;
+    gap: 26px;
+    margin-top: 28px;
+    font: 500 15px/1.2 var(--f);
+    color: var(--ink-3);
 }
-.dkq__goes .dkq__lab {
-    margin: 0 0 4px;
-}
-.dkq__to {
+.dkq__goes b {
     display: flex;
-    flex-direction: column;
     align-items: center;
     gap: 9px;
-    opacity: 0.25;
+    font-weight: 600;
+    color: var(--ink);
+    opacity: 0.32;
     transition: opacity 0.4s;
 }
-.made .dkq__to {
+.made .dkq__goes b {
     opacity: 1;
 }
-.made .dkq__to:nth-child(3) {
+.made .dkq__goes .ig {
     transition-delay: 0.14s;
 }
-.made .dkq__to:nth-child(4) {
+.made .dkq__goes .fb {
     transition-delay: 0.28s;
 }
-.dkq__to b {
-    font: 500 13px/1.2 var(--f);
-    color: var(--ink-2);
-}
-.dkq__ring {
-    position: relative;
-    display: block;
-    width: 96px;
-    height: 96px;
-    overflow: hidden;
+.dkq__goes i {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
 }
-.dkq__ring svg {
-    position: absolute;
-    inset: 0;
-    transform: rotate(-90deg);
-}
-.dkq__ring circle {
+.dkq__goes svg {
+    width: 19px;
     fill: none;
-    stroke: #1fa855;
-    stroke-width: 3.4;
-    stroke-dasharray: 31.3 2;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
-.dkq__ring :deep(.lap) {
-    position: absolute;
-    left: 8px;
-    top: 8px;
-    width: 80px;
-    border-radius: 0;
-    clip-path: circle(40px at 40px 40px);
+.wa i {
+    background: #1fa855;
 }
-.dkq__frame {
-    display: block;
-    width: 118px;
-    padding: 6px;
-    border-radius: 9px;
-    background: #fff;
-    box-shadow:
-        0 0 0 1px var(--p-line),
-        0 14px 20px -16px rgba(13, 19, 51, 0.6);
-}
-.dkq__frame :deep(.lap) {
-    border-radius: 2px;
-}
-.dkq__frame em {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 1px 0 6px;
-}
-.dkq__frame em i {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
+.ig i {
     background: linear-gradient(45deg, #f9a13a, #e4316f 55%, #7b3fd1);
 }
-.fb .dkq__frame em i {
+.fb i {
     background: #1f6fe5;
 }
-.dkq__frame em u {
-    width: 46px;
-    height: 4px;
-    border-radius: 3px;
-    background: #dbe0ed;
+.fb svg {
+    fill: #fff;
+    stroke: none;
 }
 
 @media (max-width: 1139px) {
     .dkq__app {
+        --post: 340px;
         grid-template-columns: 310px minmax(0, 1fr);
+        gap: 44px;
     }
-    .dkq__side {
-        grid-row: 1 / 3;
-        padding: 28px 22px 28px 26px;
-    }
-    .dkq__canvas {
-        min-height: 520px;
-        border-right: 0;
-    }
-    .dkq__cols {
+    .dkq__goes > span {
         display: none;
     }
-    .dkq__post {
-        width: min(330px, 76%);
-    }
-    .dkq__goes {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        align-items: end;
-        padding: 18px 24px 24px;
-        border: solid var(--p-line);
-        border-width: 1px 0 0 1px;
-    }
-    .dkq__goes .dkq__lab {
-        grid-column: 1 / -1;
+}
+@media (max-width: 899px) {
+    .dkq {
+        padding: 76px 0 116px;
     }
 }
 @media (max-width: 819px) {
-    .dkq {
-        padding-top: 76px;
-    }
-    .dkq__head {
-        grid-template-columns: minmax(0, 1fr);
-    }
     .dkq__app {
-        display: flex;
-        flex-direction: column;
-        margin-top: 34px;
-        border-radius: 20px;
-    }
-    .dkq__side {
-        padding: 26px 20px 22px;
+        --post: min(300px, 74vw);
+        --gap: 14px;
+        display: block;
+        margin-top: 36px;
     }
     .dkq__occ {
         display: flex;
         gap: 8px;
-        margin: 0 -20px;
-        padding: 0 20px;
+        margin: 0 calc(var(--gut) * -1);
+        padding: 2px var(--gut);
+        border: 0;
         overflow-x: auto;
         scrollbar-width: none;
     }
     .dkq__occ::-webkit-scrollbar {
         display: none;
     }
-    .dkq__occ button {
+    .dkq__occ button,
+    .dkq__occ button.on {
         flex: none;
-        padding: 7px 14px 7px 7px;
-        box-shadow: inset 0 0 0 1px var(--p-line);
+        width: auto;
+        height: 46px;
+        padding: 0 16px 0 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px #d3d9e8;
+    }
+    .dkq__occ button.on {
+        background: var(--night);
+        box-shadow: none;
+        color: #fff;
+    }
+    .dkq__occ .on i {
+        transform: none;
+        box-shadow: 0 0 0 2px #fff;
+    }
+    .dkq__occ b {
+        font-size: 15px;
+    }
+    .dkq__occ small {
+        display: none;
     }
     .dkq__langs button {
         height: 44px;
     }
-    .dkq__canvas {
-        min-height: 0;
-        border: solid var(--p-line);
-        border-width: 1px 0;
+    .dkq__work {
+        margin: 30px calc(var(--gut) * -1) 0 0;
     }
-    .dkq__post {
-        width: min(280px, 76%);
-        margin: 34px auto;
+    .dkq__cols {
+        font-size: 0;
+        gap: 6px;
+    }
+    .dkq__top {
+        justify-content: space-between;
+        margin-bottom: 18px;
+        padding-right: var(--gut);
+        font-size: 14px;
     }
     .dkq__goes {
-        border: 0;
-        padding: 18px 16px 22px;
+        justify-content: space-between;
+        gap: 4px;
+        max-width: 420px;
+        margin: 26px 0 0 calc(var(--gut) * -0.5);
+        padding-right: var(--gut);
+        font-size: 13.5px;
     }
-    .dkq__frame {
-        width: 100%;
-        max-width: 112px;
+    .dkq__goes b {
+        flex: 1;
+        flex-direction: column;
+        gap: 7px;
+        white-space: nowrap;
     }
-    .dkq__ring {
-        width: 88px;
-        height: 88px;
-    }
-    .dkq__ring :deep(.lap) {
-        width: 72px;
-        clip-path: circle(36px at 36px 36px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .dkq__row,
+    .dkq__post {
+        transition: none;
     }
 }
 </style>
