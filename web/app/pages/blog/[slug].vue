@@ -70,7 +70,9 @@ function follow() {
     const el = body.value;
     if (!el) return;
     const box = el.getBoundingClientRect();
-    read.value = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - box.top) / box.height));
+    // measured from where the text starts, so the line is empty until the reader scrolls
+    const from = Math.min(window.innerHeight * 0.6, box.top + window.scrollY);
+    read.value = Math.min(1, Math.max(0, (from - box.top) / box.height));
     const passed = [...el.querySelectorAll<HTMLElement>('h2[id]')].filter((h) => h.getBoundingClientRect().top < 170);
     part.value = passed.at(-1)?.id ?? 'part-1';
 }
@@ -239,19 +241,19 @@ useHead(() => {
 }
 .ba-head__in {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
-    align-items: center;
-    gap: 40px 72px;
-    padding-top: 56px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 384px);
+    align-items: end;
+    gap: 32px 72px;
+    padding-top: 30px;
 }
 .ba-head__txt {
-    padding-bottom: 56px;
+    padding-bottom: 36px;
 }
 .ba-back {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    margin-bottom: 26px;
+    margin-bottom: 12px;
     padding: 6px 0;
     border-radius: 6px;
     color: #c3cae6;
@@ -265,23 +267,25 @@ useHead(() => {
     width: 19px;
 }
 .ba-head .dk-h1 {
-    font-size: clamp(38px, 4.5vw, 66px);
-    line-height: 1.02;
+    font-size: clamp(30px, 3.2vw, 45px);
+    line-height: 1.07;
 }
 .deva .ba-head .dk-h1.dk-h1 {
-    font-size: clamp(32px, 3.7vw, 52px);
-    line-height: 1.22;
+    font-size: clamp(27px, 2.7vw, 38px);
+    line-height: 1.27;
 }
 .ba-head .dk-lead {
-    max-width: 52ch;
-    margin-top: 20px;
+    max-width: 60ch;
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.52;
     color: #c9d0ea;
 }
 .ba-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 24px;
-    margin: 24px 0 0;
+    margin: 14px 0 0;
     font: 400 15px/1.4 var(--f);
     color: #a9b1cf;
 }
@@ -291,17 +295,17 @@ useHead(() => {
 }
 /* the cover stands out of the night into the page */
 .ba .ba-cover {
-    margin-bottom: -64px;
-    border-radius: 22px;
-    box-shadow: 0 40px 60px -36px rgba(13, 19, 51, 0.8);
+    margin-bottom: -40px;
+    border-radius: 18px;
+    box-shadow: 0 28px 44px -28px rgba(13, 19, 51, 0.8);
 }
 
 .ba-main {
     display: grid;
     grid-template-columns: 262px minmax(0, 700px);
     gap: 40px clamp(48px, 7vw, 116px);
-    padding-top: 84px;
-    padding-bottom: 88px;
+    padding-top: 60px;
+    padding-bottom: 72px;
 }
 .ba-side nav {
     position: sticky;
@@ -339,7 +343,7 @@ useHead(() => {
 
 /* the guide text */
 .ba-body {
-    font: 400 18.5px/1.72 var(--f);
+    font: 400 17.5px/1.7 var(--f);
     color: #252d4d;
 }
 .deva .ba-body {
@@ -350,28 +354,28 @@ useHead(() => {
 }
 /* the opening paragraph says why it matters */
 .ba-body :deep(> p:first-child) {
-    margin-bottom: 26px;
-    font-size: 22px;
+    margin-bottom: 22px;
+    font-size: 19.5px;
     line-height: 1.56;
     color: var(--ink);
 }
 .ba-body :deep(h2) {
-    margin: 52px 0 12px;
+    margin: 40px 0 10px;
     scroll-margin-top: 108px;
-    font: 650 33px/1.12 var(--fp);
+    font: 650 27px/1.16 var(--fp);
     font-stretch: 88%;
     letter-spacing: -0.012em;
     color: var(--ink);
     text-wrap: balance;
 }
 .deva .ba-body :deep(h2) {
-    font-size: 28px;
-    line-height: 1.32;
+    font-size: 24px;
+    line-height: 1.36;
     letter-spacing: 0;
 }
 .ba-body :deep(h3) {
     margin: 32px 0 8px;
-    font: 650 21px/1.35 var(--f);
+    font: 650 19px/1.35 var(--f);
     color: var(--ink);
 }
 .ba-body :deep(ul),
@@ -395,7 +399,7 @@ useHead(() => {
     content: '';
     position: absolute;
     left: 5px;
-    top: 22px;
+    top: 21px;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -500,7 +504,7 @@ useHead(() => {
 .ba-share h2 {
     width: 100%;
     margin: 0 0 4px;
-    font: 650 25px/1.2 var(--fp);
+    font: 650 23px/1.2 var(--fp);
     font-stretch: 88%;
 }
 .ba-share .wa {
@@ -514,10 +518,16 @@ useHead(() => {
     width: 21px;
 }
 .ba-more {
-    padding-bottom: 96px;
+    padding-bottom: 72px;
 }
 .ba-more .dk-h2 {
-    margin-bottom: 28px;
+    margin-bottom: 18px;
+    font-size: clamp(24px, 2.1vw, 30px);
+    line-height: 1.12;
+}
+.deva .ba-more .dk-h2.dk-h2 {
+    font-size: clamp(22px, 1.9vw, 27px);
+    line-height: 1.3;
 }
 .ba-more ul {
     margin: 0;
@@ -533,8 +543,8 @@ useHead(() => {
 
 @media (max-width: 1099px) {
     .ba-head__in {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-        gap: 32px 40px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
+        gap: 28px 36px;
     }
     /* short guides need no contents list on a small screen */
     .ba-side {
@@ -547,41 +557,53 @@ useHead(() => {
 }
 @media (max-width: 799px) {
     .ba-head__in {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
-        padding-top: 26px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
+        padding-top: 14px;
     }
     .ba-head__txt {
-        padding-bottom: 32px;
+        padding-bottom: 24px;
     }
     .ba-back {
-        margin-bottom: 14px;
+        margin-bottom: 4px;
     }
     .ba-main {
-        padding-top: 98px;
+        padding-top: 70px;
         padding-bottom: 60px;
     }
     .ba-read {
         top: 71px;
     }
     .ba-body {
-        font-size: 17.5px;
+        font-size: 17px;
     }
     .ba-body :deep(> p:first-child) {
-        font-size: 19.5px;
+        font-size: 18.5px;
     }
     .ba-body :deep(h2) {
-        margin-top: 40px;
-        font-size: 28px;
+        margin-top: 34px;
+        font-size: 25px;
     }
     .deva .ba-body :deep(h2) {
-        font-size: 25px;
+        font-size: 22.5px;
     }
     .ba-share .dk-btn {
         flex: 1 1 100%;
     }
     .ba-more {
         padding-bottom: 60px;
+    }
+}
+@media (max-width: 639px) {
+    .ba-head__in {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+    .ba-head__txt {
+        padding-bottom: 18px;
+    }
+    /* a lower picture on a phone, so the text starts on the first screen */
+    .ba .ba-cover {
+        aspect-ratio: 1.7;
     }
 }
 </style>

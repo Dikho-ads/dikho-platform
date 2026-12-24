@@ -86,71 +86,76 @@ useHead(() => ({
 }
 /* night at the top; the newest guide stands out of it into the page */
 .bl-top {
-    --out: 96px;
-    padding: 72px 0 0;
+    --out: 72px;
+    padding: 40px 0 0;
     background: linear-gradient(180deg, var(--night), #141b4a calc(100% - var(--out)), transparent calc(100% - var(--out)));
     color: #fff;
 }
 .bl-top.alone {
     --out: 0px;
-    padding-bottom: 72px;
+    padding-bottom: 40px;
 }
 .bl-head {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 44ch);
     align-items: end;
-    gap: 20px 72px;
+    justify-content: space-between;
+    gap: 10px 56px;
 }
 .bl-head .dk-h1 {
-    max-width: 14ch;
+    font-size: clamp(32px, 3.3vw, 46px);
+    line-height: 1.06;
 }
-.deva .bl-head .dk-h1 {
-    max-width: 18ch;
+.deva .bl-head .dk-h1.dk-h1 {
+    font-size: clamp(28px, 2.9vw, 40px);
+    line-height: 1.24;
 }
 .bl-head .dk-lead {
-    max-width: 44ch;
+    font-size: 16.5px;
+    line-height: 1.5;
     color: #c3cae6;
 }
 .bl-lead {
     display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-    margin-top: 52px;
-    border-radius: 24px;
+    grid-template-columns: 400px minmax(0, 1fr);
+    margin-top: 28px;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 44px 70px -44px rgba(13, 19, 51, 0.75);
+    box-shadow: 0 30px 50px -34px rgba(13, 19, 51, 0.7);
     color: var(--ink);
     text-decoration: none;
     overflow: hidden;
 }
 .bl .bl-lead__pic {
     border-radius: 0;
-    min-height: 450px;
+    min-height: 250px;
 }
 .bl-lead__txt {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 14px;
-    padding: 40px 52px;
+    gap: 7px;
+    padding: 24px 40px;
 }
 .bl-lead__goal {
-    font: 500 16px/1.4 var(--f);
+    font: 500 15px/1.4 var(--f);
     color: var(--ink-3);
 }
 .bl-lead b {
-    font: 650 clamp(32px, 3.6vw, 52px) / 1.03 var(--fp);
+    font: 650 clamp(25px, 2.3vw, 33px) / 1.1 var(--fp);
     font-stretch: 88%;
     letter-spacing: -0.018em;
     text-wrap: balance;
 }
 .deva .bl-lead b {
-    font-size: clamp(28px, 2.9vw, 40px);
-    line-height: 1.26;
+    font-size: clamp(22px, 2vw, 28px);
+    line-height: 1.3;
     letter-spacing: 0;
 }
 .bl-lead__sum {
-    font: 400 17.5px/1.58 var(--f);
+    max-width: 62ch;
+    font: 400 16.5px/1.52 var(--f);
     color: var(--ink-2);
 }
 .bl-lead__go {
@@ -158,9 +163,15 @@ useHead(() => ({
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
-    margin-top: 12px;
+    margin-top: 11px;
     font: 400 15px/1.4 var(--f);
     color: var(--ink-3);
+}
+.bl-lead .dk-btn {
+    height: 46px;
+    padding: 0 21px;
+    border-radius: 12px;
+    font-size: 15.5px;
 }
 .bl-lead:hover .dk-btn {
     background: var(--mari-hi);
@@ -171,13 +182,21 @@ useHead(() => ({
 }
 
 .bl-list {
-    padding-top: 84px;
-    padding-bottom: 92px;
+    padding-top: 48px;
+    padding-bottom: 72px;
 }
 .bl-pick {
     display: grid;
-    gap: 24px;
-    margin-bottom: 36px;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.bl-pick .dk-h2 {
+    font-size: clamp(24px, 2.1vw, 30px);
+    line-height: 1.12;
+}
+.deva .bl-pick .dk-h2.dk-h2 {
+    font-size: clamp(22px, 1.9vw, 27px);
+    line-height: 1.3;
 }
 .bl-goals {
     display: flex;
@@ -224,27 +243,21 @@ useHead(() => ({
 
 @media (max-width: 899px) {
     .bl-top {
-        padding-top: 44px;
+        padding-top: 28px;
     }
     .bl-head {
         grid-template-columns: minmax(0, 1fr);
     }
     .bl-lead {
-        grid-template-columns: minmax(0, 1fr);
-        margin-top: 34px;
-    }
-    .bl .bl-lead .bl-lead__pic {
-        height: auto;
-        min-height: 0;
-        aspect-ratio: 16 / 10;
+        grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+        margin-top: 22px;
     }
     .bl-lead__txt {
-        padding: 26px 24px 28px;
-        gap: 10px;
+        padding: 22px 26px;
     }
     .bl-list {
-        padding-top: 56px;
-        padding-bottom: 56px;
+        padding-top: 36px;
+        padding-bottom: 52px;
     }
     .bl-goals {
         flex-wrap: nowrap;
@@ -260,7 +273,25 @@ useHead(() => ({
         flex: none;
     }
     .bl-pick {
-        margin-bottom: 22px;
+        margin-bottom: 18px;
+    }
+}
+@media (max-width: 639px) {
+    .bl-lead {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .bl .bl-lead .bl-lead__pic {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 1.7;
+    }
+    .bl-lead__txt {
+        padding: 17px 20px 20px;
+        gap: 5px;
+    }
+    /* the title says enough on a phone; the line about it is on the guide itself */
+    .bl-lead__sum {
+        display: none;
     }
 }
 </style>

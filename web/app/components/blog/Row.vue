@@ -20,25 +20,25 @@ const { t } = useI18n();
 <style scoped>
 .blr {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr) auto;
+    grid-template-columns: 232px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 28px 56px;
-    padding: 30px 0;
+    gap: 24px 40px;
+    padding: 20px 0;
     border-top: 1px solid var(--p-line);
     color: var(--ink);
     text-decoration: none;
 }
 .blr__txt {
     display: grid;
-    gap: 8px;
+    gap: 5px;
 }
 .blr__goal {
     font: 500 15px/1.4 var(--f);
     color: var(--ink-3);
 }
 .blr b {
-    max-width: 22ch;
-    font: 650 clamp(26px, 2.5vw, 36px) / 1.08 var(--fp);
+    max-width: 34ch;
+    font: 650 clamp(22px, 1.9vw, 27px) / 1.14 var(--fp);
     font-stretch: 88%;
     letter-spacing: -0.014em;
     text-wrap: balance;
@@ -47,8 +47,8 @@ const { t } = useI18n();
     transition: text-decoration-color 0.2s;
 }
 .deva .blr b {
-    font-size: clamp(23px, 2.1vw, 30px);
-    line-height: 1.3;
+    font-size: clamp(20px, 1.7vw, 24px);
+    line-height: 1.34;
     letter-spacing: 0;
 }
 .blr:hover b {
@@ -56,7 +56,7 @@ const { t } = useI18n();
 }
 .blr__sum {
     max-width: 56ch;
-    font: 400 16.5px/1.55 var(--f);
+    font: 400 16px/1.5 var(--f);
     color: var(--ink-2);
 }
 .blr__min {
@@ -70,8 +70,8 @@ const { t } = useI18n();
 .blr i {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px #c5cbe0;
     color: var(--ink);
@@ -86,7 +86,7 @@ const { t } = useI18n();
     color: #fff;
 }
 .blr svg {
-    width: 22px;
+    width: 20px;
 }
 .blr i svg {
     fill: none;
@@ -102,8 +102,8 @@ const { t } = useI18n();
 }
 @media (max-width: 1099px) {
     .blr {
-        grid-template-columns: 260px minmax(0, 1fr);
-        gap: 0 32px;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 0 26px;
     }
     .blr__txt {
         align-self: end;
@@ -122,9 +122,9 @@ const { t } = useI18n();
 }
 @media (max-width: 599px) {
     .blr {
-        grid-template-columns: 124px minmax(0, 1fr);
-        gap: 0 16px;
-        padding: 20px 0;
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 0 15px;
+        padding: 16px 0;
     }
     .blr .blr__pic {
         align-self: start;
@@ -139,7 +139,7 @@ const { t } = useI18n();
     }
     .blr b,
     .deva .blr b {
-        font-size: 21px;
+        font-size: 19px;
     }
     .blr__sum {
         display: none;
