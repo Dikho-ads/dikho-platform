@@ -41,13 +41,14 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
                  a budget phone (not the two that wait for data, so nothing jumps). The key redraws sections
                  that are still asleep when the language changes. -->
             <LazyLandingHomeCompare :key="`compare-${locale}`" :hydrate-on-visible="NEAR" />
-            <LazyLandingHomeStudio :key="`studio-${locale}`" :hydrate-on-visible="NEAR" />
+            <LazyLandingHomeStudio :key="`studio-${locale}`" :hydrate-on-visible="NEAR" :cta-to="ctaTo" :cta-label="ctaLabel" />
             <LazyLandingHomeSite :key="`site-${locale}`" :hydrate-on-visible="NEAR" />
             <LazyLandingHomeFeatures :key="`features-${locale}`" :hydrate-on-visible="NEAR" />
             <LazyLandingHomeSteps :key="`steps-${locale}`" :hydrate-on-visible="NEAR" />
             <LandingHomeKinds />
             <LazyLandingHomeWhy :key="`why-${locale}`" :hydrate-on-visible="NEAR" />
             <LandingHomePlans :plans="plans" :cta-to="ctaTo" />
+            <LazyLandingHomeQuestions :key="`faq-${locale}`" :hydrate-on-visible="NEAR" :price="firstPaid ? inr(firstPaid.price_paise) : null" />
             <LazyLandingHomeFinal :key="`final-${locale}`" :hydrate-on-visible="NEAR" :cta-to="ctaTo" :cta-label="ctaLabel" :free-note="freeNote" />
         </main>
         <LandingHomeFoot />

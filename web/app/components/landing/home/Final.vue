@@ -263,7 +263,8 @@ onMounted(() => (armed.value = true));
         font-size: 18.5px;
     }
 }
-/* phone: a small shop, the words first, both phones standing below them; still one look */
+/* phone: a small shop, the words first; both phones stand in a row of their own below them, so however long the
+   words get (Hindi, a narrow screen) nothing meets */
 @media (max-width: 819px) {
     .dkf {
         padding-top: 60px;
@@ -285,16 +286,22 @@ onMounted(() => (armed.value = true));
         clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 80%, 100% 100%, 0 100%, 0 80%);
     }
     .dkf__door {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 186px;
         place-items: start center;
-        height: 446px;
+        column-gap: 14px;
+        height: auto;
         margin: 0 12px;
         background: linear-gradient(180deg, #e9c98a 0, #fff1d2 13%, #fff9ec 46%, #fbe9c6);
     }
     .dkf__inside {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        justify-self: center;
         max-width: 420px;
         width: 100%;
         margin: 0;
-        padding: 26px 14px 0;
+        padding: 26px 14px 30px;
     }
     .dkf__inside p {
         font-size: 17.5px;
@@ -308,42 +315,33 @@ onMounted(() => (armed.value = true));
         font-size: 16px;
     }
     .dkf__ph {
-        --w: 154;
-        top: 214px;
+        --w: 116;
+        position: relative;
+        top: auto;
+        grid-row: 2;
     }
     .dkf__ph.a {
-        left: 50%;
-        margin-left: -152px;
+        left: auto;
+        grid-column: 1;
+        justify-self: end;
     }
     .dkf__ph.b {
-        top: 236px;
-        right: 50%;
-        margin-right: -152px;
+        right: auto;
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 16px;
     }
     .dkf__floor {
         height: 52px;
     }
 }
 @media (min-width: 600px) and (max-width: 819px) {
+    .dkf__door {
+        grid-template-rows: auto 230px;
+        column-gap: 24px;
+    }
     .dkf__ph {
-        --w: 198;
-    }
-    .dkf__ph.a {
-        margin-left: -204px;
-    }
-    .dkf__ph.b {
-        margin-right: -204px;
-    }
-}
-@media (max-width: 385px) {
-    .dkf__ph {
-        --w: 140;
-    }
-    .dkf__ph.a {
-        margin-left: -138px;
-    }
-    .dkf__ph.b {
-        margin-right: -138px;
+        --w: 150;
     }
 }
 @media (prefers-reduced-motion: reduce) {

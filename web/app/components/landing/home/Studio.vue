@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Posts being made: pick an occasion and a language, and the post is laid out, ground first, then the
-// picture, the words and the shop's name. The next ones wait beside it and run off the screen. When it
-// is ready the places to share it light up. Plays once on screen, then only when something is picked.
+// picture, the words and the shop's name. The next ones wait beside it in a row that scrolls by hand: swipe
+// it, drag it with a mouse, or use the arrows. The post that stands first is the picked one, and the last
+// card is the visitor's own shop. When a post is ready the places to share it light up.
 import type { PostKind } from '../art/Post.vue';
+const props = defineProps<{ ctaTo: string; ctaLabel: string }>();
 const { t, locale } = useI18n();
 const KINDS: { id: PostKind; colours: [string, string, string] }[] = [
     { id: 'mobile', colours: ['#1e3fc4', '#ffd23f', '#0b1a5a'] },
@@ -41,17 +43,94 @@ function make() {
     timer = setTimeout(next, 40);
 }
 watch(seen, (now) => now && make());
+
+/* the row: native scrolling with snap points; the list and the arrows only move it */
+const row = ref<HTMLElement | null>(null);
+const chips = ref<HTMLElement | null>(null);
+const last = computed(() => at.value === KINDS.length - 1);
+let going: PostKind | null = null; // where a tap sent the row, until it gets there
+let rest: ReturnType<typeof setTimeout> | null = null;
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const gapOf = (el: HTMLElement) => (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
 function pickKind(k: PostKind) {
+    const el = row.value;
+    const i = KINDS.findIndex((x) => x.id === k);
+    going = k;
     kind.value = k;
+    el?.scrollTo({ left: i * gapOf(el), behavior: calm() ? 'auto' : 'smooth' });
     make();
+    settle();
 }
+const move = (by: -1 | 1) => pickKind(KINDS[Math.min(KINDS.length - 1, Math.max(0, at.value + by))]!.id);
+function settle() {
+    if (rest) clearTimeout(rest);
+    rest = setTimeout(() => (going = null), 160);
+}
+function onScroll() {
+    settle();
+    const el = row.value;
+    if (!el || going) return;
+    const i = Math.min(KINDS.length - 1, Math.max(0, Math.round(el.scrollLeft / gapOf(el))));
+    kind.value = KINDS[i]!.id;
+}
+// a turned phone or a resized window changes the size of a post: stay on the picked one
+function onResize() {
+    if (!row.value) return;
+    going = kind.value;
+    row.value.scrollLeft = at.value * gapOf(row.value);
+    settle();
+}
+onMounted(() => window.addEventListener('resize', onResize));
+// on a phone the picked occasion stays in sight in its own row
+watch(at, (i) => {
+    const el = chips.value;
+    const chip = el?.children[i] as HTMLElement | undefined;
+    if (el && chip && el.scrollWidth > el.clientWidth) el.scrollTo({ left: chip.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
+});
+
+/* a mouse drags the row like a finger does; touch scrolls on its own */
+const dragging = ref(false);
+let from: { x: number; left: number; at: number } | null = null;
+let moved = false;
+function grab(e: PointerEvent) {
+    moved = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !row.value) return;
+    from = { x: e.clientX, left: row.value.scrollLeft, at: at.value };
+}
+function drag(e: PointerEvent) {
+    if (!from || !row.value) return;
+    const by = e.clientX - from.x;
+    if (!moved && Math.abs(by) < 6) return;
+    if (!moved) row.value.setPointerCapture(e.pointerId);
+    moved = true;
+    dragging.value = true;
+    row.value.scrollLeft = from.left - by;
+}
+function drop(e: PointerEvent) {
+    if (!from) return;
+    const by = e.clientX - from.x;
+    const start = from.at;
+    from = null;
+    if (!moved) return;
+    dragging.value = false;
+    // a short pull is enough to move on by one
+    const near = at.value === start && Math.abs(by) > 60 ? start + (by < 0 ? 1 : -1) : at.value;
+    const el = row.value!;
+    kind.value = KINDS[Math.min(KINDS.length - 1, Math.max(0, near))]!.id;
+    going = kind.value;
+    el.scrollTo({ left: at.value * gapOf(el), behavior: calm() ? 'auto' : 'smooth' });
+    settle();
+}
+const tapPost = (k: PostKind) => !moved && k !== kind.value && pickKind(k);
 function pickLang(l: Lang) {
     lang.value = l;
     make();
 }
-// The row shows the picked post first and the others after it, round and round.
-const ROW = [...KINDS, ...KINDS.slice(0, 4)];
-onBeforeUnmount(() => timer && clearTimeout(timer));
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', onResize);
+    if (timer) clearTimeout(timer);
+    if (rest) clearTimeout(rest);
+});
 </script>
 
 <template>
@@ -68,7 +147,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                     <p>{{ t('public.landing.story.posts.d') }}</p>
 
                     <p id="dkq-occ" class="dkq__lab">{{ t('public.home.studio.occ') }}</p>
-                    <div class="dkq__occ" role="group" aria-labelledby="dkq-occ">
+                    <div ref="chips" class="dkq__occ" role="group" aria-labelledby="dkq-occ">
                         <button v-for="k in KINDS" :key="k.id" type="button" :class="{ on: kind === k.id }" :aria-pressed="kind === k.id" @click="pickKind(k.id)">
                             <i aria-hidden="true" :style="{ background: `linear-gradient(135deg, ${k.colours[0]} 50%, ${k.colours[1]} 50%)` }"></i><b>{{ t(`public.home.studio.kinds.${k.id}`) }}</b><small>{{ t(`public.home.studio.when.${k.id}`) }}</small>
                         </button>
@@ -80,18 +159,45 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                     </div>
                 </div>
 
-                <div class="dkq__work" aria-hidden="true">
+                <div class="dkq__work">
                     <div class="dkq__top">
-                        <span class="dkq__state"><i></i>{{ t('public.home.studio.ready') }}</span>
-                        <span class="dkq__cols">{{ t('public.home.studio.colours') }}<i v-for="(c, i) in KINDS[at]!.colours" :key="i" :style="{ background: c }"></i></span>
+                        <span class="dkq__state" aria-hidden="true"><i></i>{{ t('public.home.studio.ready') }}</span>
+                        <span class="dkq__cols" aria-hidden="true">{{ t('public.home.studio.colours') }}<i v-for="(c, i) in KINDS[at]!.colours" :key="i" :style="{ background: c }"></i></span>
+                        <span class="dkq__arrows">
+                            <button type="button" :disabled="at === 0" :aria-label="t('public.home.studio.prev')" @click="move(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" /></svg></button>
+                            <button type="button" :disabled="last" :aria-label="t('public.home.studio.next')" @click="move(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6" /></svg></button>
+                        </span>
                     </div>
-                    <div class="dkq__row" :style="{ '--at': at }">
-                        <div v-for="(k, i) in ROW" :key="i" class="dkq__post" :class="{ now: i === at, gone: i < at }" :style="{ '--k': Math.max(0, i - at - 1) }" @click="i > at && pickKind(k.id)">
-                            <LandingArtPost :kind="k.id" :lang="lang" :build="i === at ? build : 3" />
-                            <span v-if="i === at" class="dkq__sel"><i v-for="n in 4" :key="n"></i></span>
+                    <div
+                        ref="row"
+                        class="dkq__row"
+                        :class="{ dragging }"
+                        role="group"
+                        tabindex="0"
+                        :aria-label="t('public.landing.story.posts.t')"
+                        @scroll.passive="onScroll"
+                        @pointerdown="grab"
+                        @pointermove="drag"
+                        @pointerup="drop"
+                        @pointercancel="drop"
+                        @dragstart.prevent
+                    >
+                        <div v-for="(k, i) in KINDS" :key="k.id" class="dkq__slot" aria-hidden="true" @click="tapPost(k.id)">
+                            <div class="dkq__post" :class="{ now: i === at }" :style="{ '--k': Math.max(0, i - at - 1) }">
+                                <LandingArtPost :kind="k.id" :lang="lang" :build="i === at ? build : 3" />
+                                <span v-if="i === at" class="dkq__sel"><i v-for="n in 4" :key="n"></i></span>
+                            </div>
+                        </div>
+                        <div class="dkq__slot">
+                            <div class="dkq__yours" :style="{ '--k': KINDS.length - at - 1 }">
+                                <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9l1.400-4.500h13.200L20 9M4 9v11h16V9M4 9c0 1.500 1.200 2.600 2.700 2.600S9.300 10.500 9.300 9c0 1.500 1.200 2.600 2.700 2.600s2.700-1.100 2.700-2.600c0 1.500 1.200 2.600 2.700 2.600S20 10.500 20 9M10 20v-4.500h4V20" /></svg></span>
+                                <b>{{ t('public.home.studio.yours') }}</b>
+                                <p>{{ t('public.home.studio.yoursD') }}</p>
+                                <NuxtLink class="dk-btn mari" :to="props.ctaTo" draggable="false">{{ props.ctaLabel }}</NuxtLink>
+                            </div>
                         </div>
                     </div>
-                    <div class="dkq__goes">
+                    <div class="dkq__goes" aria-hidden="true">
                         <span>{{ t('public.home.studio.goes') }}</span>
                         <b class="wa"><i><svg viewBox="0 0 24 24"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></svg></i>{{ t('public.home.studio.status') }}</b>
                         <b class="ig"><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.700" /><path d="M16.700 7.300h.01" /></svg></i>{{ t('public.home.studio.insta') }}</b>
@@ -274,40 +380,141 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 .made .dkq__state i {
     background: #1fa855;
 }
-/* the picked post stands first, full size; the rest wait smaller and go on past the screen's edge */
+.dkq__arrows {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    padding-right: var(--bleed);
+}
+.dkq__arrows button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d3d9e8;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+        background 0.18s,
+        color 0.18s,
+        opacity 0.18s;
+}
+.dkq__arrows button:hover:not(:disabled) {
+    background: var(--night);
+    color: #fff;
+}
+.dkq__arrows button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.dkq__arrows svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* the picked post stands first, full size; the rest wait smaller and go on past the screen's edge. The room
+   above and below is for the frame and the shadows, which a scrolling row would cut off */
 .dkq__row {
     display: flex;
     gap: var(--gap);
-    transform: translateX(calc(var(--at) * (var(--post) + var(--gap)) * -1));
-    transition: transform 0.45s var(--ease);
+    margin: -14px 0 -64px -14px;
+    padding: 14px max(var(--bleed), calc(100% - var(--post) * 2 - var(--gap) - 14px)) 64px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 14px;
+    scrollbar-width: none;
+    cursor: grab;
+}
+.dkq__row::-webkit-scrollbar {
+    display: none;
+}
+.dkq__row.dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+}
+.dkq__row:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+    border-radius: 20px;
+}
+.dkq__slot {
+    flex: none;
+    width: var(--post);
+    scroll-snap-align: start;
+}
+.dkq__slot:last-child {
+    scroll-snap-align: none;
 }
 .dkq__post {
     position: relative;
-    flex: none;
-    width: var(--post);
     border-radius: 16px;
     box-shadow: 0 34px 46px -30px rgba(13, 19, 51, 0.6);
     opacity: 0.94;
-    cursor: pointer;
-    transform: translateX(calc(var(--k) * var(--post) * -0.14)) scale(0.86);
+    transform: translateX(calc(var(--k) * var(--post) * -0.1)) scale(0.9);
     transform-origin: 0 100%;
     transition:
-        transform 0.45s var(--ease),
+        transform 0.4s var(--ease),
         opacity 0.25s;
 }
 .dkq__post.now {
     opacity: 1;
     transform: none;
-    cursor: default;
 }
 .dkq__post:not(.now):hover {
     opacity: 1;
     box-shadow: 0 40px 50px -26px rgba(13, 19, 51, 0.7);
 }
-/* the ones already passed lie over the list: seen by nobody, so they must not take its clicks */
-.dkq__post.gone {
-    opacity: 0;
-    pointer-events: none;
+/* the last card: the visitor's own shop */
+.dkq__yours {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 28px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d3d9e8;
+    transition: transform 0.4s var(--ease);
+    transform: translateX(calc(var(--k) * var(--post) * -0.1)) scale(0.9);
+    transform-origin: 0 100%;
+}
+.dkq__yours span {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: auto;
+    border-radius: 18px;
+    background: #fff0cc;
+}
+.dkq__yours svg {
+    width: 34px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dkq__yours b {
+    margin-top: 24px;
+    font: 650 clamp(24px, 2.2vw, 32px) / 1.1 var(--fp);
+    font-stretch: 88%;
+    text-wrap: balance;
+}
+.dkq__yours p {
+    margin: 10px 0 20px;
+    font: 400 16px/1.5 var(--f);
+    color: var(--ink-2);
 }
 /* the selection frame of a design tool, while the post is being laid out */
 .dkq__sel {
@@ -455,14 +662,28 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
         margin: 30px calc(var(--gut) * -1) 0 0;
     }
     .dkq__cols {
-        font-size: 0;
-        gap: 6px;
+        display: none;
     }
     .dkq__top {
-        justify-content: space-between;
-        margin-bottom: 18px;
-        padding-right: var(--gut);
+        height: 44px;
+        margin-bottom: 16px;
         font-size: 14px;
+    }
+    .dkq__arrows {
+        padding-right: var(--gut);
+    }
+    .dkq__arrows button {
+        width: 44px;
+        height: 44px;
+    }
+    /* swiping brings one post at a time to the left margin; the row runs from edge to edge */
+    .dkq__row {
+        margin: -14px 0 -56px calc(var(--gut) * -1);
+        padding: 14px var(--gut) 56px;
+        scroll-padding-left: var(--gut);
+    }
+    .dkq__yours {
+        padding: 22px;
     }
     .dkq__goes {
         justify-content: space-between;
@@ -480,7 +701,6 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .dkq__row,
     .dkq__post {
         transition: none;
     }

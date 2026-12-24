@@ -457,6 +457,10 @@
                 }
             },
             "studio": {
+                "prev": "Post before",
+                "next": "Next post",
+                "yours": "Next: your shop",
+                "yoursD": "Tell us your business once. Your posts come in your colours, with your name on them.",
                 "occ": "Pick an occasion",
                 "lang": "Pick a language",
                 "kinds": {
@@ -498,7 +502,16 @@
                 "yes": "Said yes"
             },
             "plans": {
-                "here": "Start here"
+                "pick": "Our pick",
+                "day": "₹{n} a day",
+                "posts": "Enough for about {n} posts",
+                "fit": "Which plan fits your shop?",
+                "fitPosts": "Posts in a week",
+                "fitPeople": "Customers you message in a month",
+                "fitNote": "A post costs 2 credits and a message costs 1. You always see the cost before you approve.",
+                "fits": "{name} is enough for you",
+                "fitUse": "You would use about {n} of its {all} credits.",
+                "fitMore": "You would need about {n} credits. It gives {all}; you can top up any time."
             },
             "compare": {
                 "own": "On your own",
@@ -611,6 +624,20 @@
                 "note": "Shop names and photos in the samples are for illustration."
             },
             "faq": {
+                "sub": "What shop owners ask us before they start.",
+                "help": "Did not find your answer?",
+                "cost": {
+                    "q": "What does it cost?",
+                    "a": "You can start free. Paid plans start at {price} a month for one business, and you can move to a bigger plan when you need it."
+                },
+                "credits": {
+                    "q": "What are credits?",
+                    "a": "Credits pay for what Dikho makes and sends. A post costs 2 and a message costs 1. They reset every month, you see the cost before you approve, and you can top up if you run short."
+                },
+                "change": {
+                    "q": "Can I change a post before I share it?",
+                    "a": "Yes. Change the words, offer, price, date, language or design. Nothing goes out until you say yes."
+                },
                 "whatsapp": {
                     "q": "Do customers message my own WhatsApp?",
                     "a": "Yes. The buttons on your website and posts open a chat with your own business number."

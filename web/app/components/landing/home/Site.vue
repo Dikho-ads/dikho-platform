@@ -447,9 +447,16 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
         color: #2c2208;
     }
 }
-/* phone: both phones whole inside the screen, the search and the QR standee under them */
+/* phone: one thing at a time. One website on one phone, standing behind the darker strip; then the two ways
+   people find it, each picture right above its own words */
 @media (max-width: 699px) {
+    .dkv__panel {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        column-gap: 18px;
+    }
     .dkv__copy {
+        grid-column: 1 / -1;
         padding-top: 64px;
     }
     .dkv__copy > p {
@@ -472,83 +479,108 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
         padding: 0 12px 0 9px;
         gap: 7px;
     }
-    .dkv__stage {
-        width: 340px;
-        min-height: 544px;
-        margin-top: 30px;
-    }
-    .dkv__ph.front {
-        --w: 188;
-        left: 8px;
-        top: 0;
+    .dkv__stage,
+    .dkv__two {
+        display: contents;
     }
     .dkv__ph.back {
-        --w: 152;
-        left: 176px;
-        top: 52px;
+        display: none;
+    }
+    .dkv__ph.front {
+        --w: 236;
+        position: relative;
+        left: auto;
+        top: auto;
+        z-index: 1;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        margin: 30px 0 -72px;
+    }
+    /* the strip that the phone stands behind */
+    .dkv__panel::after {
+        content: '';
+        position: relative;
+        z-index: 2;
+        grid-column: 1 / -1;
+        grid-row: 3 / 5;
+        margin-inline: calc(var(--gut) * -1);
+        background: #dc920c;
+        box-shadow: 0 -22px 30px -24px rgba(70, 40, 0, 0.7);
+    }
+    .dkv__find,
+    .dkv__stand {
+        position: relative;
+        inset: auto;
+        z-index: 3;
+        grid-row: 3;
+        width: auto;
+        margin-top: 28px;
     }
     .dkv__find {
-        left: 0;
-        top: auto;
-        bottom: 26px;
-        width: 192px;
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
         border-radius: 14px;
+        box-shadow: 0 18px 26px -18px rgba(70, 40, 0, 0.6);
     }
     .dkv__find p {
         gap: 7px;
-        padding: 11px 11px;
+        padding: 11px 12px;
         font-size: 13px;
         white-space: normal;
     }
     .dkv__find div {
-        padding: 10px 12px 12px;
+        flex: 1;
+        align-content: center;
+        padding: 12px 12px 14px;
+    }
+    .dkv__find small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .dkv__find b {
-        font-size: 15.5px;
+        font-size: 16px;
     }
     .dkv__stand {
-        right: 4px;
-        width: 126px;
+        grid-column: 2;
     }
     .dkv__card {
-        gap: 7px;
-        padding: 12px 10px 11px;
+        box-sizing: border-box;
+        height: 100%;
+        align-content: center;
+        gap: 8px;
+        padding: 14px 10px 12px;
+        border-radius: 14px;
+        box-shadow: 0 18px 26px -18px rgba(70, 40, 0, 0.6);
+    }
+    .dkv__card::after,
+    .dkv__foot {
+        display: none;
     }
     .dkv__card b {
         font-size: 15px;
     }
     .dkv__card svg {
-        width: 90px;
+        width: 96px;
     }
-    .dkv__foot {
-        height: 20px;
-        margin-inline: -8px;
+    .dkv__two > div {
+        position: relative;
+        z-index: 3;
+        grid-area: 4 / 1;
+        padding: 18px 0 34px;
     }
-    .dkv__two {
-        gap: 0 20px;
+    .dkv__two > div + div {
+        grid-column: 2;
     }
     .dkv__shut {
-        height: 430px;
-        bottom: 0;
+        display: none;
     }
 }
 @media (min-width: 420px) and (max-width: 699px) {
-    .dkv__stage {
-        width: 376px;
-        min-height: 586px;
-    }
     .dkv__ph.front {
-        --w: 216;
-    }
-    .dkv__ph.back {
-        --w: 172;
-        left: 196px;
-    }
-    .dkv__find {
-        width: 214px;
-    }
-    .dkv__stand {
-        width: 136px;
+        --w: 264;
     }
 }
 @media (prefers-reduced-motion: reduce) {

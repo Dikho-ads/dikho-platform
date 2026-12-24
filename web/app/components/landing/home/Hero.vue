@@ -585,8 +585,8 @@ const OUT = [
         margin-left: -340px;
     }
 }
-/* phone: the words, then both phones standing whole inside the screen, the customer's message
-   under them, the light of the towns behind */
+/* phone: the words, then both phones standing whole inside the screen, the light of the towns behind. The
+   customer's message is a small bubble over the website it comes from; the owner's app stays free */
 @media (max-width: 699px) {
     .dkh__in {
         padding-top: 100px;
@@ -643,7 +643,7 @@ const OUT = [
     .dkh__set {
         left: auto;
         width: 340px;
-        height: 482px;
+        height: 436px;
         margin: 34px auto 0;
     }
     .dkh__sun {
@@ -693,11 +693,38 @@ const OUT = [
         top: 20px;
     }
     .dkh__ask {
-        left: 12px;
-        right: 12px;
-        top: 384px;
-        width: auto;
-        padding: 13px 15px;
+        left: auto;
+        right: 0;
+        top: 292px;
+        width: 158px;
+        flex-direction: column;
+        gap: 7px;
+        padding: 11px 13px 12px;
+        border-radius: 16px 16px 4px 16px;
+        box-shadow: 0 20px 30px -14px rgba(3, 6, 28, 0.95);
+        transform: translateY(10px) scale(0.92);
+        transform-origin: 100% 100%;
+    }
+    .dkh__ask i {
+        position: absolute;
+        left: -9px;
+        top: -9px;
+        width: 28px;
+        height: 28px;
+        box-shadow: 0 0 0 2.5px #fff;
+    }
+    .dkh__ask svg {
+        width: 15px;
+    }
+    .dkh__ask span {
+        font-size: 13.5px;
+        line-height: 1.38;
+    }
+    .dkh__ask b {
+        padding-left: 12px;
+        gap: 6px;
+        margin-bottom: 3px;
+        font-size: 13.5px;
     }
     .dkh__bar {
         height: auto;
@@ -731,10 +758,16 @@ const OUT = [
         width: 44px;
     }
 }
+/* the narrowest phones: the set is wider than the words, so the bubble keeps off the screen's edge */
+@media (max-width: 379px) {
+    .dkh__ask {
+        right: 18px;
+    }
+}
 @media (min-width: 420px) and (max-width: 699px) {
     .dkh__set {
         width: 376px;
-        height: 524px;
+        height: 476px;
     }
     .dkh__app {
         --w: 212;
@@ -748,7 +781,8 @@ const OUT = [
         height: 330px;
     }
     .dkh__ask {
-        top: 426px;
+        top: 330px;
+        width: 172px;
     }
     .dkh__to.wa {
         left: 238px;
