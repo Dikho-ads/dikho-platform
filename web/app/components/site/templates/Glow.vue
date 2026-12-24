@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Glow: hair salons, beauty parlours, spas, makeup and mehendi artists (design canvas t05).
-// Blush and plum with a bronze line, arches, Playfair Display + DM Sans.
+// Glow: salons, jewellery, sweets, weddings. Three arched windows, everything centred, serif words: it should feel like an occasion.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -18,9 +18,7 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     bookShort: 'ctaShort',
     seePrices: 'servicesSee',
     servicesTitle: 'servicesTitle',
-    servicesNote: 'servicesNote',
     packagesTitle: 'productsTitle',
-    packagesText: 'productsNote',
     whyTitle: 'whyTitle',
     stepsTitle: 'stepsTitle',
     weUse: 'brandsTitle',
@@ -33,30 +31,26 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
 const t = useSiteCopy(props.site, {}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
-const eyebrow = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' — '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 
-// "Unhurried care, and a look that lasts." -> the part after the first comma is set in italics.
-const headline = computed(() => {
-    const text = s.value.tagline || s.value.name;
-    const i = text.indexOf(', ');
-    return i > 0 && i < text.length - 4 ? { lead: text.slice(0, i + 1) + ' ', rest: text.slice(i + 2) } : { lead: text, rest: '' };
+// Three arches: the owner's photos (the first in the middle), or the drawings of this kind of business.
+const arches = computed(() => {
+    const photos = show.stage.mode === 'photo' ? show.stage.photos : [];
+    if (photos.length >= 3) return [photos[1]!, photos[0]!, photos[2]!].map((p) => ({ url: p.url, alt: p.caption || s.value.name, photo: true }));
+    if (photos.length) return photos.slice(0, 1).map((p) => ({ url: p.url, alt: p.caption || s.value.name, photo: true }));
+    return [show.trio[1]!, show.trio[0]!, show.trio[2]!].map((url) => ({ url, alt: '', photo: false }));
 });
-
-const photos = computed(() => [...(s.value.cover_url ? [{ url: s.value.cover_url, caption: null as string | null }] : []), ...s.value.gallery].slice(0, 3));
-const arches = computed(() => (photos.value.length >= 3 ? [photos.value[1]!, photos.value[0]!, photos.value[2]!] : photos.value.slice(0, 1)));
 
 // Package details are written one per line (or separated by " · "); each becomes a bullet.
 const bullets = (text: string | null) => (text ? text.split(/\n|\s·\s|;\s*/).map((x) => x.trim()).filter(Boolean) : []);
-const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 </script>
 
 <template>
-    <div class="gl">
+    <div class="gl" :style="show.vars" :lang="s.locale">
         <header class="gl-head">
             <div class="gl-wrap gl-head__in">
                 <nav class="gl-nav gl-desk" aria-label="Sections">
@@ -89,74 +83,51 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
             </div>
         </header>
 
-        <section id="top" class="gl-hero">
+        <section id="top" class="gl-hero" :class="{ rich: s.products.length }">
             <div class="gl-wrap gl-hero__in">
-                <p class="gl-eyebrow">{{ eyebrow }}</p>
-                <h1 class="gl-h1">
-                    <span v-if="s.tagline" class="gl-vh">{{ s.name }}: </span>{{ headline.lead }}<i v-if="headline.rest">{{ headline.rest }}</i>
-                </h1>
-                <p v-if="s.about" class="gl-lead">{{ s.about }}</p>
+                <h1 class="gl-h1"><span class="gl-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                <SiteFacts :site="s" :t="t" class="gl-facts" />
                 <div class="gl-cta">
                     <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="gl-btn gl-btn--plum gl-btn--lg" @click="tap('whatsapp')">{{ t('bookWhatsapp') }}</a>
-                    <a v-if="s.services.length" href="#services" class="gl-btn gl-btn--line gl-btn--lg">{{ t('seePrices') }}</a>
-                    <a v-else-if="s.contact.tel_link" :href="s.contact.tel_link" class="gl-btn gl-btn--line gl-btn--lg" @click="tap('call')">{{ t('callStudio') }}</a>
+                    <a v-if="s.products.length" href="#packages" class="gl-btn gl-btn--line gl-btn--lg">{{ t('packagesTitle') }}</a>
+                    <a v-else-if="s.services.length" href="#services" class="gl-btn gl-btn--line gl-btn--lg">{{ t('seePrices') }}</a>
                 </div>
-                <div v-if="s.open_now || s.rating" class="gl-meta">
-                    <span v-if="s.open_now" class="gl-status" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
-                    <span v-if="s.rating" class="gl-meta__rating">
-                        <span class="gl-stars" aria-hidden="true"><svg v-for="(on, k) in stars(s.rating.value)" :key="k" width="13" height="13" viewBox="0 0 24 24" :class="{ on }"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg></span>
-                        {{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}
-                    </span>
-                </div>
-                <p v-if="s.offer" class="gl-offer">
-                    <span class="gl-offer__tag">{{ t('offer') }}</span>
-                    <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
-                </p>
-                <div v-if="arches.length" class="gl-arches" :class="{ one: arches.length === 1 }">
-                    <figure v-for="(p, i) in arches" :key="i" class="gl-arch">
-                        <img :src="p.url" :alt="p.caption || s.name" />
-                        <figcaption v-if="p.caption">{{ p.caption }}</figcaption>
-                    </figure>
+                <div class="gl-arches" :class="{ one: arches.length === 1 }">
+                    <div v-for="a in arches" :key="a.url" class="gl-arch" :class="{ draw: !a.photo }"><img :src="a.url" :alt="a.alt" /></div>
                 </div>
             </div>
         </section>
 
-        <section v-if="s.services.length" id="services" class="gl-sec gl-white">
-            <div class="gl-wrap gl-stack">
-                <div class="gl-row">
-                    <h2 class="gl-h2">{{ t('servicesTitle') }}</h2>
-                    <span v-if="s.services.some((x) => x.price)" class="gl-muted">{{ t('servicesNote') }}</span>
-                </div>
-                <div class="gl-price">
-                    <div v-for="row in s.services" :key="row.name" class="gl-price__row">
-                        <span class="gl-price__name">{{ row.name }}</span>
-                        <span class="gl-price__val">{{ row.price }}</span>
-                        <span v-if="row.detail" class="gl-price__detail">{{ row.detail }}</span>
-                    </div>
-                </div>
-                <div v-if="s.brands.length" class="gl-brands">
-                    <span class="gl-brands__label">{{ t('weUse') }}</span>
-                    <span v-for="b in s.brands" :key="b">{{ b }}</span>
-                </div>
-            </div>
-        </section>
+        <div v-if="s.offer" class="gl-wrap gl-offer">
+            <SiteOffer :site="s" :t="t" />
+        </div>
 
         <section v-if="s.products.length" id="packages" class="gl-sec gl-plum">
             <div class="gl-wrap gl-stack">
-                <div class="gl-intro">
-                    <h2 class="gl-h2">{{ t('packagesTitle') }}</h2>
-                    <p v-if="s.contact.whatsapp_link">{{ t('packagesText') }}</p>
-                </div>
+                <h2 class="gl-h2">{{ t('packagesTitle') }}</h2>
                 <div class="gl-packs">
-                    <article v-for="(p, i) in s.products" :key="p.id" class="gl-pack" :class="{ feat: i === featured }">
-                        <img v-if="p.image_url" :src="p.image_url" :alt="p.name" class="gl-pack__img" loading="lazy" />
-                        <span v-if="p.offer || p.category" class="gl-pack__tag">{{ p.offer || p.category }}</span>
+                    <article v-for="(p, i) in s.products" :key="p.id" class="gl-pack">
+                        <div class="gl-pack__img">
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
+                            <span v-if="p.offer" class="gl-pack__tag">{{ p.offer }}</span>
+                        </div>
                         <h3 class="gl-pack__name">{{ p.name }}</h3>
                         <span v-if="p.price" class="gl-pack__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
                         <ul v-if="bullets(p.description).length" class="gl-pack__list">
                             <li v-for="(b, k) in bullets(p.description)" :key="k">{{ b }}</li>
                         </ul>
                     </article>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.services.length" id="services" class="gl-sec gl-white">
+            <div class="gl-wrap gl-stack">
+                <h2 class="gl-h2">{{ t('servicesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" />
+                <div v-if="s.brands.length" class="gl-brands">
+                    <span class="gl-brands__label">{{ t('weUse') }}</span>
+                    <span v-for="b in s.brands" :key="b">{{ b }}</span>
                 </div>
             </div>
         </section>
@@ -170,36 +141,35 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
             </div>
         </section>
 
-        <section v-if="s.highlights.length" class="gl-sec">
+        <section v-if="s.reviews.length" class="gl-sec gl-white">
             <div class="gl-wrap gl-stack">
-                <h2 class="gl-h2 gl-center">{{ t('whyTitle') }}</h2>
-                <div class="gl-grid3">
-                    <div v-for="h in s.highlights" :key="h.title" class="gl-hl">
-                        <span class="gl-hl__orn" aria-hidden="true">✦</span>
-                        <h3 class="gl-h3">{{ h.title }}</h3>
-                        <p class="gl-muted">{{ h.text }}</p>
-                    </div>
+                <h2 class="gl-h2 gl-center">{{ t('reviews') }}</h2>
+                <div class="gl-grid3 sk-rail">
+                    <figure v-for="(r, i) in s.reviews" :key="i" class="gl-quote">
+                        <div class="gl-stars" role="img" :aria-label="`${r.rating}/5`">
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                        </div>
+                        <blockquote>{{ r.text }}</blockquote>
+                        <figcaption><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
 
-        <section v-if="s.steps.length" class="gl-sec" :class="{ 'gl-sec--top': s.highlights.length }">
-            <div class="gl-wrap gl-stack">
-                <h2 class="gl-h2 gl-center">{{ t('stepsTitle') }}</h2>
-                <ol class="gl-steps">
-                    <li v-for="(st, i) in s.steps" :key="i">
-                        <span class="gl-steps__no">{{ i + 1 }}</span>
-                        <h3 class="gl-h3">{{ st.title }}</h3>
-                        <p class="gl-muted">{{ st.text }}</p>
-                    </li>
-                </ol>
+        <section v-if="s.highlights.length || s.about" id="about" class="gl-sec">
+            <div class="gl-wrap gl-about" :class="{ solo: !s.highlights.length }">
+                <div class="gl-about__copy">
+                    <h2 class="gl-h2">{{ s.highlights.length ? t('whyTitle') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
             </div>
         </section>
 
-        <section v-if="s.gallery.length >= 3" id="work" class="gl-sec">
+        <section v-if="s.gallery.length >= 3" id="work" class="gl-sec gl-sec--top">
             <div class="gl-wrap gl-stack">
                 <h2 class="gl-h2">{{ t('workTitle') }}</h2>
-                <div class="gl-gallery">
+                <div class="gl-gallery sk-rail">
                     <figure v-for="(g, i) in s.gallery" :key="i" class="gl-photo">
                         <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
                         <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
@@ -208,14 +178,16 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
             </div>
         </section>
 
-        <section v-if="s.reviews.length" class="gl-sec gl-white">
-            <div class="gl-wrap gl-reviews">
-                <span v-if="s.rating" class="gl-eyebrow">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
-                <h2 class="gl-vh">{{ t('reviews') }}</h2>
-                <figure v-for="(r, i) in s.reviews" :key="i" class="gl-quote">
-                    <blockquote>“{{ r.text }}”</blockquote>
-                    <figcaption>{{ r.name }} · {{ r.source }} · {{ r.when }}</figcaption>
-                </figure>
+        <section v-if="s.steps.length" class="gl-sec gl-sec--top">
+            <div class="gl-wrap gl-stack">
+                <h2 class="gl-h2 gl-center">{{ t('stepsTitle') }}</h2>
+                <ol class="gl-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i">
+                        <span class="gl-steps__no">{{ i + 1 }}</span>
+                        <h3 class="gl-h3">{{ st.title }}</h3>
+                        <p class="gl-muted">{{ st.text }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -248,7 +220,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
                     </div>
                     <div v-if="s.faqs.length" class="gl-faqs">
                         <h3 class="gl-h3">{{ t('faqs') }}</h3>
-                        <details v-for="(f, i) in s.faqs" :key="i" class="gl-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="gl-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="gl-muted">{{ f.a }}</p>
                         </details>
@@ -309,7 +281,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     --bg-hi2: #fbf4f1;
     --bg3: #efdcd5;
     --px: 56px;
-    --sec: 104px;
+    --sec: 88px;
     background: var(--bg);
     color: var(--fg);
     font: 400 16px/1.6 var(--sans);
@@ -322,6 +294,17 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     --se-acc: var(--plum);
     --se-acc-fg: var(--bg);
     --se-radius: 14px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--serif);
+    --sk-price: var(--bronze);
+    --sv-radius: 60px 60px 16px 16px;
+    --sv-radius-s: 40px 40px 12px 12px;
+    --so-bg: var(--plum);
+    --so-fg: var(--bg);
+    --so-tag: var(--gold);
+    --so-tag-fg: var(--fg);
+    --so-radius: 20px;
+    --st-mark: var(--bronze);
 }
 .gl a {
     color: inherit;
@@ -360,24 +343,22 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 .gl-stack--sm {
     gap: 14px;
 }
-.gl-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 12px 16px;
-}
-.gl-row > span {
-    font-size: 14.5px;
-}
 .gl-h1 {
     margin: 0;
-    font: 500 clamp(46px, 6.4vw, 92px) / 1.04 var(--serif);
+    font: 500 clamp(48px, 6.6vw, 98px) / 1.02 var(--serif);
     letter-spacing: -0.02em;
     color: var(--plum);
-    max-width: 980px;
+    max-width: 1040px;
     text-wrap: balance;
 }
+.gl-h1 small {
+    display: block;
+    margin-top: 18px;
+    font: 500 18.5px/1.45 var(--sans);
+    letter-spacing: 0;
+    color: var(--body);
+}
+
 .gl-h2 {
     margin: 0;
     font: 500 clamp(36px, 3.9vw, 56px) / 1.05 var(--serif);
@@ -388,12 +369,6 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     margin: 0;
     font: 500 22px/1.25 var(--serif);
     color: var(--plum);
-}
-.gl-eyebrow {
-    font: 500 13px/1.4 var(--sans);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
 }
 
 /* header */
@@ -530,21 +505,25 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     background: var(--bg);
 }
 
-/* hero */
+/* hero: three arched windows */
 .gl-hero {
-    padding: 48px 0 96px;
+    overflow: hidden;
+    padding: 44px 0 0;
+    background: linear-gradient(var(--bg) calc(100% - 110px), #fff 0);
+}
+.gl-hero.rich {
+    background: linear-gradient(var(--bg) calc(100% - 110px), var(--plum) 0);
 }
 .gl-hero__in {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 26px;
+    gap: 24px;
     text-align: center;
 }
-.gl-lead {
-    font-size: 18px;
-    color: var(--body);
-    max-width: 600px;
+.gl-facts {
+    justify-content: center;
+    --sf-star: var(--bronze);
 }
 .gl-cta {
     display: flex;
@@ -555,84 +534,28 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 .gl-cta--left {
     justify-content: flex-start;
 }
-.gl-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 24px;
-    font: 500 14px/1.3 var(--sans);
-    color: var(--muted);
-}
-.gl-meta__rating {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-.gl-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--fg);
-}
-.gl-status i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #3f8f5a;
-}
-.gl-status.closed i {
-    background: #c2410c;
-}
-.gl-stars {
-    display: inline-flex;
-    gap: 2px;
-    color: var(--line);
-}
-.gl-stars .on {
-    color: var(--bronze);
-}
-.gl-offer {
-    display: inline-flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 12px 18px;
-    border: 1px dashed var(--bronze);
-    border-radius: 99px;
-    font-size: 15px;
-    line-height: 1.45;
-    max-width: 680px;
-}
-.gl-offer__tag {
-    font: 600 11.5px/1 var(--sans);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--bronze);
-}
 .gl-arches {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr) minmax(0, 1fr);
     align-items: end;
-    gap: 14px;
-    margin-top: 12px;
+    gap: 20px;
+    margin-top: 20px;
 }
 .gl-arches.one {
-    grid-template-columns: minmax(0, 520px);
+    grid-template-columns: minmax(0, 620px);
     justify-content: center;
 }
 .gl-arch {
-    margin: 0;
-    position: relative;
-    height: 360px;
-    border-radius: 200px 200px 18px 18px;
+    height: 370px;
+    border-radius: 999px 999px 20px 20px;
     overflow: hidden;
-    background: var(--bg2);
+    background: var(--sa-2);
 }
 .gl-arch:nth-child(2),
 .gl-arches.one .gl-arch {
-    height: 440px;
+    height: 480px;
+    background: var(--plum);
 }
 .gl-arch img {
     width: 100%;
@@ -640,7 +563,19 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     object-fit: cover;
     display: block;
 }
-.gl-arch figcaption,
+.gl-arch.draw img {
+    object-fit: contain;
+    object-position: 50% 100%;
+    padding: 26% 13% 10%;
+    box-sizing: border-box;
+}
+.gl-arch.draw:nth-child(2) {
+    background: radial-gradient(circle at 50% 54%, #fff 0, var(--sa-1) 72%);
+    box-shadow: inset 0 0 0 10px #fff, 0 0 0 2px var(--bronze);
+}
+.gl-offer {
+    padding-top: 48px;
+}
 .gl-photo figcaption {
     position: absolute;
     left: 50%;
@@ -676,32 +611,6 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 .gl-plum .gl-h2 {
     color: var(--bg);
 }
-.gl-price {
-    columns: 2;
-    column-gap: 72px;
-}
-.gl-price__row {
-    break-inside: avoid;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line2);
-}
-.gl-price__name {
-    font: 500 16px/1.35 var(--sans);
-}
-.gl-price__val {
-    font: 600 16px/1.35 var(--sans);
-    text-align: right;
-    white-space: nowrap;
-}
-.gl-price__detail {
-    grid-column: 1 / -1;
-    font-size: 13.5px;
-    line-height: 1.35;
-    color: var(--muted);
-}
 .gl-brands {
     display: flex;
     flex-wrap: wrap;
@@ -719,50 +628,53 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     text-transform: uppercase;
     color: var(--muted);
 }
-.gl-intro {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: 640px;
-}
-.gl-intro p {
-    font-size: 16.5px;
-    color: var(--on-plum);
-}
 .gl-packs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 36px 22px;
 }
 .gl-pack {
-    border: 1px solid var(--plum-line);
-    border-radius: 22px;
-    padding: 26px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-}
-.gl-pack.feat {
-    background: var(--plum2);
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    max-width: 380px;
 }
 .gl-pack__img {
+    position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 0.92;
+    border-radius: 999px 999px 18px 18px;
+    overflow: hidden;
+    background: var(--bg-hi);
+    margin-bottom: 14px;
+}
+.gl-pack__img img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border-radius: 120px 120px 14px 14px;
+    display: block;
 }
 .gl-pack__tag {
-    font: 500 12px/1.2 var(--sans);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--on-plum);
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--plum);
+    color: var(--bg);
+    font: 600 13px/1 var(--sans);
+    padding: 8px 13px;
+    border-radius: 99px;
 }
 .gl-pack__name {
     margin: 0;
-    font: 500 28px/1.1 var(--serif);
+    font: 500 23px/1.2 var(--serif);
 }
 .gl-pack__price {
-    font: 600 22px/1 var(--sans);
+    font: 600 20px/1.2 var(--sans);
+    color: color-mix(in srgb, var(--gold) 50%, #fff);
 }
 .gl-pack__price s {
     font-size: 15px;
@@ -770,49 +682,40 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     opacity: 0.7;
 }
 .gl-pack__list {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     padding: 0;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    font-size: 14.5px;
+    display: grid;
+    gap: 4px;
+    font-size: 15px;
     line-height: 1.45;
     color: var(--on-plum2);
-}
-.gl-pack__list li {
-    display: flex;
-    gap: 9px;
-}
-.gl-pack__list li::before {
-    content: '';
-    flex: none;
-    width: 6px;
-    height: 6px;
-    margin-top: 8px;
-    border-radius: 50%;
-    background: var(--gold);
 }
 .gl-grid3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
-.gl-hl {
+.gl-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.gl-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.gl-about__copy {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-    padding: 30px 26px;
-    border-radius: 160px 160px 20px 20px;
-    background: var(--bg-hi2);
-    border: 1px solid var(--line);
+    gap: 18px;
 }
-.gl-hl__orn {
-    color: var(--bronze);
-    font-size: 18px;
+.gl-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
 }
+
 .gl-steps {
     list-style: none;
     margin: 0;
@@ -861,29 +764,37 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     object-fit: cover;
     display: block;
 }
-.gl-reviews {
-    max-width: 980px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 40px;
-    text-align: center;
-}
 .gl-quote {
     margin: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
+    text-align: center;
+    padding: 30px 26px;
+    border-radius: 24px;
+    background: var(--bg-hi2);
 }
 .gl-quote blockquote {
     margin: 0;
-    font: italic 500 clamp(22px, 2.2vw, 30px) / 1.4 var(--serif);
+    font: 500 22px/1.42 var(--serif);
     color: var(--plum);
 }
 .gl-quote figcaption {
-    font: 500 14px/1.3 var(--sans);
+    margin-top: auto;
+    font: 500 14px/1.4 var(--sans);
     color: var(--muted);
+}
+.gl-quote b {
+    color: var(--fg);
+}
+.gl-stars {
+    display: inline-flex;
+    gap: 3px;
+    color: var(--line);
+}
+.gl-stars .on {
+    color: var(--bronze);
 }
 .gl-enq {
     display: grid;
@@ -990,7 +901,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
 }
 .gl-made {
     text-decoration: none;
-    opacity: 0.75;
+    opacity: 0.9;
 }
 
 .gl-sticky {
@@ -1032,7 +943,7 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     }
     .gl {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .gl-desk {
         display: none !important;
@@ -1056,39 +967,14 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     .gl-brand__name {
         font-size: 25px;
     }
-    .gl-hero {
-        padding: 24px 0 56px;
-    }
-    .gl-hero__in {
-        gap: 22px;
-    }
     .gl-btn--lg {
         flex: 1 1 auto;
     }
     .gl-offer {
         border-radius: 18px;
     }
-    .gl-arches {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-    .gl-arch {
-        height: 180px;
-    }
-    .gl-arch:nth-child(2) {
-        height: 220px;
-    }
-    .gl-arches.one {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .gl-arches.one .gl-arch {
-        height: 320px;
-    }
     .gl-arch figcaption {
         display: none;
-    }
-    .gl-price {
-        columns: 1;
     }
     .gl-packs,
     .gl-grid3,
@@ -1099,12 +985,6 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     }
     .gl-grid3 {
         gap: 14px;
-    }
-    .gl-packs {
-        gap: 14px;
-    }
-    .gl-pack {
-        padding: 22px;
     }
     .gl-gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1120,6 +1000,58 @@ const featured = computed(() => (s.value.products.length === 3 ? 1 : -1));
     }
     .gl-foot {
         padding-bottom: 28px;
+    }
+    .gl-hero {
+        padding: 22px 0 0;
+        background: linear-gradient(var(--bg) calc(100% - 60px), #fff 0);
+    }
+    .gl-hero.rich {
+        background: linear-gradient(var(--bg) calc(100% - 60px), var(--plum) 0);
+    }
+    .gl-hero__in {
+        gap: 16px;
+    }
+    .gl-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .gl-hero .gl-cta {
+        display: none;
+    }
+    .gl-arches {
+        width: calc(100% + 60px);
+        margin: 8px -30px 0;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+        gap: 10px;
+    }
+    .gl-arch {
+        height: 190px;
+    }
+    .gl-arch:nth-child(2) {
+        height: 290px;
+    }
+    .gl-arch.draw:nth-child(2) {
+        box-shadow: inset 0 0 0 7px #fff, 0 0 0 2px var(--bronze);
+    }
+    .gl-arches.one {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        margin: 8px 0 0;
+    }
+    .gl-arches.one .gl-arch {
+        height: 350px;
+    }
+    .gl-packs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 14px;
+    }
+    .gl-pack__name {
+        font-size: 19px;
+    }
+    .gl-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
     }
 }
 </style>

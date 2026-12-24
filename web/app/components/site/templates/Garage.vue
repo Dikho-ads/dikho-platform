@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Garage: automotive & repair (design canvas t10). Charcoal with a hazard-yellow accent, Saira Condensed + Saira.
+// Garage: workshops, repairs, driving schools. The shutter is half up, the light is on, and the vehicle stands inside.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -12,7 +13,6 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     navVisit: 'visitNav',
     book: 'cta',
     bookShort: 'ctaShort',
-    seeRates: 'servicesSee',
     servicesTitle: 'servicesTitle',
     servicesNote: 'servicesNote',
     productsTitle: 'productsTitle',
@@ -25,29 +25,20 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
 };
 const t = useSiteCopy(props.site, {
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    today: { en: 'Today', hi: 'आज', mr: 'आज' },
-    rating: { en: 'Rating', hi: 'रेटिंग', mr: 'रेटिंग' },
-    ratingValue: { en: '{value} ★ · {count} {source} reviews', hi: '{value} ★ · {source} पर {count} रिव्यू', mr: '{value} ★ · {source} वर {count} रिव्ह्यू' },
-    sinceLabel: { en: 'Working since', hi: 'कब से', mr: 'कधीपासून' },
-    sinceValue: { en: '{year} · {n} years', hi: '{year} से · {n} साल', mr: '{year} पासून · {n} वर्षे' },
-    helpTitle: { en: 'Talk to us now', hi: 'अभी बात करें', mr: 'आत्ता बोला' },
-    helpText: { en: 'Call {phone} for a quick price', hi: 'जल्दी दाम जानने के लिए {phone} पर कॉल करें', mr: 'लगेच दर जाणून घ्यायला {phone} वर कॉल करा' },
 }, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const sub = computed(() => [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
-const hasPanel = computed(() => !!(s.value.open_now || s.value.rating || s.value.since_year));
-const hasSide = computed(() => !!(s.value.cover_url || hasPanel.value || s.value.contact.tel_link));
-const pad = (i: number) => String(i + 1).padStart(2, '0');
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 </script>
 
 <template>
-    <div class="ga">
+    <div class="ga" :style="show.vars" :lang="s.locale">
         <div class="ga-hazard" aria-hidden="true"></div>
+
         <header class="ga-head">
             <div class="ga-wrap ga-head__in">
                 <a href="#top" class="ga-brand">
@@ -82,69 +73,32 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="ga-hero">
-            <div class="ga-wrap ga-hero__grid" :class="{ solo: !hasSide }">
+            <div class="ga-wrap ga-hero__grid">
                 <div class="ga-hero__copy">
-                    <h1 class="ga-h1">
-                        <template v-if="s.tagline"><span class="ga-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="ga-lead">{{ s.about }}</p>
+                    <h1 class="ga-h1" :class="{ long: show.hero.long }"><span class="sk-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="ga-facts" />
                     <div class="ga-cta">
-                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ga-btn ga-btn--acc ga-btn--lg" @click="tap('whatsapp')">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>
-                            {{ t('book') }}
-                        </a>
-                        <a v-if="s.services.length" href="#services" class="ga-btn ga-btn--line ga-btn--lg">{{ t('seeRates') }}</a>
-                    </div>
-                    <div v-if="s.brands.length" class="ga-tags">
-                        <span v-for="b in s.brands" :key="b">{{ b }}</span>
-                    </div>
-                    <div v-if="s.offer" class="ga-offer">
-                        <span class="ga-offer__tag">{{ t('offer') }}</span>
-                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
-                        <span v-if="s.offer.ends_on" class="ga-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ga-btn ga-btn--acc ga-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('book') }}</a>
+                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="ga-btn ga-btn--line ga-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
                     </div>
                 </div>
-                <div v-if="hasSide" class="ga-hero__side">
-                    <img v-if="s.cover_url" :src="s.cover_url" :alt="s.name" class="ga-hero__img" />
-                    <dl v-if="hasPanel" class="ga-panel">
-                        <div v-if="s.open_now">
-                            <dt>{{ t('today') }}</dt>
-                            <dd><i :class="{ closed: !s.open_now.open }"></i>{{ s.open_now.label }}</dd>
-                        </div>
-                        <div v-if="s.rating">
-                            <dt>{{ t('rating') }}</dt>
-                            <dd>{{ t('ratingValue', { value: s.rating.value, count: s.rating.count, source: s.rating.source }) }}</dd>
-                        </div>
-                        <div v-if="s.since_year">
-                            <dt>{{ t('sinceLabel') }}</dt>
-                            <dd>{{ s.years ? t('sinceValue', { year: s.since_year, n: s.years }) : s.since_year }}</dd>
-                        </div>
-                    </dl>
-                    <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="ga-help" @click="tap('call')">
-                        <span class="ga-help__txt">
-                            <b>{{ t('helpTitle') }}</b>
-                            <span>{{ t('helpText', { phone: prettyPhone(phone) }) }}</span>
-                        </span>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                    </a>
+                <div class="ga-bay">
+                    <div class="ga-shutter" aria-hidden="true"></div>
+                    <SiteStage :view="show.stage" :name="s.name" :max="1" class="ga-stage" />
+                    <div class="ga-edge" aria-hidden="true"></div>
                 </div>
             </div>
         </section>
 
+        <div v-if="s.offer" class="ga-wrap ga-offer">
+            <SiteOffer :site="s" :t="t" />
+        </div>
+
         <section v-if="s.services.length" id="services" class="ga-sec ga-sec--light">
             <div class="ga-wrap ga-stack">
-                <div class="ga-row">
-                    <h2 class="ga-h2">{{ t('servicesTitle') }}</h2>
-                    <span v-if="s.services.some((x) => x.price)" class="ga-note">{{ t('servicesNote') }}</span>
-                </div>
-                <div class="ga-rates">
-                    <div v-for="row in s.services" :key="row.name" class="ga-rate">
-                        <span class="ga-rate__name">{{ row.name }}</span>
-                        <span v-if="row.price" class="ga-rate__price">{{ row.price }}</span>
-                        <span v-if="row.detail" class="ga-rate__detail">{{ row.detail }}</span>
-                    </div>
-                </div>
+                <h2 class="ga-h2">{{ t('servicesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" />
+                <p v-if="s.services.some((x) => x.price)" class="ga-note">{{ t('servicesNote') }}</p>
             </div>
         </section>
 
@@ -152,59 +106,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             <div class="ga-wrap ga-stack">
                 <h2 class="ga-h2">{{ t('productsTitle') }}</h2>
                 <div class="ga-products">
-                    <article v-for="p in s.products" :key="p.id" class="ga-product">
+                    <article v-for="(p, i) in s.products" :key="p.id" class="ga-product">
                         <div class="ga-product__img">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <span v-else class="ga-product__ph" aria-hidden="true">{{ p.name.slice(0, 1) }}</span>
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
                             <span v-if="p.offer" class="ga-product__tag">{{ p.offer }}</span>
                         </div>
-                        <div class="ga-product__body">
-                            <span v-if="p.category" class="ga-product__cat">{{ p.category }}</span>
-                            <h3 class="ga-product__name">{{ p.name }}</h3>
-                            <p v-if="p.description" class="ga-muted ga-small">{{ p.description }}</p>
-                            <span v-if="p.price" class="ga-product__price">{{ p.price }} <s v-if="p.mrp" class="ga-muted">{{ p.mrp }}</s></span>
-                        </div>
+                        <h3 class="ga-product__name">{{ p.name }}</h3>
+                        <span v-if="p.price" class="ga-product__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
+                        <p v-if="p.description" class="ga-product__txt">{{ p.description }}</p>
                     </article>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.highlights.length" class="ga-sec" :class="{ 'ga-sec--tight': s.products.length }">
-            <div class="ga-wrap">
-                <h2 class="ga-vh">{{ t('whyUs') }}</h2>
-                <div class="ga-why">
-                    <div v-for="(h, i) in s.highlights" :key="h.title" class="ga-why__item">
-                        <span class="ga-why__no">{{ pad(i) }}</span>
-                        <h3 class="ga-h3">{{ h.title }}</h3>
-                        <p class="ga-muted">{{ h.text }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.steps.length" class="ga-sec ga-sec--alt">
-            <div class="ga-wrap ga-stack">
-                <h2 class="ga-h2">{{ t('stepsTitle') }}</h2>
-                <ol class="ga-steps">
-                    <li v-for="(st, i) in s.steps" :key="i" class="ga-step">
-                        <span class="ga-step__no">{{ i + 1 }}</span>
-                        <span class="ga-step__txt">
-                            <h3 class="ga-h3">{{ st.title }}</h3>
-                            <p class="ga-muted">{{ st.text }}</p>
-                        </span>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="ga-sec">
-            <div class="ga-wrap ga-stack">
-                <h2 class="ga-h2">{{ t('photosTitle') }}</h2>
-                <div class="ga-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
-                    </figure>
                 </div>
             </div>
         </section>
@@ -215,15 +125,55 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <h2 class="ga-h2">{{ t('reviews') }}</h2>
                     <span v-if="s.rating" class="ga-muted">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="ga-grid3">
+                <div class="ga-grid3 sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="ga-review">
                         <div class="ga-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
+                        <blockquote>{{ r.text }}</blockquote>
                         <figcaption class="ga-muted ga-small"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
                     </figure>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" id="about" class="ga-sec">
+            <div class="ga-wrap ga-about" :class="{ solo: !s.highlights.length }">
+                <div class="ga-about__copy">
+                    <h2 class="ga-h2">{{ s.highlights.length ? t('whyUs') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                    <div v-if="s.brands.length" class="ga-tags">
+                        <span v-for="b in s.brands" :key="b">{{ b }}</span>
+                    </div>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="ga-sec ga-sec--tight">
+            <div class="ga-wrap ga-stack">
+                <h2 class="ga-h2">{{ t('photosTitle') }}</h2>
+                <div class="ga-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="ga-sec ga-sec--alt">
+            <div class="ga-wrap ga-stack">
+                <h2 class="ga-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="ga-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i" class="ga-step">
+                        <span class="ga-step__no">{{ i + 1 }}</span>
+                        <span class="ga-step__txt">
+                            <h3 class="ga-h3">{{ st.title }}</h3>
+                            <p class="ga-muted">{{ st.text }}</p>
+                        </span>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -260,7 +210,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div v-if="s.faqs.length" class="ga-stack ga-stack--sm">
                     <h2 class="ga-h2">{{ t('faqTitle') }}</h2>
                     <div>
-                        <details v-for="(f, i) in s.faqs" :key="i" class="ga-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="ga-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="ga-muted">{{ f.a }}</p>
                         </details>
@@ -308,8 +258,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --acc-hover: #ffd23f;
     --body: Saira, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 96px;
+    --sec: 84px;
     --cond: 'Saira Condensed', 'Noto Sans Devanagari', sans-serif;
+    --body-font: Saira, 'Noto Sans Devanagari', system-ui, sans-serif;
     background: var(--bg);
     color: var(--fg);
     font: 400 16px/1.6 var(--body);
@@ -322,6 +273,16 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-acc: #161616;
     --se-acc-fg: var(--acc);
     --se-radius: 0px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sv-radius: 0px;
+    --sv-radius-s: 0px;
+    --so-bg: var(--acc);
+    --so-fg: var(--bg);
+    --so-tag: var(--bg);
+    --so-tag-fg: var(--acc);
+    --so-radius: 0px;
+    --st-mark: var(--acc);
+    --st-on: var(--bg);
 }
 .ga a {
     color: inherit;
@@ -334,14 +295,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     margin: 0 auto;
     padding: 0 var(--px);
     box-sizing: border-box;
-}
-.ga-vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
 }
 .ga-muted {
     color: var(--muted);
@@ -370,10 +323,20 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ga-h1 {
     margin: 0;
-    font: 800 clamp(48px, 6.6vw, 96px) / 0.92 var(--cond);
+    font: 800 clamp(58px, 8vw, 118px) / 0.92 var(--cond);
     text-transform: uppercase;
-    letter-spacing: -0.005em;
     text-wrap: balance;
+}
+.ga-h1.long {
+    font-size: clamp(44px, 6.1vw, 89px);
+}
+.ga-h1 small {
+    display: block;
+    margin-top: 22px;
+    font: 500 18.5px/1.45 var(--body-font);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fg2);
 }
 .ga-h2 {
     margin: 0;
@@ -521,35 +484,60 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--line);
 }
 
-/* hero */
+/* hero: the bay, with its shutter half up and the light on */
 .ga-hero {
-    padding: 72px 0 96px;
+    padding: 56px 0 72px;
 }
 .ga-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    gap: 56px;
     align-items: center;
-}
-.ga-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 1000px;
-    margin-left: 0;
 }
 .ga-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
 }
-.ga-lead {
-    font-size: 17px;
-    color: var(--body);
-    max-width: 560px;
+.ga-facts {
+    --sf-star: var(--acc);
 }
 .ga-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+.ga-bay {
+    position: relative;
+    padding: 0 16px;
+    background: #2b2b2b;
+    box-shadow: 0 60px 120px -30px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+.ga-shutter {
+    position: relative;
+    z-index: 1;
+    height: 116px;
+    background: linear-gradient(90deg, transparent calc(50% - 46px), #191919 0 calc(50% + 46px), transparent 0) 0 calc(100% - 9px) / 100% 7px no-repeat, repeating-linear-gradient(#5a5e64 0 3px, #44474c 3px 15px, #303236 15px 19px);
+    box-shadow: 0 16px 22px -6px rgb(0 0 0 / 0.55);
+}
+.ga-stage {
+    height: 420px;
+}
+.ga-stage.ss--scene {
+    padding: 34px 30px 24px;
+    box-sizing: border-box;
+    background: radial-gradient(70% 60% at 50% 0, #fff 0, transparent 100%), linear-gradient(var(--sa-1) 74%, color-mix(in srgb, var(--sa-1) 72%, #8d929a) 74%);
+}
+.ga-stage.ss--scene > :deep(img) {
+    object-position: 50% 100%;
+}
+.ga-edge {
+    height: 18px;
+    margin: 0 -16px;
+    background: repeating-linear-gradient(-45deg, var(--acc) 0 18px, #161616 18px 36px);
+}
+.ga-offer {
+    padding-bottom: 56px;
 }
 .ga-tags {
     display: flex;
@@ -558,112 +546,11 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ga-tags span {
     font-weight: 500;
-    font-size: 13.5px;
+    font-size: 14.5px;
     line-height: 1;
     color: var(--fg2);
     border: 1px solid var(--line2);
-    padding: 8px 11px;
-}
-.ga-offer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 14px 16px;
-    border: 1px solid var(--line2);
-    border-left: 4px solid var(--acc);
-    background: var(--bg2);
-    font-size: 15px;
-}
-.ga-offer__tag {
-    background: var(--acc);
-    color: var(--bg);
-    font: 800 13px/1 var(--cond);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 6px 8px;
-}
-.ga-hero__side {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.ga-hero__img {
-    width: 100%;
-    height: 340px;
-    object-fit: cover;
-    display: block;
-}
-.ga-panel {
-    margin: 0;
-    background: var(--bg2);
-    border: 1px solid var(--line);
-    padding: 6px 20px;
-}
-.ga-panel div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-}
-.ga-panel div:last-child {
-    border-bottom: 0;
-}
-.ga-panel dt {
-    font: 700 15px/1.2 var(--cond);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    white-space: nowrap;
-}
-.ga-panel dd {
-    margin: 0;
-    font-weight: 600;
-    font-size: 15.5px;
-    line-height: 1.35;
-    text-align: right;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-.ga-panel dd i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #4ade80;
-    flex-shrink: 0;
-}
-.ga-panel dd i.closed {
-    background: #f87171;
-}
-.ga-help {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 20px;
-    background: var(--acc);
-    color: var(--bg) !important;
-    text-decoration: none;
-}
-.ga-help:hover {
-    background: var(--acc-hover);
-}
-.ga-help__txt {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.ga-help__txt b {
-    font: 800 21px/1 var(--cond);
-    text-transform: uppercase;
-}
-.ga-help__txt span {
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 1.3;
+    padding: 9px 12px;
 }
 
 /* sections */
@@ -688,54 +575,26 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     line-height: 1.4;
     color: #4d4d4d;
 }
-.ga-rates {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
-    border-top: 4px solid var(--bg);
-}
-.ga-rate {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 16px;
-    padding: 16px;
-    background: #fff;
-    border-bottom: 1px solid #d4d4d4;
-}
-.ga-rate__name {
-    font-weight: 600;
-    font-size: 16.5px;
-    line-height: 1.3;
-}
-.ga-rate__price {
-    font-weight: 700;
-    font-size: 17px;
-    line-height: 1.3;
-    white-space: nowrap;
-    text-align: right;
-}
-.ga-rate__detail {
-    grid-column: 1 / -1;
-    font-size: 14px;
-    line-height: 1.4;
-    color: #4d4d4d;
-}
 .ga-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 36px 18px;
 }
 .ga-product {
-    background: var(--bg2);
-    border: 1px solid var(--line);
     display: flex;
     flex-direction: column;
+    gap: 5px;
+    min-width: 0;
 }
 .ga-product__img {
-    aspect-ratio: 4 / 3;
     position: relative;
-    background: #232323;
+    aspect-ratio: 1;
     overflow: hidden;
+    margin-bottom: 10px;
+    background: var(--sa-3);
+}
+.ga-product:nth-child(even) .ga-product__img {
+    background: var(--sa-2);
 }
 .ga-product__img img {
     width: 100%;
@@ -743,73 +602,55 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     object-fit: cover;
     display: block;
 }
-.ga-product__ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font: 800 76px/1 var(--cond);
-    text-transform: uppercase;
-    color: var(--acc);
-    background: radial-gradient(90% 80% at 50% 50%, #2b2b2b 0%, #1c1c1c 100%);
-    border-bottom: 6px solid transparent;
-    border-image: repeating-linear-gradient(135deg, var(--acc) 0 10px, #1c1c1c 10px 20px) 6;
-}
 .ga-product__tag {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 12px;
+    top: 12px;
     background: var(--acc);
     color: var(--bg);
-    font: 700 12px/1 var(--body);
-    padding: 6px 8px;
-}
-.ga-product__body {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-}
-.ga-product__cat {
-    font: 700 13px/1 var(--cond);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--acc);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+    padding: 8px 10px;
 }
 .ga-product__name {
     margin: 0;
     font-weight: 600;
-    font-size: 16px;
+    font-size: 17px;
     line-height: 1.3;
 }
 .ga-product__price {
-    margin-top: auto;
-    padding-top: 6px;
-    font: 800 22px/1 var(--cond);
+    font: 800 28px/1 var(--cond);
+    color: var(--acc);
 }
 .ga-product__price s {
-    font: 500 14px var(--body);
+    font-size: 0.68em;
+    font-weight: 400;
+    opacity: 0.65;
 }
-.ga-why {
+.ga-product__txt {
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0.78;
+}
+.ga-about {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
 }
-.ga-why__item {
-    padding: 24px 20px 0 0;
+.ga-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.ga-about__copy {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 18px;
 }
-.ga-why__item p {
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--body);
-}
-.ga-why__no {
-    font: 800 40px/1 var(--cond);
-    color: var(--acc);
+.ga-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
 }
 .ga-steps {
     margin: 0;
@@ -889,9 +730,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ga-review blockquote {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.6;
-    color: var(--fg2);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--fg);
 }
 .ga-review figcaption {
     margin-top: auto;
@@ -1026,16 +867,21 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: none;
 }
 @media (max-width: 1000px) {
-    .ga-products,
-    .ga-why {
+    .ga-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .ga-why {
-        row-gap: 24px;
     }
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .ga-hero__grid {
+        gap: 32px;
+    }
+    .ga-shutter {
+        height: 78px;
+    }
+    .ga-stage {
+        height: 320px;
+    }
     .ga {
         --px: 32px;
     }
@@ -1054,7 +900,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .ga {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .ga-desk {
         display: none !important;
@@ -1077,10 +923,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         grid-template-columns: minmax(0, 1fr);
         gap: 32px;
     }
-    .ga-hero__img {
-        height: 220px;
-    }
-    .ga-rates,
     .ga-steps,
     .ga-grid3 {
         grid-template-columns: minmax(0, 1fr);
@@ -1088,23 +930,60 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .ga-products {
         gap: 10px;
     }
-    .ga-product__body {
-        padding: 12px;
-    }
-    .ga-product__ph {
-        font-size: 56px;
-    }
     .ga-gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .ga-why__item {
-        padding-right: 14px;
     }
     .ga-map {
         height: 220px;
     }
     .ga-foot {
         padding-bottom: 28px;
+    }
+    .ga-hero {
+        padding: 26px 0 40px;
+    }
+    .ga-hero__grid,
+    .ga-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+    }
+    .ga-hero__copy {
+        gap: 16px;
+    }
+    .ga-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .ga-hero .ga-cta {
+        display: none;
+    }
+    .ga-bay {
+        padding: 0 10px;
+    }
+    .ga-shutter {
+        height: 58px;
+    }
+    .ga-stage {
+        height: auto;
+        aspect-ratio: 1.3;
+    }
+    .ga-stage.ss--scene {
+        padding: 20px 14px 14px;
+    }
+    .ga-edge {
+        height: 13px;
+        margin: 0 -10px;
+    }
+    .ga-offer {
+        padding-bottom: 36px;
+    }
+    .ga-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 12px;
+    }
+    .ga-product__txt {
+        display: none;
     }
 }
 </style>

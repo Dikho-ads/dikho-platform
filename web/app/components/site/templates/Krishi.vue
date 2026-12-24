@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Krishi: agriculture & farming (design canvas t13). Wheat-cream, leaf green and soil brown; Hind + Martel,
-// both Devanagari fonts. Devanagari-first: on an English site every heading carries a Marathi/Hindi line.
+// Krishi: farm shops, nurseries, produce. A morning field: the sun behind the goods, furrows running up to them.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite, type SiteLang } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 const WORDS: Record<string, Record<SiteLang, string>> = {
     callLocal: { en: 'Call', hi: 'फ़ोन', mr: 'फोन' },
@@ -16,7 +16,6 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     navServices: 'servicesNav',
     navVisit: 'visitNav',
     askStock: 'cta',
-    callShop: 'callPlace',
     productsTitle: 'productsTitle',
     servicesTitle: 'servicesTitle',
     whyTitle: 'whyTitle',
@@ -26,28 +25,22 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     photosTitle: 'photosTitle',
     visitTitle: 'visitTitle',
     faqTitle: 'faqTitle',
-    todayTitle: 'hoursTitle',
-    sinceLine: 'sinceLine',
 };
 const t = useSiteCopy(props.site, WORDS, FROM_TYPE);
 
 /** The second language line under each heading: only on an English site, in the shop's own Indian language. */
 const localLang = computed<SiteLang>(() => (s.value.languages.find((l) => l !== 'en') as SiteLang) || 'mr');
-const sub = (key: string) => (s.value.locale === 'en' ? t(key, {}, localLang.value) : null);
-const subFor = (key: string, params: Record<string, string | number> = {}) => (s.value.locale === 'en' ? t(key, params, localLang.value) : null);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const brandSub = computed(() => s.value.name_local || [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
-const hoursCard = computed(() => !s.value.cover_url && s.value.hours.length > 0);
-const hasSide = computed(() => !!(s.value.cover_url || s.value.offer || hoursCard.value));
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 </script>
 
 <template>
-    <div class="kr">
+    <div class="kr" :style="show.vars" :lang="s.locale">
         <header class="kr-head">
             <div class="kr-wrap kr-head__in">
                 <a href="#top" class="kr-brand">
@@ -79,111 +72,101 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="kr-hero">
-            <div class="kr-wrap kr-hero__grid" :class="{ solo: !hasSide }">
+            <div class="kr-wrap kr-hero__grid">
                 <div class="kr-hero__copy">
-                    <p v-if="s.since_year" class="kr-kicker" :lang="s.locale === 'en' ? localLang : undefined">{{ s.locale === 'en' ? subFor('sinceLine', { year: s.since_year }) : t('sinceLine', { year: s.since_year }) }}</p>
-                    <p v-else class="kr-kicker">{{ [s.type.label, place].filter(Boolean).join(' · ') }}</p>
-                    <h1 class="kr-h1">
-                        <template v-if="s.tagline"><span class="kr-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="kr-lead">{{ s.about }}</p>
+                    <h1 class="kr-h1"><span class="sk-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="kr-facts" />
                     <div class="kr-cta">
-                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="kr-btn kr-btn--acc kr-btn--lg" @click="tap('whatsapp')">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>
-                            {{ t('askStock') }}
-                        </a>
-                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="kr-btn kr-btn--line kr-btn--lg" @click="tap('call')">{{ t('callShop') }}</a>
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="kr-btn kr-btn--acc kr-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('askStock') }}</a>
+                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="kr-btn kr-btn--line kr-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
                     </div>
                 </div>
-                <div v-if="hasSide" class="kr-hero__side">
-                    <img v-if="s.cover_url" :src="s.cover_url" :alt="s.name" class="kr-hero__img" />
-                    <div v-if="s.offer" class="kr-offer">
-                        <span class="kr-offer__tag">{{ t('offer') }}<template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
-                        <a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b>
-                        <span v-if="s.offer.detail" class="kr-offer__detail">{{ s.offer.detail }}</span>
-                    </div>
-                    <div v-if="hoursCard" class="kr-today">
-                        <div class="kr-today__head">
-                            <b>{{ t('todayTitle') }}</b>
-                            <span v-if="s.open_now" class="kr-status" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
-                        </div>
-                        <div v-for="h in s.hours" :key="h.days" class="kr-today__row">
-                            <span>{{ h.days }}</span><b>{{ h.time }}</b>
-                        </div>
-                    </div>
+                <div class="kr-morning">
+                    <SiteStage :view="show.stage" :name="s.name" :max="1" class="kr-stage" />
                 </div>
             </div>
+            <svg class="kr-field" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 40C260 6 520 0 820 10s440 14 620 34v126H0z" fill="color-mix(in srgb, var(--acc) 30%, #55902f)" />
+                <path v-for="x in 15" :key="x" :d="`M${700 + x * 26} 9L${x * 260 - 1280} 170h120L${708 + x * 26} 9z`" fill="var(--soil)" opacity=".34" />
+            </svg>
         </section>
+
+        <div v-if="s.offer" class="kr-wrap kr-offer">
+            <SiteOffer :site="s" :t="t" />
+        </div>
 
         <section v-if="s.products.length" id="products" class="kr-sec kr-sec--paper">
             <div class="kr-wrap kr-stack">
-                <div class="kr-title">
-                    <h2 class="kr-h2">{{ t('productsTitle') }}</h2>
-                    <span v-if="sub('productsTitle')" :lang="localLang">{{ sub('productsTitle') }}</span>
-                </div>
-                <div class="kr-grid3">
-                    <article v-for="p in s.products" :key="p.id" class="kr-card kr-product">
-                        <div v-if="p.image_url" class="kr-product__img">
-                            <img :src="p.image_url" :alt="p.name" loading="lazy" />
+                <h2 class="kr-h2">{{ t('productsTitle') }}</h2>
+                <div class="kr-products">
+                    <article v-for="(p, i) in s.products" :key="p.id" class="kr-product">
+                        <div class="kr-product__img">
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
+                            <span v-if="p.offer" class="kr-product__tag">{{ p.offer }}</span>
                         </div>
-                        <div class="kr-product__head">
-                            <span v-if="!p.image_url" class="kr-product__icon" aria-hidden="true">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"></path><path d="M12 13c-4 0-6.5-2.5-6.5-6 4 0 6.5 2.5 6.5 6z"></path><path d="M12 10c4 0 6.5-2.5 6.5-6-4 0-6.5 2.5-6.5 6z"></path></svg>
-                            </span>
-                            <h3 class="kr-h3">{{ p.name }}</h3>
-                            <span v-if="p.category" class="kr-product__cat">{{ p.category }}</span>
-                        </div>
-                        <p v-if="p.description" class="kr-body">{{ p.description }}</p>
-                        <div v-if="p.price || p.offer" class="kr-product__foot">
-                            <span v-if="p.price" class="kr-product__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
-                            <span v-if="p.offer" class="kr-pill">{{ p.offer }}</span>
-                        </div>
+                        <h3 class="kr-product__name">{{ p.name }}</h3>
+                        <span v-if="p.price" class="kr-product__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
+                        <p v-if="p.description" class="kr-product__txt">{{ p.description }}</p>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section v-if="s.highlights.length" class="kr-sec">
+        <section v-if="s.services.length" id="services" class="kr-sec">
             <div class="kr-wrap kr-stack">
-                <div class="kr-title">
-                    <h2 class="kr-h2">{{ t('whyTitle') }}</h2>
-                    <span v-if="sub('whyTitle')" :lang="localLang">{{ sub('whyTitle') }}</span>
+                <h2 class="kr-h2">{{ t('servicesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" />
+            </div>
+        </section>
+
+        <section v-if="s.reviews.length" class="kr-sec kr-sec--green">
+            <div class="kr-wrap kr-stack">
+                <div class="kr-row">
+                    <h2 class="kr-h2">{{ t('reviewsTitle') }}</h2>
+                    <span v-if="s.rating" class="kr-onacc">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="kr-grid3">
-                    <div v-for="(h, i) in s.highlights" :key="h.title" class="kr-season" :class="`c${i % 3}`">
-                        <h3 class="kr-season__h">{{ h.title }}</h3>
-                        <p>{{ h.text }}</p>
-                    </div>
+                <div class="kr-grid3 sk-rail">
+                    <figure v-for="(r, i) in s.reviews" :key="i" class="kr-card kr-review">
+                        <div class="kr-stars" role="img" :aria-label="`${r.rating}/5`">
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                        </div>
+                        <blockquote>{{ r.text }}</blockquote>
+                        <figcaption class="kr-soft"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
 
-        <section v-if="s.services.length" id="services" class="kr-sec kr-sec--green">
-            <div class="kr-wrap kr-side">
-                <div class="kr-title">
-                    <h2 class="kr-h2">{{ t('servicesTitle') }}</h2>
-                    <span v-if="sub('servicesTitle')" :lang="localLang">{{ sub('servicesTitle') }}</span>
+        <section v-if="s.highlights.length || s.about" id="about" class="kr-sec kr-sec--paper">
+            <div class="kr-wrap kr-about" :class="{ solo: !s.highlights.length }">
+                <div class="kr-about__copy">
+                    <h2 class="kr-h2">{{ s.highlights.length ? t('whyTitle') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                    <p v-if="s.brands.length" class="kr-brandline">
+                        <span>{{ t('brandsTitle') }}</span>
+                        <b v-for="b in s.brands" :key="b">{{ b }}</b>
+                    </p>
                 </div>
-                <div class="kr-svc">
-                    <div v-for="row in s.services" :key="row.name" class="kr-svc__item">
-                        <div class="kr-svc__top">
-                            <h3 class="kr-h3">{{ row.name }}</h3>
-                            <span v-if="row.price" class="kr-svc__price">{{ row.price }}</span>
-                        </div>
-                        <p v-if="row.detail">{{ row.detail }}</p>
-                    </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="kr-sec">
+            <div class="kr-wrap kr-stack">
+                <h2 class="kr-h2">{{ t('photosTitle') }}</h2>
+                <div class="kr-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
 
         <section v-if="s.steps.length" class="kr-sec">
             <div class="kr-wrap kr-stack">
-                <div class="kr-title">
-                    <h2 class="kr-h2">{{ t('stepsTitle') }}</h2>
-                    <span v-if="sub('stepsTitle')" :lang="localLang">{{ sub('stepsTitle') }}</span>
-                </div>
-                <ol class="kr-steps">
+                <h2 class="kr-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="kr-steps sk-rail">
                     <li v-for="(st, i) in s.steps" :key="i" class="kr-step">
                         <span class="kr-step__no">{{ i + 1 }}</span>
                         <div>
@@ -195,51 +178,10 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             </div>
         </section>
 
-        <section v-if="s.brands.length" class="kr-brands">
-            <div class="kr-wrap kr-brands__in">
-                <h2 class="kr-brands__h">{{ t('brandsTitle') }}</h2>
-                <span v-for="b in s.brands" :key="b" class="kr-brands__b">{{ b }}</span>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="kr-sec">
-            <div class="kr-wrap kr-stack">
-                <h2 class="kr-h2">{{ t('photosTitle') }}</h2>
-                <div class="kr-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
-                    </figure>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.reviews.length" class="kr-sec" :class="{ 'kr-sec--tight': s.gallery.length >= 3 || (s.steps.length && !s.brands.length) }">
-            <div class="kr-wrap kr-stack">
-                <div class="kr-row">
-                    <div class="kr-title">
-                        <h2 class="kr-h2">{{ t('reviewsTitle') }}</h2>
-                        <span v-if="sub('reviewsTitle')" :lang="localLang">{{ sub('reviewsTitle') }}</span>
-                    </div>
-                    <span v-if="s.rating" class="kr-soft">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
-                </div>
-                <div class="kr-grid3">
-                    <figure v-for="(r, i) in s.reviews" :key="i" class="kr-card kr-review">
-                        <div class="kr-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
-                        </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
-                        <figcaption class="kr-soft"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
-                    </figure>
-                </div>
-            </div>
-        </section>
-
         <section id="enquire" class="kr-sec kr-sec--paper">
             <div class="kr-wrap kr-enq">
                 <div class="kr-title kr-enq__copy">
                     <h2 class="kr-h2">{{ t('enquireTitle') }}</h2>
-                    <span v-if="sub('enquireTitle')" :lang="localLang">{{ sub('enquireTitle') }}</span>
                     <p class="kr-body">{{ t('enquireText') }}</p>
                 </div>
                 <SiteEnquiry :site="s" :t="t" />
@@ -249,10 +191,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         <section id="visit" class="kr-sec">
             <div class="kr-wrap kr-visit" :class="{ solo: !s.faqs.length }">
                 <div class="kr-stack kr-stack--sm">
-                    <div class="kr-title">
-                        <h2 class="kr-h2">{{ t('visitTitle') }}</h2>
-                        <span v-if="sub('visitTitle')" :lang="localLang">{{ sub('visitTitle') }}</span>
-                    </div>
+                    <h2 class="kr-h2">{{ t('visitTitle') }}</h2>
                     <div v-if="s.address.lat && s.address.lng" class="kr-map">
                         <SiteMap :lat="s.address.lat" :lng="s.address.lng" :label="`${s.name}, ${place}`" />
                     </div>
@@ -269,7 +208,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 </div>
                 <div v-if="s.faqs.length" class="kr-stack kr-stack--sm">
                     <h2 class="kr-h2">{{ t('faqTitle') }}</h2>
-                    <details v-for="(f, i) in s.faqs" :key="i" class="kr-faq" :open="i === 0">
+                    <details v-for="(f, i) in s.faqs" :key="i" class="kr-faq">
                         <summary>{{ f.q }}</summary>
                         <p class="kr-body">{{ f.a }}</p>
                     </details>
@@ -326,8 +265,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --foot-ink: #d9cda8;
     --body: Hind, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 88px;
+    --sec: 80px;
     --head: Martel, Hind, 'Noto Sans Devanagari', serif;
+    --body-font: Hind, 'Noto Sans Devanagari', system-ui, sans-serif;
     background: var(--bg);
     color: var(--fg);
     font: 400 17px/1.6 var(--body);
@@ -340,6 +280,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-acc: var(--acc);
     --se-acc-fg: #ffffff;
     --se-radius: 10px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-price: var(--acc);
+    --so-bg: var(--soil);
+    --so-fg: #fff;
+    --so-tag: var(--sand);
+    --so-tag-fg: var(--fg);
+    --so-radius: 20px;
+    --st-mark: var(--acc);
 }
 .kr a {
     color: inherit;
@@ -352,14 +300,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     margin: 0 auto;
     padding: 0 var(--px);
     box-sizing: border-box;
-}
-.kr-vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
 }
 .kr-soft {
     color: var(--soft);
@@ -387,8 +327,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .kr-h1 {
     margin: 0;
-    font: 800 clamp(34px, 4vw, 56px) / 1.18 var(--head);
-    letter-spacing: -0.01em;
+    font: 800 clamp(44px, 5.7vw, 82px) / 1.08 var(--head);
+    letter-spacing: -0.015em;
     text-wrap: balance;
 }
 .kr-h2 {
@@ -551,143 +491,91 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--bg);
 }
 
-/* hero */
+/* hero: a morning field */
+.kr-h1 small {
+    display: block;
+    margin-top: 22px;
+    font: 500 18.5px/1.45 var(--body-font);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--body);
+}
 .kr-hero {
-    padding: 72px 0 88px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(var(--bg), color-mix(in srgb, var(--sand) 52%, #fff));
 }
 .kr-hero__grid {
+    position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    gap: 48px;
     align-items: center;
-}
-.kr-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 860px;
 }
 .kr-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 28px;
+    padding: 56px 0 190px;
 }
-.kr-kicker {
-    font-weight: 600;
-    font-size: 17px;
-    line-height: 1.4;
-    color: var(--acc);
-}
-.kr-lead {
-    font-size: 18px;
-    color: var(--body);
-    max-width: 560px;
+.kr-facts {
+    --sf-star: color-mix(in srgb, var(--sand) 42%, #c2700a);
 }
 .kr-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.kr-hero__side {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.kr-morning {
+    align-self: end;
+    padding-bottom: 62px;
+    background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--sand) 34%, #fff) 0 45%, transparent 45.4%);
 }
-.kr-hero__img {
+.kr-stage {
+    height: 520px;
+    overflow: visible;
+}
+.kr-stage.ss--scene {
+    padding-top: 44px;
+    box-sizing: border-box;
+}
+.kr-stage.ss--scene > :deep(img) {
+    object-position: 50% 100%;
+}
+.kr-stage.ss--photo {
+    height: 470px;
+    margin: 40px 0;
+    border-radius: 28px;
+    overflow: hidden;
+}
+.kr-field {
+    position: absolute;
+    left: 0;
+    bottom: 0;
     width: 100%;
-    height: 320px;
-    object-fit: cover;
-    border-radius: 16px;
+    height: 160px;
     display: block;
 }
 .kr-offer {
-    background: var(--soil);
-    color: var(--bg);
-    border-radius: 14px;
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    padding-top: 40px;
 }
-.kr-offer__tag {
-    font-weight: 600;
-    font-size: 13.5px;
-    line-height: 1.2;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sand);
-}
-.kr-offer b {
-    font-weight: 600;
-    font-size: 19px;
-    line-height: 1.4;
-}
-.kr-offer__detail {
-    font-size: 15.5px;
-    line-height: 1.45;
-    color: var(--sand);
-}
-.kr-today {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-}
-.kr-today__head {
+.kr-brandline {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-    padding-bottom: 10px;
+    align-items: baseline;
+    gap: 6px 20px;
 }
-.kr-today__head b {
-    font: 800 20px/1.3 var(--head);
+.kr-brandline b {
+    font: 700 18px/1.3 var(--head);
 }
-.kr-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 1;
-    padding: 7px 11px;
-    border-radius: 99px;
-    background: var(--acc-pale);
-    color: var(--acc);
-}
-.kr-status i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-}
-.kr-status.closed {
-    background: #f7e3dc;
-    color: #9a3412;
-}
-.kr-today__row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 11px 0;
-    border-top: 1px solid var(--line);
-    font-size: 16px;
-}
-.kr-today__row span {
-    color: var(--soft);
-}
-.kr-today__row b {
-    font-weight: 600;
-    text-align: right;
+.kr-onacc {
+    color: var(--on-acc);
 }
 
 /* sections */
 .kr-sec {
     padding: var(--sec) 0;
-}
-.kr-sec--tight {
-    padding-top: 0;
 }
 .kr-sec--paper {
     background: var(--paper);
@@ -709,16 +597,27 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     border-radius: 16px;
     background: #fff;
 }
+.kr-products {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 18px;
+}
 .kr-product {
-    padding: 22px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    overflow: hidden;
+    gap: 5px;
+    min-width: 0;
 }
 .kr-product__img {
-    margin: -22px -22px 4px;
-    aspect-ratio: 16 / 10;
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border-radius: 22px;
+    background: var(--sa-1);
+}
+.kr-product:nth-child(even) .kr-product__img {
+    background: var(--sa-2);
 }
 .kr-product__img img {
     width: 100%;
@@ -726,124 +625,58 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     object-fit: cover;
     display: block;
 }
-.kr-product__head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 12px;
+.kr-product__tag {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: var(--soil);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1;
+    padding: 8px 12px;
+    border-radius: 99px;
 }
-.kr-product__head .kr-h3 {
-    flex: 1;
-    min-width: 0;
-}
-.kr-product__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--acc-pale);
-    color: var(--acc);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-.kr-product:nth-child(3n + 2) .kr-product__icon {
-    background: var(--sand-pale);
-    color: var(--soil);
-}
-.kr-product__cat {
-    font-weight: 500;
-    font-size: 15px;
-    color: var(--acc);
-}
-.kr-product__foot {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px dashed var(--line);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+.kr-product__name {
+    margin: 0;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.3;
 }
 .kr-product__price {
     font-weight: 700;
-    font-size: 18px;
+    font-size: 21px;
+    line-height: 1.2;
+    color: var(--acc);
 }
 .kr-product__price s {
+    font-size: 0.68em;
     font-weight: 400;
-    font-size: 14px;
-    color: var(--soft);
+    opacity: 0.65;
 }
-.kr-pill {
-    font-weight: 600;
-    font-size: 13px;
-    line-height: 1;
-    padding: 7px 10px;
-    border-radius: 99px;
-    background: var(--soil);
-    color: var(--bg);
+.kr-product__txt {
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0.78;
 }
-.kr-season {
-    border-radius: 16px;
-    padding: 24px;
+.kr-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.kr-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.kr-about__copy {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 18px;
 }
-.kr-season.c0 {
-    background: var(--acc);
-    color: #fff;
-}
-.kr-season.c1 {
-    background: var(--soil);
-    color: var(--bg);
-}
-.kr-season.c2 {
-    background: var(--sand);
-    color: var(--fg);
-}
-.kr-season__h {
-    margin: 0;
-    font: 800 22px/1.3 var(--head);
-}
-.kr-season p {
-    font-size: 16px;
-    line-height: 1.55;
-    opacity: 0.92;
-}
-.kr-side {
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: 64px;
-}
-.kr-svc {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 28px;
-}
-.kr-svc__item {
-    padding: 20px 0;
-    border-top: 1px solid var(--acc-line);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.kr-svc__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-}
-.kr-svc__price {
-    font-weight: 600;
-    font-size: 16px;
-    color: var(--bg);
-    white-space: nowrap;
-}
-.kr-svc__item p {
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--on-acc2);
+.kr-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
 }
 .kr-steps {
     margin: 0;
@@ -877,34 +710,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--acc);
     color: #fff;
     font: 800 20px/1 var(--head);
-}
-.kr-brands {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    background: var(--paper);
-}
-.kr-brands__in {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    padding-top: 22px;
-    padding-bottom: 22px;
-}
-.kr-brands__h {
-    margin: 0 10px 0 0;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--soft);
-}
-.kr-brands__b {
-    font-weight: 600;
-    font-size: 15px;
-    line-height: 1;
-    padding: 9px 13px;
-    border-radius: 99px;
-    border: 1px solid var(--line);
-    background: #fff;
 }
 .kr-gallery {
     display: grid;
@@ -944,8 +749,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .kr-review blockquote {
     margin: 0;
-    font-size: 16.5px;
-    line-height: 1.6;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--fg);
 }
 .kr-review figcaption {
     margin-top: auto;
@@ -1082,10 +888,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .kr-grid3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .kr-side {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-    }
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
@@ -1107,7 +909,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .kr {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .kr-desk {
         display: none !important;
@@ -1121,20 +923,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .kr-brand__name {
         font-size: 17px;
     }
-    .kr-hero {
-        padding: 36px 0 56px;
-    }
     .kr-hero__grid,
     .kr-visit,
     .kr-enq {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;
     }
-    .kr-hero__img {
-        height: 220px;
-    }
-    .kr-grid3,
-    .kr-svc {
+    .kr-grid3 {
         grid-template-columns: minmax(0, 1fr);
     }
     .kr-map {
@@ -1142,6 +937,53 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .kr-foot {
         padding-bottom: 28px;
+    }
+    .kr-hero__grid,
+    .kr-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    .kr-about {
+        gap: 28px;
+    }
+    .kr-hero__copy {
+        padding: 26px 0 0;
+        gap: 16px;
+    }
+    .kr-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .kr-hero .kr-cta {
+        display: none;
+    }
+    .kr-morning {
+        padding-bottom: 26px;
+    }
+    .kr-stage {
+        height: auto;
+        aspect-ratio: 1.22;
+    }
+    .kr-stage.ss--scene {
+        padding-top: 14px;
+    }
+    .kr-stage.ss--photo {
+        height: auto;
+        margin: 14px 0 20px;
+    }
+    .kr-field {
+        height: 92px;
+    }
+    .kr-offer {
+        padding-top: 28px;
+    }
+    .kr-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 12px;
+    }
+    .kr-product__txt {
+        display: none;
     }
 }
 </style>

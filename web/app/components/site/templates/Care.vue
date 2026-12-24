@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Care: clinics, dentists, labs, physiotherapy, pharmacies and vets (design canvas t04).
-// White and soft mint with deep teal, rounded cards, Plus Jakarta Sans.
+// Care: clinics, pharmacies, spas and yoga. Calm and roomy. The first screen answers what a patient asks: what is it, can I trust it, is it open now.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -15,13 +15,9 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     book: 'ctaHead',
     bookWhatsapp: 'cta',
     bookShort: 'ctaShort',
-    callClinic: 'callPlace',
     callShort: 'callShort',
-    practice: 'yearsSmall',
     servicesTitle: 'servicesTitle',
-    servicesText: 'servicesNote',
     timingsTitle: 'hoursTitle',
-    timingsText: 'hoursNote',
     stepsTitle: 'stepsTitle',
     productsTitle: 'productsTitle',
     photosTitle: 'photosTitle',
@@ -30,9 +26,6 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     visitTitle: 'visitTitle',
 };
 const t = useSiteCopy(props.site, {
-    callTop: { en: 'Call {phone}', hi: 'कॉल करें {phone}', mr: 'कॉल करा {phone}' },
-    day: { en: 'Day', hi: 'दिन', mr: 'दिवस' },
-    time: { en: 'Time', hi: 'समय', mr: 'वेळ' },
     disclaimer: {
         en: 'This website is for clinic information only and isn’t medical advice. In an emergency, go to the nearest hospital.',
         hi: 'यह वेबसाइट सिर्फ़ क्लिनिक की जानकारी के लिए है, यह डॉक्टरी सलाह नहीं है। इमरजेंसी में नज़दीकी अस्पताल जाएँ।',
@@ -44,21 +37,13 @@ const place = computed(() => [s.value.address.area, s.value.address.city].filter
 const subline = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
-const photo = computed(() => s.value.cover_url);
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 </script>
 
 <template>
-    <div class="ca">
-        <div v-if="s.open_now || s.contact.tel_link" class="ca-top">
-            <div class="ca-wrap ca-top__in">
-                <span v-if="s.open_now">{{ s.open_now.label }}</span>
-                <a v-if="s.contact.tel_link" :href="s.contact.tel_link" @click="tap('call')">{{ t('callTop', { phone: prettyPhone(phone) }) }}</a>
-            </div>
-        </div>
-
+    <div class="ca" :style="show.vars" :lang="s.locale">
         <header class="ca-head">
             <div class="ca-wrap ca-head__in">
                 <a href="#top" class="ca-brand">
@@ -95,114 +80,44 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
         <section id="top" class="ca-hero">
             <div class="ca-wrap ca-hero__grid">
                 <div class="ca-hero__copy">
-                    <span class="ca-pill">{{ s.type.label }}</span>
-                    <h1 class="ca-h1">
-                        <template v-if="s.tagline"><span class="ca-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="ca-lead">{{ s.about }}</p>
+                    <h1 class="ca-h1"><span class="ca-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" />
                     <div class="ca-cta">
-                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ca-btn ca-btn--acc ca-btn--lg" @click="tap('whatsapp')">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>
-                            {{ t('bookWhatsapp') }}
-                        </a>
-                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="ca-btn ca-btn--line ca-btn--lg" @click="tap('call')">{{ t('callClinic') }}</a>
-                    </div>
-                    <div v-if="s.offer" class="ca-offer">
-                        <span class="ca-offer__tag">{{ t('offer') }}</span>
-                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></span>
-                    </div>
-                    <div v-if="s.rating" class="ca-rating">
-                        <span class="ca-stars" aria-hidden="true">
-                            <svg v-for="(on, k) in stars(s.rating.value)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
-                        </span>
-                        {{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ca-btn ca-btn--acc ca-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('bookWhatsapp') }}</a>
+                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="ca-btn ca-btn--line ca-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
                     </div>
                 </div>
-
-                <div class="ca-card" :class="{ pic: photo }">
-                    <img v-if="photo" :src="photo" :alt="s.name" class="ca-card__img" />
-                    <div class="ca-card__body">
-                        <h2 class="ca-card__title">{{ s.name }}</h2>
-                        <span class="ca-card__sub">{{ [s.type.label, s.years ? t('practice', { n: s.years }) : null].filter(Boolean).join(' · ') }}</span>
-                        <ul v-if="s.highlights.length" class="ca-checks">
-                            <li v-for="h in s.highlights.slice(0, 4)" :key="h.title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-                                <span class="ca-checks__txt"><b>{{ h.title }}</b><span v-if="h.text" class="ca-muted">{{ h.text }}</span></span>
-                            </li>
-                        </ul>
-                        <div v-else-if="s.address.line" class="ca-card__addr">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
-                            <span>{{ s.address.line }}<span v-if="s.address.landmark" class="ca-muted"> · {{ s.address.landmark }}</span></span>
-                        </div>
-                        <div v-if="s.brands.length" class="ca-tags">
-                            <span v-for="b in s.brands" :key="b">{{ b }}</span>
-                        </div>
+                <div class="ca-view">
+                    <SiteStage :view="show.stage" :name="s.name" :max="1" class="ca-stage" />
+                    <div v-if="s.hours.length" id="timings" class="ca-hours">
+                        <h2 class="ca-hours__t">{{ t('timingsTitle') }}</h2>
+                        <div v-for="h in s.hours" :key="h.days" class="ca-hours__row"><span>{{ h.days }}</span><b>{{ h.time }}</b></div>
                     </div>
                 </div>
             </div>
         </section>
+
+        <div v-if="s.offer" class="ca-wrap ca-offer">
+            <SiteOffer :site="s" :t="t" />
+        </div>
 
         <section v-if="s.services.length" id="services" class="ca-sec">
             <div class="ca-wrap ca-stack">
-                <div class="ca-intro">
-                    <h2 class="ca-h2">{{ t('servicesTitle') }}</h2>
-                    <p class="ca-muted">{{ t('servicesText') }}</p>
-                </div>
-                <div class="ca-grid3">
-                    <div v-for="(sv, i) in s.services" :key="sv.name" class="ca-svc">
-                        <span class="ca-svc__no">{{ String(i + 1).padStart(2, '0') }}</span>
-                        <h3 class="ca-h3">{{ sv.name }}</h3>
-                        <p v-if="sv.detail" class="ca-muted">{{ sv.detail }}</p>
-                        <span v-if="sv.price" class="ca-svc__price">{{ sv.price }}</span>
-                    </div>
-                </div>
+                <h2 class="ca-h2">{{ t('servicesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" look="tiles" />
             </div>
         </section>
 
-        <section v-if="s.hours.length" id="timings" class="ca-sec ca-mint">
-            <div class="ca-wrap ca-two">
-                <div class="ca-stack ca-stack--sm">
-                    <h2 class="ca-h2">{{ t('timingsTitle') }}</h2>
-                    <p class="ca-muted">{{ t('timingsText') }}</p>
-                    <span v-if="s.open_now" class="ca-status" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
-                </div>
-                <div class="ca-table">
-                    <div class="ca-table__head"><span>{{ t('day') }}</span><span>{{ t('time') }}</span></div>
-                    <div v-for="h in s.hours" :key="h.days" class="ca-table__row">
-                        <span>{{ h.days }}</span><span>{{ h.time }}</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.steps.length" class="ca-sec">
-            <div class="ca-wrap ca-stack">
-                <h2 class="ca-h2">{{ t('stepsTitle') }}</h2>
-                <ol class="ca-steps">
-                    <li v-for="(st, i) in s.steps" :key="i">
-                        <span class="ca-svc__no">{{ i + 1 }}</span>
-                        <div>
-                            <h3 class="ca-h3">{{ st.title }}</h3>
-                            <p class="ca-muted">{{ st.text }}</p>
-                        </div>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section v-if="s.products.length" class="ca-sec" :class="{ 'ca-sec--top': s.steps.length }">
+        <section v-if="s.products.length" class="ca-sec" :class="{ 'ca-sec--top': s.services.length }">
             <div class="ca-wrap ca-stack">
                 <h2 class="ca-h2">{{ t('productsTitle') }}</h2>
                 <div class="ca-products">
-                    <article v-for="p in s.products" :key="p.id" class="ca-product">
+                    <article v-for="(p, i) in s.products" :key="p.id" class="ca-product">
                         <div class="ca-product__img">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <svg v-else width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"></rect><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"></path></svg>
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
                             <span v-if="p.offer" class="ca-product__tag">{{ p.offer }}</span>
                         </div>
                         <div class="ca-product__body">
-                            <span v-if="p.category" class="ca-muted ca-small">{{ p.category }}</span>
                             <h3 class="ca-product__name">{{ p.name }}</h3>
                             <p v-if="p.description" class="ca-muted ca-small">{{ p.description }}</p>
                             <span v-if="p.price" class="ca-product__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
@@ -212,10 +127,41 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
             </div>
         </section>
 
-        <section v-if="s.gallery.length >= 3" class="ca-sec">
+        <section v-if="s.reviews.length" class="ca-sec ca-mint">
+            <div class="ca-wrap ca-stack">
+                <div class="ca-row">
+                    <h2 class="ca-h2">{{ t('reviewsTitle') }}</h2>
+                    <span v-if="s.rating" class="ca-muted">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
+                </div>
+                <div class="ca-grid3 sk-rail">
+                    <figure v-for="(r, i) in s.reviews" :key="i" class="ca-review">
+                        <div class="ca-stars" role="img" :aria-label="`${r.rating}/5`">
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                        </div>
+                        <blockquote>{{ r.text }}</blockquote>
+                        <figcaption class="ca-muted ca-small"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" id="about" class="ca-sec">
+            <div class="ca-wrap ca-about" :class="{ solo: !s.highlights.length }">
+                <div class="ca-about__copy">
+                    <h2 class="ca-h2">{{ s.highlights.length ? t('whyUs') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                    <div v-if="s.brands.length" class="ca-tags">
+                        <span v-for="b in s.brands" :key="b">{{ b }}</span>
+                    </div>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="ca-sec ca-sec--top">
             <div class="ca-wrap ca-stack">
                 <h2 class="ca-h2">{{ t('photosTitle') }}</h2>
-                <div class="ca-grid3">
+                <div class="ca-grid3 sk-rail">
                     <figure v-for="(g, i) in s.gallery" :key="i" class="ca-photo">
                         <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
                         <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
@@ -224,21 +170,18 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
             </div>
         </section>
 
-        <section v-if="s.reviews.length" class="ca-sec">
+        <section v-if="s.steps.length" class="ca-sec ca-sec--top">
             <div class="ca-wrap ca-stack">
-                <div class="ca-row">
-                    <h2 class="ca-h2">{{ t('reviewsTitle') }}</h2>
-                    <span v-if="s.rating" class="ca-muted">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
-                </div>
-                <div class="ca-grid3">
-                    <figure v-for="(r, i) in s.reviews" :key="i" class="ca-review">
-                        <div class="ca-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                <h2 class="ca-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="ca-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i">
+                        <span class="ca-svc__no">{{ i + 1 }}</span>
+                        <div>
+                            <h3 class="ca-h3">{{ st.title }}</h3>
+                            <p class="ca-muted">{{ st.text }}</p>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
-                        <figcaption class="ca-muted ca-small"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
-                    </figure>
-                </div>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -258,7 +201,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
             <div class="ca-wrap ca-two" :class="{ solo: !s.faqs.length }">
                 <div v-if="s.faqs.length" class="ca-stack ca-stack--sm">
                     <h2 class="ca-h2">{{ t('faqTitle') }}</h2>
-                    <details v-for="(f, i) in s.faqs" :key="i" class="ca-faq" :open="i === 0">
+                    <details v-for="(f, i) in s.faqs" :key="i" class="ca-faq">
                         <summary>{{ f.q }}</summary>
                         <p class="ca-muted">{{ f.a }}</p>
                     </details>
@@ -326,7 +269,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     --foot-line: #1e4a45;
     --foot-muted: #a9c4bf;
     --px: 56px;
-    --sec: 96px;
+    --sec: 84px;
     background: var(--bg);
     color: var(--fg);
     font: 400 16px/1.6 var(--font);
@@ -339,6 +282,16 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     --se-acc: var(--acc);
     --se-acc-fg: #fff;
     --se-radius: 12px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--font);
+    --sk-price: var(--acc);
+    --sv-radius: 28px;
+    --so-bg: var(--acc-dark);
+    --so-fg: #fff;
+    --so-tag: #fff;
+    --so-tag-fg: var(--acc-dark);
+    --so-radius: 20px;
+    --st-mark: var(--acc);
 }
 .ca a {
     color: inherit;
@@ -387,7 +340,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 }
 .ca-h1 {
     margin: 0;
-    font: 800 clamp(40px, 4.6vw, 64px) / 1.06 var(--font);
+    font: 800 clamp(44px, 5.8vw, 80px) / 1.02 var(--font);
     letter-spacing: -0.035em;
     text-wrap: balance;
 }
@@ -400,24 +353,6 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 .ca-h3 {
     margin: 0;
     font: 700 18px/1.3 var(--font);
-}
-
-.ca-top {
-    background: var(--acc);
-    color: #fff;
-}
-.ca-top__in {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 6px 20px;
-    padding-top: 9px;
-    padding-bottom: 9px;
-    font: 500 13.5px/1.4 var(--font);
-}
-.ca-top a {
-    font-weight: 700;
-    color: #fff;
 }
 
 /* header */
@@ -554,168 +489,92 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     background: var(--mint);
 }
 
-/* hero */
+/* hero: one calm picture, and the timings beside it */
 .ca-hero {
-    padding: 72px 0 88px;
+    padding: 56px 0 88px;
     background: var(--mint);
+    overflow: hidden;
 }
 .ca-hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 64px;
+    gap: 56px;
     align-items: center;
 }
 .ca-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
 }
-.ca-pill {
-    align-self: flex-start;
-    font: 600 13px/1.3 var(--font);
-    color: var(--acc);
-    background: var(--mint2);
-    padding: 8px 12px;
-    border-radius: 99px;
-}
-.ca-lead {
-    font-size: 17.5px;
+.ca-h1 small {
+    display: block;
+    margin-top: 20px;
+    font: 500 18.5px/1.45 var(--font);
+    letter-spacing: 0;
     color: var(--body);
-    max-width: 520px;
 }
 .ca-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.ca-offer {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 14px 16px;
-    border-radius: 14px;
+.ca-view {
+    position: relative;
+    padding-bottom: 44px;
+}
+.ca-stage {
+    height: 520px;
+    border-radius: 44px;
+}
+.ca-stage.ss--scene {
+    padding: 40px 40px 96px;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 50% 42%, #fff 0 32%, transparent 32.3%), var(--mint2);
+}
+.ca-hours {
+    position: absolute;
+    left: -28px;
+    bottom: 0;
+    min-width: 300px;
+    max-width: calc(100% - 20px);
+    box-sizing: border-box;
+    padding: 20px 24px;
     background: #fff;
-    border: 1px solid var(--line);
-    font-size: 15px;
-    line-height: 1.45;
+    border-radius: 24px;
+    box-shadow: 0 24px 50px -16px color-mix(in srgb, var(--acc-dark) 34%, transparent);
 }
-.ca-offer__tag {
-    flex-shrink: 0;
-    background: var(--mint2);
-    color: var(--acc);
-    font: 700 12px/1 var(--font);
-    padding: 7px 9px;
-    border-radius: 99px;
+.ca-hours__t {
+    margin: 0 0 8px;
+    font: 700 17px/1.3 var(--font);
 }
-.ca-rating {
+.ca-hours__row {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    font: 500 14px/1.3 var(--font);
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+.ca-hours__row span {
     color: var(--muted);
 }
-.ca-stars {
-    display: inline-flex;
-    gap: 3px;
-    color: var(--tint-ink);
+.ca-hours__row b {
+    font-weight: 700;
+    text-align: right;
 }
-.ca-stars .on {
-    color: var(--acc);
-}
-.ca-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    padding: 26px;
-    box-shadow: 0 18px 40px rgba(11, 42, 39, 0.06);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    align-items: center;
-}
-.ca-card.pic {
-    grid-template-columns: 200px minmax(0, 1fr);
-}
-.ca-card__img {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: 18px;
-    display: block;
-}
-.ca-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.ca-card__title {
-    margin: 0;
-    font: 700 24px/1.2 var(--font);
-    letter-spacing: -0.01em;
-}
-.ca-card__sub {
-    font: 500 15px/1.4 var(--font);
-    color: var(--body);
-}
-.ca-checks {
-    margin: 8px 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    font-size: 14.5px;
-    line-height: 1.45;
-}
-.ca-checks li {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-}
-.ca-checks svg {
-    flex: none;
-    margin-top: 3px;
-    color: var(--acc);
-}
-.ca-checks__txt {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.ca-checks b {
-    font-weight: 600;
-}
-.ca-checks .ca-muted {
-    font-size: 13.5px;
-}
-.ca-card__addr {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    margin-top: 6px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-    font-size: 14.5px;
-    line-height: 1.5;
-}
-.ca-card__addr svg {
-    flex: none;
-    margin-top: 2px;
-    color: var(--acc);
+.ca-offer {
+    padding-top: 40px;
 }
 .ca-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 6px;
 }
 .ca-tags span {
-    font: 600 12.5px/1.2 var(--font);
+    font: 600 14px/1.2 var(--font);
     color: var(--acc-dark);
-    background: var(--mint);
-    border: 1px solid var(--line);
-    padding: 7px 10px;
+    background: var(--mint2);
+    padding: 9px 13px;
     border-radius: 99px;
 }
 
@@ -729,28 +588,10 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 .ca-mint {
     background: var(--mint);
 }
-.ca-intro {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-width: 640px;
-}
 .ca-grid3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-}
-.ca-svc {
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.ca-svc p {
-    font-size: 15px;
-    line-height: 1.55;
 }
 .ca-svc__no {
     width: 40px;
@@ -763,12 +604,6 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     place-items: center;
     font: 700 15px/1 var(--font);
 }
-.ca-svc__price {
-    margin-top: auto;
-    padding-top: 4px;
-    font: 700 15px/1.3 var(--font);
-    color: var(--acc);
-}
 .ca-two {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -780,47 +615,6 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     max-width: 760px;
     margin-left: auto;
     margin-right: auto;
-}
-.ca-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font: 600 15px/1.4 var(--font);
-}
-.ca-status i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #16a34a;
-}
-.ca-status.closed i {
-    background: #dc2626;
-}
-.ca-table {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    overflow: hidden;
-}
-.ca-table__head,
-.ca-table__row {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 16px;
-    padding: 15px 20px;
-}
-.ca-table__head {
-    background: var(--mint2);
-    font: 600 13.5px/1.3 var(--font);
-    color: var(--acc-dark);
-}
-.ca-table__row {
-    border-top: 1px solid var(--line);
-    font-size: 15px;
-    line-height: 1.4;
-}
-.ca-table__row span:first-child {
-    font-weight: 600;
 }
 .ca-steps {
     list-style: none;
@@ -843,61 +637,74 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 .ca-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 32px 20px;
 }
 .ca-product {
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    gap: 14px;
 }
 .ca-product__img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
     position: relative;
+    overflow: hidden;
+    border-radius: 28px;
     background: var(--mint);
-    color: var(--ph-ink);
-    display: grid;
-    place-items: center;
 }
 .ca-product__img img {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
 }
 .ca-product__tag {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 14px;
+    top: 14px;
     background: var(--acc);
     color: #fff;
-    font: 700 11.5px/1 var(--font);
-    padding: 6px 8px;
-    border-radius: 8px;
+    font: 700 13px/1 var(--font);
+    padding: 8px 11px;
+    border-radius: 99px;
 }
 .ca-product__body {
-    padding: 14px 16px 16px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    flex: 1;
+    gap: 5px;
 }
 .ca-product__name {
     margin: 0;
-    font: 600 15.5px/1.35 var(--font);
+    font: 700 17px/1.3 var(--font);
 }
 .ca-product__price {
-    margin-top: auto;
-    padding-top: 4px;
-    font: 700 17px/1 var(--font);
+    font: 800 20px/1.2 var(--font);
+    color: var(--acc);
 }
 .ca-product__price s {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--muted);
 }
+.ca-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.ca-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.ca-about__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.ca-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
+}
+
 .ca-photo {
     margin: 0;
     aspect-ratio: 4 / 3;
@@ -921,19 +728,28 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     padding: 7px 10px;
     border-radius: 99px;
 }
+.ca-stars {
+    display: inline-flex;
+    gap: 3px;
+    color: var(--tint-ink);
+}
+.ca-stars .on {
+    color: #f5a524;
+}
+
 .ca-review {
     margin: 0;
-    padding: 22px;
-    border-radius: 18px;
-    background: var(--mint);
+    padding: 26px;
+    border-radius: 28px;
+    background: #fff;
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 .ca-review blockquote {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.6;
+    font-size: 18px;
+    line-height: 1.5;
 }
 .ca-review figcaption {
     margin-top: auto;
@@ -1045,6 +861,16 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .ca-hero__grid {
+        gap: 32px;
+    }
+    .ca-hours {
+        left: -12px;
+        min-width: 0;
+    }
+    .ca-stage {
+        height: 440px;
+    }
     .ca {
         --px: 32px;
     }
@@ -1067,7 +893,7 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     }
     .ca {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .ca-desk {
         display: none !important;
@@ -1078,9 +904,6 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     .ca-sticky.ca-mob {
         display: grid;
     }
-    .ca-hero {
-        padding: 40px 0 56px;
-    }
     .ca-hero__grid,
     .ca-two {
         grid-template-columns: minmax(0, 1fr);
@@ -1089,26 +912,8 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     .ca-btn--lg {
         flex: 1 1 auto;
     }
-    .ca-card {
-        padding: 18px;
-    }
-    .ca-card.pic {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .ca-card__img {
-        aspect-ratio: 4 / 3;
-    }
     .ca-grid3 {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .ca-svc {
-        display: grid;
-        grid-template-columns: 40px minmax(0, 1fr);
-        gap: 6px 14px;
-        padding: 18px;
-    }
-    .ca-svc > :not(.ca-svc__no) {
-        grid-column: 2;
     }
     .ca-svc__no {
         grid-row: span 3;
@@ -1116,10 +921,6 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     .ca-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-    }
-    .ca-table__head,
-    .ca-table__row {
-        padding: 14px 16px;
     }
     .ca-formcard {
         padding: 18px;
@@ -1129,6 +930,49 @@ const hasMap = computed(() => !!(s.value.address.lat && s.value.address.lng));
     }
     .ca-foot {
         padding-bottom: 28px;
+    }
+    .ca-hero {
+        padding: 28px 0 44px;
+    }
+    .ca-hero__grid,
+    .ca-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+    .ca-hero__copy {
+        gap: 16px;
+    }
+    .ca-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .ca-hero .ca-cta {
+        display: none;
+    }
+    .ca-view {
+        padding-bottom: 0;
+    }
+    .ca-stage {
+        height: auto;
+        aspect-ratio: 1.24;
+        border-radius: 30px;
+    }
+    .ca-stage.ss--scene {
+        padding: 20px 22px 40px;
+    }
+    .ca-hours {
+        position: relative;
+        left: 0;
+        max-width: none;
+        margin: -26px 12px 0;
+        padding: 16px 20px;
+    }
+    .ca-products {
+        gap: 24px 12px;
+    }
+    .ca-product__img {
+        border-radius: 22px;
     }
 }
 </style>

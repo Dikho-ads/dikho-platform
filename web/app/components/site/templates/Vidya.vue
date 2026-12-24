@@ -1,21 +1,18 @@
 <script setup lang="ts">
-// Vidya: coaching classes, tuition, schools and skill institutes (design canvas t08).
-// Deep blue with a bright yellow accent, Lexend throughout. Highlights render as big result cards
-// (a mark like "98.2%" or a short point), opening hours as the timings card in the hero.
+// Vidya: classes and schools. A page out of a notebook on the school's colour, and results shown as big as marks on a paper.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
     admission: 'ctaHead',
     askAdmission: 'cta',
-    callOffice: 'callPlace',
     weTeach: 'brandsTitle',
     coursesTitle: 'servicesTitle',
-    coursesNote: 'servicesNote',
     materialTitle: 'productsTitle',
     stepsTitle: 'stepsTitle',
     whyTitle: 'whyTitle',
@@ -27,9 +24,7 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     gallery: 'photosTitle',
     visit: 'visitTitle',
 };
-const t = useSiteCopy(props.site, {
-    timings: { en: 'Timings', hi: 'समय', mr: 'वेळा' },
-}, FROM_TYPE);
+const t = useSiteCopy(props.site, {}, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
@@ -43,7 +38,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 </script>
 
 <template>
-    <div class="vd">
+    <div class="vd" :style="show.vars" :lang="s.locale">
         <header class="vd-head">
             <div class="vd-wrap vd-head__in">
                 <a href="#top" class="vd-brand">
@@ -75,82 +70,46 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="vd-hero">
-            <span class="vd-hero__deco" aria-hidden="true">A+</span>
-            <div class="vd-wrap vd-hero__grid" :class="{ solo: !s.hours.length }">
+            <div class="vd-wrap vd-hero__grid">
                 <div class="vd-hero__copy">
-                    <span class="vd-pill">{{ s.offer ? s.offer.title : s.type.label }}</span>
-                    <h1 class="vd-h1">
-                        <template v-if="s.tagline"><span class="vd-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="vd-lead">{{ s.about }}</p>
-                    <p v-if="s.offer && (s.offer.detail || s.offer.ends_on)" class="vd-hero__offer">
-                        <template v-if="s.offer.detail">{{ s.offer.detail }}</template>
-                        <template v-if="s.offer.detail && s.offer.ends_on"> · </template>
-                        <template v-if="s.offer.ends_on">{{ t('offerTill', { date: s.offer.ends_on }) }}</template>
-                    </p>
+                    <h1 class="vd-h1"><span class="vd-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="vd-facts" />
                     <div v-if="hasContact" class="vd-cta">
-                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="vd-btn vd-btn--yellow vd-btn--lg" @click="tap('whatsapp')">{{ t('askAdmission') }}</a>
-                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="vd-btn vd-btn--ghost vd-btn--lg" @click="tap('call')">{{ t('callOffice') }}</a>
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="vd-btn vd-btn--yellow vd-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('askAdmission') }}</a>
+                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="vd-btn vd-btn--ghost vd-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
                     </div>
                 </div>
-                <div v-if="s.hours.length" class="vd-card">
-                    <div class="vd-card__head">
-                        <span class="vd-card__title">{{ t('timings') }}</span>
-                        <span v-if="s.open_now" class="vd-status" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
-                    </div>
-                    <div v-for="h in s.hours" :key="h.days" class="vd-card__row">
-                        <span>{{ h.days }}</span><span>{{ h.time }}</span>
-                    </div>
+                <div class="vd-page">
+                    <SiteStage :view="show.stage" :name="s.name" :max="1" class="vd-stage" />
                 </div>
             </div>
         </section>
 
-        <div v-if="s.brands.length" class="vd-brands">
-            <div class="vd-wrap vd-brands__in">
-                <span class="vd-brands__k">{{ t('weTeach') }}</span>
-                <span v-for="b in s.brands" :key="b" class="vd-chip">{{ b }}</span>
-            </div>
+        <div v-if="s.offer" class="vd-wrap vd-offer">
+            <SiteOffer :site="s" :t="t" />
         </div>
 
         <section v-if="s.services.length" id="courses" class="vd-sec">
             <div class="vd-wrap vd-stack">
-                <div class="vd-row">
-                    <h2 class="vd-h2">{{ t('coursesTitle') }}</h2>
-                    <span v-if="s.services.some((x) => x.price)" class="vd-muted">{{ t('coursesNote') }}</span>
-                </div>
-                <div class="vd-courses">
-                    <article v-for="c in s.services" :key="c.name" class="vd-course">
-                        <h3 class="vd-h3">{{ c.name }}</h3>
-                        <p v-if="c.detail" class="vd-muted">{{ c.detail }}</p>
-                        <div v-if="c.price" class="vd-course__fee"><b>{{ c.price }}</b></div>
-                    </article>
-                </div>
+                <h2 class="vd-h2">{{ t('coursesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" look="tiles" />
+                <p v-if="s.brands.length" class="vd-brands">
+                    <span class="vd-brands__k">{{ t('weTeach') }}</span>
+                    <span v-for="b in s.brands" :key="b" class="vd-chip">{{ b }}</span>
+                </p>
             </div>
         </section>
 
-        <section v-if="s.highlights.length" id="results" class="vd-sec" :class="{ 'vd-sec--tint': !s.services.length }">
+        <section v-if="s.highlights.length || s.about" id="results" class="vd-sec vd-sec--tint">
             <div class="vd-wrap vd-stack">
-                <h2 class="vd-h2">{{ t('whyTitle') }}</h2>
-                <div class="vd-results">
+                <h2 class="vd-h2">{{ s.highlights.length ? t('whyTitle') : t('aboutTitle') }}</h2>
+                <div v-if="s.highlights.length" class="vd-results">
                     <div v-for="(h, i) in s.highlights" :key="h.title" class="vd-result" :class="{ first: i === 0 }">
                         <span class="vd-result__t" :class="{ mark: isMark(h.title) }">{{ h.title }}</span>
                         <span v-if="h.text" class="vd-result__x">{{ h.text }}</span>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <section v-if="s.steps.length" class="vd-sec vd-sec--tint">
-            <div class="vd-wrap vd-stack">
-                <h2 class="vd-h2">{{ t('stepsTitle') }}</h2>
-                <ol class="vd-steps">
-                    <li v-for="(st, i) in s.steps" :key="i">
-                        <span class="vd-steps__no">{{ i + 1 }}</span>
-                        <h3 class="vd-h3 vd-h3--sm">{{ st.title }}</h3>
-                        <p class="vd-muted">{{ st.text }}</p>
-                    </li>
-                </ol>
+                <p v-if="s.about" class="vd-about">{{ s.about }}</p>
             </div>
         </section>
 
@@ -160,31 +119,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div class="vd-products">
                     <article v-for="(p, i) in s.products" :key="p.id" class="vd-product">
                         <div class="vd-product__img">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <span v-else class="vd-product__ph" :class="'c' + (i % 3)" aria-hidden="true">
-                                <b v-if="s.type.group !== 'education'" class="vd-product__ini">{{ p.name.trim().charAt(0) }}</b>
-                                <svg v-else width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"></path></svg>
-                            </span>
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
                             <span v-if="p.offer" class="vd-product__tag">{{ p.offer }}</span>
                         </div>
-                        <div class="vd-product__body">
-                            <span v-if="p.category" class="vd-muted vd-small">{{ p.category }}</span>
-                            <h3 class="vd-product__name">{{ p.name }}</h3>
-                            <p v-if="p.description" class="vd-muted vd-small">{{ p.description }}</p>
-                            <span v-if="p.price" class="vd-product__price">{{ p.price }} <s v-if="p.mrp" class="vd-muted">{{ p.mrp }}</s></span>
-                        </div>
+                        <h3 class="vd-product__name">{{ p.name }}</h3>
+                        <p v-if="p.description" class="vd-muted vd-small">{{ p.description }}</p>
+                        <span v-if="p.price" class="vd-product__price">{{ p.price }} <s v-if="p.mrp" class="vd-muted">{{ p.mrp }}</s></span>
                     </article>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="vd-sec">
-            <div class="vd-wrap vd-stack">
-                <h2 class="vd-h2">{{ t('gallery') }}</h2>
-                <div class="vd-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                    </figure>
                 </div>
             </div>
         </section>
@@ -195,19 +136,43 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <h2 class="vd-h2">{{ t('reviewsTitle') }}</h2>
                     <span v-if="s.rating" class="vd-onnavy">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="vd-reviews">
+                <div class="vd-reviews sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="vd-review">
                         <div class="vd-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
+                        <blockquote>{{ r.text }}</blockquote>
                         <figcaption><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
                     </figure>
                 </div>
             </div>
         </section>
 
-        <section id="enquire" class="vd-sec" :class="{ 'vd-sec--tint': !s.reviews.length }">
+        <section v-if="s.gallery.length >= 3" class="vd-sec">
+            <div class="vd-wrap vd-stack">
+                <h2 class="vd-h2">{{ t('gallery') }}</h2>
+                <div class="vd-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="vd-sec">
+            <div class="vd-wrap vd-stack">
+                <h2 class="vd-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="vd-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i">
+                        <span class="vd-steps__no">{{ i + 1 }}</span>
+                        <h3 class="vd-h3 vd-h3--sm">{{ st.title }}</h3>
+                        <p class="vd-muted">{{ st.text }}</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="enquire" class="vd-sec vd-sec--tint">
             <div class="vd-wrap vd-enq">
                 <div class="vd-stack vd-stack--tight">
                     <h2 class="vd-h2">{{ t('enquireTitle') }}</h2>
@@ -224,7 +189,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div v-if="s.faqs.length" class="vd-stack vd-stack--tight">
                     <h2 class="vd-h2">{{ t('faqTitle') }}</h2>
                     <div class="vd-faqs">
-                        <details v-for="(f, i) in s.faqs" :key="i" class="vd-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="vd-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="vd-muted">{{ f.a }}</p>
                         </details>
@@ -289,7 +254,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --blue-pale: #dbe4ff;
     --navy-line: #33478a;
     --px: 56px;
-    --sec: 96px;
+    --sec: 80px;
     --gap: 64px;
     --font: Lexend, 'Noto Sans Devanagari', system-ui, sans-serif;
     background: #fff;
@@ -304,6 +269,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-acc: var(--blue);
     --se-acc-fg: #fff;
     --se-radius: 12px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--font);
+    --sk-price: var(--blue);
+    --sv-radius: 20px;
+    --so-bg: var(--yellow);
+    --so-fg: var(--navy);
+    --so-tag: var(--navy);
+    --so-tag-fg: #fff;
+    --so-radius: 18px;
 }
 .vd a {
     color: inherit;
@@ -349,7 +323,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .vd-h1 {
     margin: 0;
-    font: 700 clamp(38px, 4.8vw, 62px) / 1.06 var(--font);
+    font: 700 clamp(44px, 5.7vw, 82px) / 1.02 var(--font);
     letter-spacing: -0.035em;
     text-wrap: balance;
     overflow-wrap: break-word;
@@ -430,6 +404,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--blue);
 }
 .vd-btn {
+    gap: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -511,141 +486,87 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--tint);
 }
 
-/* hero */
+/* hero: a notebook page */
+.vd-h1 small {
+    display: block;
+    margin-top: 20px;
+    font: 500 18.5px/1.45 var(--font);
+    letter-spacing: 0;
+    color: var(--on-blue);
+}
 .vd-hero {
     position: relative;
     overflow: hidden;
     background: var(--blue);
     color: #fff;
-    padding: 80px 0 96px;
-}
-.vd-hero__deco {
-    position: absolute;
-    right: -30px;
-    top: -60px;
-    font: 700 440px/1 Lexend, sans-serif;
-    letter-spacing: -0.06em;
-    color: var(--blue2);
-    pointer-events: none;
-    user-select: none;
+    padding: 56px 0 72px;
 }
 .vd-hero__grid {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: var(--gap);
     align-items: center;
-}
-.vd-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 880px;
-    margin-left: 0;
 }
 .vd-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
 }
-.vd-pill {
-    align-self: flex-start;
-    background: var(--yellow);
-    color: var(--navy);
-    font: 600 13px/1.2 var(--font);
-    padding: 8px 12px;
-    border-radius: 99px;
-}
-.vd-lead {
-    font-size: 17.5px;
-    line-height: 1.6;
-    color: var(--on-blue);
-    max-width: 560px;
-}
-.vd-hero__offer {
-    font-size: 15px;
-    color: var(--yellow);
+.vd-facts {
+    --sf-star: var(--yellow);
 }
 .vd-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.vd-card {
-    background: #fff;
-    color: var(--ink);
-    border-radius: 18px;
-    padding: 26px;
-    display: flex;
-    flex-direction: column;
+.vd-page {
+    position: relative;
+    transform: rotate(2.2deg);
+    border-radius: 10px 26px 26px 10px;
+    background:
+        radial-gradient(circle at 24px 22px, var(--blue) 8px, transparent 8.6px) 0 0 / 60px 44px repeat-y,
+        linear-gradient(90deg, transparent 63px, #f6a5a5 63px 65px, transparent 65px),
+        repeating-linear-gradient(#fff 0 42px, var(--line) 42px 44px);
+    box-shadow: 14px 16px 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.04);
 }
-.vd-card__head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-    padding-bottom: 12px;
+.vd-stage {
+    height: 500px;
+    transform: rotate(-2.2deg);
+    overflow: visible;
 }
-.vd-card__title {
-    font: 600 13px/1.2 var(--font);
-    color: var(--blue);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+.vd-stage.ss--scene {
+    padding: 40px 30px 36px 78px;
+    box-sizing: border-box;
 }
-.vd-card__row {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 13px 0;
-    border-top: 1px solid var(--line);
-    font-size: 15px;
-    line-height: 1.35;
+.vd-stage.ss--photo {
+    padding: 34px 34px 34px 84px;
+    box-sizing: border-box;
 }
-.vd-card__row span:first-child {
-    font-weight: 500;
+.vd-stage.ss--photo > :deep(img) {
+    border-radius: 14px;
 }
-.vd-card__row span:last-child {
-    color: var(--muted);
-    text-align: right;
-}
-.vd-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font: 500 13px/1.2 var(--font);
-    color: var(--muted);
-}
-.vd-status i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #16a34a;
-}
-.vd-status.closed i {
-    background: #dc2626;
+.vd-offer {
+    padding-top: 40px;
 }
 
 /* brands */
 .vd-brands {
-    border-bottom: 1px solid var(--line);
-}
-.vd-brands__in {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    padding-top: 20px;
-    padding-bottom: 20px;
 }
 .vd-brands__k {
-    font: 500 14px/1.2 var(--font);
+    font: 500 15px/1.2 var(--font);
     color: var(--muted);
     margin-right: 8px;
 }
 .vd-chip {
     background: var(--tint);
     color: var(--blue);
-    font: 600 13.5px/1.2 var(--font);
-    padding: 8px 12px;
+    font: 600 14.5px/1.2 var(--font);
+    padding: 9px 13px;
     border-radius: 99px;
 }
 
@@ -663,34 +584,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .vd-onnavy {
     color: var(--line2);
 }
-.vd-courses {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-.vd-course {
-    border: 1.5px solid var(--line);
-    border-radius: 18px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.vd-course p {
-    font-size: 15px;
-}
-.vd-course__fee {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-    font-size: 15px;
-}
-.vd-course__fee b {
-    font-weight: 600;
-}
 .vd-results {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 14px;
 }
 .vd-result {
@@ -708,20 +604,26 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--yellow);
 }
 .vd-result__t {
-    font: 600 19px/1.25 var(--font);
+    font: 600 22px/1.25 var(--font);
 }
 .vd-result__t.mark {
-    font: 700 40px/1 var(--font);
-    letter-spacing: -0.03em;
+    font: 700 58px/1 var(--font);
+    letter-spacing: -0.04em;
 }
 .vd-result__x {
-    font-size: 14.5px;
+    font-size: 15.5px;
     line-height: 1.45;
     color: var(--muted);
 }
 .vd-result.first .vd-result__x {
     color: var(--navy);
 }
+.vd-about {
+    max-width: 780px;
+    font-size: 17px;
+    color: var(--muted);
+}
+
 .vd-steps {
     margin: 0;
     padding: 0;
@@ -753,19 +655,23 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .vd-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 32px 18px;
 }
 .vd-product {
-    border: 1.5px solid var(--line);
-    border-radius: 18px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    gap: 5px;
 }
 .vd-product__img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
     position: relative;
-    background: var(--tint);
+    overflow: hidden;
+    border-radius: 20px;
+    margin-bottom: 9px;
+    background: var(--sa-1);
+}
+.vd-product:nth-child(even) .vd-product__img {
+    background: var(--sa-2);
 }
 .vd-product__img img {
     width: 100%;
@@ -773,53 +679,26 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     object-fit: cover;
     display: block;
 }
-.vd-product__ini {
-    font-size: 36px;
-    line-height: 1;
-}
-.vd-product__ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: var(--blue);
-    background: var(--tint);
-}
-.vd-product__ph.c1 {
-    background: var(--yellow-pale);
-    color: var(--yellow-ink);
-}
-.vd-product__ph.c2 {
-    background: var(--blue-pale);
-}
 .vd-product__tag {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 12px;
+    top: 12px;
     background: var(--yellow);
     color: var(--navy);
-    font: 600 12px/1.2 var(--font);
-    padding: 6px 9px;
+    font: 600 13px/1.2 var(--font);
+    padding: 7px 11px;
     border-radius: 99px;
-}
-.vd-product__body {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
 }
 .vd-product__name {
     margin: 0;
-    font: 600 16px/1.3 var(--font);
+    font: 600 17px/1.3 var(--font);
 }
 .vd-product__price {
-    margin-top: auto;
-    padding-top: 6px;
-    font: 700 17px/1 var(--font);
+    font: 700 21px/1.2 var(--font);
+    color: var(--blue);
 }
 .vd-product__price s {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
 }
 .vd-gallery {
@@ -855,8 +734,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .vd-review blockquote {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.6;
+    font-size: 18px;
+    line-height: 1.5;
 }
 .vd-review figcaption {
     margin-top: auto;
@@ -983,6 +862,12 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .vd-hero__grid {
+        gap: 32px;
+    }
+    .vd-stage {
+        height: 400px;
+    }
     .vd {
         --px: 32px;
     }
@@ -1001,7 +886,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .vd {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
         --gap: 32px;
     }
     .vd-desk {
@@ -1012,17 +897,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .vd-sticky.vd-mob {
         display: grid;
-    }
-    .vd-hero {
-        padding: 44px 0 56px;
-    }
-    .vd-hero__deco {
-        font-size: 220px;
-        right: -20px;
-        top: -30px;
-    }
-    .vd-h1 {
-        font-size: 36px;
     }
     .vd-h2 {
         font-size: 30px;
@@ -1035,22 +909,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .vd-cta .vd-btn {
         flex: 1 1 100%;
     }
-    .vd-card {
-        padding: 20px;
-    }
-    .vd-card__row {
-        flex-direction: column;
-        gap: 2px;
-    }
-    .vd-card__row span:last-child {
-        text-align: left;
-    }
-    .vd-courses,
     .vd-reviews {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .vd-course {
-        padding: 20px;
     }
     .vd-results,
     .vd-products {
@@ -1060,15 +920,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .vd-result {
         padding: 18px;
     }
-    .vd-result__t.mark {
-        font-size: 32px;
-    }
-    .vd-result__t {
-        font-size: 17px;
-    }
-    .vd-product__body {
-        padding: 12px;
-    }
     .vd-enq__form {
         padding: 18px;
     }
@@ -1077,6 +928,53 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .vd-foot {
         padding-bottom: 28px;
+    }
+    .vd-hero {
+        padding: 28px 0 40px;
+    }
+    .vd-hero__grid {
+        gap: 26px;
+    }
+    .vd-hero__copy {
+        gap: 16px;
+    }
+    .vd-h1 {
+        font-size: 43px;
+    }
+    .vd-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .vd-hero .vd-cta {
+        display: none;
+    }
+    .vd-page {
+        margin-right: 6px;
+        background:
+            radial-gradient(circle at 18px 17px, var(--blue) 6px, transparent 6.6px) 0 0 / 40px 34px repeat-y,
+            linear-gradient(90deg, transparent 41px, #f6a5a5 41px 43px, transparent 43px),
+            repeating-linear-gradient(#fff 0 32px, var(--line) 32px 34px);
+    }
+    .vd-stage {
+        height: auto;
+        aspect-ratio: 1.16;
+    }
+    .vd-stage.ss--scene {
+        padding: 22px 16px 18px 50px;
+    }
+    .vd-stage.ss--photo {
+        padding: 18px 18px 18px 56px;
+    }
+    .vd-results {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .vd-result__t.mark {
+        font-size: 46px;
+    }
+    .vd-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 12px;
     }
 }
 </style>

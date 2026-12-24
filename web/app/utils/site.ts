@@ -80,6 +80,8 @@ const COMMON: Record<string, Record<SiteLang, string>> = {
     landmark: { en: 'Landmark', hi: 'पहचान', mr: 'खूण' },
     reviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
     reviewsOn: { en: '{value} on {source} · {count} reviews', hi: '{source} पर {value} · {count} रिव्यू', mr: '{source} वर {value} · {count} रिव्ह्यू' },
+    ratingBy: { en: '{count} reviews on {source}', hi: '{source} पर {count} रिव्यू', mr: '{source} वर {count} रिव्ह्यू' },
+    aboutTitle: { en: 'About {name}', hi: '{name} के बारे में', mr: '{name} बद्दल' },
     faqs: { en: 'Questions people ask', hi: 'अक्सर पूछे जाने वाले सवाल', mr: 'नेहमी विचारले जाणारे प्रश्न' },
     gallery: { en: 'Photos', hi: 'फ़ोटो', mr: 'फोटो' },
     whyUs: { en: 'Why people choose us', hi: 'लोग हमें क्यों चुनते हैं', mr: 'लोक आम्हाला का निवडतात' },
@@ -158,7 +160,6 @@ export function prettyPhone(phone: string | null | undefined): string {
 /** Stars for a rating: five booleans, true = filled. */
 export const stars = (rating: number) => [1, 2, 3, 4, 5].map((i) => i <= Math.round(rating));
 
-/** schema.org JSON-LD for the business and its FAQs. */
 /** What the business offers (services and products), for search engines. Prices only when shown on the site. */
 function offerCatalog(site: PublicSite): Record<string, any> | undefined {
     // one plain amount ("₹1,499"); ranges and "from …" stay out
@@ -184,6 +185,7 @@ function offerCatalog(site: PublicSite): Record<string, any> | undefined {
     return items.length ? { '@type': 'OfferCatalog', name: site.type.label, itemListElement: items } : undefined;
 }
 
+/** schema.org JSON-LD for the business and its FAQs. */
 export function siteJsonLd(site: PublicSite): Record<string, any>[] {
     const business: Record<string, any> = {
         '@context': 'https://schema.org',

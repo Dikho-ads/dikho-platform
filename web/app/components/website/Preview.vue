@@ -4,6 +4,10 @@
 const props = defineProps<{ src: string | null; version: number; full?: boolean }>();
 const { t } = useI18n();
 const loading = ref(true);
+// The frame is added in the browser only: one sent by the server can finish loading before its
+// load event is heard, and the grey cover would then never go away.
+const ready = ref(false);
+onMounted(() => (ready.value = true));
 const frameSrc = computed(() => {
     if (!props.src) return null;
     return props.src + (props.src.includes('?') ? '&' : '?') + `v=${props.version}`;
@@ -15,7 +19,7 @@ watch(frameSrc, () => (loading.value = true));
     <div class="pv" :class="{ full: props.full }">
         <div class="pv__phone">
             <div v-if="!props.full" class="pv__notch" aria-hidden="true"></div>
-            <iframe v-if="frameSrc" :key="frameSrc" :src="frameSrc" :title="t('website.preview.frameTitle')" @load="loading = false"></iframe>
+            <iframe v-if="frameSrc && ready" :key="frameSrc" :src="frameSrc" :title="t('website.preview.frameTitle')" @load="loading = false"></iframe>
             <div v-if="!frameSrc" class="pv__empty o-small">{{ t('website.preview.none') }}</div>
             <div v-else-if="loading" class="pv__load o-skel" aria-hidden="true"></div>
         </div>

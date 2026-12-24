@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// Circuit: electronics, mobile & repair (design canvas t03). Dark, blue accent, Space Grotesk + Inter.
-// Reference template: the others follow the same structure (props, copy, section rules, sticky bar).
+// Circuit: electronics, mobile & repair. A dark shop with a lit display case: the goods are the brightest thing on the page.
+// Reference template: the others follow the same structure (props, copy, pictures, section order, sticky bar).
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -27,12 +28,9 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     reviews: 'reviewsTitle',
 };
 const t = useSiteCopy(props.site, {
-    startingPrices: { en: 'starting prices', hi: 'शुरुआती दाम', mr: 'सुरुवातीच्या किमती' },
-    step: { en: 'Step {n}', hi: 'स्टेप {n}', mr: 'पायरी {n}' },
 }, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
-const eyebrow = computed(() => [s.value.type.label, place.value].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
 const year = new Date().getFullYear();
@@ -40,7 +38,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 </script>
 
 <template>
-    <div class="ci">
+    <div class="ci" :style="show.vars" :lang="s.locale">
         <header class="ci-head">
             <div class="ci-wrap ci-head__in">
                 <a href="#top" class="ci-brand">
@@ -73,105 +71,57 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="ci-hero">
-            <div class="ci-wrap ci-hero__grid" :class="{ solo: !s.services.length }">
+            <div class="ci-wrap ci-hero__grid">
                 <div class="ci-hero__copy">
-                    <p class="ci-eyebrow">{{ eyebrow }}</p>
-                    <h1 class="ci-h1">
-                        <template v-if="s.tagline"><span class="ci-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="ci-lead">{{ s.about }}</p>
+                    <h1 class="ci-h1"><span class="sk-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="ci-facts" />
                     <div class="ci-cta">
                         <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ci-btn ci-btn--acc ci-btn--lg" @click="tap('whatsapp')">
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>
                             {{ t('quote') }}
                         </a>
                         <a v-if="s.products.length" href="#products" class="ci-btn ci-btn--line ci-btn--lg">{{ t('browse') }}</a>
-                    </div>
-                    <div v-if="s.offer" class="ci-offer">
-                        <span class="ci-offer__tag">{{ t('offer') }}</span>
-                        <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
-                        <span v-if="s.offer.ends_on" class="ci-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
+                        <a v-else-if="s.services.length" href="#services" class="ci-btn ci-btn--line ci-btn--lg">{{ t('servicesTitle') }}</a>
                     </div>
                 </div>
-                <div v-if="s.services.length" id="services" class="ci-card ci-services">
-                    <div class="ci-services__head">
-                        <h2 class="ci-h3">{{ t('servicesTitle') }}</h2>
-                        <span v-if="s.services.some((x) => x.price)" class="ci-muted ci-small">{{ t('startingPrices') }}</span>
-                    </div>
-                    <div v-for="row in s.services" :key="row.name" class="ci-services__row">
-                        <span class="ci-services__name">
-                            <span>{{ row.name }}</span>
-                            <span v-if="row.detail" class="ci-muted ci-small">{{ row.detail }}</span>
-                        </span>
-                        <span v-if="row.price" class="ci-price">{{ row.price }}</span>
-                    </div>
-                    <p v-if="s.services.some((x) => x.price)" class="ci-muted ci-small ci-services__note">{{ t('servicesNote') }}</p>
-                </div>
+                <SiteStage :view="show.stage" :name="s.name" class="ci-case" />
             </div>
         </section>
 
-        <div v-if="s.brands.length" class="ci-brands">
-            <div class="ci-wrap ci-brands__in">
-                <span class="ci-muted ci-small">{{ t('weSell') }}</span>
-                <span v-for="b in s.brands" :key="b" class="ci-brands__b">{{ b }}</span>
-            </div>
+        <div v-if="s.offer" class="ci-wrap">
+            <SiteOffer :site="s" :t="t" />
         </div>
 
         <section v-if="s.products.length" id="products" class="ci-sec">
             <div class="ci-wrap ci-stack">
                 <h2 class="ci-h2">{{ t('inTheShop') }}</h2>
                 <div class="ci-products">
-                    <article v-for="p in s.products" :key="p.id" class="ci-product">
+                    <article v-for="(p, i) in s.products" :key="p.id" class="ci-product">
                         <div class="ci-product__img">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <span v-else class="ci-product__ph" aria-hidden="true">{{ p.name.slice(0, 1) }}</span>
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
                             <span v-if="p.offer" class="ci-product__tag">{{ p.offer }}</span>
                         </div>
-                        <div class="ci-product__body">
-                            <span v-if="p.category" class="ci-muted ci-small">{{ p.category }}</span>
-                            <h3 class="ci-product__name">{{ p.name }}</h3>
-                            <p v-if="p.description" class="ci-muted ci-small">{{ p.description }}</p>
-                            <span v-if="p.price" class="ci-product__price">{{ p.price }} <s v-if="p.mrp" class="ci-muted">{{ p.mrp }}</s></span>
-                        </div>
+                        <h3 class="ci-product__name">{{ p.name }}</h3>
+                        <p v-if="p.description" class="ci-muted ci-small ci-product__txt">{{ p.description }}</p>
+                        <span v-if="p.price" class="ci-product__price">{{ p.price }} <s v-if="p.mrp" class="ci-muted">{{ p.mrp }}</s></span>
                     </article>
                 </div>
+                <p v-if="s.brands.length" class="ci-brands">
+                    <span class="ci-muted">{{ t('weSell') }}</span>
+                    <b v-for="b in s.brands" :key="b">{{ b }}</b>
+                </p>
             </div>
         </section>
 
-        <section v-if="s.steps.length" class="ci-sec ci-sec--alt">
+        <section v-if="s.services.length" id="services" class="ci-sec ci-sec--alt">
             <div class="ci-wrap ci-stack">
-                <h2 class="ci-h2">{{ t('stepsTitle') }}</h2>
-                <ol class="ci-steps">
-                    <li v-for="(st, i) in s.steps" :key="i" class="ci-step">
-                        <span class="ci-step__no">{{ t('step', { n: i + 1 }) }}</span>
-                        <h3 class="ci-h3">{{ st.title }}</h3>
-                        <p class="ci-muted">{{ st.text }}</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section v-if="s.highlights.length" class="ci-sec">
-            <div class="ci-wrap ci-stack">
-                <h2 class="ci-h2">{{ t('whyUs') }}</h2>
-                <div class="ci-grid3">
-                    <div v-for="h in s.highlights" :key="h.title" class="ci-hl">
-                        <h3 class="ci-h3">{{ h.title }}</h3>
-                        <p class="ci-muted">{{ h.text }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="ci-sec">
-            <div class="ci-wrap ci-stack">
-                <h2 class="ci-h2">{{ t('gallery') }}</h2>
-                <div class="ci-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                    </figure>
-                </div>
+                <h2 class="ci-h2">{{ t('servicesTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" />
+                <p v-if="s.services.some((x) => x.price)" class="ci-muted ci-small">{{ t('servicesNote') }}</p>
+                <p v-if="s.brands.length && !s.products.length" class="ci-brands">
+                    <span class="ci-muted">{{ t('weSell') }}</span>
+                    <b v-for="b in s.brands" :key="b">{{ b }}</b>
+                </p>
             </div>
         </section>
 
@@ -181,15 +131,49 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <h2 class="ci-h2">{{ t('reviews') }}</h2>
                     <span v-if="s.rating" class="ci-muted">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="ci-grid3">
+                <div class="ci-grid3 sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="ci-review">
                         <div class="ci-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
-                        <figcaption class="ci-muted ci-small"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
+                        <blockquote>{{ r.text }}</blockquote>
+                        <figcaption class="ci-muted ci-small"><b>{{ r.name }}</b><br />{{ [r.source, r.when].filter(Boolean).join(', ') }}</figcaption>
                     </figure>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" class="ci-sec ci-sec--alt">
+            <div class="ci-wrap ci-about" :class="{ solo: !s.highlights.length }">
+                <div class="ci-stack">
+                    <h2 class="ci-h2">{{ s.highlights.length ? t('whyUs') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about" class="ci-muted ci-about__p">{{ s.about }}</p>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="ci-sec">
+            <div class="ci-wrap ci-stack">
+                <h2 class="ci-h2">{{ t('gallery') }}</h2>
+                <div class="ci-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="ci-sec">
+            <div class="ci-wrap ci-stack">
+                <h2 class="ci-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="ci-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i" class="ci-step">
+                        <span class="ci-step__no">{{ i + 1 }}</span>
+                        <h3 class="ci-h3">{{ st.title }}</h3>
+                        <p class="ci-muted">{{ st.text }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -226,7 +210,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div v-if="s.faqs.length" class="ci-stack">
                     <h2 class="ci-h2">{{ t('faqs') }}</h2>
                     <div>
-                        <details v-for="(f, i) in s.faqs" :key="i" class="ci-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="ci-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="ci-muted">{{ f.a }}</p>
                         </details>
@@ -277,12 +261,21 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --head: 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
     --body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 96px;
+    --sec: 80px;
     background: var(--bg);
     color: var(--fg);
     font: 400 16px/1.6 var(--body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--head);
+    --sk-price: var(--acc2);
+    --so-bg: var(--acc);
+    --so-fg: var(--bg);
+    --so-tag: var(--bg);
+    --so-tag-fg: var(--acc2);
+    --st-mark: var(--acc);
+    --st-on: var(--bg);
     /* enquiry form colours */
     --se-bg: var(--bg);
     --se-fg: var(--fg);
@@ -330,9 +323,16 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ci-h1 {
     margin: 0;
-    font: 700 clamp(40px, 5.6vw, 70px) / 1.02 var(--head);
-    letter-spacing: -0.04em;
+    font: 700 clamp(44px, 6.2vw, 88px) / 0.98 var(--head);
+    letter-spacing: -0.035em;
     text-wrap: balance;
+}
+.ci-h1 small {
+    display: block;
+    margin-top: 20px;
+    font: 400 18px/1.45 var(--body);
+    letter-spacing: 0;
+    color: var(--fg2);
 }
 .ci-h2 {
     margin: 0;
@@ -488,114 +488,38 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--line);
 }
 
-/* hero */
+/* hero: the display case stands on the page like a lit shop window */
 .ci-hero {
-    padding: 80px 0 96px;
+    padding: 56px 0 72px;
 }
 .ci-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: 56px;
     align-items: center;
-}
-.ci-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 900px;
 }
 .ci-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
 }
-.ci-eyebrow {
-    font: 500 13px/1.3 var(--body);
-    color: var(--acc2);
-}
-.ci-lead {
-    font-size: 17px;
-    color: var(--muted);
-    max-width: 540px;
+.ci-facts {
+    --sf-star: var(--acc2);
 }
 .ci-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.ci-offer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 14px 16px;
-    border: 1px solid var(--line2);
-    border-radius: 12px;
-    background: var(--bg2);
-    font-size: 15px;
+.ci-case {
+    aspect-ratio: 1.12;
+    border-radius: 28px;
+    background: radial-gradient(90% 60% at 50% 0%, #fff 0%, transparent 70%), linear-gradient(var(--sa-3) 71%, var(--sa-1) 71%);
+    box-shadow: 0 0 0 1px var(--line2), 0 40px 120px -30px color-mix(in srgb, var(--acc) 55%, transparent);
 }
-.ci-offer__tag {
-    background: var(--acc);
-    color: var(--bg);
-    font: 700 11.5px/1 var(--body);
-    padding: 6px 8px;
-    border-radius: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-.ci-card {
-    background: var(--bg2);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 28px;
-}
-.ci-services {
-    display: flex;
-    flex-direction: column;
-}
-.ci-services__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 12px;
-}
-.ci-services__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 0;
-    border-top: 1px solid var(--line);
-}
-.ci-services__name {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font: 500 15.5px/1.3 var(--body);
-}
-.ci-price {
-    font: 600 16px/1 var(--head);
-    color: var(--acc2);
-    white-space: nowrap;
-}
-.ci-services__note {
-    padding-top: 10px;
-}
-
-/* brands strip */
-.ci-brands {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-}
-.ci-brands__in {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 32px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-}
-.ci-brands__b {
-    font: 600 16px/1 var(--head);
-    color: var(--fg2);
+.ci-case.ss--scene {
+    padding: 0 0 3%;
+    box-sizing: border-box;
 }
 
 /* sections */
@@ -610,20 +534,23 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .ci-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 32px 20px;
 }
 .ci-product {
-    background: var(--bg2);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    gap: 5px;
 }
 .ci-product__img {
     aspect-ratio: 1;
     position: relative;
-    background: var(--ph-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 9px;
+    background: linear-gradient(var(--sa-3) 78%, var(--sa-1) 78%);
+}
+.ci-product:nth-child(3n + 2) .ci-product__img {
+    background: linear-gradient(color-mix(in srgb, var(--sa-2) 60%, #fff) 78%, var(--sa-2) 78%);
 }
 .ci-product__img img {
     width: 100%;
@@ -631,45 +558,51 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     object-fit: cover;
     display: block;
 }
-.ci-product__ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font: 700 64px/1 var(--head);
-    color: var(--line2);
-    background: radial-gradient(120% 90% at 30% 20%, var(--ph-glow) 0%, #161b22 70%);
-}
 .ci-product__tag {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 12px;
+    top: 12px;
     background: var(--bg);
     color: var(--acc2);
-    border: 1px solid var(--line2);
-    font: 600 11.5px/1 var(--body);
-    padding: 6px 8px;
+    font: 600 13px/1 var(--body);
+    padding: 7px 10px;
     border-radius: 8px;
-}
-.ci-product__body {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
 }
 .ci-product__name {
     margin: 0;
-    font: 600 15.5px/1.3 var(--body);
+    font: 600 17px/1.3 var(--body);
 }
 .ci-product__price {
     margin-top: auto;
-    padding-top: 6px;
-    font: 700 17px/1 var(--head);
+    padding-top: 4px;
+    font: 700 21px/1.1 var(--head);
+    color: var(--acc2);
 }
 .ci-product__price s {
-    font-size: 13px;
-    font-weight: 500;
+    font: 500 14px/1 var(--body);
+}
+.ci-brands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 26px;
+    padding-top: 12px;
+}
+.ci-brands b {
+    font: 600 18px/1.2 var(--head);
+    color: var(--fg2);
+}
+.ci-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.ci-about.solo {
+    grid-template-columns: minmax(0, 720px);
+}
+.ci-about__p {
+    font-size: 17px;
 }
 .ci-steps {
     margin: 0;
@@ -683,27 +616,21 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 20px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: var(--bg);
+    padding-top: 20px;
+    border-top: 2px solid var(--acc);
 }
 .ci-step__no {
-    font: 600 13px/1 var(--head);
+    font: 700 40px/1 var(--head);
     color: var(--acc2);
+}
+.ci-step .ci-muted {
+    font-size: 15px;
+    line-height: 1.45;
 }
 .ci-grid3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-}
-.ci-hl {
-    padding: 22px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
 }
 .ci-gallery {
     display: grid;
@@ -725,20 +652,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ci-review {
     margin: 0;
-    padding: 22px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
+    padding: 24px;
+    border-radius: 20px;
+    background: var(--bg2);
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 .ci-review blockquote {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.55;
-    color: #d5dbe5;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--fg);
+}
+.ci-review figcaption {
+    margin-top: auto;
 }
 .ci-review b {
+    font-size: 15px;
     color: var(--fg);
     font-weight: 600;
 }
@@ -877,7 +808,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .ci {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .ci-desk {
         display: none !important;
@@ -889,20 +820,38 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         display: grid;
     }
     .ci-hero {
-        padding: 40px 0 56px;
+        padding: 28px 0 40px;
     }
     .ci-hero__grid,
     .ci-visit,
-    .ci-enq {
+    .ci-enq,
+    .ci-about {
         grid-template-columns: minmax(0, 1fr);
-        gap: 36px;
+        gap: 28px;
     }
-    .ci-card {
-        padding: 20px;
+    .ci-hero__copy {
+        gap: 18px;
+    }
+    .ci-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .ci-cta {
+        display: none;
+    }
+    .ci-case {
+        border-radius: 22px;
     }
     .ci-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+        gap: 24px 12px;
+    }
+    .ci-product__img {
+        border-radius: 16px;
+    }
+    .ci-product__txt {
+        display: none;
     }
     .ci-steps,
     .ci-grid3 {

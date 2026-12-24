@@ -204,6 +204,17 @@ return [
                 'en' => [
                     'tagline' => 'Sports gear and fitness equipment in {city}',
                     'about' => '{shop} in {place} keeps sports gear, fitness equipment and sportswear for players of all levels. We help you pick the right size and item for your game. Call, WhatsApp or drop in to check what is in stock.',
+                    'highlights' => [
+                        ['title' => 'Try it in your hand', 'text' => 'Hold the bat, check the grip, try the shoes.'],
+                        ['title' => 'Right for your level', 'text' => 'Tell us who it is for, and we suggest the right size and weight.'],
+                        ['title' => 'For teams too', 'text' => 'Ask us about kits and balls for schools and clubs.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us the sport', 'text' => 'WhatsApp us the game, the age and the budget.'],
+                        ['title' => 'Come and try', 'text' => 'See the options and try the size.'],
+                        ['title' => 'Pick your gear', 'text' => 'We tell you the difference, you decide.'],
+                        ['title' => 'Play', 'text' => 'Come back for grips, strings and refills.'],
+                    ],
                     'services' => [
                         ['name' => 'Cricket and team sports', 'detail' => 'Bats, balls, kits and gear for many team games.'],
                         ['name' => 'Fitness equipment', 'detail' => 'Dumbbells, mats, skipping ropes and home workout gear.'],
@@ -221,6 +232,17 @@ return [
                 'hi' => [
                     'tagline' => '{city} में स्पोर्ट्स का सामान और फिटनेस इक्विपमेंट',
                     'about' => '{place} में {shop} पर हर लेवल के खिलाड़ियों के लिए स्पोर्ट्स का सामान, फिटनेस इक्विपमेंट और स्पोर्ट्सवियर मिलता है। आपके खेल के लिए सही साइज़ और सही चीज़ चुनने में हम मदद करते हैं। स्टॉक जानने के लिए कॉल, WhatsApp कीजिए या दुकान पर आइए।',
+                    'highlights' => [
+                        ['title' => 'हाथ में लेकर देखिए', 'text' => 'बैट पकड़िए, ग्रिप देखिए, जूते पहनकर देखिए।'],
+                        ['title' => 'आपके स्तर के हिसाब से', 'text' => 'किसके लिए है बताइए, सही साइज़ और वज़न हम बताते हैं।'],
+                        ['title' => 'टीम के लिए भी', 'text' => 'स्कूल और क्लब की किट और बॉल के बारे में पूछिए।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'खेल बताइए', 'text' => 'कौन सा खेल, उम्र और बजट WhatsApp कीजिए।'],
+                        ['title' => 'आकर देखिए', 'text' => 'विकल्प देखिए और साइज़ जाँचिए।'],
+                        ['title' => 'सामान चुनिए', 'text' => 'फ़र्क़ हम बताते हैं, फ़ैसला आपका।'],
+                        ['title' => 'खेलिए', 'text' => 'ग्रिप, स्ट्रिंग और बाकी सामान के लिए फिर आइए।'],
+                    ],
                     'services' => [
                         ['name' => 'क्रिकेट और टीम गेम', 'detail' => 'कई टीम गेम के लिए बैट, बॉल, किट और सामान।'],
                         ['name' => 'फिटनेस इक्विपमेंट', 'detail' => 'डम्बल, मैट, रस्सी और घर पर वर्कआउट का सामान।'],
@@ -238,6 +260,17 @@ return [
                 'mr' => [
                     'tagline' => '{city} मध्ये स्पोर्ट्सचे साहित्य आणि फिटनेस इक्विपमेंट',
                     'about' => '{place} येथे असलेल्या {shop} मध्ये सर्व लेव्हलच्या खेळाडूंसाठी स्पोर्ट्सचे साहित्य, फिटनेस इक्विपमेंट आणि स्पोर्ट्सवेअर मिळते. तुमच्या खेळासाठी योग्य साइज आणि योग्य वस्तू निवडायला आम्ही मदत करतो. स्टॉक विचारण्यासाठी कॉल, WhatsApp करा किंवा दुकानात या.',
+                    'highlights' => [
+                        ['title' => 'हातात घेऊन पाहा', 'text' => 'बॅट धरा, ग्रिप पाहा, शूज घालून पाहा.'],
+                        ['title' => 'तुमच्या पातळीला योग्य', 'text' => 'कोणासाठी हवं ते सांगा, योग्य साइझ आणि वजन सांगतो.'],
+                        ['title' => 'टीमसाठीही', 'text' => 'शाळा आणि क्लबच्या किट आणि बॉलबद्दल विचारा.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'खेळ सांगा', 'text' => 'कोणता खेळ, वय आणि बजेट WhatsApp करा.'],
+                        ['title' => 'येऊन पाहा', 'text' => 'पर्याय पाहा आणि साइझ तपासा.'],
+                        ['title' => 'साहित्य निवडा', 'text' => 'फरक आम्ही सांगतो, निर्णय तुमचा.'],
+                        ['title' => 'खेळा', 'text' => 'ग्रिप, स्ट्रिंग आणि बाकी साहित्यासाठी पुन्हा या.'],
+                    ],
                     'services' => [
                         ['name' => 'क्रिकेट आणि टीम गेम्स', 'detail' => 'अनेक टीम गेम्ससाठी बॅट, बॉल, किट आणि साहित्य.'],
                         ['name' => 'फिटनेस इक्विपमेंट', 'detail' => 'डंबेल, मॅट, दोरी आणि घरी वर्कआउटचे साहित्य.'],
@@ -398,6 +431,17 @@ return [
                 'en' => [
                     'tagline' => 'Find your next vehicle in {city}',
                     'about' => '{shop} in {place} helps people in {city} find the right car or two-wheeler for their needs and budget. We explain the options, papers and process in simple words. Visit us or WhatsApp to check what is available.',
+                    'highlights' => [
+                        ['title' => 'Clear price', 'text' => 'We tell you the full price, with the papers, before you decide.'],
+                        ['title' => 'See it, drive it', 'text' => 'Check the vehicle and take a test drive.'],
+                        ['title' => 'Help with the papers', 'text' => 'We help you with the transfer, the loan and the insurance.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us your budget', 'text' => 'Call or WhatsApp with the kind of vehicle you want.'],
+                        ['title' => 'Come and see', 'text' => 'Look at the options and take a test drive.'],
+                        ['title' => 'Agree on the price', 'text' => 'We go through the condition, the papers and the price.'],
+                        ['title' => 'Drive it home', 'text' => 'We help you finish the paperwork.'],
+                    ],
                     'services' => [
                         ['name' => 'Vehicle sales', 'detail' => 'New or used vehicles; ask us what is in stock.'],
                         ['name' => 'Test drive', 'detail' => 'Try the vehicle before you decide, where possible.'],
@@ -416,6 +460,17 @@ return [
                 'hi' => [
                     'tagline' => '{city} में अपनी अगली गाड़ी ढूँढिए',
                     'about' => '{place} में {shop} {city} के लोगों को उनकी ज़रूरत और बजट के हिसाब से सही कार या टू-व्हीलर ढूँढने में मदद करता है। विकल्प, कागज़ात और पूरा प्रोसेस हम आसान शब्दों में समझाते हैं। अभी क्या उपलब्ध है, जानने के लिए आइए या WhatsApp कीजिए।',
+                    'highlights' => [
+                        ['title' => 'दाम साफ़', 'text' => 'काग़ज़ात समेत पूरा दाम हम पहले बताते हैं।'],
+                        ['title' => 'देखिए, चलाइए', 'text' => 'गाड़ी जाँचिए और टेस्ट ड्राइव लीजिए।'],
+                        ['title' => 'काग़ज़ात में मदद', 'text' => 'ट्रांसफ़र, लोन और इंश्योरेंस में हम मदद करते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'बजट बताइए', 'text' => 'कैसी गाड़ी चाहिए, कॉल या WhatsApp कीजिए।'],
+                        ['title' => 'आकर देखिए', 'text' => 'विकल्प देखिए और टेस्ट ड्राइव लीजिए।'],
+                        ['title' => 'दाम तय कीजिए', 'text' => 'गाड़ी की हालत, काग़ज़ात और दाम पर बात करते हैं।'],
+                        ['title' => 'घर ले जाइए', 'text' => 'काग़ज़ी काम पूरा करने में हम मदद करते हैं।'],
+                    ],
                     'services' => [
                         ['name' => 'गाड़ियों की बिक्री', 'detail' => 'नई या पुरानी गाड़ियाँ; स्टॉक में क्या है, पूछिए।'],
                         ['name' => 'टेस्ट ड्राइव', 'detail' => 'फ़ैसला करने से पहले गाड़ी चलाकर देखिए, जहाँ संभव हो।'],
@@ -434,6 +489,17 @@ return [
                 'mr' => [
                     'tagline' => '{city} मध्ये तुमची पुढची गाडी शोधा',
                     'about' => '{place} येथे असलेले {shop} {city} मधील लोकांना त्यांच्या गरजेनुसार आणि बजेटनुसार योग्य कार किंवा टू-व्हीलर शोधायला मदत करते. पर्याय, कागदपत्रे आणि पूर्ण प्रक्रिया आम्ही सोप्या शब्दांत समजावतो. सध्या काय उपलब्ध आहे हे पाहण्यासाठी या किंवा WhatsApp करा.',
+                    'highlights' => [
+                        ['title' => 'किंमत स्पष्ट', 'text' => 'कागदपत्रांसह पूर्ण किंमत आम्ही आधी सांगतो.'],
+                        ['title' => 'पाहा, चालवा', 'text' => 'गाडी तपासा आणि टेस्ट ड्राइव्ह घ्या.'],
+                        ['title' => 'कागदपत्रांत मदत', 'text' => 'ट्रान्सफर, लोन आणि इन्शुरन्ससाठी आम्ही मदत करतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'बजेट सांगा', 'text' => 'कशी गाडी हवी ते कॉल किंवा WhatsApp करा.'],
+                        ['title' => 'येऊन पाहा', 'text' => 'पर्याय पाहा आणि टेस्ट ड्राइव्ह घ्या.'],
+                        ['title' => 'किंमत ठरवा', 'text' => 'गाडीची स्थिती, कागदपत्रं आणि किंमत यावर बोलतो.'],
+                        ['title' => 'घरी घेऊन जा', 'text' => 'कागदपत्रं पूर्ण करायला आम्ही मदत करतो.'],
+                    ],
                     'services' => [
                         ['name' => 'गाड्यांची विक्री', 'detail' => 'नवीन किंवा जुन्या गाड्या; स्टॉकमध्ये काय आहे ते विचारा.'],
                         ['name' => 'टेस्ट ड्राइव्ह', 'detail' => 'निर्णय घेण्याआधी गाडी चालवून पाहा, शक्य असेल तिथे.'],
@@ -2756,6 +2822,17 @@ return [
                 'en' => [
                     'tagline' => 'Medical store in {place}, {city}',
                     'about' => '{shop} in {place}, {city} keeps prescription medicines, OTC products, baby care and health essentials. Send a photo of your prescription on WhatsApp and we will keep the medicines ready.',
+                    'highlights' => [
+                        ['title' => 'Ask before you come', 'text' => 'WhatsApp us the prescription and we tell you what is in stock.'],
+                        ['title' => 'Explained simply', 'text' => 'We tell you how and when to take it, as your doctor has written.'],
+                        ['title' => 'Close to home', 'text' => 'Easy to reach from around {city}.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Send the prescription', 'text' => 'A clear photo on WhatsApp is enough.'],
+                        ['title' => 'We check the stock', 'text' => 'We tell you what is available and the price.'],
+                        ['title' => 'Collect it', 'text' => 'Bring the prescription when you come.'],
+                        ['title' => 'Ask any time', 'text' => 'Message us if a medicine is about to finish.'],
+                    ],
                     'services' => [
                         ['name' => 'Prescription medicines', 'detail' => 'Send your prescription and pick up when ready.'],
                         ['name' => 'Health and wellness', 'detail' => 'Vitamins, supplements and health devices.'],
@@ -2772,6 +2849,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में मेडिकल स्टोर',
                     'about' => '{city} के {place} में {shop} पर डॉक्टर की पर्ची वाली दवाइयाँ, बिना पर्ची के प्रोडक्ट, बच्चों की देखभाल और सेहत का सामान मिलता है। पर्ची की फ़ोटो WhatsApp कीजिए, हम दवाइयाँ तैयार रखेंगे।',
+                    'highlights' => [
+                        ['title' => 'आने से पहले पूछिए', 'text' => 'पर्ची WhatsApp कीजिए, हम बताते हैं कि क्या मिल जाएगा।'],
+                        ['title' => 'आसान शब्दों में', 'text' => 'डॉक्टर ने जैसा लिखा है, दवा कब और कैसे लेनी है, हम बताते हैं।'],
+                        ['title' => 'घर के पास', 'text' => '{city} में कहीं से भी आना आसान।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'पर्ची भेजिए', 'text' => 'WhatsApp पर एक साफ़ फ़ोटो काफ़ी है।'],
+                        ['title' => 'हम स्टॉक देखते हैं', 'text' => 'क्या उपलब्ध है और दाम कितना है, बताते हैं।'],
+                        ['title' => 'दवा ले जाइए', 'text' => 'आते समय पर्ची साथ लाइए।'],
+                        ['title' => 'कभी भी पूछिए', 'text' => 'दवा ख़त्म होने वाली हो तो मैसेज कीजिए।'],
+                    ],
                     'services' => [
                         ['name' => 'पर्ची वाली दवाइयाँ', 'detail' => 'पर्ची भेजिए और तैयार होने पर ले जाइए।'],
                         ['name' => 'सेहत और वेलनेस', 'detail' => 'विटामिन, सप्लीमेंट और हेल्थ डिवाइस।'],
@@ -2788,6 +2876,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील मेडिकल स्टोअर',
                     'about' => '{city} मधील {place} येथे {shop} मध्ये डॉक्टरांच्या चिठ्ठीवरील औषधं, विनाचिठ्ठी उत्पादनं, बाळाची निगा आणि आरोग्याचं साहित्य मिळतं. चिठ्ठीचा फोटो WhatsApp करा, आम्ही औषधं तयार ठेवू.',
+                    'highlights' => [
+                        ['title' => 'येण्याआधी विचारा', 'text' => 'चिठ्ठी WhatsApp करा, काय मिळेल ते आम्ही सांगतो.'],
+                        ['title' => 'सोप्या शब्दांत', 'text' => 'डॉक्टरांनी लिहिल्याप्रमाणे औषध कधी आणि कसं घ्यायचं ते सांगतो.'],
+                        ['title' => 'घराजवळ', 'text' => '{city} मधून कुठूनही येणं सोपं.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'चिठ्ठी पाठवा', 'text' => 'WhatsApp वर एक स्पष्ट फोटो पुरेसा आहे.'],
+                        ['title' => 'आम्ही स्टॉक पाहतो', 'text' => 'काय उपलब्ध आहे आणि किंमत किती, ते सांगतो.'],
+                        ['title' => 'औषध घेऊन जा', 'text' => 'येताना चिठ्ठी सोबत आणा.'],
+                        ['title' => 'कधीही विचारा', 'text' => 'औषध संपत आलं की मेसेज करा.'],
+                    ],
                     'services' => [
                         ['name' => 'चिठ्ठीवरील औषधं', 'detail' => 'चिठ्ठी पाठवा आणि तयार झाल्यावर घेऊन जा.'],
                         ['name' => 'आरोग्य आणि वेलनेस', 'detail' => 'व्हिटॅमिन, सप्लिमेंट आणि हेल्थ डिव्हाइस.'],
@@ -2806,6 +2905,17 @@ return [
                 'en' => [
                     'tagline' => 'Pathology lab and diagnostics in {place}, {city}',
                     'about' => '{shop} in {place}, {city} does blood tests, health check-up packages and other diagnostic tests, with home sample collection. Get your reports on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Know how to prepare', 'text' => 'We tell you beforehand if you need to come without eating.'],
+                        ['title' => 'Book ahead', 'text' => 'Book on call or WhatsApp to wait less.'],
+                        ['title' => 'Close to home', 'text' => 'Easy to reach from around {city}.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us the test', 'text' => 'Send a photo of what the doctor has written.'],
+                        ['title' => 'Know the time and price', 'text' => 'We tell you how to prepare and what it costs.'],
+                        ['title' => 'Give the sample', 'text' => 'Come at your booked time.'],
+                        ['title' => 'Get the report', 'text' => 'Show it to your doctor and ask what it means for you.'],
+                    ],
                     'services' => [
                         ['name' => 'Blood and urine tests', 'detail' => 'Routine and doctor-advised tests.'],
                         ['name' => 'Health check-up packages', 'detail' => 'Full body and age-wise packages.'],
@@ -2822,6 +2932,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में पैथोलॉजी लैब और डायग्नोस्टिक्स',
                     'about' => '{city} के {place} में {shop} ख़ून की जाँच, हेल्थ चेक-अप पैकेज और दूसरी जाँचें करता है, घर से सैंपल लेने की सुविधा के साथ। रिपोर्ट WhatsApp पर पाइए।',
+                    'highlights' => [
+                        ['title' => 'तैयारी पहले से जानिए', 'text' => 'ख़ाली पेट आना है या नहीं, हम पहले ही बता देते हैं।'],
+                        ['title' => 'पहले बुक कीजिए', 'text' => 'कॉल या WhatsApp पर बुक करें, इंतज़ार कम होगा।'],
+                        ['title' => 'घर के पास', 'text' => '{city} में कहीं से भी आना आसान।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'जाँच बताइए', 'text' => 'डॉक्टर ने जो लिखा है, उसकी फ़ोटो भेजिए।'],
+                        ['title' => 'समय और दाम जानिए', 'text' => 'तैयारी कैसे करें और ख़र्च कितना है, हम बताते हैं।'],
+                        ['title' => 'सैंपल दीजिए', 'text' => 'अपने बुक किए समय पर आइए।'],
+                        ['title' => 'रिपोर्ट लीजिए', 'text' => 'डॉक्टर को दिखाइए और उनसे समझिए।'],
+                    ],
                     'services' => [
                         ['name' => 'ख़ून और पेशाब की जाँच', 'detail' => 'रूटीन और डॉक्टर की बताई जाँचें।'],
                         ['name' => 'हेल्थ चेक-अप पैकेज', 'detail' => 'फ़ुल बॉडी और उम्र के हिसाब से पैकेज।'],
@@ -2838,6 +2959,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील पॅथॉलॉजी लॅब आणि डायग्नोस्टिक्स',
                     'about' => '{city} मधील {place} येथे {shop} रक्त तपासणी, हेल्थ चेक-अप पॅकेज आणि इतर तपासण्या करतं, घरून सॅम्पल घेण्याच्या सोयीसह. रिपोर्ट WhatsApp वर मिळवा.',
+                    'highlights' => [
+                        ['title' => 'तयारी आधीच जाणून घ्या', 'text' => 'उपाशीपोटी यायचं का, ते आम्ही आधीच सांगतो.'],
+                        ['title' => 'आधी बुक करा', 'text' => 'कॉल किंवा WhatsApp वर बुक करा, कमी थांबावं लागेल.'],
+                        ['title' => 'घराजवळ', 'text' => '{city} मधून कुठूनही येणं सोपं.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'तपासणी सांगा', 'text' => 'डॉक्टरांनी लिहिलेल्याचा फोटो पाठवा.'],
+                        ['title' => 'वेळ आणि दर जाणून घ्या', 'text' => 'तयारी कशी करायची आणि खर्च किती, ते सांगतो.'],
+                        ['title' => 'नमुना द्या', 'text' => 'बुक केलेल्या वेळेला या.'],
+                        ['title' => 'रिपोर्ट घ्या', 'text' => 'डॉक्टरांना दाखवा आणि त्यांच्याकडून समजून घ्या.'],
+                    ],
                     'services' => [
                         ['name' => 'रक्त आणि लघवी तपासणी', 'detail' => 'रूटीन आणि डॉक्टरांनी सांगितलेल्या तपासण्या.'],
                         ['name' => 'हेल्थ चेक-अप पॅकेज', 'detail' => 'फुल बॉडी आणि वयानुसार पॅकेज.'],
@@ -3347,6 +3479,17 @@ return [
                 'en' => [
                     'tagline' => 'Driving school in {place}, {city}',
                     'about' => '{shop} in {place}, {city} teaches car and two-wheeler driving with patient trainers and dual-control cars, and helps with the licence process. Book your first lesson on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Patient teaching', 'text' => 'We go at your pace, from the first gear to busy roads.'],
+                        ['title' => 'Timings that fit', 'text' => 'Choose a time before work, after college or on a holiday.'],
+                        ['title' => 'Help with the licence', 'text' => 'We guide you through the forms and the test.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Ask about lessons', 'text' => 'Call or WhatsApp to ask about days, timings and fees.'],
+                        ['title' => 'Start with the basics', 'text' => 'Controls, mirrors and signals come first.'],
+                        ['title' => 'Practise on the road', 'text' => 'Parking, slopes and traffic, step by step.'],
+                        ['title' => 'Take the test', 'text' => 'We help you prepare for the licence test.'],
+                    ],
                     'services' => [
                         ['name' => 'Car driving lessons', 'detail' => 'From basics to confident city driving.'],
                         ['name' => 'Two-wheeler lessons', 'detail' => 'Learn to ride safely.'],
@@ -3363,6 +3506,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में ड्राइविंग स्कूल',
                     'about' => '{city} के {place} में {shop} धैर्यवान ट्रेनर और डुअल-कंट्रोल कार के साथ कार और दोपहिया चलाना सिखाता है, और लाइसेंस की प्रक्रिया में मदद करता है। पहला सबक WhatsApp पर बुक कीजिए।',
+                    'highlights' => [
+                        ['title' => 'धैर्य से सिखाते हैं', 'text' => 'पहले गियर से भीड़ वाली सड़क तक, आपकी रफ़्तार से।'],
+                        ['title' => 'आपके समय पर', 'text' => 'ऑफ़िस से पहले, कॉलेज के बाद या छुट्टी के दिन।'],
+                        ['title' => 'लाइसेंस में मदद', 'text' => 'फ़ॉर्म और टेस्ट में हम साथ देते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'क्लास के बारे में पूछिए', 'text' => 'दिन, समय और फ़ीस के लिए कॉल या WhatsApp कीजिए।'],
+                        ['title' => 'शुरुआत बेसिक से', 'text' => 'पहले कंट्रोल, शीशे और सिग्नल।'],
+                        ['title' => 'सड़क पर अभ्यास', 'text' => 'पार्किंग, चढ़ाई और ट्रैफ़िक, एक-एक करके।'],
+                        ['title' => 'टेस्ट दीजिए', 'text' => 'लाइसेंस टेस्ट की तैयारी में हम मदद करते हैं।'],
+                    ],
                     'services' => [
                         ['name' => 'कार ड्राइविंग', 'detail' => 'शुरुआत से लेकर शहर में भरोसे से चलाने तक।'],
                         ['name' => 'दोपहिया सिखाना', 'detail' => 'सुरक्षित चलाना सीखिए।'],
@@ -3379,6 +3533,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील ड्रायव्हिंग स्कूल',
                     'about' => '{city} मधील {place} येथे {shop} संयमी ट्रेनर आणि ड्युअल-कंट्रोल कारसह कार आणि दुचाकी चालवायला शिकवतं, आणि लायसन्सच्या प्रक्रियेत मदत करतं. पहिला धडा WhatsApp वर बुक करा.',
+                    'highlights' => [
+                        ['title' => 'संयमाने शिकवतो', 'text' => 'पहिल्या गिअरपासून गर्दीच्या रस्त्यापर्यंत, तुमच्या वेगाने.'],
+                        ['title' => 'तुमच्या वेळेत', 'text' => 'ऑफिसआधी, कॉलेजनंतर किंवा सुट्टीच्या दिवशी.'],
+                        ['title' => 'लायसन्ससाठी मदत', 'text' => 'फॉर्म आणि टेस्टसाठी आम्ही सोबत असतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'क्लासबद्दल विचारा', 'text' => 'दिवस, वेळ आणि फी साठी कॉल किंवा WhatsApp करा.'],
+                        ['title' => 'सुरुवात बेसिकपासून', 'text' => 'आधी कंट्रोल, आरसे आणि सिग्नल.'],
+                        ['title' => 'रस्त्यावर सराव', 'text' => 'पार्किंग, चढ आणि ट्रॅफिक, एकेक करून.'],
+                        ['title' => 'टेस्ट द्या', 'text' => 'लायसन्स टेस्टच्या तयारीत आम्ही मदत करतो.'],
+                    ],
                     'services' => [
                         ['name' => 'कार ड्रायव्हिंग', 'detail' => 'सुरुवातीपासून शहरात आत्मविश्वासाने चालवण्यापर्यंत.'],
                         ['name' => 'दुचाकी शिकवणं', 'detail' => 'सुरक्षित चालवायला शिका.'],
@@ -3588,6 +3753,17 @@ return [
                 'en' => [
                     'tagline' => 'PG and hostel rooms in {place}, {city}',
                     'about' => '{shop} in {place}, {city} offers safe PG and hostel rooms for students and working people, with meals and daily essentials. Ask about available beds and monthly rent on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Clean rooms', 'text' => 'Rooms and common areas are looked after every day.'],
+                        ['title' => 'Clear monthly rent', 'text' => 'We tell you the rent, the deposit and what is included before you move in.'],
+                        ['title' => 'Someone to call', 'text' => 'Tell us if something is not working, and we look into it.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Ask about a room', 'text' => 'WhatsApp us the kind of room and from when you need it.'],
+                        ['title' => 'Come and see it', 'text' => 'See the room, the kitchen and the area for yourself.'],
+                        ['title' => 'Know the full cost', 'text' => 'We explain the rent, the deposit and the rules.'],
+                        ['title' => 'Move in', 'text' => 'Bring your documents and your bags.'],
+                    ],
                     'services' => [
                         ['name' => 'Single and sharing rooms', 'detail' => 'Choose what suits your budget.'],
                         ['name' => 'Meals', 'detail' => 'Ask about breakfast and dinner.'],
@@ -3604,6 +3780,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में PG और हॉस्टल',
                     'about' => '{city} के {place} में {shop} छात्रों और नौकरी करने वालों के लिए खाने और रोज़ की ज़रूरतों के साथ सुरक्षित PG और हॉस्टल कमरे देता है। ख़ाली बेड और महीने का किराया WhatsApp पर पूछिए।',
+                    'highlights' => [
+                        ['title' => 'साफ़ कमरे', 'text' => 'कमरे और कॉमन जगह की रोज़ देखभाल होती है।'],
+                        ['title' => 'किराया साफ़-साफ़', 'text' => 'आने से पहले किराया, डिपॉज़िट और उसमें क्या शामिल है, सब बताते हैं।'],
+                        ['title' => 'बात करने वाला कोई है', 'text' => 'कुछ ठीक न हो तो बताइए, हम देखते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'कमरे के बारे में पूछिए', 'text' => 'कैसा कमरा और कब से चाहिए, WhatsApp कीजिए।'],
+                        ['title' => 'आकर देखिए', 'text' => 'कमरा, रसोई और आसपास का इलाका खुद देखिए।'],
+                        ['title' => 'पूरा ख़र्च जानिए', 'text' => 'हम किराया, डिपॉज़िट और नियम समझाते हैं।'],
+                        ['title' => 'रहने आ जाइए', 'text' => 'अपने काग़ज़ात और सामान लेकर आइए।'],
+                    ],
                     'services' => [
                         ['name' => 'सिंगल और शेयरिंग कमरे', 'detail' => 'अपने बजट के हिसाब से चुनिए।'],
                         ['name' => 'खाना', 'detail' => 'नाश्ते और रात के खाने के बारे में पूछिए।'],
@@ -3620,6 +3807,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील PG आणि हॉस्टेल',
                     'about' => '{city} मधील {place} येथे {shop} विद्यार्थी आणि नोकरदारांसाठी जेवण आणि रोजच्या सोयींसह सुरक्षित PG आणि हॉस्टेल खोल्या देतं. रिकामे बेड आणि मासिक भाडं WhatsApp वर विचारा.',
+                    'highlights' => [
+                        ['title' => 'स्वच्छ खोल्या', 'text' => 'खोल्या आणि सामायिक जागांची रोज काळजी घेतली जाते.'],
+                        ['title' => 'भाडं स्पष्ट', 'text' => 'येण्याआधी भाडं, डिपॉझिट आणि त्यात काय मिळतं ते सांगतो.'],
+                        ['title' => 'सांगायला कोणीतरी आहे', 'text' => 'काही बिघडलं तर सांगा, आम्ही बघतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'खोलीबद्दल विचारा', 'text' => 'कशी खोली आणि कधीपासून हवी ते WhatsApp करा.'],
+                        ['title' => 'येऊन पाहा', 'text' => 'खोली, स्वयंपाकघर आणि परिसर स्वतः पाहा.'],
+                        ['title' => 'पूर्ण खर्च जाणून घ्या', 'text' => 'आम्ही भाडं, डिपॉझिट आणि नियम समजावतो.'],
+                        ['title' => 'राहायला या', 'text' => 'कागदपत्रं आणि सामान घेऊन या.'],
+                    ],
                     'services' => [
                         ['name' => 'सिंगल आणि शेअरिंग खोल्या', 'detail' => 'तुमच्या बजेटनुसार निवडा.'],
                         ['name' => 'जेवण', 'detail' => 'नाश्ता आणि रात्रीच्या जेवणाबद्दल विचारा.'],
@@ -3638,6 +3836,17 @@ return [
                 'en' => [
                     'tagline' => 'Banquet hall and lawn for weddings and events in {place}, {city}',
                     'about' => '{shop} in {place}, {city} hosts weddings, receptions, birthdays and get-togethers, with space, seating and help with food and decoration. Check your date on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'See it before you book', 'text' => 'Come and see the hall, the dining area and the parking.'],
+                        ['title' => 'Food and decoration together', 'text' => 'Ask us to arrange both, so you have less to run after.'],
+                        ['title' => 'Cost told clearly', 'text' => 'We tell you what is included and what is extra.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Check your date', 'text' => 'WhatsApp us the date and the number of guests.'],
+                        ['title' => 'Visit the venue', 'text' => 'Walk around and imagine your day here.'],
+                        ['title' => 'Fix the details', 'text' => 'Choose the menu, the decoration and the timing.'],
+                        ['title' => 'Enjoy the day', 'text' => 'We get the place ready before your guests arrive.'],
+                    ],
                     'services' => [
                         ['name' => 'Weddings and receptions', 'detail' => 'Halls and lawns for big and small gatherings.'],
                         ['name' => 'Birthdays and family functions', 'detail' => 'Comfortable spaces for every celebration.'],
@@ -3654,6 +3863,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में शादी और कार्यक्रमों के लिए बैंक्वेट हॉल और लॉन',
                     'about' => '{city} के {place} में {shop} शादी, रिसेप्शन, जन्मदिन और मिलन समारोह करवाता है, जगह, बैठक और खाने-सजावट में मदद के साथ। अपनी तारीख़ WhatsApp पर पूछिए।',
+                    'highlights' => [
+                        ['title' => 'बुक करने से पहले देखिए', 'text' => 'हॉल, खाने की जगह और पार्किंग खुद आकर देखिए।'],
+                        ['title' => 'खाना और सजावट साथ में', 'text' => 'दोनों का इंतज़ाम हमसे कराइए, भागदौड़ कम होगी।'],
+                        ['title' => 'ख़र्च साफ़-साफ़', 'text' => 'क्या शामिल है और क्या अलग से है, हम पहले बताते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'तारीख़ पूछिए', 'text' => 'तारीख़ और मेहमानों की संख्या WhatsApp कीजिए।'],
+                        ['title' => 'जगह देखने आइए', 'text' => 'घूमकर देखिए और अपना दिन यहाँ सोचिए।'],
+                        ['title' => 'बातें तय कीजिए', 'text' => 'मेन्यू, सजावट और समय चुनिए।'],
+                        ['title' => 'दिन का आनंद लीजिए', 'text' => 'मेहमानों के आने से पहले हम जगह तैयार रखते हैं।'],
+                    ],
                     'services' => [
                         ['name' => 'शादी और रिसेप्शन', 'detail' => 'बड़े-छोटे समारोहों के लिए हॉल और लॉन।'],
                         ['name' => 'जन्मदिन और पारिवारिक कार्यक्रम', 'detail' => 'हर जश्न के लिए आरामदायक जगह।'],
@@ -3670,6 +3890,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील लग्न आणि कार्यक्रमांसाठी बँक्वेट हॉल आणि लॉन',
                     'about' => '{city} मधील {place} येथे {shop} लग्न, रिसेप्शन, वाढदिवस आणि स्नेहसंमेलनं करून देतं, जागा, बैठक व्यवस्था आणि जेवण-सजावटीतील मदतीसह. तुमची तारीख WhatsApp वर विचारा.',
+                    'highlights' => [
+                        ['title' => 'बुक करण्याआधी पाहा', 'text' => 'हॉल, जेवणाची जागा आणि पार्किंग स्वतः येऊन पाहा.'],
+                        ['title' => 'जेवण आणि सजावट एकत्र', 'text' => 'दोन्हीची व्यवस्था आमच्याकडे द्या, धावपळ कमी होईल.'],
+                        ['title' => 'खर्च स्पष्ट', 'text' => 'काय समाविष्ट आहे आणि काय वेगळं, ते आधीच सांगतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'तारीख विचारा', 'text' => 'तारीख आणि पाहुण्यांची संख्या WhatsApp करा.'],
+                        ['title' => 'जागा पाहायला या', 'text' => 'फिरून पाहा आणि तुमचा दिवस इथे डोळ्यासमोर आणा.'],
+                        ['title' => 'तपशील ठरवा', 'text' => 'मेन्यू, सजावट आणि वेळ निवडा.'],
+                        ['title' => 'दिवसाचा आनंद घ्या', 'text' => 'पाहुणे येण्याआधी आम्ही जागा तयार ठेवतो.'],
+                    ],
                     'services' => [
                         ['name' => 'लग्न आणि रिसेप्शन', 'detail' => 'लहान-मोठ्या समारंभांसाठी हॉल आणि लॉन.'],
                         ['name' => 'वाढदिवस आणि कौटुंबिक कार्यक्रम', 'detail' => 'प्रत्येक सोहळ्यासाठी आरामदायक जागा.'],
@@ -3688,6 +3919,17 @@ return [
                 'en' => [
                     'tagline' => 'Tours, travel and ticket booking in {place}, {city}',
                     'about' => '{shop} in {place}, {city} plans tours and books trains, flights, buses, hotels and cabs, for families, groups and pilgrimages. Tell us where you want to go on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Planned for you', 'text' => 'Tell us the days and the budget, and we plan the trip around them.'],
+                        ['title' => 'Everything in one place', 'text' => 'Tickets, hotels and cabs, so you make one call and not five.'],
+                        ['title' => 'With you on the trip', 'text' => 'Call or WhatsApp us if anything changes on the way.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us the plan', 'text' => 'WhatsApp us the place, the dates and how many people.'],
+                        ['title' => 'Get a trip plan', 'text' => 'We send the route, the stay and the price.'],
+                        ['title' => 'Confirm and pay', 'text' => 'We book it once you are happy with the plan.'],
+                        ['title' => 'Pack and go', 'text' => 'You get your tickets and details on WhatsApp.'],
+                    ],
                     'services' => [
                         ['name' => 'Tour packages', 'detail' => 'Family trips, honeymoons and holidays.'],
                         ['name' => 'Pilgrimage tours', 'detail' => 'Planned trips to holy places.'],
@@ -3704,6 +3946,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में टूर, ट्रैवल और टिकट बुकिंग',
                     'about' => '{city} के {place} में {shop} परिवारों, ग्रुप और तीर्थयात्रा के लिए टूर की योजना बनाता है और ट्रेन, फ़्लाइट, बस, होटल और कैब बुक करता है। कहाँ जाना है, WhatsApp पर बताइए।',
+                    'highlights' => [
+                        ['title' => 'आपके हिसाब से प्लान', 'text' => 'दिन और बजट बताइए, हम उसी के हिसाब से यात्रा बनाते हैं।'],
+                        ['title' => 'सब कुछ एक जगह', 'text' => 'टिकट, होटल और कैब, यानी पाँच नहीं, एक ही कॉल।'],
+                        ['title' => 'सफ़र में भी साथ', 'text' => 'रास्ते में कुछ बदले, तो कॉल या WhatsApp कीजिए।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'प्लान बताइए', 'text' => 'जगह, तारीख़ और कितने लोग, WhatsApp पर भेजिए।'],
+                        ['title' => 'यात्रा का प्लान पाइए', 'text' => 'हम रूट, ठहरने की जगह और दाम भेजते हैं।'],
+                        ['title' => 'कन्फ़र्म कीजिए', 'text' => 'प्लान पसंद आए, तब हम बुकिंग करते हैं।'],
+                        ['title' => 'सामान बाँधिए, चलिए', 'text' => 'टिकट और जानकारी आपको WhatsApp पर मिलती है।'],
+                    ],
                     'services' => [
                         ['name' => 'टूर पैकेज', 'detail' => 'परिवार की यात्रा, हनीमून और छुट्टियाँ।'],
                         ['name' => 'तीर्थयात्रा', 'detail' => 'पवित्र स्थलों की योजनाबद्ध यात्रा।'],
@@ -3720,6 +3973,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मध्ये टूर, ट्रॅव्हल आणि तिकीट बुकिंग',
                     'about' => '{city} मधील {place} येथे {shop} कुटुंबं, ग्रुप आणि तीर्थयात्रांसाठी टूरचं नियोजन करतं आणि ट्रेन, फ्लाइट, बस, हॉटेल आणि कॅब बुक करतं. कुठे जायचं आहे ते WhatsApp वर सांगा.',
+                    'highlights' => [
+                        ['title' => 'तुमच्या सोयीचं नियोजन', 'text' => 'दिवस आणि बजेट सांगा, त्यानुसार आम्ही सहल आखतो.'],
+                        ['title' => 'सगळं एकाच ठिकाणी', 'text' => 'तिकीट, हॉटेल आणि कॅब, म्हणजे पाच नाही, एकच कॉल.'],
+                        ['title' => 'प्रवासातही सोबत', 'text' => 'वाटेत काही बदललं तर कॉल किंवा WhatsApp करा.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'बेत सांगा', 'text' => 'ठिकाण, तारखा आणि किती जण, WhatsApp वर पाठवा.'],
+                        ['title' => 'सहलीचा प्लॅन मिळवा', 'text' => 'आम्ही मार्ग, मुक्काम आणि दर पाठवतो.'],
+                        ['title' => 'कन्फर्म करा', 'text' => 'प्लॅन आवडला की आम्ही बुकिंग करतो.'],
+                        ['title' => 'बॅग भरा, निघा', 'text' => 'तिकिटं आणि माहिती तुम्हाला WhatsApp वर मिळते.'],
+                    ],
                     'services' => [
                         ['name' => 'टूर पॅकेज', 'detail' => 'कौटुंबिक सहल, हनिमून आणि सुट्ट्या.'],
                         ['name' => 'तीर्थयात्रा', 'detail' => 'पवित्र स्थळांची नियोजित यात्रा.'],
@@ -3879,6 +4143,17 @@ return [
                 'en' => [
                     'tagline' => 'Property dealer for flats, plots and shops in {place}, {city}',
                     'about' => '{shop} in {place}, {city} helps you buy, sell or rent flats, houses, plots and shops, with site visits and help with paperwork. Tell us what you are looking for on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Homes that fit your budget', 'text' => 'Tell us your budget and area, and we show you what matches.'],
+                        ['title' => 'We come along', 'text' => 'We take you to see the place and answer your questions.'],
+                        ['title' => 'Help with the papers', 'text' => 'We explain the documents and the steps before you decide.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us what you want', 'text' => 'Buy, rent or sell: WhatsApp us the area and the budget.'],
+                        ['title' => 'See the options', 'text' => 'We share photos and prices that match.'],
+                        ['title' => 'Visit the property', 'text' => 'We fix a time and show you the place.'],
+                        ['title' => 'Decide and register', 'text' => 'We help with the talks and the papers.'],
+                    ],
                     'services' => [
                         ['name' => 'Buy a home', 'detail' => 'Flats and houses that fit your budget.'],
                         ['name' => 'Plots and land', 'detail' => 'Residential and commercial plots.'],
@@ -3895,6 +4170,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में फ़्लैट, प्लॉट और दुकान के प्रॉपर्टी डीलर',
                     'about' => '{city} के {place} में {shop} फ़्लैट, मकान, प्लॉट और दुकान ख़रीदने, बेचने या किराए पर लेने में मदद करता है, साइट विज़िट और काग़ज़ात में मदद के साथ। क्या ढूँढ रहे हैं, WhatsApp पर बताइए।',
+                    'highlights' => [
+                        ['title' => 'बजट में सही घर', 'text' => 'बजट और इलाका बताइए, हम वैसा ही दिखाते हैं।'],
+                        ['title' => 'साथ चलते हैं', 'text' => 'जगह दिखाने हम साथ चलते हैं और सवालों के जवाब देते हैं।'],
+                        ['title' => 'काग़ज़ात में मदद', 'text' => 'फ़ैसले से पहले काग़ज़ात और प्रक्रिया समझाते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'क्या चाहिए, बताइए', 'text' => 'ख़रीदना, किराया या बेचना: इलाका और बजट WhatsApp कीजिए।'],
+                        ['title' => 'विकल्प देखिए', 'text' => 'हम वैसी जगहों की फ़ोटो और दाम भेजते हैं।'],
+                        ['title' => 'जगह देखने चलिए', 'text' => 'समय तय करके हम जगह दिखाते हैं।'],
+                        ['title' => 'फ़ैसला और रजिस्ट्री', 'text' => 'बातचीत और काग़ज़ात में हम मदद करते हैं।'],
+                    ],
                     'services' => [
                         ['name' => 'घर ख़रीदिए', 'detail' => 'आपके बजट में फ़्लैट और मकान।'],
                         ['name' => 'प्लॉट और ज़मीन', 'detail' => 'रिहायशी और कमर्शियल प्लॉट।'],
@@ -3911,6 +4197,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील फ्लॅट, प्लॉट आणि दुकानांसाठी प्रॉपर्टी डीलर',
                     'about' => '{city} मधील {place} येथे {shop} फ्लॅट, घर, प्लॉट आणि दुकानं खरेदी, विक्री किंवा भाड्याने घेण्यास मदत करतं, साइट भेटी आणि कागदपत्रांतील मदतीसह. काय शोधताय ते WhatsApp वर सांगा.',
+                    'highlights' => [
+                        ['title' => 'बजेटमधलं घर', 'text' => 'बजेट आणि भाग सांगा, तसंच आम्ही दाखवतो.'],
+                        ['title' => 'आम्ही सोबत येतो', 'text' => 'जागा दाखवायला सोबत येतो आणि प्रश्नांची उत्तरं देतो.'],
+                        ['title' => 'कागदपत्रांत मदत', 'text' => 'निर्णयाआधी कागदपत्रं आणि प्रक्रिया समजावतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'काय हवं ते सांगा', 'text' => 'खरेदी, भाडं की विक्री: भाग आणि बजेट WhatsApp करा.'],
+                        ['title' => 'पर्याय पाहा', 'text' => 'तशा जागांचे फोटो आणि किंमती पाठवतो.'],
+                        ['title' => 'जागा पाहायला या', 'text' => 'वेळ ठरवून आम्ही जागा दाखवतो.'],
+                        ['title' => 'निर्णय आणि नोंदणी', 'text' => 'बोलणी आणि कागदपत्रांत आम्ही मदत करतो.'],
+                    ],
                     'services' => [
                         ['name' => 'घर खरेदी', 'detail' => 'तुमच्या बजेटमधील फ्लॅट आणि घरं.'],
                         ['name' => 'प्लॉट आणि जमीन', 'detail' => 'निवासी आणि व्यावसायिक प्लॉट.'],
@@ -3929,6 +4226,17 @@ return [
                 'en' => [
                     'tagline' => 'Building materials, hardware and sanitary in {place}, {city}',
                     'about' => '{shop} in {place}, {city} supplies cement, steel, tiles, sanitaryware, plumbing, electricals, paints and hardware for homes and sites. Send your list on WhatsApp for rates and delivery.',
+                    'highlights' => [
+                        ['title' => 'Everything for the site', 'text' => 'Cement, steel, tiles and fittings from one shop.'],
+                        ['title' => 'Quantity made easy', 'text' => 'Tell us the size of the work and we help you work out the quantity.'],
+                        ['title' => 'Rate before you order', 'text' => 'WhatsApp us the list and we send today’s rate.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Send your list', 'text' => 'WhatsApp the material and the quantity.'],
+                        ['title' => 'Get the rate', 'text' => 'We tell you what is in stock and the price.'],
+                        ['title' => 'Place the order', 'text' => 'Confirm the brand, the quantity and the day.'],
+                        ['title' => 'Collect or get delivery', 'text' => 'Pick it up, or ask about delivery to your site.'],
+                    ],
                     'services' => [
                         ['name' => 'Cement, steel and sand', 'detail' => 'Core materials for construction.'],
                         ['name' => 'Tiles and sanitaryware', 'detail' => 'Floor and wall tiles, basins, taps and fittings.'],
@@ -3945,6 +4253,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में बिल्डिंग मटेरियल, हार्डवेयर और सैनिटरी',
                     'about' => '{city} के {place} में {shop} घरों और साइट के लिए सीमेंट, सरिया, टाइल्स, सैनिटरी, प्लंबिंग, इलेक्ट्रिकल, पेंट और हार्डवेयर देता है। रेट और डिलीवरी के लिए अपनी लिस्ट WhatsApp कीजिए।',
+                    'highlights' => [
+                        ['title' => 'साइट का पूरा सामान', 'text' => 'सीमेंट, सरिया, टाइल्स और फ़िटिंग, एक ही दुकान से।'],
+                        ['title' => 'मात्रा का हिसाब आसान', 'text' => 'काम कितना है बताइए, कितना सामान लगेगा, हम बताते हैं।'],
+                        ['title' => 'ऑर्डर से पहले रेट', 'text' => 'लिस्ट WhatsApp कीजिए, आज का रेट भेजते हैं।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'लिस्ट भेजिए', 'text' => 'सामान और मात्रा WhatsApp कीजिए।'],
+                        ['title' => 'रेट पाइए', 'text' => 'क्या स्टॉक में है और दाम क्या है, बताते हैं।'],
+                        ['title' => 'ऑर्डर दीजिए', 'text' => 'ब्रांड, मात्रा और दिन तय कीजिए।'],
+                        ['title' => 'ले जाइए या मँगाइए', 'text' => 'खुद ले जाइए, या साइट पर डिलीवरी के बारे में पूछिए।'],
+                    ],
                     'services' => [
                         ['name' => 'सीमेंट, सरिया और रेत', 'detail' => 'निर्माण का बुनियादी सामान।'],
                         ['name' => 'टाइल्स और सैनिटरी', 'detail' => 'फ़र्श और दीवार की टाइल्स, बेसिन, नल और फ़िटिंग।'],
@@ -3961,6 +4280,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील बांधकाम साहित्य, हार्डवेअर आणि सॅनिटरी',
                     'about' => '{city} मधील {place} येथे {shop} घरं आणि साइटसाठी सिमेंट, स्टील, टाइल्स, सॅनिटरी, प्लंबिंग, इलेक्ट्रिकल, रंग आणि हार्डवेअर पुरवतं. दर आणि डिलिव्हरीसाठी तुमची यादी WhatsApp करा.',
+                    'highlights' => [
+                        ['title' => 'साइटचं सगळं साहित्य', 'text' => 'सिमेंट, सळई, टाइल्स आणि फिटिंग, एकाच दुकानातून.'],
+                        ['title' => 'किती लागेल ते सोपं', 'text' => 'काम किती आहे सांगा, किती साहित्य लागेल ते सांगतो.'],
+                        ['title' => 'ऑर्डरआधी दर', 'text' => 'यादी WhatsApp करा, आजचा दर पाठवतो.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'यादी पाठवा', 'text' => 'साहित्य आणि प्रमाण WhatsApp करा.'],
+                        ['title' => 'दर मिळवा', 'text' => 'काय स्टॉकमध्ये आहे आणि किंमत काय, ते सांगतो.'],
+                        ['title' => 'ऑर्डर द्या', 'text' => 'ब्रँड, प्रमाण आणि दिवस ठरवा.'],
+                        ['title' => 'घेऊन जा किंवा मागवा', 'text' => 'स्वतः घेऊन जा, किंवा साइटवर डिलिव्हरीबद्दल विचारा.'],
+                    ],
                     'services' => [
                         ['name' => 'सिमेंट, स्टील आणि वाळू', 'detail' => 'बांधकामाचं मूलभूत साहित्य.'],
                         ['name' => 'टाइल्स आणि सॅनिटरी', 'detail' => 'फरशी आणि भिंतीच्या टाइल्स, बेसिन, नळ आणि फिटिंग.'],
@@ -4861,6 +5191,17 @@ return [
                 'en' => [
                     'tagline' => 'Plant nursery in {place}, {city}',
                     'about' => '{shop} in {place}, {city} grows and sells flowering plants, fruit plants, indoor plants, seedlings, pots and garden supplies. Ask what is in stock on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'The right plant for the place', 'text' => 'Tell us about the sun and the space, and we suggest what will grow.'],
+                        ['title' => 'We tell you the care', 'text' => 'How much water, how much sun, and when to feed it.'],
+                        ['title' => 'Check on WhatsApp', 'text' => 'Ask for a photo and the price before you come.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us the space', 'text' => 'Balcony, garden, farm or office: send a photo.'],
+                        ['title' => 'Get suggestions', 'text' => 'We suggest plants that suit the light and the season.'],
+                        ['title' => 'Choose your plants', 'text' => 'See them here and pick the ones you like.'],
+                        ['title' => 'Watch them grow', 'text' => 'Message us a photo if a plant looks weak.'],
+                    ],
                     'services' => [
                         ['name' => 'Flowering and indoor plants', 'detail' => 'Plants for homes, balconies and offices.'],
                         ['name' => 'Fruit plants and saplings', 'detail' => 'Healthy plants for gardens and farms.'],
@@ -4877,6 +5218,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} में पौधों की नर्सरी',
                     'about' => '{city} के {place} में {shop} फूलों के पौधे, फलदार पौधे, इनडोर पौधे, पौध, गमले और बागवानी का सामान उगाता और बेचता है। क्या स्टॉक में है, WhatsApp पर पूछिए।',
+                    'highlights' => [
+                        ['title' => 'जगह के हिसाब से पौधा', 'text' => 'धूप और जगह बताइए, क्या उगेगा, हम बताते हैं।'],
+                        ['title' => 'देखभाल भी बताते हैं', 'text' => 'कितना पानी, कितनी धूप और खाद कब देनी है।'],
+                        ['title' => 'WhatsApp पर पूछिए', 'text' => 'आने से पहले फ़ोटो और दाम मँगा लीजिए।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'जगह बताइए', 'text' => 'बालकनी, बगीचा, खेत या ऑफ़िस: फ़ोटो भेजिए।'],
+                        ['title' => 'सलाह लीजिए', 'text' => 'रोशनी और मौसम के हिसाब से पौधे बताते हैं।'],
+                        ['title' => 'पौधे चुनिए', 'text' => 'यहाँ देखिए और जो पसंद आएँ, ले जाइए।'],
+                        ['title' => 'बढ़ते देखिए', 'text' => 'पौधा कमज़ोर लगे तो फ़ोटो भेजिए।'],
+                    ],
                     'services' => [
                         ['name' => 'फूल और इनडोर पौधे', 'detail' => 'घर, बालकनी और ऑफ़िस के लिए पौधे।'],
                         ['name' => 'फलदार पौधे', 'detail' => 'बगीचे और खेत के लिए स्वस्थ पौधे।'],
@@ -4893,6 +5245,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} मधील रोपवाटिका',
                     'about' => '{city} मधील {place} येथे {shop} फुलझाडं, फळझाडं, इनडोअर झाडं, रोपं, कुंड्या आणि बागकामाचं साहित्य वाढवतं आणि विकतं. स्टॉकमध्ये काय आहे ते WhatsApp वर विचारा.',
+                    'highlights' => [
+                        ['title' => 'जागेला योग्य रोप', 'text' => 'ऊन आणि जागा सांगा, काय वाढेल ते आम्ही सांगतो.'],
+                        ['title' => 'निगाही सांगतो', 'text' => 'किती पाणी, किती ऊन आणि खत कधी द्यायचं.'],
+                        ['title' => 'WhatsApp वर विचारा', 'text' => 'येण्याआधी फोटो आणि किंमत मागवा.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'जागा सांगा', 'text' => 'बाल्कनी, बाग, शेत किंवा ऑफिस: फोटो पाठवा.'],
+                        ['title' => 'सल्ला घ्या', 'text' => 'प्रकाश आणि हंगामानुसार रोपं सुचवतो.'],
+                        ['title' => 'रोपं निवडा', 'text' => 'इथे पाहा आणि आवडतील ती घेऊन जा.'],
+                        ['title' => 'वाढताना पाहा', 'text' => 'रोप कमजोर वाटलं तर फोटो पाठवा.'],
+                    ],
                     'services' => [
                         ['name' => 'फुलझाडं आणि इनडोअर झाडं', 'detail' => 'घर, बाल्कनी आणि ऑफिससाठी झाडं.'],
                         ['name' => 'फळझाडं आणि रोपं', 'detail' => 'बाग आणि शेतासाठी निरोगी रोपं.'],
@@ -4911,6 +5274,17 @@ return [
                 'en' => [
                     'tagline' => 'Fresh farm produce from {place}, {city}',
                     'about' => '{shop} in {place}, {city} sells fresh produce straight from farmers: grains, pulses, vegetables, fruits and more, for homes, shops and bulk buyers. Ask for today’s stock and rates on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'Straight from the farm', 'text' => 'You buy from the people who grow it.'],
+                        ['title' => 'Ask what is in season', 'text' => 'We tell you what is ready now and what is coming.'],
+                        ['title' => 'For homes and shops', 'text' => 'Buy a few kilos, or ask us for a larger lot.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Ask what is ready', 'text' => 'WhatsApp us what you need and how much.'],
+                        ['title' => 'Get today’s price', 'text' => 'We tell you the quality, the price and the quantity.'],
+                        ['title' => 'Fix the day', 'text' => 'Choose a day to collect, or ask about delivery.'],
+                        ['title' => 'Taste the difference', 'text' => 'Tell us how it was, and order again.'],
+                    ],
                     'services' => [
                         ['name' => 'Grains and pulses', 'detail' => 'Clean, sorted grains and pulses.'],
                         ['name' => 'Fruits and vegetables', 'detail' => 'Fresh from the farm, in season.'],
@@ -4927,6 +5301,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} से ताज़ी खेती की उपज',
                     'about' => '{city} के {place} में {shop} किसानों से सीधे ताज़ी उपज बेचता है: अनाज, दालें, सब्ज़ियाँ, फल और भी, घरों, दुकानों और थोक ख़रीदारों के लिए। आज का स्टॉक और रेट WhatsApp पर पूछिए।',
+                    'highlights' => [
+                        ['title' => 'सीधे खेत से', 'text' => 'जो उगाते हैं, उन्हीं से ख़रीदिए।'],
+                        ['title' => 'मौसम में क्या है, पूछिए', 'text' => 'अभी क्या तैयार है और आगे क्या आएगा, हम बताते हैं।'],
+                        ['title' => 'घर और दुकान, दोनों के लिए', 'text' => 'कुछ किलो लीजिए या बड़ी मात्रा के लिए पूछिए।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'क्या तैयार है, पूछिए', 'text' => 'क्या और कितना चाहिए, WhatsApp कीजिए।'],
+                        ['title' => 'आज का भाव जानिए', 'text' => 'क्वालिटी, भाव और मात्रा हम बताते हैं।'],
+                        ['title' => 'दिन तय कीजिए', 'text' => 'ले जाने का दिन चुनिए, या डिलीवरी के बारे में पूछिए।'],
+                        ['title' => 'स्वाद बताइए', 'text' => 'कैसा लगा बताइए, और फिर मँगाइए।'],
+                    ],
                     'services' => [
                         ['name' => 'अनाज और दालें', 'detail' => 'साफ़ और छँटे हुए अनाज और दालें।'],
                         ['name' => 'फल और सब्ज़ियाँ', 'detail' => 'मौसम की, खेत से ताज़ी।'],
@@ -4943,6 +5328,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} येथून ताजा शेतमाल',
                     'about' => '{city} मधील {place} येथे {shop} थेट शेतकऱ्यांकडून ताजा शेतमाल विकतं: धान्य, डाळी, भाज्या, फळं आणि बरंच काही, घरं, दुकानं आणि घाऊक खरेदीदारांसाठी. आजचा स्टॉक आणि दर WhatsApp वर विचारा.',
+                    'highlights' => [
+                        ['title' => 'थेट शेतातून', 'text' => 'जे पिकवतात त्यांच्याकडूनच घ्या.'],
+                        ['title' => 'हंगामात काय आहे ते विचारा', 'text' => 'आत्ता काय तयार आहे आणि पुढे काय येईल ते सांगतो.'],
+                        ['title' => 'घर आणि दुकान, दोघांसाठी', 'text' => 'काही किलो घ्या किंवा मोठ्या मालासाठी विचारा.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'काय तयार आहे ते विचारा', 'text' => 'काय आणि किती हवं ते WhatsApp करा.'],
+                        ['title' => 'आजचा भाव जाणून घ्या', 'text' => 'प्रत, भाव आणि प्रमाण आम्ही सांगतो.'],
+                        ['title' => 'दिवस ठरवा', 'text' => 'नेण्याचा दिवस निवडा, किंवा डिलिव्हरीबद्दल विचारा.'],
+                        ['title' => 'चव सांगा', 'text' => 'कसं वाटलं ते सांगा, आणि पुन्हा मागवा.'],
+                    ],
                     'services' => [
                         ['name' => 'धान्य आणि डाळी', 'detail' => 'स्वच्छ, निवडलेलं धान्य आणि डाळी.'],
                         ['name' => 'फळं आणि भाज्या', 'detail' => 'हंगामातील, शेतातून ताज्या.'],
@@ -4961,6 +5357,17 @@ return [
                 'en' => [
                     'tagline' => 'Fresh milk, dairy and poultry from {place}, {city}',
                     'about' => '{shop} in {place}, {city} supplies fresh milk, dairy products, eggs and poultry, with daily delivery for homes and regular supply for shops. Ask about daily delivery on WhatsApp.',
+                    'highlights' => [
+                        ['title' => 'From our own farm', 'text' => 'Milk and eggs from animals we look after ourselves.'],
+                        ['title' => 'You can come and see', 'text' => 'Visit the farm and see how things are done.'],
+                        ['title' => 'Daily or once', 'text' => 'Ask for daily milk, or an order for a function.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'Tell us how much', 'text' => 'WhatsApp us what you need and how often.'],
+                        ['title' => 'Get the price', 'text' => 'We tell you the price and the timing.'],
+                        ['title' => 'Start with a small order', 'text' => 'Try it first, then decide.'],
+                        ['title' => 'Make it regular', 'text' => 'Ask us about daily supply to your home or shop.'],
+                    ],
                     'services' => [
                         ['name' => 'Fresh milk', 'detail' => 'Cow and buffalo milk, delivered daily.'],
                         ['name' => 'Dairy products', 'detail' => 'Curd, paneer, ghee and buttermilk.'],
@@ -4977,6 +5384,17 @@ return [
                 'hi' => [
                     'tagline' => '{place}, {city} से ताज़ा दूध, डेयरी और पोल्ट्री',
                     'about' => '{city} के {place} में {shop} ताज़ा दूध, डेयरी उत्पाद, अंडे और पोल्ट्री देता है, घरों के लिए रोज़ डिलीवरी और दुकानों के लिए नियमित सप्लाई के साथ। रोज़ की डिलीवरी WhatsApp पर पूछिए।',
+                    'highlights' => [
+                        ['title' => 'हमारे अपने फ़ार्म से', 'text' => 'दूध और अंडे उन पशुओं से, जिनकी देखभाल हम खुद करते हैं।'],
+                        ['title' => 'आकर देख सकते हैं', 'text' => 'फ़ार्म पर आइए और देखिए कि काम कैसे होता है।'],
+                        ['title' => 'रोज़ या एक बार', 'text' => 'रोज़ का दूध हो या कार्यक्रम का ऑर्डर, पूछिए।'],
+                    ],
+                    'steps' => [
+                        ['title' => 'कितना चाहिए, बताइए', 'text' => 'क्या और कितनी बार चाहिए, WhatsApp कीजिए।'],
+                        ['title' => 'दाम जानिए', 'text' => 'दाम और समय हम बताते हैं।'],
+                        ['title' => 'छोटे ऑर्डर से शुरू कीजिए', 'text' => 'पहले आज़माइए, फिर तय कीजिए।'],
+                        ['title' => 'रोज़ का कीजिए', 'text' => 'घर या दुकान पर रोज़ की सप्लाई के बारे में पूछिए।'],
+                    ],
                     'services' => [
                         ['name' => 'ताज़ा दूध', 'detail' => 'गाय और भैंस का दूध, रोज़ घर तक।'],
                         ['name' => 'डेयरी उत्पाद', 'detail' => 'दही, पनीर, घी और छाछ।'],
@@ -4993,6 +5411,17 @@ return [
                 'mr' => [
                     'tagline' => '{place}, {city} येथून ताजं दूध, डेअरी आणि पोल्ट्री',
                     'about' => '{city} मधील {place} येथे {shop} ताजं दूध, दुग्धजन्य पदार्थ, अंडी आणि पोल्ट्री पुरवतं, घरांसाठी रोज डिलिव्हरी आणि दुकानांसाठी नियमित पुरवठ्यासह. रोजच्या डिलिव्हरीबद्दल WhatsApp वर विचारा.',
+                    'highlights' => [
+                        ['title' => 'आमच्याच फार्ममधून', 'text' => 'दूध आणि अंडी, ज्यांची काळजी आम्ही स्वतः घेतो त्या जनावरांची.'],
+                        ['title' => 'येऊन पाहू शकता', 'text' => 'फार्मवर या आणि काम कसं चालतं ते पाहा.'],
+                        ['title' => 'रोज किंवा एकदा', 'text' => 'रोजचं दूध असो किंवा कार्यक्रमाची ऑर्डर, विचारा.'],
+                    ],
+                    'steps' => [
+                        ['title' => 'किती हवं ते सांगा', 'text' => 'काय आणि किती वेळा हवं ते WhatsApp करा.'],
+                        ['title' => 'किंमत जाणून घ्या', 'text' => 'किंमत आणि वेळ आम्ही सांगतो.'],
+                        ['title' => 'छोट्या ऑर्डरने सुरुवात करा', 'text' => 'आधी वापरून पाहा, मग ठरवा.'],
+                        ['title' => 'रोजचं करा', 'text' => 'घरी किंवा दुकानात रोजच्या पुरवठ्याबद्दल विचारा.'],
+                    ],
                     'services' => [
                         ['name' => 'ताजं दूध', 'detail' => 'गाय आणि म्हशीचं दूध, रोज घरपोच.'],
                         ['name' => 'दुग्धजन्य पदार्थ', 'detail' => 'दही, पनीर, तूप आणि ताक.'],

@@ -79,6 +79,7 @@
             "sub": "Name line, about, timings, phone and address",
             "tagline": "Short line about your shop",
             "taglinePh": "e.g. Phones and repairs you can trust",
+            "taglineHint": "A few words without your town become the big line at the top of your website.",
             "about": "About your shop",
             "aboutPh": "Tell customers who you are and what you do",
             "hours": "Opening hours",

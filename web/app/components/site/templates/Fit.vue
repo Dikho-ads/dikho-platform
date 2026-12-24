@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Fit: fitness & sports (design canvas t11). Near-black with an electric-lime accent, Anton + Inter.
+// Fit: gyms, sports, studios. Black and one loud colour, cut on a slant; the thing you train with is bigger than the words about it.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site, () => ({ a: '#ffffff', b: '#39424f' }));
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -15,36 +16,21 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     trialShort: 'ctaShort',
     seePlans: 'servicesSee',
     plansTitle: 'servicesTitle',
-    plansNote: 'servicesNote',
     shopTitle: 'productsTitle',
     stepsTitle: 'stepsTitle',
     whyTitle: 'whyTitle',
     reviewsTitle: 'reviewsTitle',
     visitTitle: 'visitTitle',
     faqTitle: 'faqTitle',
-    yearsSmall: 'yearsSmall',
-    sinceSmall: 'sinceSmall',
     gallery: 'photosTitle',
 };
 const t = useSiteCopy(props.site, {
     navReviews: { en: 'Reviews', hi: 'रिव्यू', mr: 'रिव्ह्यू' },
-    sinceBig: { en: 'Since {year}', hi: '{year} से', mr: '{year} पासून' },
-    ratingSmall: { en: 'on {source} · {count} reviews', hi: '{source} पर · {count} रिव्यू', mr: '{source} वर · {count} रिव्ह्यू' },
 }, FROM_TYPE);
 
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
-
-/** Hero tiles from real data only: the cover photo, the founding year, the rating. Two at most. */
-const tiles = computed(() => {
-    const out: { kind: 'photo' | 'stat'; big?: string; small?: string }[] = [];
-    if (s.value.cover_url) out.push({ kind: 'photo' });
-    if (s.value.since_year)
-        out.push({ kind: 'stat', big: t('sinceBig', { year: s.value.since_year }), small: s.value.years ? t('yearsSmall', { n: s.value.years }) : t('sinceSmall') });
-    if (s.value.rating) out.push({ kind: 'stat', big: `${s.value.rating.value} ★`, small: t('ratingSmall', { source: s.value.rating.source, count: s.value.rating.count }) });
-    return out.slice(0, 2);
-});
 
 /** "₹3,900 per quarter" -> big amount + the rest; plan details split on " · " into a tick list. */
 function splitPrice(price: string | null) {
@@ -54,13 +40,12 @@ function splitPrice(price: string | null) {
     return { big: m[0], rest: price.replace(m[0], '').replace(/\s+/g, ' ').trim().replace(/^[·,–-]\s*/, ''), plain: false };
 }
 const ticks = (detail: string | null) => (detail ? detail.split(/\s+·\s+|\n/).map((x) => x.trim()).filter(Boolean) : []);
-const pad = (i: number) => String(i + 1).padStart(2, '0');
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 </script>
 
 <template>
-    <div class="fi">
+    <div class="fi" :style="show.vars" :lang="s.locale">
         <header class="fi-head">
             <div class="fi-wrap fi-head__in">
                 <a href="#top" class="fi-brand">
@@ -91,49 +76,31 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="fi-hero">
-            <div class="fi-wrap fi-hero__in">
-                <p class="fi-eyebrow">{{ [s.type.label, place].filter(Boolean).join(' · ') }}</p>
-                <h1 class="fi-h1">
-                    <template v-if="s.tagline"><span class="fi-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                    <template v-else>{{ s.name }}</template>
-                </h1>
-                <div class="fi-hero__grid" :class="{ solo: !tiles.length }">
-                    <div class="fi-hero__copy">
-                        <p v-if="s.about" class="fi-lead">{{ s.about }}</p>
-                        <div class="fi-cta">
-                            <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="fi-btn fi-btn--acc fi-btn--lg" @click="tap('whatsapp')">{{ t('trial') }}</a>
-                            <a v-if="s.services.length" href="#plans" class="fi-btn fi-btn--line fi-btn--lg">{{ t('seePlans') }}</a>
-                        </div>
-                        <div v-if="s.brands.length" class="fi-chips">
-                            <span v-for="b in s.brands" :key="b">{{ b }}</span>
-                        </div>
-                        <div v-if="s.offer" class="fi-offer">
-                            <span class="fi-offer__tag">{{ t('offer') }}</span>
-                            <span><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template></span>
-                            <span v-if="s.offer.ends_on" class="fi-muted">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
-                        </div>
-                    </div>
-                    <div v-if="tiles.length" class="fi-tiles" :class="{ one: tiles.length === 1 }">
-                        <div v-for="(tile, i) in tiles" :key="i" class="fi-tile" :class="{ lime: i === 1 || tiles.length === 1, photo: tile.kind === 'photo' }">
-                            <img v-if="tile.kind === 'photo'" :src="s.cover_url!" :alt="s.name" />
-                            <template v-else>
-                                <b>{{ tile.big }}</b>
-                                <span>{{ tile.small }}</span>
-                            </template>
-                        </div>
+            <div class="fi-slant" aria-hidden="true"></div>
+            <div class="fi-wrap fi-hero__grid">
+                <div class="fi-hero__copy">
+                    <h1 class="fi-h1" :class="{ long: show.hero.long }"><span class="sk-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="fi-facts" />
+                    <div class="fi-cta">
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="fi-btn fi-btn--acc fi-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('trial') }}</a>
+                        <a v-if="s.services.length" href="#plans" class="fi-btn fi-btn--line fi-btn--lg">{{ t('seePlans') }}</a>
                     </div>
                 </div>
+                <SiteStage :view="show.stage" :name="s.name" :max="1" class="fi-stage" />
             </div>
         </section>
 
+        <div v-if="s.offer" class="fi-wrap fi-offer">
+            <SiteOffer :site="s" :t="t" />
+        </div>
+
         <section v-if="s.services.length" id="plans" class="fi-sec fi-sec--light">
             <div class="fi-wrap fi-stack">
-                <div class="fi-row">
-                    <h2 class="fi-h2">{{ t('plansTitle') }}</h2>
-                    <span class="fi-note">{{ t('plansNote') }}</span>
-                </div>
-                <div class="fi-plans">
-                    <div v-for="row in s.services" :key="row.name" class="fi-plan">
+                <h2 class="fi-h2">{{ t('plansTitle') }}</h2>
+                <SiteServices v-if="!s.services.some((x) => x.price)" :items="s.services" :arts="show.services" look="tiles" />
+                <div v-else class="fi-plans">
+                    <div v-for="(row, i) in s.services" :key="row.name" class="fi-plan">
+                        <span class="fi-plan__pic"><SiteArt :art="show.services[i]!" :name="row.name" /></span>
                         <h3 class="fi-plan__name">{{ row.name }}</h3>
                         <template v-if="splitPrice(row.price)">
                             <span class="fi-plan__price" :class="{ plain: splitPrice(row.price)!.plain }">{{ splitPrice(row.price)!.big }}</span>
@@ -150,61 +117,19 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
             </div>
         </section>
 
-        <section v-if="s.highlights.length" class="fi-sec">
-            <div class="fi-wrap fi-stack">
-                <h2 class="fi-h2">{{ t('whyTitle') }}</h2>
-                <div class="fi-grid3">
-                    <div v-for="(h, i) in s.highlights" :key="h.title" class="fi-hl">
-                        <span class="fi-hl__no">{{ pad(i) }}</span>
-                        <h3 class="fi-h3">{{ h.title }}</h3>
-                        <p class="fi-muted">{{ h.text }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.steps.length" class="fi-sec" :class="{ 'fi-sec--tight': s.highlights.length }">
-            <div class="fi-wrap fi-stack">
-                <h2 class="fi-h2">{{ t('stepsTitle') }}</h2>
-                <ol class="fi-steps">
-                    <li v-for="(st, i) in s.steps" :key="i" class="fi-step">
-                        <span class="fi-step__no">{{ i + 1 }}</span>
-                        <h3 class="fi-h3">{{ st.title }}</h3>
-                        <p class="fi-muted">{{ st.text }}</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section v-if="s.products.length" id="shop" class="fi-sec" :class="{ 'fi-sec--tight': s.highlights.length || s.steps.length }">
+        <section v-if="s.products.length" id="shop" class="fi-sec">
             <div class="fi-wrap fi-stack">
                 <h2 class="fi-h2">{{ t('shopTitle') }}</h2>
                 <div class="fi-products">
-                    <article v-for="p in s.products" :key="p.id" class="fi-product">
+                    <article v-for="(p, i) in s.products" :key="p.id" class="fi-product">
                         <div class="fi-product__img">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <span v-else class="fi-product__ph" aria-hidden="true">{{ p.name.slice(0, 1) }}</span>
+                            <SiteArt :photo="p.image_url" :art="show.products[i]!" :name="p.name" />
                             <span v-if="p.offer" class="fi-product__tag">{{ p.offer }}</span>
                         </div>
-                        <div class="fi-product__body">
-                            <span v-if="p.category" class="fi-muted fi-small">{{ p.category }}</span>
-                            <h3 class="fi-product__name">{{ p.name }}</h3>
-                            <p v-if="p.description" class="fi-muted fi-small">{{ p.description }}</p>
-                            <span v-if="p.price" class="fi-product__price">{{ p.price }} <s v-if="p.mrp" class="fi-muted">{{ p.mrp }}</s></span>
-                        </div>
+                        <h3 class="fi-product__name">{{ p.name }}</h3>
+                        <span v-if="p.price" class="fi-product__price">{{ p.price }} <s v-if="p.mrp">{{ p.mrp }}</s></span>
+                        <p v-if="p.description" class="fi-product__txt">{{ p.description }}</p>
                     </article>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="fi-sec fi-sec--tight">
-            <div class="fi-wrap fi-stack">
-                <h2 class="fi-h2">{{ t('gallery') }}</h2>
-                <div class="fi-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
-                    </figure>
                 </div>
             </div>
         </section>
@@ -215,15 +140,53 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <h2 class="fi-h2">{{ t('reviewsTitle') }}</h2>
                     <span v-if="s.rating" class="fi-rating">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="fi-grid3">
+                <div class="fi-grid3 sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="fi-review">
                         <div class="fi-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
+                        <blockquote>{{ r.text }}</blockquote>
                         <figcaption class="fi-muted fi-small"><b>{{ r.name }}</b> · {{ r.source }} · {{ r.when }}</figcaption>
                     </figure>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" id="about" class="fi-sec">
+            <div class="fi-wrap fi-about" :class="{ solo: !s.highlights.length }">
+                <div class="fi-about__copy">
+                    <h2 class="fi-h2">{{ s.highlights.length ? t('whyTitle') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                    <div v-if="s.brands.length" class="fi-chips">
+                        <span v-for="b in s.brands" :key="b">{{ b }}</span>
+                    </div>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="fi-sec fi-sec--tight">
+            <div class="fi-wrap fi-stack">
+                <h2 class="fi-h2">{{ t('gallery') }}</h2>
+                <div class="fi-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="fi-sec fi-sec--tight">
+            <div class="fi-wrap fi-stack">
+                <h2 class="fi-h2">{{ t('stepsTitle') }}</h2>
+                <ol class="fi-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i" class="fi-step">
+                        <span class="fi-step__no">{{ i + 1 }}</span>
+                        <h3 class="fi-h3">{{ st.title }}</h3>
+                        <p class="fi-muted">{{ st.text }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -258,7 +221,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div v-if="s.faqs.length" class="fi-stack fi-stack--sm">
                     <h2 class="fi-h2">{{ t('faqTitle') }}</h2>
                     <div>
-                        <details v-for="(f, i) in s.faqs" :key="i" class="fi-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="fi-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="fi-muted">{{ f.a }}</p>
                         </details>
@@ -307,7 +270,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --acc-ink: #4d7c0f;
     --body: Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 96px;
+    --sec: 84px;
     --disp: Anton, 'Noto Sans Devanagari', Impact, sans-serif;
     background: var(--bg);
     color: var(--fg);
@@ -321,6 +284,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-acc: var(--acc);
     --se-acc-fg: var(--bg);
     --se-radius: 14px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --so-bg: var(--acc);
+    --so-fg: var(--bg);
+    --so-tag: var(--bg);
+    --so-tag-fg: var(--acc);
+    --so-radius: 20px;
+    --st-mark: var(--acc);
+    --st-on: var(--bg);
 }
 .fi a {
     color: inherit;
@@ -333,14 +304,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     margin: 0 auto;
     padding: 0 var(--px);
     box-sizing: border-box;
-}
-.fi-vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
 }
 .fi-muted {
     color: var(--muted);
@@ -366,13 +329,13 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-h1 {
     margin: 0;
-    font: 400 clamp(60px, 9.6vw, 140px) / 0.9 var(--disp);
+    font: 400 clamp(66px, 10.6vw, 164px) / 0.9 var(--disp);
     text-transform: uppercase;
-    letter-spacing: 0.005em;
     text-wrap: balance;
     overflow-wrap: break-word;
-    hyphens: auto;
-    max-width: 1100px;
+}
+.fi-h1.long {
+    font-size: clamp(50px, 8.1vw, 124px);
 }
 .fi-h2 {
     margin: 0;
@@ -435,6 +398,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     color: var(--acc);
 }
 .fi-btn {
+    gap: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -508,39 +472,67 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--line);
 }
 
-/* hero */
-.fi-hero {
-    padding: 64px 0 96px;
+/* hero: the slant */
+.fi-h1 small {
+    display: block;
+    margin-top: 22px;
+    font: 500 18.5px/1.45 Inter, 'Noto Sans Devanagari', system-ui, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    max-width: 440px;
+    color: var(--fg2);
 }
-.fi-hero__in {
+.fi-hero {
+    position: relative;
+    overflow: hidden;
+}
+.fi-slant {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 47%;
+    background: var(--acc);
+    clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+}
+.fi-hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    min-height: min(680px, calc(100vh - 90px));
+}
+.fi-hero__copy {
+    grid-area: 1 / 1 / 2 / 9;
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 28px;
+    padding: 48px 0;
+    pointer-events: none;
 }
-.fi-eyebrow {
-    font-weight: 600;
-    font-size: 14px;
-    color: var(--acc);
+.fi-hero__copy a {
+    pointer-events: auto;
 }
-.fi-hero__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 64px;
-    align-items: end;
+.fi-stage {
+    grid-area: 1 / 7 / 2 / 13;
+    height: 540px;
+    overflow: visible;
 }
-.fi-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 720px;
+.fi-stage.ss--scene > :deep(img) {
+    filter: drop-shadow(0 26px 24px rgb(0 0 0 / 0.3));
 }
-.fi-hero__copy {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+.fi-stage.ss--photo {
+    align-self: stretch;
+    height: auto;
+    margin-right: min(calc(var(--px) * -1), calc((100vw - 1280px) / -2 - var(--px)));
+    clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
 }
-.fi-lead {
-    font-size: 17.5px;
-    color: var(--body);
-    max-width: 520px;
+.fi-stage.ss--photo > :deep(img) {
+    position: absolute;
+    inset: 0;
+}
+.fi-facts {
+    --sf-star: var(--acc);
 }
 .fi-cta {
     display: flex;
@@ -554,78 +546,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-chips span {
     font-weight: 600;
-    font-size: 13px;
+    font-size: 14.5px;
     line-height: 1;
-    border: 1px solid #333;
+    border: 1px solid #444;
     border-radius: 99px;
-    padding: 9px 13px;
+    padding: 10px 14px;
     color: #e5e5e5;
 }
 .fi-offer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 14px 18px;
-    border-radius: 18px;
-    background: var(--bg2);
-    border: 1px solid var(--line2);
-    font-size: 15px;
-}
-.fi-offer__tag {
-    background: var(--acc);
-    color: var(--bg);
-    font: 700 11.5px/1 var(--body);
-    padding: 6px 9px;
-    border-radius: 99px;
-    text-transform: uppercase;
-}
-.fi-tiles {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px;
-    height: 380px;
-}
-.fi-tiles.one {
-    grid-template-columns: minmax(0, 1fr);
-    height: 300px;
-}
-.fi-tile {
-    border-radius: 20px;
-    background: #1c1c1c;
-    overflow: hidden;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 10px;
-}
-.fi-tile.photo {
-    padding: 0;
-}
-.fi-tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-.fi-tile.lime {
-    background: var(--acc);
-    color: var(--bg);
-}
-.fi-tiles:not(.one) .fi-tile.lime {
-    margin-top: 40px;
-}
-.fi-tile b {
-    font: 400 clamp(40px, 4.4vw, 64px) / 0.95 var(--disp);
-    text-transform: uppercase;
-    font-weight: 400;
-}
-.fi-tile span {
-    font-weight: 600;
-    font-size: 14.5px;
-    line-height: 1.35;
-    opacity: 0.85;
+    padding: 40px var(--px);
 }
 
 /* sections */
@@ -648,12 +577,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--acc);
     color: var(--bg);
 }
-.fi-note {
-    font-weight: 500;
-    font-size: 14.5px;
-    line-height: 1.4;
-    color: #525252;
-}
 .fi-plans {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -672,6 +595,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .fi-plan:hover {
     border-color: var(--bg);
 }
+.fi-plan__pic {
+    width: 112px;
+    height: 112px;
+    border-radius: 20px;
+    background: var(--sa-1);
+    margin-bottom: 4px;
+}
+
 .fi-plan__name {
     margin: 0;
     font: 700 17px/1.25 var(--body);
@@ -714,23 +645,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
-.fi-hl {
-    padding: 24px;
-    border-radius: 20px;
-    background: var(--bg2);
-    border: 1px solid var(--line);
+.fi-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.fi-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.fi-about__copy {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 18px;
 }
-.fi-hl__no {
-    font: 400 40px/1 var(--disp);
-    color: var(--acc);
-}
-.fi-hl p,
-.fi-step p {
-    font-size: 15px;
-    line-height: 1.55;
+.fi-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
 }
 .fi-steps {
     margin: 0;
@@ -755,20 +687,24 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 .fi-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    gap: 36px 18px;
 }
 .fi-product {
-    background: var(--bg2);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    gap: 5px;
+    min-width: 0;
 }
 .fi-product__img {
-    aspect-ratio: 1;
     position: relative;
-    background: #1c1c1c;
+    aspect-ratio: 1;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    background: var(--sa-3);
+}
+.fi-product:nth-child(even) .fi-product__img {
+    background: var(--sa-2);
 }
 .fi-product__img img {
     width: 100%;
@@ -776,49 +712,37 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     object-fit: cover;
     display: block;
 }
-.fi-product__ph {
-    position: absolute;
-    inset: 12px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-    font: 400 84px/1 var(--disp);
-    text-transform: uppercase;
-    color: var(--bg);
-    background: var(--acc);
-}
-.fi-product:nth-child(even) .fi-product__ph {
-    background: #262626;
-    color: var(--acc);
-}
 .fi-product__tag {
     position: absolute;
-    left: 20px;
-    top: 20px;
+    left: 12px;
+    top: 12px;
     background: var(--bg);
     color: var(--acc);
-    font: 700 11.5px/1 var(--body);
-    padding: 6px 9px;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+    padding: 8px 11px;
     border-radius: 99px;
-}
-.fi-product__body {
-    padding: 4px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
 }
 .fi-product__name {
     margin: 0;
-    font: 600 15.5px/1.3 var(--body);
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.3;
 }
 .fi-product__price {
-    margin-top: auto;
-    padding-top: 6px;
-    font: 400 24px/1 var(--disp);
+    font: 400 27px/1.1 var(--disp);
+    color: var(--acc);
 }
 .fi-product__price s {
-    font: 500 13px var(--body);
+    font-size: 0.68em;
+    font-weight: 400;
+    opacity: 0.65;
+}
+.fi-product__txt {
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0.78;
 }
 .fi-gallery {
     display: grid;
@@ -864,8 +788,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .fi-review blockquote {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: 18px;
+    line-height: 1.5;
 }
 .fi-review figcaption {
     margin-top: auto;
@@ -995,6 +919,17 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .fi-facts,
+    .fi-cta,
+    .fi-h1 small {
+        max-width: 46vw;
+    }
+    .fi-hero__grid {
+        min-height: 540px;
+    }
+    .fi-stage {
+        height: 400px;
+    }
     .fi {
         --px: 32px;
     }
@@ -1013,7 +948,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .fi {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .fi-desk {
         display: none !important;
@@ -1024,26 +959,11 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .fi-sticky.fi-mob {
         display: grid;
     }
-    .fi-hero {
-        padding: 40px 0 56px;
-    }
     .fi-hero__grid,
     .fi-visit,
     .fi-enq {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;
-    }
-    .fi-tiles {
-        height: 240px;
-    }
-    .fi-tiles.one {
-        height: 180px;
-    }
-    .fi-tile {
-        padding: 18px;
-    }
-    .fi-tiles:not(.one) .fi-tile.lime {
-        margin-top: 28px;
     }
     .fi-grid3 {
         grid-template-columns: minmax(0, 1fr);
@@ -1051,17 +971,62 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .fi-products {
         gap: 10px;
     }
-    .fi-product__ph {
-        font-size: 60px;
-    }
-    .fi-product__body {
-        padding: 2px 12px 12px;
-    }
     .fi-map {
         height: 220px;
     }
     .fi-foot {
         padding-bottom: 28px;
+    }
+    .fi-facts,
+    .fi-h1 small {
+        max-width: none;
+    }
+    .fi-hero__grid {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+    .fi-hero__copy {
+        padding: 24px 0 0;
+        gap: 14px;
+    }
+    .fi-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .fi-hero .fi-cta {
+        display: none;
+    }
+    .fi-slant {
+        inset: auto 0 0;
+        width: 100%;
+        height: 330px;
+        clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%);
+    }
+    .fi-stage {
+        height: 318px;
+        margin: 14px 0 18px;
+    }
+    .fi-stage.ss--photo {
+        height: 340px;
+        margin: 14px calc(var(--px) * -1) 0;
+        clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
+    }
+    .fi-offer {
+        padding: 28px var(--px) 0;
+    }
+    .fi-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+    .fi-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 12px;
+    }
+    .fi-product__txt {
+        display: none;
     }
 }
 </style>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Dukaan: retail shops, clothing, footwear, jewellery, gifts, furniture, optical (design canvas t02).
-// White and black with a coral accent, square corners, condensed uppercase Archivo.
+// Dukaan: clothes, shoes and shopping. A sale poster: one block of colour, the goods standing out of it, and type as big as the shutter.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site, (ink) => ({ a: '#ffffff', b: ink.b }));
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -15,10 +15,8 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     whatsappShop: 'cta',
     seeStore: 'productsSee',
     shopTitle: 'productsTitle',
-    shopNote: 'productsNote',
     brandsTitle: 'brandsTitle',
     servicesTitle: 'servicesTitle',
-    whyTitleCity: 'whyTitle',
     reviewsTitle: 'reviewsTitle',
     visitTitle: 'visitTitle',
     callShop: 'callPlace',
@@ -45,14 +43,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 // Category chips filter the products in the browser; without JavaScript every product is shown.
 const categories = computed(() => [...new Set(s.value.products.map((p) => p.category?.trim()).filter((c): c is string => !!c))]);
 const active = ref<string | null>(null);
+/** a product's place in the full list, which its drawing goes by */
+const artOf = (id: number) => show.products[s.value.products.findIndex((p) => p.id === id)]!;
 const shown = computed(() => (active.value ? s.value.products.filter((p) => p.category?.trim() === active.value) : s.value.products));
-
-const photos = computed(() => [...(s.value.cover_url ? [{ url: s.value.cover_url, caption: null as string | null }] : []), ...s.value.gallery].slice(0, 4));
-const heroTiles = computed(() => (photos.value.length ? [] : categories.value.length >= 4 ? categories.value.slice(0, 4) : []));
-const solo = computed(() => !photos.value.length && !heroTiles.value.length);
-
-const TINTS = ['#E7E5E4', '#D9C3A5', '#D6CFC7', '#E9D5CF', '#DCE3E8', '#E5E1EF', '#EADFD3'];
-const tint = (i: number) => TINTS[i % TINTS.length];
 
 function askLink(name: string): string | null {
     const link = s.value.contact.whatsapp_link;
@@ -62,11 +55,7 @@ function askLink(name: string): string | null {
 </script>
 
 <template>
-    <div class="du" :class="{ deva }">
-        <div v-if="s.offer" class="du-offerbar">
-            <a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template>
-        </div>
-
+    <div class="du" :class="{ deva }" :style="show.vars" :lang="s.locale">
         <header class="du-head">
             <div class="du-wrap du-head__in">
                 <a href="#top" class="du-brand">
@@ -102,69 +91,43 @@ function askLink(name: string): string | null {
         </header>
 
         <section id="top" class="du-hero">
-            <div class="du-wrap du-hero__grid" :class="{ solo }">
+            <div class="du-wrap du-hero__grid">
                 <div class="du-hero__copy">
-                    <p class="du-eyebrow">{{ [s.type.label, place].filter(Boolean).join(' · ') }}</p>
-                    <h1 class="du-h1">
-                        <template v-if="s.tagline"><span class="du-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="du-lead">{{ s.about }}</p>
+                    <h1 class="du-h1" :class="{ long: show.hero.long }"><span class="du-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="du-facts" />
                     <div class="du-cta">
-                        <a v-if="s.products.length" href="#shop" class="du-btn du-btn--ink du-btn--lg">
-                            {{ t('seeStore') }}
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                        </a>
-                        <a v-else-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="du-btn du-btn--ink du-btn--lg" @click="tap('whatsapp')">{{ t('whatsappShop') }}</a>
-                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="du-btn du-btn--line du-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
-                    </div>
-                    <div v-if="s.open_now || s.rating" class="du-meta">
-                        <span v-if="s.open_now" class="du-status" :class="{ closed: !s.open_now.open }"><i></i>{{ s.open_now.label }}</span>
-                        <span v-if="s.rating">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
+                        <a v-if="s.products.length" href="#shop" class="du-btn du-btn--ink du-btn--lg">{{ t('seeStore') }}</a>
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="du-btn du-btn--lg" :class="s.products.length ? 'du-btn--line' : 'du-btn--ink'" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('whatsappShop') }}</a>
                     </div>
                 </div>
-                <div v-if="photos.length" class="du-pics" :class="{ one: photos.length < 4 }">
-                    <figure v-for="(p, i) in photos.length < 4 ? photos.slice(0, 1) : photos" :key="i" class="du-pic">
-                        <img :src="p.url" :alt="p.caption || s.name" :loading="i ? 'lazy' : undefined" />
-                        <figcaption v-if="p.caption">{{ p.caption }}</figcaption>
-                    </figure>
-                </div>
-                <div v-else-if="heroTiles.length" class="du-pics">
-                    <a v-for="(c, i) in heroTiles" :key="c" href="#shop" class="du-tile" :style="{ background: tint(i) }" @click="active = c">
-                        <span class="du-tile__name">{{ c }}</span>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
-                    </a>
-                </div>
+                <SiteStage :view="show.stage" :name="s.name" class="du-window" />
             </div>
         </section>
 
-        <section v-if="s.products.length || s.brands.length" id="shop" class="du-sec du-grey">
+        <SiteOffer v-if="s.offer" :site="s" :t="t" class="du-offer" />
+
+        <section v-if="s.products.length || s.brands.length" id="shop" class="du-sec">
             <div class="du-wrap du-stack">
                 <template v-if="s.products.length">
                     <div class="du-row">
                         <h2 class="du-h2">{{ t('shopTitle') }}</h2>
-                        <span class="du-muted">{{ t('shopNote') }}</span>
                     </div>
                     <div v-if="categories.length > 1" class="du-chips" role="group">
                         <button type="button" :class="{ on: !active }" :aria-pressed="!active" @click="active = null">{{ t('all') }}</button>
                         <button v-for="c in categories" :key="c" type="button" :class="{ on: active === c }" :aria-pressed="active === c" @click="active = c">{{ c }}</button>
                     </div>
                     <div class="du-products">
-                        <article v-for="(p, i) in shown" :key="p.id" class="du-product">
-                            <div class="du-product__img" :style="p.image_url ? undefined : { background: tint(i) }">
-                                <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                                <span v-else class="du-product__ph" aria-hidden="true">{{ p.name.trim().charAt(0) }}</span>
+                        <article v-for="p in shown" :key="p.id" class="du-product">
+                            <div class="du-product__img">
+                                <SiteArt :photo="p.image_url" :art="artOf(p.id)" :name="p.name" />
                                 <span v-if="p.offer" class="du-product__tag">{{ p.offer }}</span>
                             </div>
-                            <div class="du-product__body">
-                                <span v-if="p.category" class="du-product__cat">{{ p.category }}</span>
-                                <h3 class="du-product__name">{{ p.name }}</h3>
-                                <p v-if="p.description" class="du-muted du-small">{{ p.description }}</p>
-                                <div v-if="p.price" class="du-product__price">
-                                    <span>{{ p.price }}</span><s v-if="p.mrp">{{ p.mrp }}</s>
-                                </div>
-                                <a v-if="askLink(p.name)" :href="askLink(p.name)!" class="du-btn du-btn--line du-product__ask" @click="tap('whatsapp')">{{ t('askItem') }}</a>
+                            <h3 class="du-product__name">{{ p.name }}</h3>
+                            <div v-if="p.price" class="du-product__price">
+                                <span>{{ p.price }}</span><s v-if="p.mrp">{{ p.mrp }}</s>
                             </div>
+                            <p v-if="p.description" class="du-muted du-small">{{ p.description }}</p>
+                            <a v-if="askLink(p.name)" :href="askLink(p.name)!" class="du-product__ask" @click="tap('whatsapp')">{{ t('askItem') }}</a>
                         </article>
                     </div>
                 </template>
@@ -175,56 +138,10 @@ function askLink(name: string): string | null {
             </div>
         </section>
 
-        <section v-if="s.services.length" class="du-sec">
-            <div class="du-wrap du-split">
+        <section v-if="s.services.length" class="du-sec du-grey">
+            <div class="du-wrap du-stack">
                 <h2 class="du-h2">{{ t('servicesTitle') }}</h2>
-                <div class="du-svc">
-                    <div v-for="row in s.services" :key="row.name" class="du-svc__row">
-                        <span class="du-svc__name">
-                            <b>{{ row.name }}</b>
-                            <span v-if="row.detail" class="du-muted">{{ row.detail }}</span>
-                        </span>
-                        <span v-if="row.price" class="du-svc__price">{{ row.price }}</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.highlights.length" id="why" class="du-sec" :class="{ 'du-sec--top': s.services.length }">
-            <div class="du-wrap du-split">
-                <h2 class="du-h2">{{ s.address.city ? t('whyTitleCity', { city: s.address.city }) : t('whyUs') }}</h2>
-                <div class="du-why">
-                    <div v-for="(w, i) in s.highlights" :key="w.title" class="du-why__item">
-                        <span class="du-why__no">{{ String(i + 1).padStart(2, '0') }}</span>
-                        <h3 class="du-h3">{{ w.title }}</h3>
-                        <p class="du-body">{{ w.text }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.steps.length" class="du-sec du-grey">
-            <div class="du-wrap du-stack">
-                <h2 class="du-h2">{{ t('howItWorks') }}</h2>
-                <ol class="du-steps">
-                    <li v-for="(st, i) in s.steps" :key="i">
-                        <span class="du-why__no">{{ String(i + 1).padStart(2, '0') }}</span>
-                        <h3 class="du-h3">{{ st.title }}</h3>
-                        <p class="du-body">{{ st.text }}</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="du-sec">
-            <div class="du-wrap du-stack">
-                <h2 class="du-h2">{{ t('gallery') }}</h2>
-                <div class="du-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i" class="du-pic">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
-                    </figure>
-                </div>
+                <SiteServices :items="s.services" :arts="show.services" />
             </div>
         </section>
 
@@ -234,15 +151,50 @@ function askLink(name: string): string | null {
                     <h2 class="du-h2">{{ t('reviewsTitle') }}</h2>
                     <span v-if="s.rating" class="du-ink__muted">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="du-grid3">
+                <div class="du-grid3 sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="du-review">
                         <div class="du-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="16" height="16" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
+                        <blockquote>{{ r.text }}</blockquote>
                         <figcaption class="du-ink__muted">{{ r.name }} · {{ r.source }} · {{ r.when }}</figcaption>
                     </figure>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" id="why" class="du-sec">
+            <div class="du-wrap du-about" :class="{ solo: !s.highlights.length }">
+                <div class="du-about__copy">
+                    <h2 class="du-h2">{{ s.highlights.length ? t('whyUs') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="du-sec du-sec--flush">
+            <div class="du-wrap du-stack">
+                <h2 class="du-h2">{{ t('gallery') }}</h2>
+                <div class="du-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i" class="du-pic">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                        <figcaption v-if="g.caption">{{ g.caption }}</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="du-sec du-grey">
+            <div class="du-wrap du-stack">
+                <h2 class="du-h2">{{ t('howItWorks') }}</h2>
+                <ol class="du-steps sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i">
+                        <span class="du-why__no">{{ i + 1 }}</span>
+                        <h3 class="du-h3">{{ st.title }}</h3>
+                        <p class="du-body">{{ st.text }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -286,13 +238,14 @@ function askLink(name: string): string | null {
             <div class="du-wrap du-split">
                 <h2 class="du-h2">{{ t('faqTitle') }}</h2>
                 <div>
-                    <details v-for="(f, i) in s.faqs" :key="i" class="du-faq" :open="i === 0">
+                    <details v-for="(f, i) in s.faqs" :key="i" class="du-faq">
                         <summary>{{ f.q }}</summary>
                         <p class="du-body">{{ f.a }}</p>
                     </details>
                 </div>
             </div>
         </section>
+
         <div v-else class="du-gap" aria-hidden="true"></div>
 
         <footer class="du-foot">
@@ -332,7 +285,7 @@ function askLink(name: string): string | null {
     --acc: #e8553e;
     --font: Archivo, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 96px;
+    --sec: 84px;
     background: var(--bg);
     color: var(--ink);
     font: 400 16px/1.55 var(--font);
@@ -345,6 +298,15 @@ function askLink(name: string): string | null {
     --se-acc: var(--ink);
     --se-acc-fg: #fff;
     --se-radius: 0px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--font);
+    --sv-radius: 0px;
+    --so-bg: var(--ink);
+    --so-fg: #fff;
+    --so-tag: #fff;
+    --so-tag-fg: var(--ink);
+    --so-radius: 0px;
+    --st-mark: var(--ink);
 }
 .du a {
     color: inherit;
@@ -397,11 +359,14 @@ function askLink(name: string): string | null {
 }
 .du-h1 {
     margin: 0;
-    font: 800 clamp(56px, 7.8vw, 112px) / 0.9 var(--font);
+    font: 800 clamp(60px, 9vw, 130px) / 0.88 var(--font);
     font-stretch: 70%;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+}
+.du-h1.long {
+    font-size: clamp(45px, 6.8vw, 98px);
 }
 .du-h2 {
     margin: 0;
@@ -420,17 +385,6 @@ function askLink(name: string): string | null {
 .du-h3 {
     margin: 0;
     font: 700 20px/1.25 var(--font);
-}
-
-.du-offerbar {
-    background: var(--acc);
-    color: var(--ink);
-    text-align: center;
-    padding: 10px 20px;
-    font: 500 14px/1.4 var(--font);
-}
-.du-offerbar b {
-    font-weight: 700;
 }
 
 /* header */
@@ -561,75 +515,67 @@ function askLink(name: string): string | null {
     border-bottom: 0;
 }
 
-/* hero */
+/* hero: the poster. The headline runs over the edge of the colour. */
 .du-hero {
-    padding: 72px 0 96px;
+    background: linear-gradient(90deg, #fff 52%, var(--acc) 0);
+    overflow: hidden;
 }
 .du-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 64px;
-    align-items: end;
-}
-.du-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-}
-.du-hero__grid.solo .du-hero__copy {
-    max-width: 960px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    min-height: min(680px, calc(100vh - 90px));
 }
 .du-hero__copy {
+    grid-area: 1 / 1 / 2 / 9;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 28px;
+    padding: 48px 0;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
 }
-.du-eyebrow {
-    font: 600 12.5px/1.3 var(--font);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--acc);
+.du-hero__copy a {
+    pointer-events: auto;
 }
-.du-lead {
-    font-size: 18px;
-    color: var(--body);
-    max-width: 540px;
+.du-h1 small {
+    display: block;
+    max-width: 470px;
+    margin-top: 24px;
+    font: 500 19px/1.4 var(--font);
+    font-stretch: 100%;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.du-window {
+    grid-area: 1 / 7 / 2 / 13;
+    height: 86%;
+    margin-right: calc(var(--px) * -0.5);
+    overflow: visible;
+}
+.du-window.ss--scene > :deep(img) {
+    filter: drop-shadow(0 30px 30px rgb(0 0 0 / 0.18));
+}
+.du-window.ss--photo {
+    height: 100%;
+    grid-column-start: 8;
+    margin-right: calc((100vw - 1280px) / -2 - var(--px));
+    margin-right: min(calc(var(--px) * -1), calc((100vw - 1280px) / -2 - var(--px)));
+    overflow: hidden;
+    gap: 0;
+}
+.du-facts,
+.du-cta {
+    max-width: 480px;
 }
 .du-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.du-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    font: 500 14px/1.3 var(--font);
-    color: var(--muted);
-}
-.du-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--ink);
-    font-weight: 600;
-}
-.du-status i {
-    width: 8px;
-    height: 8px;
-    background: #16a34a;
-}
-.du-status.closed i {
-    background: var(--acc);
-}
-.du-pics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-.du-pics.one {
-    grid-template-columns: minmax(0, 1fr);
-}
-.du-pics.one .du-pic {
-    aspect-ratio: 5 / 4;
+.du-offer {
+    justify-content: center;
 }
 .du-pic {
     margin: 0;
@@ -653,36 +599,10 @@ function askLink(name: string): string | null {
     font: 600 12.5px/1 var(--font);
     padding: 7px 10px;
 }
-.du-tile {
-    aspect-ratio: 1;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-    text-decoration: none;
-    box-sizing: border-box;
-    transition: transform 0.15s;
-}
-.du-tile:hover {
-    transform: translateY(-3px);
-}
-.du-tile svg {
-    align-self: flex-end;
-}
-.du-tile__name {
-    font: 800 clamp(24px, 2.6vw, 38px) / 0.95 var(--font);
-    font-stretch: 75%;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-}
 
 /* sections */
 .du-sec {
     padding: var(--sec) 0;
-}
-.du-sec--top {
-    padding-top: 0;
 }
 .du-sec--flush {
     padding-top: 0;
@@ -722,17 +642,26 @@ function askLink(name: string): string | null {
 .du-products {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 40px 16px;
 }
 .du-product {
-    background: #fff;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
 }
 .du-product__img {
-    aspect-ratio: 4 / 3;
+    width: 100%;
+    aspect-ratio: 4 / 5;
     position: relative;
     overflow: hidden;
+    margin-bottom: 8px;
+    background: var(--sa-1);
+}
+.du-product:nth-child(4n + 2) .du-product__img,
+.du-product:nth-child(4n + 3) .du-product__img {
+    background: var(--sa-2);
 }
 .du-product__img img {
     width: 100%;
@@ -740,65 +669,39 @@ function askLink(name: string): string | null {
     object-fit: cover;
     display: block;
 }
-.du-product__ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font: 800 88px/1 var(--font);
-    font-stretch: 70%;
-    text-transform: uppercase;
-    color: rgba(17, 17, 17, 0.14);
-}
 .du-product__tag {
     position: absolute;
-    left: 10px;
-    top: 10px;
+    left: 0;
+    top: 14px;
     background: var(--acc);
-    color: var(--ink);
-    font: 700 11.5px/1 var(--font);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 6px 8px;
-}
-.du-product__body {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-}
-.du-product__cat {
-    font: 500 12px/1.2 var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
+    color: var(--on-acc, #fff);
+    font: 700 14px/1 var(--font);
+    padding: 9px 12px;
 }
 .du-product__name {
     margin: 0;
-    font: 600 16px/1.3 var(--font);
+    font: 600 17px/1.3 var(--font);
 }
 .du-product__price {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 2px;
+    gap: 9px;
 }
 .du-product__price span {
-    font: 700 18px/1 var(--font);
+    font: 800 26px/1.1 var(--font);
+    font-stretch: 80%;
 }
 .du-product__price s {
-    font-size: 14px;
+    font-size: 15px;
     color: #78716c;
 }
 .du-product__ask {
-    height: 44px;
-    font-size: 14px;
-    margin-top: auto;
-}
-.du-product__price + .du-product__ask {
-    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: -4px;
+    font: 600 15px/1.2 var(--font);
+    text-underline-offset: 5px;
 }
 .du-brands {
     display: flex;
@@ -816,6 +719,29 @@ function askLink(name: string): string | null {
     color: var(--muted);
 }
 
+.du-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.du-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.du-about__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.du-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
+}
+.du-split .du-h2 {
+    font-size: clamp(36px, 3.4vw, 50px);
+}
+
 /* split sections */
 .du-split {
     display: grid;
@@ -823,40 +749,9 @@ function askLink(name: string): string | null {
     gap: 64px;
     align-items: start;
 }
-.du-svc__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 18px 0;
-    border-top: 1.5px solid var(--ink);
-}
-.du-svc__name {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 15px;
-}
-.du-svc__name b {
-    font: 700 18px/1.3 var(--font);
-}
-.du-svc__price {
-    font: 700 17px/1 var(--font);
-    white-space: nowrap;
-}
-.du-why {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.du-why__item {
-    padding: 24px 24px 24px 0;
-    border-top: 2px solid var(--ink);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
 .du-why__no {
-    font: 700 14px/1 var(--font);
+    font: 800 56px/0.9 var(--font);
+    font-stretch: 70%;
     color: var(--acc);
 }
 .du-steps {
@@ -1045,6 +940,17 @@ function askLink(name: string): string | null {
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .du-facts,
+    .du-cta,
+    .du-h1 small {
+        max-width: 45vw;
+    }
+    .du-hero__grid {
+        min-height: 540px;
+    }
+    .du-window {
+        height: 66%;
+    }
     .du {
         --px: 32px;
     }
@@ -1066,7 +972,7 @@ function askLink(name: string): string | null {
     }
     .du {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .du-desk {
         display: none !important;
@@ -1076,9 +982,6 @@ function askLink(name: string): string | null {
     }
     .du-sticky.du-mob {
         display: grid;
-    }
-    .du-hero {
-        padding: 36px 0 56px;
     }
     .du-hero__grid,
     .du-split {
@@ -1094,9 +997,6 @@ function askLink(name: string): string | null {
     .du-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-    }
-    .du-product__body {
-        padding: 12px;
     }
     .du-product__ask {
         white-space: normal;
@@ -1114,7 +1014,6 @@ function askLink(name: string): string | null {
     .du-chips button {
         flex-shrink: 0;
     }
-    .du-why,
     .du-grid3 {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1137,6 +1036,72 @@ function askLink(name: string): string | null {
     }
     .du-foot {
         padding-bottom: 28px;
+    }
+    .du-facts,
+    .du-h1 small {
+        max-width: none;
+    }
+    .du-hero {
+        background: #fff;
+        padding: 0;
+    }
+    .du-hero__grid {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+    /* on a phone the poster's colour comes first, edge to edge */
+    .du-window,
+    .du-window.ss--photo {
+        order: -1;
+        height: auto;
+        aspect-ratio: 1.22;
+        margin: 0 calc(var(--px) * -1);
+        background: var(--acc);
+    }
+    .du-window.ss--scene {
+        padding: 26px var(--px) 34px;
+        box-sizing: border-box;
+    }
+    .du-hero__copy {
+        padding: 0 0 36px;
+        gap: 16px;
+    }
+    .du-h1 {
+        font-size: clamp(56px, 17vw, 76px);
+        margin-top: -20px;
+    }
+    .deva .du-h1 {
+        margin-top: 20px;
+    }
+    .du-h1 small {
+        margin-top: 14px;
+        font-size: 16px;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .du-hero .du-cta {
+        display: none;
+    }
+    .du-offer {
+        justify-content: flex-start;
+    }
+    .du-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+    .du-products {
+        gap: 26px 12px;
+    }
+    .du-product .du-small,
+    .du-product__ask {
+        display: none;
+    }
+    .du-product__name {
+        font-size: 16px;
+    }
+    .du-product__price span {
+        font-size: 22px;
     }
 }
 </style>

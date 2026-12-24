@@ -66,6 +66,18 @@ class StarterSiteTest extends TestCase
         $this->assertStringContainsString('Smile Care', $copy['about']);
     }
 
+    public function test_a_type_whose_work_differs_from_its_group_gets_its_own_points_and_steps(): void
+    {
+        $agency = Shop::factory()->ready()->create(['business_type' => 'travel_agency', 'languages' => ['en']]);
+        $hotel = Shop::factory()->ready()->create(['business_type' => 'hotel', 'languages' => ['en']]);
+
+        $starter = app(StarterSite::class);
+
+        $this->assertStringNotContainsString('rooms', strtolower(json_encode($starter->copyFor($agency)['highlights'])));
+        $this->assertStringContainsString('rooms', strtolower(json_encode($starter->copyFor($hotel)['highlights'])));
+        $this->assertCount(4, $starter->copyFor($agency)['steps']);
+    }
+
     public function test_it_falls_back_to_generic_copy_and_other_languages(): void
     {
         $unknown = Shop::factory()->ready()->create(['business_type' => 'other', 'languages' => ['mr']]);

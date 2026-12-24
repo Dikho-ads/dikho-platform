@@ -55,7 +55,7 @@ interface Font {
     /** Google Fonts family spec */
     google: string;
 }
-/** Fonts the designs use. Many have their own Devanagari letters (Mukta, Poppins, Baloo 2, Rozha One, Yatra One, Teko…). */
+/** Fonts the designs use. Many have their own Devanagari letters (Mukta, Poppins, Baloo 2, Rozha One, Teko…). */
 export const SITE_FONTS = {
     archivo: { css: `Archivo, ${SANS}`, google: 'Archivo:wdth,wght@62..125,400..800' },
     anton: { css: `Anton, ${DEVA}, Impact, sans-serif`, google: 'Anton' },
@@ -88,7 +88,6 @@ export const SITE_FONTS = {
     oswald: { css: `Oswald, ${DEVA}, 'Arial Narrow', sans-serif`, google: 'Oswald:wght@500;600;700' },
     outfit: { css: `Outfit, ${SANS}`, google: 'Outfit:wght@400;500;600;700;800' },
     playfair: { css: `'Playfair Display', ${SERIF}`, google: 'Playfair+Display:ital,wght@0,500;0,600;0,700;1,500' },
-    plexMono: { css: `'IBM Plex Mono', ${DEVA}, ui-monospace, monospace`, google: 'IBM+Plex+Mono:wght@500' },
     plexSans: { css: `'IBM Plex Sans', ${SANS}`, google: 'IBM+Plex+Sans:wght@400;500;600' },
     plexSerif: { css: `'IBM Plex Serif', ${SERIF}`, google: 'IBM+Plex+Serif:ital,wght@0,500;0,600;1,500' },
     poppins: { css: `Poppins, ${SANS}`, google: 'Poppins:wght@400;500;600;700' },
@@ -101,7 +100,6 @@ export const SITE_FONTS = {
     spaceGrotesk: { css: `'Space Grotesk', ${SANS}`, google: 'Space+Grotesk:wght@500;600;700' },
     teko: { css: `Teko, ${DEVA}, 'Arial Narrow', sans-serif`, google: 'Teko:wght@500;600;700' },
     workSans: { css: `'Work Sans', ${SANS}`, google: 'Work+Sans:wght@400;500;600;700' },
-    yatra: { css: `'Yatra One', ${SERIF}`, google: 'Yatra+One' },
 } satisfies Record<string, Font>;
 export type SiteFontKey = keyof typeof SITE_FONTS;
 
@@ -180,11 +178,11 @@ const BASES: Record<SiteTemplateKey, Base> = {
         seeds: { navy: '#1b2a4a', brass: '#c58b2a' },
         vars: ({ navy, brass }) => ({
             '--navy': navy!, '--navy2': mix(navy!, K, 0.25), '--navy-hover': mix(navy!, W, 0.08), '--navy-hi': mix(navy!, W, 0.06), '--navy-map': mix(navy!, W, 0.06),
-            '--ink2': mix(navy!, W, 0.17), '--muted': mix(navy!, W, 0.28), '--line2': mix(navy!, W, 0.62),
+            '--ink2': mix(navy!, W, 0.17), '--muted': readable(mix(navy!, W, 0.28), '#f5f6f8', 4.8), '--line2': mix(navy!, W, 0.62),
             '--on-navy': readable(mix(navy!, W, 0.8), navy!, 4.8), '--on-navy-muted': readable(mix(navy!, W, 0.65), navy!, 4.5), '--navy-line': mix(navy!, W, 0.18), '--navy-line2': mix(navy!, W, 0.38),
             '--brass': brass!, '--brass-ink': readable(mix(brass!, K, 0.22), '#ffffff', 4.5), '--brass-light': mix(brass!, W, 0.6), '--brass-hover': mix(brass!, W, 0.1),
         }),
-        theme: ({ navy, brass }) => ({ ink: navy!, muted: mix(navy!, W, 0.28), accent: navy!, star: brass!, head: mix(navy!, K, 0.25) }),
+        theme: ({ navy, brass }) => ({ ink: navy!, muted: readable(mix(navy!, W, 0.28), '#f5f6f8', 4.8), accent: navy!, star: brass!, head: mix(navy!, K, 0.25) }),
     },
     build: {
         display: '--cond', body: '--sans', fonts: { display: 'barlowCond', body: 'barlow' },
@@ -199,12 +197,12 @@ const BASES: Record<SiteTemplateKey, Base> = {
             const navy = mix(blue!, K, 0.5);
             return {
                 '--blue': blue!, '--blue2': mix(blue!, W, 0.05), '--blue-hover': mix(blue!, W, 0.06), '--navy': navy, '--navy2': mix(blue!, K, 0.3), '--ink': navy,
-                '--muted': mix(blue!, W, 0.2), '--tint': mix(blue!, W, 0.93), '--line': mix(blue!, W, 0.88), '--line2': mix(blue!, W, 0.72),
+                '--muted': mix(mix(blue!, K, 0.55), W, 0.3), '--tint': mix(blue!, W, 0.93), '--line': mix(blue!, W, 0.88), '--line2': mix(blue!, W, 0.72),
                 '--blue-line': mix(blue!, W, 0.28), '--on-blue': readable(mix(blue!, W, 0.84), blue!, 4.8), '--blue-pale': mix(blue!, W, 0.84), '--navy-line': mix(blue!, W, 0.12),
                 '--yellow': yellow!, '--yellow-hover': mix(yellow!, W, 0.25), '--yellow-pale': mix(yellow!, W, 0.8), '--yellow-ink': readable(mix(yellow!, K, 0.45), '#ffffff', 4.5),
             };
         },
-        theme: ({ blue, yellow }) => ({ bg: mix(blue!, W, 0.93), ink: mix(blue!, K, 0.5), muted: mix(blue!, W, 0.2), line: mix(blue!, W, 0.88), accent: blue!, star: yellow!, head: blue! }),
+        theme: ({ blue, yellow }) => ({ bg: mix(blue!, W, 0.93), ink: mix(blue!, K, 0.5), muted: mix(mix(blue!, K, 0.55), W, 0.3), line: mix(blue!, W, 0.88), accent: blue!, star: yellow!, head: blue! }),
     },
     stay: {
         display: '--serif', body: '--sans', fonts: { display: 'marcellus', body: 'karla' },
@@ -252,7 +250,7 @@ const BASES: Record<SiteTemplateKey, Base> = {
         theme: ({ acc, soil }) => ({ accent: acc!, head: acc!, star: readable(mix(soil!, '#b7791f', 0.7), '#ffffff', 2.6) }),
     },
     forge: {
-        display: '--sans', body: '--sans', fonts: { display: 'interTight', body: 'interTight', extra: ['plexMono'] },
+        display: '--sans', body: '--sans', fonts: { display: 'interTight', body: 'interTight' },
         seeds: { acc: '#0047ff' },
         vars: ({ acc }) => ({
             '--acc': acc!, '--acc-hover': mix(acc!, K, 0.2), '--acc-light': mix(acc!, W, 0.5), '--acc-pale': mix(acc!, W, 0.86),
@@ -276,7 +274,7 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     // Food & sweets
     restaurant: { base: 'rasoi', colours: { bg: '#2b1410', acc: '#f2a93b' }, display: 'rozha', body: 'mukta' },
     cafe: { base: 'rasoi', colours: { bg: '#24170f', acc: '#e9a978' }, display: 'fraunces', body: 'dmSans' },
-    sweet_shop: { base: 'glow', colours: { plum: '#8a1538', bronze: '#b7791f', bg: '#fff4e6' }, display: 'yatra', body: 'mukta' },
+    sweet_shop: { base: 'glow', colours: { plum: '#8a1538', bronze: '#b7791f', bg: '#fff4e6' }, display: 'rozha', body: 'mukta' },
     bakery: { base: 'kirana', colours: { green: '#9d2b4a', amber: '#f4b860' }, display: 'baloo', body: 'baloo' },
     tiffin: { base: 'kirana', colours: { green: '#b4410c', amber: '#facc15' }, display: 'mukta', body: 'mukta' },
     juice_icecream: { base: 'kirana', colours: { green: '#0e7490', amber: '#fda4af' }, display: 'baloo', body: 'baloo' },
@@ -306,7 +304,7 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     salon: { base: 'glow', colours: { plum: '#1f2937', bronze: '#b08155', bg: '#f5f0eb' }, display: 'dmSerif', body: 'dmSans' },
     beauty_parlour: { base: 'glow', colours: { plum: '#9d174d', bronze: '#c9735f', bg: '#fdf0f3' }, display: 'laila', body: 'poppins' },
     spa: { base: 'care', colours: { acc: '#3f6b5c', dark: '#2a4a40' }, display: 'lora', body: 'lora' },
-    makeup_mehendi: { base: 'glow', colours: { plum: '#7c2d12', bronze: '#c2410c', bg: '#fff7ed' }, display: 'yatra', body: 'mukta' },
+    makeup_mehendi: { base: 'glow', colours: { plum: '#7c2d12', bronze: '#c2410c', bg: '#fff7ed' }, display: 'playfair', body: 'mukta' },
     // Health & medical
     clinic: { base: 'care', colours: { acc: '#0369a1', dark: '#0c4a6e' }, display: 'mukta', body: 'mukta' },
     dental: { base: 'care', colours: { acc: '#0e7490', dark: '#164e63' }, display: 'nunito', body: 'nunito' },
@@ -320,7 +318,7 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     tuition: { base: 'vidya', colours: { blue: '#047857', yellow: '#fde047' }, display: 'nunito', body: 'nunito' },
     school: { base: 'vidya', colours: { blue: '#7c3aed', yellow: '#fcd34d' }, display: 'baloo', body: 'baloo' },
     computer_institute: { base: 'circuit', colours: { acc: '#22d3ee' }, display: 'sora', body: 'inter' },
-    music_dance: { base: 'glow', colours: { plum: '#4c1d95', bronze: '#d97706', bg: '#faf5ff' }, display: 'yatra', body: 'poppins' },
+    music_dance: { base: 'glow', colours: { plum: '#4c1d95', bronze: '#d97706', bg: '#faf5ff' }, display: 'eczar', body: 'poppins' },
     driving_school: { base: 'garage', colours: { acc: '#f97316' }, display: 'teko', body: 'saira' },
     // Fitness & sports
     gym: { base: 'fit', colours: { acc: '#f97316' }, display: 'bebas', body: 'inter' },
@@ -338,7 +336,7 @@ export const TYPE_DESIGNS: Record<string, TypeDesign> = {
     homestay: { base: 'stay', colours: { green: '#3f6212', terra: '#c2410c' }, display: 'fraunces', body: 'karla' },
     hostel_pg: { base: 'vidya', colours: { blue: '#0f766e', yellow: '#fbbf24' }, display: 'outfit', body: 'outfit' },
     banquet: { base: 'glow', colours: { plum: '#7f1d1d', bronze: '#b8860b', bg: '#fff8ee' }, display: 'rozha', body: 'mukta' },
-    travel_agency: { base: 'stay', colours: { green: '#0c4a6e', terra: '#ea580c' }, display: 'yatra', body: 'karla' },
+    travel_agency: { base: 'stay', colours: { green: '#0c4a6e', terra: '#ea580c' }, display: 'dmSerif', body: 'karla' },
     // Home & construction
     builder: { base: 'build', colours: { acc: '#facc15' }, display: 'oswald', body: 'barlow' },
     real_estate: { base: 'counsel', colours: { navy: '#0f3d3e', brass: '#d4a373' }, display: 'playfair', body: 'inter' },
@@ -431,6 +429,12 @@ export function resolveDesign(key: string | null | undefined): ResolvedDesign {
     const resolved: ResolvedDesign = { key: k, base: baseKey, style, fontHref: fontHref([...fonts, ...(base.fonts.extra ?? [])]), theme };
     cache.set(k, resolved);
     return resolved;
+}
+
+/** The second colour of a design, beside its main one (brass, terracotta, yellow…); null when it has only one. */
+export function secondColour(key: string): string | null {
+    const seeds: Seeds = { ...BASES[designBase(key)].seeds, ...TYPE_DESIGNS[key]?.colours };
+    return seeds.amber ?? seeds.yellow ?? seeds.brass ?? seeds.terra ?? seeds.bronze ?? seeds.sand ?? null;
 }
 
 /** Main colours of a design: [dark, accent, light], for picker swatches. */

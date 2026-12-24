@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Kirana: grocery & daily needs (design canvas t12). Warm cream, green and amber, Figtree.
+// Kirana: the neighbourhood shop. A striped awning, goods standing on the counter, and a yellow price tag on everything.
 import { prettyPhone, stars, trackTap, useSiteCopy, type PublicSite } from '~/utils/site';
 import type { SiteWordKey } from '~/utils/site-words';
 
 const props = defineProps<{ site: PublicSite }>();
 const s = computed(() => props.site);
+const show = useSiteShow(() => props.site);
 
 /** Words that depend on the kind of business (site-words.ts): this design only styles them. */
 const FROM_TYPE: Record<string, SiteWordKey> = {
@@ -15,7 +16,6 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
     shopTitle: 'productsTitle',
     brandsTitle: 'brandsTitle',
     deliveryTitle: 'servicesTitle',
-    deliveryText: 'servicesNote',
     navShop: 'productsNav',
     navDelivery: 'servicesNav',
     navVisit: 'visitNav',
@@ -27,42 +27,25 @@ const FROM_TYPE: Record<string, SiteWordKey> = {
 };
 const t = useSiteCopy(props.site, {
     offersTitle: { en: 'This week’s offers', hi: 'इस हफ़्ते के ऑफ़र', mr: 'या आठवड्याच्या ऑफर' },
-    whileStocks: { en: 'while stocks last', hi: 'स्टॉक रहने तक', mr: 'स्टॉक असेपर्यंत' },
     mrp: { en: 'MRP {mrp}', hi: 'MRP {mrp}', mr: 'MRP {mrp}' },
     moreTitle: { en: 'More from the shelves', hi: 'और भी सामान', mr: 'आणखी सामान' },
     navOffers: { en: 'Offers', hi: 'ऑफ़र', mr: 'ऑफर' },
-    items: { en: '{a}, {b} and more', hi: '{a}, {b} और बहुत कुछ', mr: '{a}, {b} आणि बरंच काही' },
-    oneItem: { en: '{a}', hi: '{a}', mr: '{a}' },
 }, FROM_TYPE);
 
-const TILES = ['#F6EBD3', '#FDF0D0', '#EEF5FB', '#E5F2E6', '#FBE9C9', '#F1ECF7', '#E6EEF8', '#FCE9DF'];
 const place = computed(() => [s.value.address.area, s.value.address.city].filter(Boolean).join(', '));
 const eyebrow = computed(() => [s.value.type.label, s.value.address.city].filter(Boolean).join(' · '));
 const phone = computed(() => s.value.contact.phone || s.value.contact.whatsapp);
 const hasContact = computed(() => !!(s.value.contact.tel_link || s.value.contact.whatsapp_link));
 const offerItems = computed(() => s.value.products.filter((p) => p.mrp || p.offer));
 const shelfItems = computed(() => (offerItems.value.length ? s.value.products.filter((p) => !p.mrp && !p.offer) : s.value.products));
-const cats = computed(() => {
-    const map = new Map<string, string[]>();
-    for (const p of s.value.products) if (p.category) map.set(p.category, [...(map.get(p.category) ?? []), p.name]);
-    return [...map.entries()].map(([name, names], i) => ({
-        name,
-        text: names.length > 1 ? t('items', { a: names[0], b: names[1] }) : t('oneItem', { a: names[0] }),
-        bg: TILES[i % TILES.length],
-    }));
-});
-const tileBg = (i: number) => TILES[i % TILES.length];
+/** a product's place in the full list, which its drawing goes by */
+const artOf = (id: number) => show.products[s.value.products.findIndex((p) => p.id === id)]!;
 const year = new Date().getFullYear();
 const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug, kind);
 </script>
 
 <template>
-    <div class="ki">
-        <div v-if="s.offer || s.open_now" class="ki-top">
-            <template v-if="s.offer"><a v-if="s.offer.url" :href="s.offer.url" style="color: inherit; text-decoration: underline; text-underline-offset: 3px"><b>{{ s.offer.title }}</b></a><b v-else>{{ s.offer.title }}</b><template v-if="s.offer.detail"> · {{ s.offer.detail }}</template><template v-if="s.offer.ends_on"> · {{ t('offerTill', { date: s.offer.ends_on }) }}</template></template>
-            <template v-else-if="s.open_now">{{ s.open_now.label }}</template>
-        </div>
-
+    <div class="ki" :style="show.vars" :lang="s.locale">
         <header class="ki-head">
             <div class="ki-wrap ki-head__in">
                 <a href="#top" class="ki-brand">
@@ -77,8 +60,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     </span>
                 </a>
                 <nav class="ki-nav ki-desk" aria-label="Sections">
-                    <a v-if="offerItems.length" href="#offers">{{ t('navOffers') }}</a>
-                    <a v-if="cats.length" href="#shop">{{ t('navShop') }}</a>
+                    <a v-if="offerItems.length && shelfItems.length" href="#offers">{{ t('navOffers') }}</a>
+                    <a v-if="s.products.length" href="#shop">{{ t('navShop') }}</a>
                     <a v-if="s.services.length" href="#delivery">{{ t('navDelivery') }}</a>
                     <a href="#visit">{{ t('navVisit') }}</a>
                 </nav>
@@ -91,8 +74,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
                     </summary>
                     <nav class="ki-menu__list">
-                        <a v-if="offerItems.length" href="#offers">{{ t('navOffers') }}</a>
-                        <a v-if="cats.length" href="#shop">{{ t('navShop') }}</a>
+                        <a v-if="offerItems.length && shelfItems.length" href="#offers">{{ t('navOffers') }}</a>
+                        <a v-if="s.products.length" href="#shop">{{ t('navShop') }}</a>
                         <a v-if="s.services.length" href="#delivery">{{ t('navDelivery') }}</a>
                         <a href="#visit">{{ t('navVisit') }}</a>
                         <a href="#enquire">{{ t('enquireTitle') }}</a>
@@ -102,128 +85,66 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
         </header>
 
         <section id="top" class="ki-hero">
-            <div class="ki-wrap ki-hero__grid" :class="{ solo: !s.steps.length }">
+            <div class="ki-awning" aria-hidden="true"></div>
+            <div class="ki-wrap ki-hero__grid">
                 <div class="ki-hero__copy">
-                    <h1 class="ki-h1">
-                        <template v-if="s.tagline"><span class="ki-vh">{{ s.name }}: </span>{{ s.tagline }}</template>
-                        <template v-else>{{ s.name }}</template>
-                    </h1>
-                    <p v-if="s.about" class="ki-lead">{{ s.about }}</p>
+                    <h1 class="ki-h1"><span class="ki-vh">{{ s.name }}: </span>{{ show.hero.big }} <small>{{ show.hero.small }}</small></h1>
+                    <SiteFacts :site="s" :t="t" class="ki-facts" />
                     <div class="ki-cta">
-                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ki-btn ki-btn--acc ki-btn--lg" @click="tap('whatsapp')">{{ t('sendList') }}</a>
-                        <a v-if="s.contact.tel_link" :href="s.contact.tel_link" class="ki-btn ki-btn--line ki-btn--lg" @click="tap('call')">{{ t('callNumber', { phone: prettyPhone(phone) }) }}</a>
+                        <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ki-btn ki-btn--amber ki-btn--lg" @click="tap('whatsapp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 0 0-6.9 12L4 20l4.1-1.1A8 8 0 1 0 12 4Z"></path></svg>{{ t('sendList') }}</a>
+                        <a v-if="s.products.length" href="#shop" class="ki-btn ki-btn--ghost ki-btn--lg">{{ t('shopTitle') }}</a>
                     </div>
                 </div>
-                <div v-if="s.steps.length" class="ki-card">
-                    <h2 class="ki-h3">{{ t('howTitle') }}</h2>
-                    <ol class="ki-how">
-                        <li v-for="(st, i) in s.steps" :key="i">
-                            <span class="ki-how__no">{{ i + 1 }}</span>
-                            <span class="ki-how__txt">
-                                <b>{{ st.title }}</b>
-                                <span class="ki-soft">{{ st.text }}</span>
-                            </span>
-                        </li>
-                    </ol>
-                </div>
+                <SiteStage :view="show.stage" :name="s.name" class="ki-counter" />
             </div>
         </section>
 
-        <div v-if="s.brands.length" class="ki-brands">
-            <div class="ki-wrap ki-brands__in">
-                <span class="ki-soft ki-small">{{ t('brandsTitle') }}</span>
-                <span v-for="b in s.brands" :key="b" class="ki-brands__b">{{ b }}</span>
-            </div>
+        <div v-if="s.offer" class="ki-wrap ki-offer">
+            <SiteOffer :site="s" :t="t" />
         </div>
 
-        <section v-if="offerItems.length" id="offers" class="ki-sec ki-sec--sun">
+        <section v-if="offerItems.length" :id="shelfItems.length ? 'offers' : 'shop'" class="ki-sec ki-sec--sun">
             <div class="ki-wrap ki-stack">
                 <div class="ki-row">
                     <h2 class="ki-h2">{{ t('offersTitle') }}</h2>
-                    <span v-if="s.offer?.ends_on" class="ki-sunnote">{{ t('offerTill', { date: s.offer.ends_on }) }} · {{ t('whileStocks') }}</span>
+                    <span v-if="s.offer?.ends_on" class="ki-sunnote">{{ t('offerTill', { date: s.offer.ends_on }) }}</span>
                 </div>
                 <div class="ki-products">
-                    <article v-for="(p, i) in offerItems" :key="p.id" class="ki-product">
-                        <div class="ki-product__img" :style="p.image_url ? undefined : { background: tileBg(i) }">
-                            <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                            <span v-else class="ki-product__ph" aria-hidden="true">{{ p.name.slice(0, 1) }}</span>
+                    <article v-for="p in offerItems" :key="p.id" class="ki-product">
+                        <div class="ki-product__img">
+                            <SiteArt :photo="p.image_url" :art="artOf(p.id)" :name="p.name" />
                             <span v-if="p.offer" class="ki-product__tag">{{ p.offer }}</span>
                         </div>
+                        <span v-if="p.price" class="ki-product__price">{{ p.price }}</span>
                         <h3 class="ki-product__name">{{ p.name }}</h3>
-                        <p v-if="p.description" class="ki-soft ki-small">{{ p.description }}</p>
-                        <div v-if="p.price" class="ki-product__price">
-                            <span>{{ p.price }}</span>
-                            <s v-if="p.mrp" class="ki-soft">{{ t('mrp', { mrp: p.mrp }) }}</s>
-                        </div>
+                        <p v-if="p.mrp || p.description" class="ki-soft ki-small"><s v-if="p.mrp">{{ t('mrp', { mrp: p.mrp }) }}</s> {{ p.description }}</p>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section v-if="cats.length || shelfItems.length" id="shop" class="ki-sec">
+        <section v-if="shelfItems.length" id="shop" class="ki-sec">
             <div class="ki-wrap ki-stack">
-                <h2 class="ki-h2">{{ t('shopTitle') }}</h2>
-                <div v-if="cats.length" class="ki-cats">
-                    <div v-for="c in cats" :key="c.name" class="ki-cat" :style="{ background: c.bg }">
-                        <h3 class="ki-cat__name">{{ c.name }}</h3>
-                        <span class="ki-cat__txt">{{ c.text }}</span>
-                    </div>
+                <h2 class="ki-h2">{{ offerItems.length ? t('moreTitle') : t('shopTitle') }}</h2>
+                <div class="ki-products">
+                    <article v-for="p in shelfItems" :key="p.id" class="ki-product">
+                        <div class="ki-product__img">
+                            <SiteArt :photo="p.image_url" :art="artOf(p.id)" :name="p.name" />
+                            <span v-if="p.offer" class="ki-product__tag">{{ p.offer }}</span>
+                        </div>
+                        <span v-if="p.price" class="ki-product__price">{{ p.price }}</span>
+                        <h3 class="ki-product__name">{{ p.name }}</h3>
+                        <p v-if="p.mrp || p.description" class="ki-soft ki-small"><s v-if="p.mrp">{{ t('mrp', { mrp: p.mrp }) }}</s> {{ p.description }}</p>
+                    </article>
                 </div>
-                <template v-if="shelfItems.length">
-                    <h3 v-if="cats.length" class="ki-h3 ki-more">{{ t('moreTitle') }}</h3>
-                    <div class="ki-products ki-products--plain">
-                        <article v-for="(p, i) in shelfItems" :key="p.id" class="ki-product">
-                            <div class="ki-product__img" :style="p.image_url ? undefined : { background: tileBg(i + 3) }">
-                                <img v-if="p.image_url" :src="p.image_url" :alt="p.name" loading="lazy" />
-                                <span v-else class="ki-product__ph" aria-hidden="true">{{ p.name.slice(0, 1) }}</span>
-                            </div>
-                            <span v-if="p.category" class="ki-soft ki-small">{{ p.category }}</span>
-                            <h3 class="ki-product__name">{{ p.name }}</h3>
-                            <p v-if="p.description" class="ki-soft ki-small">{{ p.description }}</p>
-                            <div v-if="p.price" class="ki-product__price"><span>{{ p.price }}</span></div>
-                        </article>
-                    </div>
-                </template>
             </div>
         </section>
 
         <section v-if="s.services.length" id="delivery" class="ki-sec ki-sec--green">
-            <div class="ki-wrap ki-two">
-                <div class="ki-stack ki-stack--s">
-                    <h2 class="ki-h2">{{ t('deliveryTitle') }}</h2>
-                    <p class="ki-green__p">{{ t('deliveryText') }}</p>
-                    <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ki-btn ki-btn--amber ki-btn--lg ki-self" @click="tap('whatsapp')">{{ t('sendList') }}</a>
-                </div>
-                <div class="ki-del">
-                    <div v-for="row in s.services" :key="row.name" class="ki-del__c">
-                        <span class="ki-del__k">{{ row.name }}</span>
-                        <span v-if="row.detail" class="ki-del__v">{{ row.detail }}</span>
-                        <span v-if="row.price" class="ki-del__p">{{ row.price }}</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.highlights.length" class="ki-sec">
             <div class="ki-wrap ki-stack">
-                <h2 class="ki-h2">{{ t('whyUs') }}</h2>
-                <div class="ki-grid3">
-                    <div v-for="h in s.highlights" :key="h.title" class="ki-hl">
-                        <h3 class="ki-h3">{{ h.title }}</h3>
-                        <p class="ki-soft">{{ h.text }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section v-if="s.gallery.length >= 3" class="ki-sec ki-sec--sun">
-            <div class="ki-wrap ki-stack">
-                <h2 class="ki-h2">{{ t('gallery') }}</h2>
-                <div class="ki-gallery">
-                    <figure v-for="(g, i) in s.gallery" :key="i">
-                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
-                    </figure>
-                </div>
+                <h2 class="ki-h2">{{ t('deliveryTitle') }}</h2>
+                <SiteServices :items="s.services" :arts="show.services" />
+                <a v-if="s.contact.whatsapp_link" :href="s.contact.whatsapp_link" class="ki-btn ki-btn--amber ki-btn--lg ki-self ki-desk" @click="tap('whatsapp')">{{ t('sendList') }}</a>
             </div>
         </section>
 
@@ -233,15 +154,53 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                     <h2 class="ki-h2">{{ t('reviews') }}</h2>
                     <span v-if="s.rating" class="ki-soft ki-strong">{{ t('reviewsOn', { value: s.rating.value, source: s.rating.source, count: s.rating.count }) }}</span>
                 </div>
-                <div class="ki-grid3">
+                <div class="ki-grid3 sk-rail">
                     <figure v-for="(r, i) in s.reviews" :key="i" class="ki-review">
                         <div class="ki-stars" role="img" :aria-label="`${r.rating}/5`">
-                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="15" height="15" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+                            <svg v-for="(on, k) in stars(r.rating)" :key="k" width="18" height="18" viewBox="0 0 24 24" :class="{ on }" aria-hidden="true"><path fill="currentColor" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
                         </div>
-                        <blockquote>“{{ r.text }}”</blockquote>
+                        <blockquote>{{ r.text }}</blockquote>
                         <figcaption class="ki-soft ki-small"><b>{{ r.name }}</b> · {{ r.when }} · {{ r.source }}</figcaption>
                     </figure>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="s.highlights.length || s.about" id="about" class="ki-sec ki-sec--sun">
+            <div class="ki-wrap ki-about" :class="{ solo: !s.highlights.length }">
+                <div class="ki-about__copy">
+                    <h2 class="ki-h2">{{ s.highlights.length ? t('whyUs') : t('aboutTitle') }}</h2>
+                    <p v-if="s.about">{{ s.about }}</p>
+                    <div v-if="s.brands.length" class="ki-brands">
+                        <span>{{ t('brandsTitle') }}</span>
+                        <b v-for="b in s.brands" :key="b">{{ b }}</b>
+                    </div>
+                </div>
+                <SiteTicks v-if="s.highlights.length" :items="s.highlights" />
+            </div>
+        </section>
+
+        <section v-if="s.gallery.length >= 3" class="ki-sec">
+            <div class="ki-wrap ki-stack">
+                <h2 class="ki-h2">{{ t('gallery') }}</h2>
+                <div class="ki-gallery sk-rail">
+                    <figure v-for="(g, i) in s.gallery" :key="i">
+                        <img :src="g.url" :alt="g.caption || s.name" loading="lazy" />
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="s.steps.length" class="ki-sec">
+            <div class="ki-wrap ki-stack">
+                <h2 class="ki-h2">{{ t('howTitle') }}</h2>
+                <ol class="ki-how sk-rail">
+                    <li v-for="(st, i) in s.steps" :key="i">
+                        <span class="ki-how__no">{{ i + 1 }}</span>
+                        <h3 class="ki-h3">{{ st.title }}</h3>
+                        <p class="ki-soft">{{ st.text }}</p>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -276,7 +235,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
                 <div v-if="s.faqs.length" class="ki-stack ki-stack--s">
                     <h2 class="ki-h2">{{ t('faqs') }}</h2>
                     <div class="ki-faqs">
-                        <details v-for="(f, i) in s.faqs" :key="i" class="ki-faq" :open="i === 0">
+                        <details v-for="(f, i) in s.faqs" :key="i" class="ki-faq">
                             <summary>{{ f.q }}</summary>
                             <p class="ki-soft">{{ f.a }}</p>
                         </details>
@@ -332,7 +291,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --on-green2: #c9d7c9;
     --font: Figtree, 'Noto Sans Devanagari', system-ui, sans-serif;
     --px: 56px;
-    --sec: 88px;
+    --sec: 80px;
     background: var(--bg);
     color: var(--fg);
     font: 400 16px/1.6 var(--font);
@@ -345,6 +304,14 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     --se-acc: var(--green);
     --se-acc-fg: #ffffff;
     --se-radius: 12px;
+    /* shared parts (SiteOffer, SiteServices, SiteTicks) */
+    --sk-head: var(--font);
+    --sk-price: var(--amber-light);
+    --so-bg: var(--green);
+    --so-fg: #fff;
+    --so-tag: var(--amber);
+    --so-tag-fg: var(--amber-ink);
+    --st-mark: var(--green);
 }
 .ki a {
     color: inherit;
@@ -397,10 +364,9 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-h1 {
     margin: 0;
-    font: 800 clamp(38px, 4.6vw, 66px) / 1.04 var(--font);
+    font: 800 clamp(44px, 6vw, 84px) / 1 var(--font);
     letter-spacing: -0.035em;
     text-wrap: balance;
-    overflow-wrap: anywhere;
 }
 .ki-h2 {
     margin: 0;
@@ -418,13 +384,6 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 
 /* top strip and header */
-.ki-top {
-    background: var(--green);
-    color: #fff;
-    text-align: center;
-    padding: 10px 20px;
-    font: 600 14px/1.45 var(--font);
-}
 .ki-head {
     border-bottom: 1px solid var(--line);
     background: #fff;
@@ -561,96 +520,87 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--sun);
 }
 
-/* hero */
+.ki-h1 small {
+    display: block;
+    margin-top: 20px;
+    font: 500 18px/1.45 var(--font);
+    letter-spacing: 0;
+    opacity: 0.88;
+}
+
+/* hero: the shop front. An awning over the counter, the goods standing on it. */
 .ki-hero {
-    padding: 72px 0 88px;
+    position: relative;
+    background: linear-gradient(var(--green) calc(100% - 74px), var(--amber) 0 calc(100% - 62px), var(--sun) 0);
+    color: #fff;
+}
+.ki-awning {
+    --w: 72px;
+    height: 46px;
+    background:
+        radial-gradient(circle at 50% 0, var(--sun) 35.5px, transparent 36px) 0 14px / calc(var(--w) * 2) 36px repeat-x,
+        radial-gradient(circle at 50% 0, var(--amber) 35.5px, transparent 36px) var(--w) 14px / calc(var(--w) * 2) 36px repeat-x,
+        linear-gradient(90deg, var(--amber) 50%, var(--sun) 50%) calc(var(--w) / -2) 0 / calc(var(--w) * 2) 15px repeat-x;
+    background-position: calc(var(--w) / 2) 14px, calc(var(--w) * 1.5) 14px, 0 0;
 }
 .ki-hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 64px;
-    align-items: center;
-}
-.ki-hero__grid.solo {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 900px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: end;
 }
 .ki-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 26px;
+    padding: 56px 0 150px;
 }
-.ki-lead {
-    font-size: 17.5px;
-    color: var(--fg2);
-    max-width: 540px;
+.ki-counter {
+    height: 540px;
+    margin-bottom: 40px;
+    overflow: visible;
+}
+.ki-counter.ss--scene > :deep(img) {
+    width: 112%;
+    max-width: none;
+    object-position: 50% 100%;
+    margin-left: -6%;
+}
+.ki-counter.ss--photo {
+    height: 480px;
+    overflow: hidden;
+    border-radius: 24px 24px 0 0;
+    margin: 32px 0 74px;
+}
+.ki-facts {
+    --sf-star: var(--amber);
 }
 .ki-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
-.ki-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+.ki-btn--ghost {
+    border: 2px solid rgb(255 255 255 / 0.45);
+    color: #fff !important;
 }
-.ki-how {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+.ki-btn--ghost:hover {
+    border-color: #fff;
 }
-.ki-how li {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-}
-.ki-how__no {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--sun);
-    color: var(--amber-ink2);
-    display: grid;
-    place-items: center;
-    font: 800 16px/1 var(--font);
-}
-.ki-how__txt {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 14.5px;
-    line-height: 1.5;
-}
-.ki-how__txt b {
-    font-size: 16px;
-    line-height: 1.3;
+.ki-offer {
+    padding-top: 32px;
 }
 
 /* brands */
 .ki-brands {
-    background: #fff;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-}
-.ki-brands__in {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 28px;
-    padding-top: 18px;
-    padding-bottom: 18px;
+    align-items: baseline;
+    gap: 8px 26px;
+    padding-top: 8px;
 }
-.ki-brands__b {
-    font: 700 16px/1 var(--font);
+.ki-brands b {
+    font: 700 18px/1.2 var(--font);
     color: var(--fg2);
 }
 
@@ -662,99 +612,12 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     background: var(--sun);
 }
 .ki-sec--green {
+    --sk-soft: 0.95;
+}
+
+.ki-sec--green {
     background: var(--green);
     color: #fff;
-}
-.ki-products {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-}
-.ki-product {
-    background: #fff;
-    border-radius: 18px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.ki-products--plain .ki-product {
-    border: 1px solid var(--line);
-}
-.ki-product__img {
-    aspect-ratio: 1;
-    border-radius: 12px;
-    position: relative;
-    overflow: hidden;
-}
-.ki-product__img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-.ki-product__ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font: 800 60px/1 var(--font);
-    color: rgba(26, 46, 31, 0.16);
-}
-.ki-product__tag {
-    position: absolute;
-    left: 8px;
-    top: 8px;
-    background: var(--green);
-    color: #fff;
-    font: 700 12px/1 var(--font);
-    padding: 6px 8px;
-    border-radius: 8px;
-    max-width: calc(100% - 16px);
-}
-.ki-product__name {
-    margin: 0;
-    font: 600 15px/1.3 var(--font);
-}
-.ki-product__price {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 8px;
-}
-.ki-product__price span {
-    font: 800 19px/1.2 var(--font);
-}
-.ki-product__price s {
-    font-size: 13.5px;
-    font-weight: 500;
-}
-.ki-cats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-}
-.ki-cat {
-    border-radius: 18px;
-    padding: 18px;
-    min-height: 140px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-}
-.ki-cat__name {
-    margin: 0;
-    font: 800 18px/1.25 var(--font);
-}
-.ki-cat__txt {
-    font-size: 13.5px;
-    line-height: 1.4;
-    color: var(--fg2);
-}
-.ki-more {
-    margin-top: 12px;
 }
 .ki-two {
     display: grid;
@@ -765,50 +628,123 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     grid-template-columns: minmax(0, 1fr);
     max-width: 760px;
 }
-.ki-green__p {
-    font-size: 16.5px;
-    color: var(--on-green);
-}
-.ki-del {
+.ki-products {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    align-content: start;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 18px;
 }
-.ki-del__c {
-    border: 1px solid var(--green-line);
-    border-radius: 16px;
-    padding: 18px;
+.ki-product {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
 }
-.ki-del__k {
-    font: 600 13px/1.3 var(--font);
-    color: var(--on-green-muted);
+.ki-product__img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 18px 18px 6px 6px;
+    border-bottom: 10px solid var(--amber);
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
 }
-.ki-del__v {
-    font: 700 16.5px/1.4 var(--font);
+.ki-sec:not(.ki-sec--sun) .ki-product__img {
+    background: var(--sa-3);
 }
-.ki-del__p {
-    font: 700 15px/1.3 var(--font);
-    color: var(--amber-light);
+.ki-product:nth-child(even) .ki-product__img {
+    background: var(--sa-2);
+}
+.ki-sec--sun .ki-product:nth-child(even) .ki-product__img {
+    background: #fff;
+}
+.ki-product__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.ki-product__tag {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: var(--green);
+    color: #fff;
+    font: 700 13px/1 var(--font);
+    padding: 7px 10px;
+    border-radius: 8px;
+    max-width: calc(100% - 20px);
+}
+/* the price tag clipped to the shelf edge */
+.ki-product__price {
+    position: relative;
+    margin: -26px 0 4px 14px;
+    padding: 9px 13px;
+    background: #fff;
+    color: var(--fg);
+    border-radius: 6px;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.16);
+    font: 800 21px/1 var(--font);
+}
+.ki-product__name {
+    margin: 0;
+    font: 700 17px/1.3 var(--font);
 }
 .ki-grid3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
-.ki-hl {
-    padding: 22px;
-    border-radius: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
+.ki-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+}
+.ki-about.solo {
+    grid-template-columns: minmax(0, 760px);
+}
+.ki-about__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.ki-about__copy p {
+    font-size: 17px;
+    line-height: 1.6;
+    opacity: 0.85;
+}
+
+.ki-how {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+.ki-how li {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
+.ki-how p {
+    font-size: 15px;
+    line-height: 1.45;
+}
+.ki-how__no {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: var(--amber-ink);
+    display: grid;
+    place-items: center;
+    font: 800 20px/1 var(--font);
+    margin-bottom: 6px;
+}
+
 .ki-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -838,8 +774,8 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 .ki-review blockquote {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.55;
+    font-size: 18px;
+    line-height: 1.5;
 }
 .ki-review figcaption {
     margin-top: auto;
@@ -953,6 +889,15 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
 }
 /* Tablets: the section links move into the menu, so the name and the main button keep their room. */
 @media (max-width: 1023px) {
+    .ki-hero__grid {
+        gap: 20px;
+    }
+    .ki-hero__copy {
+        padding: 40px 0 120px;
+    }
+    .ki-counter {
+        height: 420px;
+    }
     .ki {
         --px: 32px;
     }
@@ -971,7 +916,7 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .ki {
         --px: 20px;
-        --sec: 64px;
+        --sec: 48px;
     }
     .ki-desk {
         display: none !important;
@@ -982,31 +927,17 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     .ki-sticky.ki-mob {
         display: grid;
     }
-    .ki-hero {
-        padding: 40px 0 56px;
-    }
     .ki-hero__grid,
     .ki-two,
     .ki-enq {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;
     }
-    .ki-h1 {
-        font-size: 36px;
-    }
-    .ki-card {
-        padding: 20px;
-    }
-    .ki-products,
-    .ki-cats {
+    .ki-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
-    .ki-cat {
-        min-height: 110px;
-    }
-    .ki-grid3,
-    .ki-del {
+    .ki-grid3 {
         grid-template-columns: minmax(0, 1fr);
     }
     .ki-map {
@@ -1017,6 +948,60 @@ const tap = (kind: 'call' | 'whatsapp' | 'directions') => trackTap(s.value.slug,
     }
     .ki-foot {
         padding-bottom: 28px;
+    }
+    .ki-hero__grid {
+        gap: 0;
+    }
+    .ki-awning {
+        --w: 48px;
+        height: 34px;
+        background:
+            radial-gradient(circle at 50% 0, var(--sun) 23.5px, transparent 24px) 0 10px / calc(var(--w) * 2) 24px repeat-x,
+            radial-gradient(circle at 50% 0, var(--amber) 23.5px, transparent 24px) var(--w) 10px / calc(var(--w) * 2) 24px repeat-x,
+            linear-gradient(90deg, var(--amber) 50%, var(--sun) 50%) 0 0 / calc(var(--w) * 2) 11px repeat-x;
+        background-position: calc(var(--w) / 2) 10px, calc(var(--w) * 1.5) 10px, 0 0;
+    }
+    .ki-hero {
+        background: linear-gradient(var(--green) calc(100% - 44px), var(--amber) 0 calc(100% - 36px), var(--sun) 0);
+    }
+    .ki-hero__copy {
+        padding: 18px 0 0;
+        gap: 16px;
+    }
+    .ki-h1 small {
+        margin-top: 12px;
+        font-size: 16px;
+    }
+    .ki-counter,
+    .ki-counter.ss--photo {
+        height: auto;
+        aspect-ratio: 1.3;
+        margin: 10px 0 24px;
+    }
+    .ki-counter.ss--photo {
+        margin: 22px 0 44px;
+        border-radius: 18px 18px 0 0;
+    }
+    .ki-counter.ss--scene > :deep(img) {
+        width: 100%;
+    }
+    /* the bar at the bottom of the screen has the same buttons */
+    .ki-hero .ki-cta {
+        display: none;
+    }
+    .ki-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+    .ki-products {
+        gap: 24px 12px;
+    }
+    .ki-product__name {
+        font-size: 16px;
+    }
+    .ki-product__price {
+        font-size: 18px;
+        margin-left: 10px;
     }
 }
 </style>

@@ -126,6 +126,7 @@ const pinLink = computed(() => (form.value.lat != null && form.value.lng != null
         <label class="o-field">
             <span>{{ t('website.basics.tagline') }}</span>
             <input v-model="form.tagline" class="o-input" maxlength="120" :placeholder="t('website.basics.taglinePh')" />
+            <small class="o-small">{{ t('website.basics.taglineHint') }}</small>
         </label>
         <label class="o-field">
             <span>{{ t('website.basics.about') }}</span>

@@ -34,6 +34,57 @@
                 "q": "Do you deliver?",
                 "a": "It depends on your area. Send your location on WhatsApp and we will tell you."
             }
+        ],
+        "products": [
+            {
+                "name": "Special thali",
+                "price": "₹180"
+            },
+            {
+                "name": "Chicken biryani",
+                "price": "₹220"
+            },
+            {
+                "name": "Paneer masala",
+                "price": "₹190"
+            },
+            {
+                "name": "Masala dosa",
+                "price": "₹90"
+            }
+        ],
+        "label": "Restaurant",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
+            }
         ]
     },
     "cafe": {
@@ -70,6 +121,57 @@
             {
                 "q": "Do you make it less spicy or Jain?",
                 "a": "Tell us when you order and we will do our best."
+            }
+        ],
+        "products": [
+            {
+                "name": "Cappuccino",
+                "price": "₹120"
+            },
+            {
+                "name": "Veg burger",
+                "price": "₹99"
+            },
+            {
+                "name": "Chocolate cupcake",
+                "price": "₹70"
+            },
+            {
+                "name": "Farmhouse pizza",
+                "price": "₹210"
+            }
+        ],
+        "label": "Café & snacks",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
             }
         ]
     },
@@ -108,6 +210,57 @@
                 "q": "How long do the sweets stay fresh?",
                 "a": "It depends on the sweet. We will tell you when you buy."
             }
+        ],
+        "products": [
+            {
+                "name": "Motichoor ladoo, 1 kg",
+                "price": "₹480"
+            },
+            {
+                "name": "Kaju katli, 500 g",
+                "price": "₹520"
+            },
+            {
+                "name": "Gulab jamun, 1 kg",
+                "price": "₹380"
+            },
+            {
+                "name": "Fresh jalebi, 500 g",
+                "price": "₹160"
+            }
+        ],
+        "label": "Sweets & farsan",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
+            }
         ]
     },
     "bakery": {
@@ -144,6 +297,57 @@
             {
                 "q": "Can you write a name on the cake?",
                 "a": "Yes. Send the name and message when you order."
+            }
+        ],
+        "products": [
+            {
+                "name": "Chocolate birthday cake",
+                "price": "₹550"
+            },
+            {
+                "name": "Milk bread",
+                "price": "₹45"
+            },
+            {
+                "name": "Vanilla cupcake",
+                "price": "₹60"
+            },
+            {
+                "name": "Cheese pizza",
+                "price": "₹180"
+            }
+        ],
+        "label": "Bakery & cakes",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
             }
         ]
     },
@@ -182,6 +386,57 @@
                 "q": "Can I pause my plan?",
                 "a": "Tell us a day before and we will pause it."
             }
+        ],
+        "products": [
+            {
+                "name": "Full thali",
+                "price": "₹110"
+            },
+            {
+                "name": "Roti sabji tiffin",
+                "price": "₹80"
+            },
+            {
+                "name": "Veg pulao",
+                "price": "₹90"
+            },
+            {
+                "name": "Monthly plan, one meal",
+                "price": "₹2,800"
+            }
+        ],
+        "label": "Tiffin & cloud kitchen",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
+            }
         ]
     },
     "juice_icecream": {
@@ -218,6 +473,57 @@
             {
                 "q": "Which fruits are in season?",
                 "a": "Ask us on WhatsApp what is fresh today."
+            }
+        ],
+        "products": [
+            {
+                "name": "Mango shake",
+                "price": "₹70"
+            },
+            {
+                "name": "Fresh orange juice",
+                "price": "₹60"
+            },
+            {
+                "name": "Butterscotch ice cream",
+                "price": "₹80"
+            },
+            {
+                "name": "Fruit salad",
+                "price": "₹90"
+            }
+        ],
+        "label": "Juice & ice cream",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
             }
         ]
     },
@@ -256,6 +562,57 @@
                 "q": "Do you bring serving staff and utensils?",
                 "a": "Ask us. We will tell you what is included in the package."
             }
+        ],
+        "products": [
+            {
+                "name": "Veg buffet, per plate",
+                "price": "₹280"
+            },
+            {
+                "name": "Biryani counter, per plate",
+                "price": "₹120"
+            },
+            {
+                "name": "Gulab jamun, per plate",
+                "price": "₹40"
+            },
+            {
+                "name": "Maharashtrian thali, per plate",
+                "price": "₹220"
+            }
+        ],
+        "label": "Caterers",
+        "highlights": [
+            {
+                "title": "Made fresh every day",
+                "text": "We cook in small batches through the day, so what you get is fresh."
+            },
+            {
+                "title": "Clean kitchen, honest food",
+                "text": "We keep the kitchen clean and use ingredients we would serve our own family."
+            },
+            {
+                "title": "Easy to order",
+                "text": "Call or WhatsApp us to order, ask about the menu or book for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "See the menu",
+                "text": "Look at the menu here, or ask us on WhatsApp what is ready today."
+            },
+            {
+                "title": "Place your order",
+                "text": "Order on call or WhatsApp, or just walk in."
+            },
+            {
+                "title": "Pick up or get it delivered",
+                "text": "Collect it from the counter, or ask if we deliver to your area."
+            },
+            {
+                "title": "Tell us how it was",
+                "text": "Your feedback helps us keep the taste right."
+            }
         ]
     },
     "kirana_store": {
@@ -292,6 +649,57 @@
             {
                 "q": "Do you keep monthly accounts?",
                 "a": "Ask us at the shop about monthly billing."
+            }
+        ],
+        "products": [
+            {
+                "name": "Wheat atta, 10 kg",
+                "price": "₹415"
+            },
+            {
+                "name": "Sunflower oil, 1 litre",
+                "price": "₹145"
+            },
+            {
+                "name": "Masala combo",
+                "price": "₹199"
+            },
+            {
+                "name": "Milk, 1 litre",
+                "price": "₹62"
+            }
+        ],
+        "label": "Kirana / general store",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
             }
         ]
     },
@@ -330,6 +738,57 @@
                 "q": "Do you deliver?",
                 "a": "Send your location and we will tell you."
             }
+        ],
+        "products": [
+            {
+                "name": "Family ration pack",
+                "price": "₹1,499"
+            },
+            {
+                "name": "Fresh fruit basket",
+                "price": "₹249"
+            },
+            {
+                "name": "Sunflower oil, 5 litres",
+                "price": "₹699"
+            },
+            {
+                "name": "Curd, 1 kg",
+                "price": "₹85"
+            }
+        ],
+        "label": "Supermarket",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
+            }
         ]
     },
     "dairy": {
@@ -366,6 +825,57 @@
             {
                 "q": "Do you take orders for paneer or ghee?",
                 "a": "Yes. WhatsApp us the quantity and the day."
+            }
+        ],
+        "products": [
+            {
+                "name": "Cow milk, 1 litre",
+                "price": "₹60"
+            },
+            {
+                "name": "Fresh paneer, 500 g",
+                "price": "₹190"
+            },
+            {
+                "name": "Desi ghee, 1 kg",
+                "price": "₹680"
+            },
+            {
+                "name": "Kulfi",
+                "price": "₹40"
+            }
+        ],
+        "label": "Dairy & milk",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
             }
         ]
     },
@@ -404,6 +914,57 @@
                 "q": "Can I order for a function?",
                 "a": "Yes. Tell us the items, quantity and date."
             }
+        ],
+        "products": [
+            {
+                "name": "Mango, 1 dozen",
+                "price": "₹600"
+            },
+            {
+                "name": "Leafy vegetables",
+                "price": "₹20"
+            },
+            {
+                "name": "Onion, 5 kg",
+                "price": "₹150"
+            },
+            {
+                "name": "Apple, 1 kg",
+                "price": "₹180"
+            }
+        ],
+        "label": "Fruits & vegetables",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
+            }
         ]
     },
     "meat_fish": {
@@ -440,6 +1001,57 @@
             {
                 "q": "Do you deliver?",
                 "a": "Nearby, yes. Send your location on WhatsApp."
+            }
+        ],
+        "products": [
+            {
+                "name": "Chicken, 1 kg",
+                "price": "₹220"
+            },
+            {
+                "name": "Mutton, 1 kg",
+                "price": "₹720"
+            },
+            {
+                "name": "Pomfret fish, 500 g",
+                "price": "₹450"
+            },
+            {
+                "name": "Country eggs, 12",
+                "price": "₹120"
+            }
+        ],
+        "label": "Chicken, mutton & fish",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
             }
         ]
     },
@@ -478,6 +1090,57 @@
                 "q": "Do you grind masalas fresh?",
                 "a": "Ask us on WhatsApp which masalas are ground in-house."
             }
+        ],
+        "products": [
+            {
+                "name": "Almonds, 500 g",
+                "price": "₹420"
+            },
+            {
+                "name": "Cashew, 500 g",
+                "price": "₹460"
+            },
+            {
+                "name": "Dry fruit gift box",
+                "price": "₹999"
+            },
+            {
+                "name": "Garam masala, 200 g",
+                "price": "₹160"
+            }
+        ],
+        "label": "Dry fruits & spices",
+        "highlights": [
+            {
+                "title": "Fair prices",
+                "text": "Everyday items at honest prices, with offers when we have them."
+            },
+            {
+                "title": "Send your list on WhatsApp",
+                "text": "Type your list or send a photo of it. We pack it and tell you the total."
+            },
+            {
+                "title": "Fresh stock",
+                "text": "We refill regularly, so daily items stay fresh."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp us your list, or a photo of it."
+            },
+            {
+                "title": "We confirm the total",
+                "text": "We tell you what is available and the total amount."
+            },
+            {
+                "title": "Pick up or get delivery",
+                "text": "Collect it from the shop, or ask if we deliver to your area."
+            },
+            {
+                "title": "Pay your way",
+                "text": "Ask us about payment options when you order."
+            }
         ]
     },
     "mobile_shop": {
@@ -514,6 +1177,57 @@
             {
                 "q": "Do you take old phones in exchange?",
                 "a": "Ask us. Tell us your old phone model for an estimate."
+            }
+        ],
+        "products": [
+            {
+                "name": "vivo Y400 5G, 128 GB",
+                "price": "₹18,999"
+            },
+            {
+                "name": "Smart watch",
+                "price": "₹1,999"
+            },
+            {
+                "name": "Wireless earbuds",
+                "price": "₹1,299"
+            },
+            {
+                "name": "Fast charger, 33 W",
+                "price": "₹799"
+            }
+        ],
+        "label": "Mobile shop",
+        "highlights": [
+            {
+                "title": "Honest advice",
+                "text": "We suggest what fits your need and budget, not just the costliest model."
+            },
+            {
+                "title": "Cost before repair",
+                "text": "We check the problem and tell you the cost and time before we start."
+            },
+            {
+                "title": "Help after you buy",
+                "text": "Need help with setup or a problem later? Come back or WhatsApp us."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you need",
+                "text": "Call or WhatsApp with your budget, or the problem with your device."
+            },
+            {
+                "title": "See options or get a check",
+                "text": "Come in to see models, or bring your device for a check."
+            },
+            {
+                "title": "Decide with full details",
+                "text": "We share prices, offers or the repair cost before you decide."
+            },
+            {
+                "title": "Take it home working",
+                "text": "We help with setup and are here if you need anything later."
             }
         ]
     },
@@ -552,6 +1266,57 @@
                 "q": "Is my data safe?",
                 "a": "We take care of your data. Back up important things first if you can."
             }
+        ],
+        "products": [
+            {
+                "name": "Screen change",
+                "price": "from ₹999"
+            },
+            {
+                "name": "Battery change",
+                "price": "from ₹499"
+            },
+            {
+                "name": "Tempered glass",
+                "price": "₹99"
+            },
+            {
+                "name": "Fast charger",
+                "price": "₹599"
+            }
+        ],
+        "label": "Mobile repair",
+        "highlights": [
+            {
+                "title": "Honest advice",
+                "text": "We suggest what fits your need and budget, not just the costliest model."
+            },
+            {
+                "title": "Cost before repair",
+                "text": "We check the problem and tell you the cost and time before we start."
+            },
+            {
+                "title": "Help after you buy",
+                "text": "Need help with setup or a problem later? Come back or WhatsApp us."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you need",
+                "text": "Call or WhatsApp with your budget, or the problem with your device."
+            },
+            {
+                "title": "See options or get a check",
+                "text": "Come in to see models, or bring your device for a check."
+            },
+            {
+                "title": "Decide with full details",
+                "text": "We share prices, offers or the repair cost before you decide."
+            },
+            {
+                "title": "Take it home working",
+                "text": "We help with setup and are here if you need anything later."
+            }
         ]
     },
     "electronics_store": {
@@ -588,6 +1353,57 @@
             {
                 "q": "Which model is right for me?",
                 "a": "Tell us your budget and needs on WhatsApp and we will suggest options."
+            }
+        ],
+        "products": [
+            {
+                "name": "LED TV, 43 inch",
+                "price": "₹24,999"
+            },
+            {
+                "name": "Double door fridge",
+                "price": "₹27,500"
+            },
+            {
+                "name": "Front load washing machine",
+                "price": "₹29,990"
+            },
+            {
+                "name": "Split AC, 1.5 ton",
+                "price": "₹36,990"
+            }
+        ],
+        "label": "Electronics & appliances",
+        "highlights": [
+            {
+                "title": "Honest advice",
+                "text": "We suggest what fits your need and budget, not just the costliest model."
+            },
+            {
+                "title": "Cost before repair",
+                "text": "We check the problem and tell you the cost and time before we start."
+            },
+            {
+                "title": "Help after you buy",
+                "text": "Need help with setup or a problem later? Come back or WhatsApp us."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you need",
+                "text": "Call or WhatsApp with your budget, or the problem with your device."
+            },
+            {
+                "title": "See options or get a check",
+                "text": "Come in to see models, or bring your device for a check."
+            },
+            {
+                "title": "Decide with full details",
+                "text": "We share prices, offers or the repair cost before you decide."
+            },
+            {
+                "title": "Take it home working",
+                "text": "We help with setup and are here if you need anything later."
             }
         ]
     },
@@ -626,6 +1442,57 @@
                 "q": "Do you give a quote for office setups?",
                 "a": "Yes. Share your needs on WhatsApp and we will send a quote."
             }
+        ],
+        "products": [
+            {
+                "name": "Student laptop",
+                "price": "₹32,999"
+            },
+            {
+                "name": "Office desktop PC",
+                "price": "₹28,500"
+            },
+            {
+                "name": "Ink tank printer",
+                "price": "₹13,499"
+            },
+            {
+                "name": "Laptop charger",
+                "price": "₹899"
+            }
+        ],
+        "label": "Computers & CCTV",
+        "highlights": [
+            {
+                "title": "Honest advice",
+                "text": "We suggest what fits your need and budget, not just the costliest model."
+            },
+            {
+                "title": "Cost before repair",
+                "text": "We check the problem and tell you the cost and time before we start."
+            },
+            {
+                "title": "Help after you buy",
+                "text": "Need help with setup or a problem later? Come back or WhatsApp us."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you need",
+                "text": "Call or WhatsApp with your budget, or the problem with your device."
+            },
+            {
+                "title": "See options or get a check",
+                "text": "Come in to see models, or bring your device for a check."
+            },
+            {
+                "title": "Decide with full details",
+                "text": "We share prices, offers or the repair cost before you decide."
+            },
+            {
+                "title": "Take it home working",
+                "text": "We help with setup and are here if you need anything later."
+            }
         ]
     },
     "appliance_repair": {
@@ -662,6 +1529,39 @@
             {
                 "q": "Do you give a warranty on repairs?",
                 "a": "Ask about the warranty for your repair and the parts used."
+            }
+        ],
+        "label": "AC & appliance repair",
+        "highlights": [
+            {
+                "title": "Honest advice",
+                "text": "We suggest what fits your need and budget, not just the costliest model."
+            },
+            {
+                "title": "Cost before repair",
+                "text": "We check the problem and tell you the cost and time before we start."
+            },
+            {
+                "title": "Help after you buy",
+                "text": "Need help with setup or a problem later? Come back or WhatsApp us."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you need",
+                "text": "Call or WhatsApp with your budget, or the problem with your device."
+            },
+            {
+                "title": "See options or get a check",
+                "text": "Come in to see models, or bring your device for a check."
+            },
+            {
+                "title": "Decide with full details",
+                "text": "We share prices, offers or the repair cost before you decide."
+            },
+            {
+                "title": "Take it home working",
+                "text": "We help with setup and are here if you need anything later."
             }
         ]
     },
@@ -700,6 +1600,57 @@
                 "q": "Do you have new arrivals?",
                 "a": "We get new stock often. Ask on WhatsApp for the latest."
             }
+        ],
+        "products": [
+            {
+                "name": "Cotton shirt",
+                "price": "₹799"
+            },
+            {
+                "name": "Paithani saree",
+                "price": "₹3,499"
+            },
+            {
+                "name": "Anarkali dress",
+                "price": "₹1,599"
+            },
+            {
+                "name": "Linen fabric, per metre",
+                "price": "₹240"
+            }
+        ],
+        "label": "Clothing store",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
+            }
         ]
     },
     "footwear": {
@@ -736,6 +1687,57 @@
             {
                 "q": "Do you have school shoes?",
                 "a": "Yes, in season. Ask us for sizes and brands."
+            }
+        ],
+        "products": [
+            {
+                "name": "Running shoes",
+                "price": "₹1,499"
+            },
+            {
+                "name": "Ladies heels",
+                "price": "₹999"
+            },
+            {
+                "name": "School shoes",
+                "price": "₹699"
+            },
+            {
+                "name": "Leather sandals",
+                "price": "₹849"
+            }
+        ],
+        "label": "Footwear",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
             }
         ]
     },
@@ -774,6 +1776,57 @@
                 "q": "Can I order a custom design?",
                 "a": "Yes. Send a photo or idea on WhatsApp and we will guide you."
             }
+        ],
+        "products": [
+            {
+                "name": "Gold necklace",
+                "price": null
+            },
+            {
+                "name": "Kundan bangles",
+                "price": null
+            },
+            {
+                "name": "Diamond ring",
+                "price": null
+            },
+            {
+                "name": "Silver chain",
+                "price": null
+            }
+        ],
+        "label": "Jewellery",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
+            }
         ]
     },
     "boutique_tailor": {
@@ -810,6 +1863,57 @@
             {
                 "q": "Do you do urgent orders?",
                 "a": "Sometimes, depending on the work. Ask us on WhatsApp."
+            }
+        ],
+        "products": [
+            {
+                "name": "Bridal blouse",
+                "price": "from ₹1,200"
+            },
+            {
+                "name": "Kurti stitching",
+                "price": "from ₹350"
+            },
+            {
+                "name": "Lehenga",
+                "price": "from ₹6,500"
+            },
+            {
+                "name": "Embroidery work",
+                "price": "from ₹500"
+            }
+        ],
+        "label": "Boutique & tailor",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
             }
         ]
     },
@@ -848,6 +1952,57 @@
                 "q": "Do you take bulk orders for return gifts?",
                 "a": "Yes. Tell us the budget and quantity."
             }
+        ],
+        "products": [
+            {
+                "name": "Gift hamper",
+                "price": "₹499"
+            },
+            {
+                "name": "Notebook set",
+                "price": "₹180"
+            },
+            {
+                "name": "Colour pencils",
+                "price": "₹120"
+            },
+            {
+                "name": "Birthday party pack",
+                "price": "₹349"
+            }
+        ],
+        "label": "Gifts, toys & stationery",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
+            }
         ]
     },
     "furniture": {
@@ -884,6 +2039,57 @@
             {
                 "q": "Do you have EMI?",
                 "a": "Ask us which payment options are available."
+            }
+        ],
+        "products": [
+            {
+                "name": "Three seater sofa",
+                "price": "₹24,500"
+            },
+            {
+                "name": "Queen size bed",
+                "price": "₹21,000"
+            },
+            {
+                "name": "Floor lamp",
+                "price": "₹1,899"
+            },
+            {
+                "name": "Dining chairs, set of 4",
+                "price": "₹9,600"
+            }
+        ],
+        "label": "Furniture & home décor",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
             }
         ]
     },
@@ -922,6 +2128,57 @@
                 "q": "Do you repair frames?",
                 "a": "Small repairs and fittings, yes. Bring your glasses in."
             }
+        ],
+        "products": [
+            {
+                "name": "Reading glasses",
+                "price": "₹699"
+            },
+            {
+                "name": "Sunglasses",
+                "price": "₹1,299"
+            },
+            {
+                "name": "Blue cut lens",
+                "price": "₹999"
+            },
+            {
+                "name": "Kids frame",
+                "price": "₹799"
+            }
+        ],
+        "label": "Optical & eyewear",
+        "highlights": [
+            {
+                "title": "Good range",
+                "text": "New stock comes in regularly, so there is always something new to see."
+            },
+            {
+                "title": "Help to choose",
+                "text": "We help you find the right size, style or piece for you."
+            },
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us a photo or a question and we will tell you if we have it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask or visit",
+                "text": "WhatsApp us what you are looking for, or just walk in."
+            },
+            {
+                "title": "See and try",
+                "text": "Look around, try things and take your time."
+            },
+            {
+                "title": "Pick what you like",
+                "text": "We help with sizes, options and changes where possible."
+            },
+            {
+                "title": "Come back anytime",
+                "text": "Ask us about exchange and new arrivals."
+            }
         ]
     },
     "salon": {
@@ -958,6 +2215,39 @@
             {
                 "q": "How long does hair colour take?",
                 "a": "It depends on the service. We will tell you when you book."
+            }
+        ],
+        "label": "Hair salon",
+        "highlights": [
+            {
+                "title": "Clean and hygienic",
+                "text": "Clean tools and a tidy place, every time."
+            },
+            {
+                "title": "Advice that suits you",
+                "text": "We suggest styles and treatments that suit your hair, skin and budget."
+            },
+            {
+                "title": "Book your time",
+                "text": "Book on WhatsApp and come at your time, without a long wait."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Book on WhatsApp",
+                "text": "Tell us the service and a time that suits you."
+            },
+            {
+                "title": "Talk to us first",
+                "text": "We understand what you want before we start."
+            },
+            {
+                "title": "Relax and enjoy",
+                "text": "Sit back while we take care of you."
+            },
+            {
+                "title": "Come back easily",
+                "text": "Ask about packages for regular visits and functions."
             }
         ]
     },
@@ -996,6 +2286,39 @@
                 "q": "Do you come home for makeup?",
                 "a": "Ask us. For weddings and functions we may come to you."
             }
+        ],
+        "label": "Beauty parlour",
+        "highlights": [
+            {
+                "title": "Clean and hygienic",
+                "text": "Clean tools and a tidy place, every time."
+            },
+            {
+                "title": "Advice that suits you",
+                "text": "We suggest styles and treatments that suit your hair, skin and budget."
+            },
+            {
+                "title": "Book your time",
+                "text": "Book on WhatsApp and come at your time, without a long wait."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Book on WhatsApp",
+                "text": "Tell us the service and a time that suits you."
+            },
+            {
+                "title": "Talk to us first",
+                "text": "We understand what you want before we start."
+            },
+            {
+                "title": "Relax and enjoy",
+                "text": "Sit back while we take care of you."
+            },
+            {
+                "title": "Come back easily",
+                "text": "Ask about packages for regular visits and functions."
+            }
         ]
     },
     "spa": {
@@ -1032,6 +2355,39 @@
             {
                 "q": "Is it safe if I have a health problem?",
                 "a": "Tell us before your session and check with your doctor if needed."
+            }
+        ],
+        "label": "Spa & massage",
+        "highlights": [
+            {
+                "title": "Clean and hygienic",
+                "text": "Clean tools and a tidy place, every time."
+            },
+            {
+                "title": "Advice that suits you",
+                "text": "We suggest styles and treatments that suit your hair, skin and budget."
+            },
+            {
+                "title": "Book your time",
+                "text": "Book on WhatsApp and come at your time, without a long wait."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Book on WhatsApp",
+                "text": "Tell us the service and a time that suits you."
+            },
+            {
+                "title": "Talk to us first",
+                "text": "We understand what you want before we start."
+            },
+            {
+                "title": "Relax and enjoy",
+                "text": "Sit back while we take care of you."
+            },
+            {
+                "title": "Come back easily",
+                "text": "Ask about packages for regular visits and functions."
             }
         ]
     },
@@ -1070,6 +2426,57 @@
                 "q": "Can I see your work?",
                 "a": "Yes. Ask us on WhatsApp for photos of recent looks."
             }
+        ],
+        "products": [
+            {
+                "name": "Bridal mehendi",
+                "price": "from ₹3,500"
+            },
+            {
+                "name": "Bridal makeup",
+                "price": "from ₹12,000"
+            },
+            {
+                "name": "Party makeup",
+                "price": "from ₹2,500"
+            },
+            {
+                "name": "Lipstick shades workshop",
+                "price": "₹999"
+            }
+        ],
+        "label": "Makeup & mehendi artist",
+        "highlights": [
+            {
+                "title": "Clean and hygienic",
+                "text": "Clean tools and a tidy place, every time."
+            },
+            {
+                "title": "Advice that suits you",
+                "text": "We suggest styles and treatments that suit your hair, skin and budget."
+            },
+            {
+                "title": "Book your time",
+                "text": "Book on WhatsApp and come at your time, without a long wait."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Book on WhatsApp",
+                "text": "Tell us the service and a time that suits you."
+            },
+            {
+                "title": "Talk to us first",
+                "text": "We understand what you want before we start."
+            },
+            {
+                "title": "Relax and enjoy",
+                "text": "Sit back while we take care of you."
+            },
+            {
+                "title": "Come back easily",
+                "text": "Ask about packages for regular visits and functions."
+            }
         ]
     },
     "clinic": {
@@ -1106,6 +2513,39 @@
             {
                 "q": "Is this for emergencies?",
                 "a": "For an emergency, go to the nearest hospital or call 108."
+            }
+        ],
+        "label": "Doctor's clinic",
+        "highlights": [
+            {
+                "title": "Clear guidance",
+                "text": "We explain things simply and answer your questions."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp",
+                "text": "Ask about timings or book a visit."
+            },
+            {
+                "title": "Visit at your time",
+                "text": "Come at your booked time, and bring old reports or prescriptions if you have them."
+            },
+            {
+                "title": "Get care and advice",
+                "text": "We explain what we find and what to do next."
+            },
+            {
+                "title": "Follow up",
+                "text": "Message us if you have questions or need a follow-up visit."
             }
         ]
     },
@@ -1144,6 +2584,39 @@
                 "q": "How much will treatment cost?",
                 "a": "It depends on the treatment. We explain the plan and cost after the check-up."
             }
+        ],
+        "label": "Dental clinic",
+        "highlights": [
+            {
+                "title": "Clear guidance",
+                "text": "We explain things simply and answer your questions."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp",
+                "text": "Ask about timings or book a visit."
+            },
+            {
+                "title": "Visit at your time",
+                "text": "Come at your booked time, and bring old reports or prescriptions if you have them."
+            },
+            {
+                "title": "Get care and advice",
+                "text": "We explain what we find and what to do next."
+            },
+            {
+                "title": "Follow up",
+                "text": "Message us if you have questions or need a follow-up visit."
+            }
         ]
     },
     "pharmacy": {
@@ -1180,6 +2653,57 @@
             {
                 "q": "Do you have BP and sugar machines?",
                 "a": "Ask us which devices are in stock."
+            }
+        ],
+        "products": [
+            {
+                "name": "BP monitor",
+                "price": "₹1,499"
+            },
+            {
+                "name": "Vitamin tablets",
+                "price": "₹320"
+            },
+            {
+                "name": "Baby care cream",
+                "price": "₹180"
+            },
+            {
+                "name": "Glucose test kit",
+                "price": "₹899"
+            }
+        ],
+        "label": "Medical store",
+        "highlights": [
+            {
+                "title": "Ask before you come",
+                "text": "WhatsApp us the prescription and we tell you what is in stock."
+            },
+            {
+                "title": "Explained simply",
+                "text": "We tell you how and when to take it, as your doctor has written."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send the prescription",
+                "text": "A clear photo on WhatsApp is enough."
+            },
+            {
+                "title": "We check the stock",
+                "text": "We tell you what is available and the price."
+            },
+            {
+                "title": "Collect it",
+                "text": "Bring the prescription when you come."
+            },
+            {
+                "title": "Ask any time",
+                "text": "Message us if a medicine is about to finish."
             }
         ]
     },
@@ -1218,6 +2742,39 @@
                 "q": "When will I get the report?",
                 "a": "It depends on the test. We will tell you when we take the sample."
             }
+        ],
+        "label": "Lab & diagnostics",
+        "highlights": [
+            {
+                "title": "Know how to prepare",
+                "text": "We tell you beforehand if you need to come without eating."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the test",
+                "text": "Send a photo of what the doctor has written."
+            },
+            {
+                "title": "Know the time and price",
+                "text": "We tell you how to prepare and what it costs."
+            },
+            {
+                "title": "Give the sample",
+                "text": "Come at your booked time."
+            },
+            {
+                "title": "Get the report",
+                "text": "Show it to your doctor and ask what it means for you."
+            }
         ]
     },
     "physio": {
@@ -1254,6 +2811,39 @@
             {
                 "q": "Do I need a doctor’s referral?",
                 "a": "Not always. Bring any reports or prescriptions you have."
+            }
+        ],
+        "label": "Physiotherapy",
+        "highlights": [
+            {
+                "title": "Clear guidance",
+                "text": "We explain things simply and answer your questions."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp",
+                "text": "Ask about timings or book a visit."
+            },
+            {
+                "title": "Visit at your time",
+                "text": "Come at your booked time, and bring old reports or prescriptions if you have them."
+            },
+            {
+                "title": "Get care and advice",
+                "text": "We explain what we find and what to do next."
+            },
+            {
+                "title": "Follow up",
+                "text": "Message us if you have questions or need a follow-up visit."
             }
         ]
     },
@@ -1292,6 +2882,57 @@
                 "q": "Do you do online consultations?",
                 "a": "Ask us on WhatsApp."
             }
+        ],
+        "products": [
+            {
+                "name": "Herbal hair oil",
+                "price": "₹280"
+            },
+            {
+                "name": "Triphala churna",
+                "price": "₹150"
+            },
+            {
+                "name": "Aloe plant gel",
+                "price": "₹190"
+            },
+            {
+                "name": "Chyawanprash jar",
+                "price": "₹340"
+            }
+        ],
+        "label": "Ayurveda & homeopathy",
+        "highlights": [
+            {
+                "title": "Clear guidance",
+                "text": "We explain things simply and answer your questions."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp",
+                "text": "Ask about timings or book a visit."
+            },
+            {
+                "title": "Visit at your time",
+                "text": "Come at your booked time, and bring old reports or prescriptions if you have them."
+            },
+            {
+                "title": "Get care and advice",
+                "text": "We explain what we find and what to do next."
+            },
+            {
+                "title": "Follow up",
+                "text": "Message us if you have questions or need a follow-up visit."
+            }
         ]
     },
     "vet": {
@@ -1328,6 +2969,57 @@
             {
                 "q": "Do you have pet food in stock?",
                 "a": "Send the brand and size on WhatsApp and we will check."
+            }
+        ],
+        "products": [
+            {
+                "name": "Dog food, 3 kg",
+                "price": "₹950"
+            },
+            {
+                "name": "Cat food, 1 kg",
+                "price": "₹420"
+            },
+            {
+                "name": "Pet shampoo soap",
+                "price": "₹260"
+            },
+            {
+                "name": "Pet carry bag",
+                "price": "₹1,150"
+            }
+        ],
+        "label": "Pet clinic & pet shop",
+        "highlights": [
+            {
+                "title": "Clear guidance",
+                "text": "We explain things simply and answer your questions."
+            },
+            {
+                "title": "Book ahead",
+                "text": "Book on call or WhatsApp to wait less."
+            },
+            {
+                "title": "Close to home",
+                "text": "Easy to reach from around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp",
+                "text": "Ask about timings or book a visit."
+            },
+            {
+                "title": "Visit at your time",
+                "text": "Come at your booked time, and bring old reports or prescriptions if you have them."
+            },
+            {
+                "title": "Get care and advice",
+                "text": "We explain what we find and what to do next."
+            },
+            {
+                "title": "Follow up",
+                "text": "Message us if you have questions or need a follow-up visit."
             }
         ]
     },
@@ -1366,6 +3058,39 @@
                 "q": "How do you track progress?",
                 "a": "Regular tests, and we share updates with parents."
             }
+        ],
+        "label": "Coaching classes",
+        "highlights": [
+            {
+                "title": "Attention to every student",
+                "text": "We make sure each student understands, not just that the syllabus gets finished."
+            },
+            {
+                "title": "Regular updates",
+                "text": "Students and parents know how things are going."
+            },
+            {
+                "title": "Batches that fit",
+                "text": "Choose a batch and a timing that suits your day."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a course",
+                "text": "Call or WhatsApp to ask about courses, batches and fees."
+            },
+            {
+                "title": "Visit or try a class",
+                "text": "Come and see the place, and ask if a demo class is possible."
+            },
+            {
+                "title": "Join a batch",
+                "text": "Pick the batch and timing that suit you."
+            },
+            {
+                "title": "Learn and grow",
+                "text": "We track progress and help where you need it."
+            }
         ]
     },
     "tuition": {
@@ -1402,6 +3127,39 @@
             {
                 "q": "Can we try a few classes first?",
                 "a": "Yes. WhatsApp us to fix a trial."
+            }
+        ],
+        "label": "Tuition",
+        "highlights": [
+            {
+                "title": "Attention to every student",
+                "text": "We make sure each student understands, not just that the syllabus gets finished."
+            },
+            {
+                "title": "Regular updates",
+                "text": "Students and parents know how things are going."
+            },
+            {
+                "title": "Batches that fit",
+                "text": "Choose a batch and a timing that suits your day."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a course",
+                "text": "Call or WhatsApp to ask about courses, batches and fees."
+            },
+            {
+                "title": "Visit or try a class",
+                "text": "Come and see the place, and ask if a demo class is possible."
+            },
+            {
+                "title": "Join a batch",
+                "text": "Pick the batch and timing that suit you."
+            },
+            {
+                "title": "Learn and grow",
+                "text": "We track progress and help where you need it."
             }
         ]
     },
@@ -1440,6 +3198,39 @@
                 "q": "Do you have transport?",
                 "a": "Ask us about routes near your home."
             }
+        ],
+        "label": "School / play school",
+        "highlights": [
+            {
+                "title": "Attention to every student",
+                "text": "We make sure each student understands, not just that the syllabus gets finished."
+            },
+            {
+                "title": "Regular updates",
+                "text": "Students and parents know how things are going."
+            },
+            {
+                "title": "Batches that fit",
+                "text": "Choose a batch and a timing that suits your day."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a course",
+                "text": "Call or WhatsApp to ask about courses, batches and fees."
+            },
+            {
+                "title": "Visit or try a class",
+                "text": "Come and see the place, and ask if a demo class is possible."
+            },
+            {
+                "title": "Join a batch",
+                "text": "Pick the batch and timing that suit you."
+            },
+            {
+                "title": "Learn and grow",
+                "text": "We track progress and help where you need it."
+            }
         ]
     },
     "computer_institute": {
@@ -1476,6 +3267,39 @@
             {
                 "q": "Do I need my own laptop?",
                 "a": "Not always. Practice is done in our lab."
+            }
+        ],
+        "label": "Computer & skill courses",
+        "highlights": [
+            {
+                "title": "Attention to every student",
+                "text": "We make sure each student understands, not just that the syllabus gets finished."
+            },
+            {
+                "title": "Regular updates",
+                "text": "Students and parents know how things are going."
+            },
+            {
+                "title": "Batches that fit",
+                "text": "Choose a batch and a timing that suits your day."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a course",
+                "text": "Call or WhatsApp to ask about courses, batches and fees."
+            },
+            {
+                "title": "Visit or try a class",
+                "text": "Come and see the place, and ask if a demo class is possible."
+            },
+            {
+                "title": "Join a batch",
+                "text": "Pick the batch and timing that suit you."
+            },
+            {
+                "title": "Learn and grow",
+                "text": "We track progress and help where you need it."
             }
         ]
     },
@@ -1514,6 +3338,39 @@
                 "q": "Are there weekend batches?",
                 "a": "Ask us for current batch timings."
             }
+        ],
+        "label": "Music, dance & art classes",
+        "highlights": [
+            {
+                "title": "Attention to every student",
+                "text": "We make sure each student understands, not just that the syllabus gets finished."
+            },
+            {
+                "title": "Regular updates",
+                "text": "Students and parents know how things are going."
+            },
+            {
+                "title": "Batches that fit",
+                "text": "Choose a batch and a timing that suits your day."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a course",
+                "text": "Call or WhatsApp to ask about courses, batches and fees."
+            },
+            {
+                "title": "Visit or try a class",
+                "text": "Come and see the place, and ask if a demo class is possible."
+            },
+            {
+                "title": "Join a batch",
+                "text": "Pick the batch and timing that suit you."
+            },
+            {
+                "title": "Learn and grow",
+                "text": "We track progress and help where you need it."
+            }
         ]
     },
     "driving_school": {
@@ -1551,6 +3408,39 @@
                 "q": "Do you help with the licence?",
                 "a": "Yes, we guide you through the process."
             }
+        ],
+        "label": "Driving school",
+        "highlights": [
+            {
+                "title": "Patient teaching",
+                "text": "We go at your pace, from the first gear to busy roads."
+            },
+            {
+                "title": "Timings that fit",
+                "text": "Choose a time before work, after college or on a holiday."
+            },
+            {
+                "title": "Help with the licence",
+                "text": "We guide you through the forms and the test."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about lessons",
+                "text": "Call or WhatsApp to ask about days, timings and fees."
+            },
+            {
+                "title": "Start with the basics",
+                "text": "Controls, mirrors and signals come first."
+            },
+            {
+                "title": "Practise on the road",
+                "text": "Parking, slopes and traffic, step by step."
+            },
+            {
+                "title": "Take the test",
+                "text": "We help you prepare for the licence test."
+            }
         ]
     },
     "gym": {
@@ -1587,6 +3477,39 @@
             {
                 "q": "Is there a trainer for beginners?",
                 "a": "Yes, trainers help you learn the right way."
+            }
+        ],
+        "label": "Gym",
+        "highlights": [
+            {
+                "title": "Guidance at your pace",
+                "text": "We start where you are and help you build up step by step, without pushing too hard."
+            },
+            {
+                "title": "Honest advice",
+                "text": "We tell you plainly what suits your body and goal, with no pressure to join or buy."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Close to home, so it is easy to keep coming and stay regular."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your goal",
+                "text": "Call or WhatsApp us and tell us your goal or what you are looking for."
+            },
+            {
+                "title": "Visit and look around",
+                "text": "Come over, see the place and ask us all your questions."
+            },
+            {
+                "title": "Choose what suits you",
+                "text": "Pick a plan, batch or product that fits your goal and budget."
+            },
+            {
+                "title": "Start and keep going",
+                "text": "We stay in touch and help whenever you need advice or a change."
             }
         ]
     },
@@ -1629,6 +3552,39 @@
                 "q": "Can I join if I have back or knee pain?",
                 "a": "Tell us first and check with your doctor. Where needed, we will help you with gentler versions of poses."
             }
+        ],
+        "label": "Yoga & Zumba",
+        "highlights": [
+            {
+                "title": "Guidance at your pace",
+                "text": "We start where you are and help you build up step by step, without pushing too hard."
+            },
+            {
+                "title": "Honest advice",
+                "text": "We tell you plainly what suits your body and goal, with no pressure to join or buy."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Close to home, so it is easy to keep coming and stay regular."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your goal",
+                "text": "Call or WhatsApp us and tell us your goal or what you are looking for."
+            },
+            {
+                "title": "Visit and look around",
+                "text": "Come over, see the place and ask us all your questions."
+            },
+            {
+                "title": "Choose what suits you",
+                "text": "Pick a plan, batch or product that fits your goal and budget."
+            },
+            {
+                "title": "Start and keep going",
+                "text": "We stay in touch and help whenever you need advice or a change."
+            }
         ]
     },
     "sports_academy": {
@@ -1669,6 +3625,39 @@
             {
                 "q": "Do we need our own kit?",
                 "a": "Some basic kit may be needed. We will tell you what to bring before you start."
+            }
+        ],
+        "label": "Sports academy & turf",
+        "highlights": [
+            {
+                "title": "Guidance at your pace",
+                "text": "We start where you are and help you build up step by step, without pushing too hard."
+            },
+            {
+                "title": "Honest advice",
+                "text": "We tell you plainly what suits your body and goal, with no pressure to join or buy."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Close to home, so it is easy to keep coming and stay regular."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your goal",
+                "text": "Call or WhatsApp us and tell us your goal or what you are looking for."
+            },
+            {
+                "title": "Visit and look around",
+                "text": "Come over, see the place and ask us all your questions."
+            },
+            {
+                "title": "Choose what suits you",
+                "text": "Pick a plan, batch or product that fits your goal and budget."
+            },
+            {
+                "title": "Start and keep going",
+                "text": "We stay in touch and help whenever you need advice or a change."
             }
         ]
     },
@@ -1711,6 +3700,57 @@
                 "q": "Can you help me choose the right gear?",
                 "a": "Of course. Tell us your game, level and budget, and we will show you suitable options."
             }
+        ],
+        "products": [
+            {
+                "name": "Cricket bat",
+                "price": "₹1,899"
+            },
+            {
+                "name": "Football, size 5",
+                "price": "₹799"
+            },
+            {
+                "name": "Badminton racket pair",
+                "price": "₹999"
+            },
+            {
+                "name": "Dumbbell set, 10 kg",
+                "price": "₹1,450"
+            }
+        ],
+        "label": "Sports shop",
+        "highlights": [
+            {
+                "title": "Try it in your hand",
+                "text": "Hold the bat, check the grip, try the shoes."
+            },
+            {
+                "title": "Right for your level",
+                "text": "Tell us who it is for, and we suggest the right size and weight."
+            },
+            {
+                "title": "For teams too",
+                "text": "Ask us about kits and balls for schools and clubs."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the sport",
+                "text": "WhatsApp us the game, the age and the budget."
+            },
+            {
+                "title": "Come and try",
+                "text": "See the options and try the size."
+            },
+            {
+                "title": "Pick your gear",
+                "text": "We tell you the difference, you decide."
+            },
+            {
+                "title": "Play",
+                "text": "Come back for grips, strings and refills."
+            }
         ]
     },
     "car_service": {
@@ -1748,6 +3788,39 @@
                 "q": "Do you offer pickup and drop?",
                 "a": "Ask us about pickup in your area."
             }
+        ],
+        "label": "Car garage & service",
+        "highlights": [
+            {
+                "title": "Clear prices upfront",
+                "text": "We share the price clearly before any work or deal, so there are no surprises."
+            },
+            {
+                "title": "Explained in simple words",
+                "text": "We show you what your vehicle needs and why, in plain language."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Easy to reach when your vehicle needs attention, without a long trip."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp us",
+                "text": "Tell us your vehicle model and what you need."
+            },
+            {
+                "title": "Visit us",
+                "text": "Come over at a time that suits you and talk to us directly."
+            },
+            {
+                "title": "Get a clear quote",
+                "text": "We check what is needed and tell you the price before going ahead."
+            },
+            {
+                "title": "Ride away sorted",
+                "text": "Once done, we explain what was done and you are good to go."
+            }
         ]
     },
     "bike_service": {
@@ -1784,6 +3857,39 @@
             {
                 "q": "Will you call before extra work?",
                 "a": "Yes. We tell you the price before any extra repair."
+            }
+        ],
+        "label": "Two-wheeler service",
+        "highlights": [
+            {
+                "title": "Clear prices upfront",
+                "text": "We share the price clearly before any work or deal, so there are no surprises."
+            },
+            {
+                "title": "Explained in simple words",
+                "text": "We show you what your vehicle needs and why, in plain language."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Easy to reach when your vehicle needs attention, without a long trip."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp us",
+                "text": "Tell us your vehicle model and what you need."
+            },
+            {
+                "title": "Visit us",
+                "text": "Come over at a time that suits you and talk to us directly."
+            },
+            {
+                "title": "Get a clear quote",
+                "text": "We check what is needed and tell you the price before going ahead."
+            },
+            {
+                "title": "Ride away sorted",
+                "text": "Once done, we explain what was done and you are good to go."
             }
         ]
     },
@@ -1830,6 +3936,57 @@
                 "q": "Will you help with the transfer papers?",
                 "a": "We explain which papers are needed and guide you through the process step by step."
             }
+        ],
+        "products": [
+            {
+                "name": "Family SUV, 2022",
+                "price": "₹8,75,000"
+            },
+            {
+                "name": "City car, 2020",
+                "price": "₹4,60,000"
+            },
+            {
+                "name": "Commuter bike",
+                "price": "₹78,000"
+            },
+            {
+                "name": "Electric scooter",
+                "price": "₹96,000"
+            }
+        ],
+        "label": "Vehicle showroom & used cars",
+        "highlights": [
+            {
+                "title": "Clear price",
+                "text": "We tell you the full price, with the papers, before you decide."
+            },
+            {
+                "title": "See it, drive it",
+                "text": "Check the vehicle and take a test drive."
+            },
+            {
+                "title": "Help with the papers",
+                "text": "We help you with the transfer, the loan and the insurance."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your budget",
+                "text": "Call or WhatsApp with the kind of vehicle you want."
+            },
+            {
+                "title": "Come and see",
+                "text": "Look at the options and take a test drive."
+            },
+            {
+                "title": "Agree on the price",
+                "text": "We go through the condition, the papers and the price."
+            },
+            {
+                "title": "Drive it home",
+                "text": "We help you finish the paperwork."
+            }
         ]
     },
     "tyres_batteries": {
@@ -1870,6 +4027,57 @@
             {
                 "q": "Will you take my old battery?",
                 "a": "Ask us. We will tell you if we can take your old battery and how it works."
+            }
+        ],
+        "products": [
+            {
+                "name": "Car tyre",
+                "price": "₹4,200"
+            },
+            {
+                "name": "Bike tyre",
+                "price": "₹1,850"
+            },
+            {
+                "name": "Car battery",
+                "price": "₹5,400"
+            },
+            {
+                "name": "Spare parts kit",
+                "price": "₹650"
+            }
+        ],
+        "label": "Tyres, batteries & spare parts",
+        "highlights": [
+            {
+                "title": "Clear prices upfront",
+                "text": "We share the price clearly before any work or deal, so there are no surprises."
+            },
+            {
+                "title": "Explained in simple words",
+                "text": "We show you what your vehicle needs and why, in plain language."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Easy to reach when your vehicle needs attention, without a long trip."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp us",
+                "text": "Tell us your vehicle model and what you need."
+            },
+            {
+                "title": "Visit us",
+                "text": "Come over at a time that suits you and talk to us directly."
+            },
+            {
+                "title": "Get a clear quote",
+                "text": "We check what is needed and tell you the price before going ahead."
+            },
+            {
+                "title": "Ride away sorted",
+                "text": "Once done, we explain what was done and you are good to go."
             }
         ]
     },
@@ -1912,6 +4120,39 @@
                 "q": "What is the difference between washing and detailing?",
                 "a": "A wash cleans the surface. Detailing is deeper cleaning and polishing inside and out. We will explain the options."
             }
+        ],
+        "label": "Car wash & detailing",
+        "highlights": [
+            {
+                "title": "Clear prices upfront",
+                "text": "We share the price clearly before any work or deal, so there are no surprises."
+            },
+            {
+                "title": "Explained in simple words",
+                "text": "We show you what your vehicle needs and why, in plain language."
+            },
+            {
+                "title": "Right here in {city}",
+                "text": "Easy to reach when your vehicle needs attention, without a long trip."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Call or WhatsApp us",
+                "text": "Tell us your vehicle model and what you need."
+            },
+            {
+                "title": "Visit us",
+                "text": "Come over at a time that suits you and talk to us directly."
+            },
+            {
+                "title": "Get a clear quote",
+                "text": "We check what is needed and tell you the price before going ahead."
+            },
+            {
+                "title": "Ride away sorted",
+                "text": "Once done, we explain what was done and you are good to go."
+            }
         ]
     },
     "hotel": {
@@ -1948,6 +4189,57 @@
             {
                 "q": "Is there parking?",
                 "a": "Ask us about parking for your vehicle."
+            }
+        ],
+        "products": [
+            {
+                "name": "Deluxe room, per night",
+                "price": "₹2,400"
+            },
+            {
+                "name": "Family suite, per night",
+                "price": "₹3,900"
+            },
+            {
+                "name": "Breakfast",
+                "price": "₹180"
+            },
+            {
+                "name": "Airport pickup",
+                "price": "₹700"
+            }
+        ],
+        "label": "Hotel & lodge",
+        "highlights": [
+            {
+                "title": "Clean and comfortable",
+                "text": "Clean rooms and spaces, looked after every day."
+            },
+            {
+                "title": "Easy to book",
+                "text": "Send your dates on WhatsApp and get a quick reply."
+            },
+            {
+                "title": "Local help",
+                "text": "Ask us about travel, food and places around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your dates",
+                "text": "WhatsApp us the dates and the number of people."
+            },
+            {
+                "title": "Get availability and rates",
+                "text": "We reply with what is free and the price."
+            },
+            {
+                "title": "Confirm your booking",
+                "text": "Confirm as we agree, and we keep it ready for you."
+            },
+            {
+                "title": "Arrive and relax",
+                "text": "Call us on the way if you need directions."
             }
         ]
     },
@@ -1986,6 +4278,57 @@
                 "q": "How do I reach you?",
                 "a": "Use the map on this page, or ask us for directions."
             }
+        ],
+        "products": [
+            {
+                "name": "Garden room, per night",
+                "price": "₹1,600"
+            },
+            {
+                "name": "Whole cottage house, per night",
+                "price": "₹5,500"
+            },
+            {
+                "name": "Home-style thali",
+                "price": "₹200"
+            },
+            {
+                "name": "Village walk and trek",
+                "price": "₹300"
+            }
+        ],
+        "label": "Homestay & resort",
+        "highlights": [
+            {
+                "title": "Clean and comfortable",
+                "text": "Clean rooms and spaces, looked after every day."
+            },
+            {
+                "title": "Easy to book",
+                "text": "Send your dates on WhatsApp and get a quick reply."
+            },
+            {
+                "title": "Local help",
+                "text": "Ask us about travel, food and places around {city}."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your dates",
+                "text": "WhatsApp us the dates and the number of people."
+            },
+            {
+                "title": "Get availability and rates",
+                "text": "We reply with what is free and the price."
+            },
+            {
+                "title": "Confirm your booking",
+                "text": "Confirm as we agree, and we keep it ready for you."
+            },
+            {
+                "title": "Arrive and relax",
+                "text": "Call us on the way if you need directions."
+            }
         ]
     },
     "hostel_pg": {
@@ -2022,6 +4365,57 @@
             {
                 "q": "Can I visit before booking?",
                 "a": "Yes. Fix a visit on WhatsApp."
+            }
+        ],
+        "products": [
+            {
+                "name": "Double sharing, per month",
+                "price": "₹6,500"
+            },
+            {
+                "name": "Triple sharing, per month",
+                "price": "₹5,200"
+            },
+            {
+                "name": "Single room, per month",
+                "price": "₹9,000"
+            },
+            {
+                "name": "Meals, per month",
+                "price": "₹2,600"
+            }
+        ],
+        "label": "Hostel & PG",
+        "highlights": [
+            {
+                "title": "Clean rooms",
+                "text": "Rooms and common areas are looked after every day."
+            },
+            {
+                "title": "Clear monthly rent",
+                "text": "We tell you the rent, the deposit and what is included before you move in."
+            },
+            {
+                "title": "Someone to call",
+                "text": "Tell us if something is not working, and we look into it."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask about a room",
+                "text": "WhatsApp us the kind of room and from when you need it."
+            },
+            {
+                "title": "Come and see it",
+                "text": "See the room, the kitchen and the area for yourself."
+            },
+            {
+                "title": "Know the full cost",
+                "text": "We explain the rent, the deposit and the rules."
+            },
+            {
+                "title": "Move in",
+                "text": "Bring your documents and your bags."
             }
         ]
     },
@@ -2060,6 +4454,39 @@
                 "q": "Can we visit the venue?",
                 "a": "Yes. Fix a visit on WhatsApp."
             }
+        ],
+        "label": "Wedding hall & lawn",
+        "highlights": [
+            {
+                "title": "See it before you book",
+                "text": "Come and see the hall, the dining area and the parking."
+            },
+            {
+                "title": "Food and decoration together",
+                "text": "Ask us to arrange both, so you have less to run after."
+            },
+            {
+                "title": "Cost told clearly",
+                "text": "We tell you what is included and what is extra."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Check your date",
+                "text": "WhatsApp us the date and the number of guests."
+            },
+            {
+                "title": "Visit the venue",
+                "text": "Walk around and imagine your day here."
+            },
+            {
+                "title": "Fix the details",
+                "text": "Choose the menu, the decoration and the timing."
+            },
+            {
+                "title": "Enjoy the day",
+                "text": "We get the place ready before your guests arrive."
+            }
         ]
     },
     "travel_agency": {
@@ -2096,6 +4523,57 @@
             {
                 "q": "How do I pay?",
                 "a": "Ask us about payment options when you book."
+            }
+        ],
+        "products": [
+            {
+                "name": "Kashmir tour, 6 days",
+                "price": "₹24,999"
+            },
+            {
+                "name": "Goa trip, 3 days",
+                "price": "₹8,999"
+            },
+            {
+                "name": "Flight tickets",
+                "price": null
+            },
+            {
+                "name": "Kerala boat stay, 4 days",
+                "price": "₹15,500"
+            }
+        ],
+        "label": "Travels, tours & cabs",
+        "highlights": [
+            {
+                "title": "Planned for you",
+                "text": "Tell us the days and the budget, and we plan the trip around them."
+            },
+            {
+                "title": "Everything in one place",
+                "text": "Tickets, hotels and cabs, so you make one call and not five."
+            },
+            {
+                "title": "With you on the trip",
+                "text": "Call or WhatsApp us if anything changes on the way."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the plan",
+                "text": "WhatsApp us the place, the dates and how many people."
+            },
+            {
+                "title": "Get a trip plan",
+                "text": "We send the route, the stay and the price."
+            },
+            {
+                "title": "Confirm and pay",
+                "text": "We book it once you are happy with the plan."
+            },
+            {
+                "title": "Pack and go",
+                "text": "You get your tickets and details on WhatsApp."
             }
         ]
     },
@@ -2134,6 +4612,39 @@
                 "q": "How long will construction take?",
                 "a": "It depends on the size. We give a timeline with the estimate."
             }
+        ],
+        "label": "Builder & developer",
+        "highlights": [
+            {
+                "title": "Clear estimates",
+                "text": "We share the work and the cost clearly before starting."
+            },
+            {
+                "title": "Good material",
+                "text": "We use and suggest material that lasts."
+            },
+            {
+                "title": "Updates as we go",
+                "text": "We plan the work and keep you updated until it is done."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the work",
+                "text": "Call or WhatsApp with what you need; photos help."
+            },
+            {
+                "title": "Visit or discussion",
+                "text": "We visit the site or talk through the details with you."
+            },
+            {
+                "title": "Estimate and plan",
+                "text": "You get the cost and the time before work starts."
+            },
+            {
+                "title": "Work and handover",
+                "text": "We finish the work and check it with you."
+            }
         ]
     },
     "real_estate": {
@@ -2170,6 +4681,57 @@
             {
                 "q": "Can I list my property with you?",
                 "a": "Yes. Send the details and photos on WhatsApp."
+            }
+        ],
+        "products": [
+            {
+                "name": "2 BHK flat",
+                "price": "₹42 lakh"
+            },
+            {
+                "name": "Row house",
+                "price": "₹68 lakh"
+            },
+            {
+                "name": "Residential plot",
+                "price": "₹18 lakh"
+            },
+            {
+                "name": "Shop for rent, per month",
+                "price": "₹15,000"
+            }
+        ],
+        "label": "Property dealer",
+        "highlights": [
+            {
+                "title": "Homes that fit your budget",
+                "text": "Tell us your budget and area, and we show you what matches."
+            },
+            {
+                "title": "We come along",
+                "text": "We take you to see the place and answer your questions."
+            },
+            {
+                "title": "Help with the papers",
+                "text": "We explain the documents and the steps before you decide."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us what you want",
+                "text": "Buy, rent or sell: WhatsApp us the area and the budget."
+            },
+            {
+                "title": "See the options",
+                "text": "We share photos and prices that match."
+            },
+            {
+                "title": "Visit the property",
+                "text": "We fix a time and show you the place."
+            },
+            {
+                "title": "Decide and register",
+                "text": "We help with the talks and the papers."
             }
         ]
     },
@@ -2208,6 +4770,57 @@
                 "q": "Do you give contractor rates?",
                 "a": "Ask us about rates for bulk and regular orders."
             }
+        ],
+        "products": [
+            {
+                "name": "Cement, 50 kg",
+                "price": "₹390"
+            },
+            {
+                "name": "Red bricks, 1,000",
+                "price": "₹8,500"
+            },
+            {
+                "name": "Steel rods, per kg",
+                "price": "₹62"
+            },
+            {
+                "name": "Wall paint, 20 litres",
+                "price": "₹3,400"
+            }
+        ],
+        "label": "Hardware, paints & building material",
+        "highlights": [
+            {
+                "title": "Everything for the site",
+                "text": "Cement, steel, tiles and fittings from one shop."
+            },
+            {
+                "title": "Quantity made easy",
+                "text": "Tell us the size of the work and we help you work out the quantity."
+            },
+            {
+                "title": "Rate before you order",
+                "text": "WhatsApp us the list and we send today’s rate."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Send your list",
+                "text": "WhatsApp the material and the quantity."
+            },
+            {
+                "title": "Get the rate",
+                "text": "We tell you what is in stock and the price."
+            },
+            {
+                "title": "Place the order",
+                "text": "Confirm the brand, the quantity and the day."
+            },
+            {
+                "title": "Collect or get delivery",
+                "text": "Pick it up, or ask about delivery to your site."
+            }
         ]
     },
     "interior": {
@@ -2244,6 +4857,57 @@
             {
                 "q": "How long does the work take?",
                 "a": "It depends on the scope. We give a timeline with the estimate."
+            }
+        ],
+        "products": [
+            {
+                "name": "Modular kitchen",
+                "price": "from ₹1,20,000"
+            },
+            {
+                "name": "Living room set",
+                "price": "from ₹85,000"
+            },
+            {
+                "name": "False ceiling lamp set",
+                "price": "₹6,800"
+            },
+            {
+                "name": "Wall paint and texture",
+                "price": "from ₹14,000"
+            }
+        ],
+        "label": "Interior & carpentry",
+        "highlights": [
+            {
+                "title": "Clear estimates",
+                "text": "We share the work and the cost clearly before starting."
+            },
+            {
+                "title": "Good material",
+                "text": "We use and suggest material that lasts."
+            },
+            {
+                "title": "Updates as we go",
+                "text": "We plan the work and keep you updated until it is done."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the work",
+                "text": "Call or WhatsApp with what you need; photos help."
+            },
+            {
+                "title": "Visit or discussion",
+                "text": "We visit the site or talk through the details with you."
+            },
+            {
+                "title": "Estimate and plan",
+                "text": "You get the cost and the time before work starts."
+            },
+            {
+                "title": "Work and handover",
+                "text": "We finish the work and check it with you."
             }
         ]
     },
@@ -2282,6 +4946,39 @@
                 "q": "Can I send a photo of the problem?",
                 "a": "Yes. A photo helps us bring the right parts."
             }
+        ],
+        "label": "Electrician, plumber & painter",
+        "highlights": [
+            {
+                "title": "Clear estimates",
+                "text": "We share the work and the cost clearly before starting."
+            },
+            {
+                "title": "Good material",
+                "text": "We use and suggest material that lasts."
+            },
+            {
+                "title": "Updates as we go",
+                "text": "We plan the work and keep you updated until it is done."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the work",
+                "text": "Call or WhatsApp with what you need; photos help."
+            },
+            {
+                "title": "Visit or discussion",
+                "text": "We visit the site or talk through the details with you."
+            },
+            {
+                "title": "Estimate and plan",
+                "text": "You get the cost and the time before work starts."
+            },
+            {
+                "title": "Work and handover",
+                "text": "We finish the work and check it with you."
+            }
         ]
     },
     "solar_water": {
@@ -2318,6 +5015,57 @@
             {
                 "q": "Do you help with subsidy paperwork?",
                 "a": "Ask us about the current schemes and paperwork."
+            }
+        ],
+        "products": [
+            {
+                "name": "Rooftop solar, 3 kW",
+                "price": "from ₹1,60,000"
+            },
+            {
+                "name": "RO water purifier",
+                "price": "₹11,500"
+            },
+            {
+                "name": "Solar water heater",
+                "price": "₹18,900"
+            },
+            {
+                "name": "LED street light",
+                "price": "₹2,400"
+            }
+        ],
+        "label": "Solar & water solutions",
+        "highlights": [
+            {
+                "title": "Clear estimates",
+                "text": "We share the work and the cost clearly before starting."
+            },
+            {
+                "title": "Good material",
+                "text": "We use and suggest material that lasts."
+            },
+            {
+                "title": "Updates as we go",
+                "text": "We plan the work and keep you updated until it is done."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the work",
+                "text": "Call or WhatsApp with what you need; photos help."
+            },
+            {
+                "title": "Visit or discussion",
+                "text": "We visit the site or talk through the details with you."
+            },
+            {
+                "title": "Estimate and plan",
+                "text": "You get the cost and the time before work starts."
+            },
+            {
+                "title": "Work and handover",
+                "text": "We finish the work and check it with you."
             }
         ]
     },
@@ -2356,6 +5104,39 @@
                 "q": "What are your fees?",
                 "a": "It depends on the work. We tell you the fee before starting."
             }
+        ],
+        "label": "CA, tax & accounts",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
+            }
         ]
     },
     "lawyer": {
@@ -2392,6 +5173,39 @@
             {
                 "q": "What are your fees?",
                 "a": "It depends on the matter. We tell you before we begin."
+            }
+        ],
+        "label": "Lawyer & legal",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
             }
         ]
     },
@@ -2430,6 +5244,39 @@
                 "q": "Do you charge for advice?",
                 "a": "Ask us. We tell you any charges upfront."
             }
+        ],
+        "label": "Insurance, loans & investments",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
+            }
         ]
     },
     "printing": {
@@ -2466,6 +5313,57 @@
             {
                 "q": "Do you design too?",
                 "a": "Yes. Tell us what you need and we will make a design."
+            }
+        ],
+        "products": [
+            {
+                "name": "Visiting cards, 100",
+                "price": "₹250"
+            },
+            {
+                "name": "Flex banner, per sq ft",
+                "price": "₹14"
+            },
+            {
+                "name": "T-shirt print",
+                "price": "₹299"
+            },
+            {
+                "name": "Photo mug gift",
+                "price": "₹199"
+            }
+        ],
+        "label": "Printing & xerox",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
             }
         ]
     },
@@ -2504,6 +5402,39 @@
                 "q": "Can I see your past work?",
                 "a": "Yes. See the photos on this page, or ask us for more."
             }
+        ],
+        "label": "Photo & video studio",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
+            }
         ]
     },
     "events": {
@@ -2540,6 +5471,39 @@
             {
                 "q": "Can I see past decorations?",
                 "a": "Yes. See the photos here, or ask us for more."
+            }
+        ],
+        "label": "Events, decor & DJ",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
             }
         ]
     },
@@ -2578,6 +5542,39 @@
                 "q": "How do I book?",
                 "a": "WhatsApp us the service, your address and a time."
             }
+        ],
+        "label": "Laundry, cleaning & pest control",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
+            }
         ]
     },
     "agency": {
@@ -2614,6 +5611,39 @@
             {
                 "q": "Do you work with small businesses?",
                 "a": "Yes. Tell us about yours."
+            }
+        ],
+        "label": "Consultant & agency",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
             }
         ]
     },
@@ -2652,6 +5682,39 @@
                 "q": "Can I ask on WhatsApp?",
                 "a": "Yes. Send your question any time and we will reply."
             }
+        ],
+        "label": "Other business",
+        "highlights": [
+            {
+                "title": "Clear and honest",
+                "text": "We explain the work, the time and the cost in simple words."
+            },
+            {
+                "title": "On time",
+                "text": "We keep you updated and deliver when we say."
+            },
+            {
+                "title": "Easy to reach",
+                "text": "Call or WhatsApp us and we reply as soon as we can."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Call or WhatsApp with what you need."
+            },
+            {
+                "title": "Get details and cost",
+                "text": "We explain the work, the time and the charges."
+            },
+            {
+                "title": "We get to work",
+                "text": "We start once you are happy with the plan."
+            },
+            {
+                "title": "Done and delivered",
+                "text": "We finish, share the result and help with any questions."
+            }
         ]
     },
     "agri_inputs": {
@@ -2688,6 +5751,57 @@
             {
                 "q": "Do you deliver to villages?",
                 "a": "Ask us about delivery to your village."
+            }
+        ],
+        "products": [
+            {
+                "name": "Tomato seeds, 10 g",
+                "price": "₹420"
+            },
+            {
+                "name": "NPK fertiliser, 50 kg",
+                "price": "₹1,470"
+            },
+            {
+                "name": "Battery sprayer",
+                "price": "₹3,200"
+            },
+            {
+                "name": "Wheat seeds, 40 kg",
+                "price": "₹1,680"
+            }
+        ],
+        "label": "Seeds, fertiliser & pesticides",
+        "highlights": [
+            {
+                "title": "Practical advice",
+                "text": "Suggestions based on your crop, soil and season."
+            },
+            {
+                "title": "Products from trusted companies",
+                "text": "We stock products from companies farmers here know."
+            },
+            {
+                "title": "Check stock on WhatsApp",
+                "text": "Ask before you travel, and we keep it ready."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Your crop, the season, or the problem you see."
+            },
+            {
+                "title": "Get suggestions",
+                "text": "We suggest products and how to use them."
+            },
+            {
+                "title": "Check stock and price",
+                "text": "We confirm what is available and the price."
+            },
+            {
+                "title": "Pick up or delivery",
+                "text": "Collect from the shop, or ask about delivery to your village."
             }
         ]
     },
@@ -2726,6 +5840,57 @@
                 "q": "Do you help with loans or subsidy?",
                 "a": "Ask us about current schemes and finance options."
             }
+        ],
+        "products": [
+            {
+                "name": "Mini tractor",
+                "price": "₹3,45,000"
+            },
+            {
+                "name": "Drip irrigation kit",
+                "price": "₹14,500"
+            },
+            {
+                "name": "Rotavator parts",
+                "price": "₹2,100"
+            },
+            {
+                "name": "Water pump machine, 5 HP",
+                "price": "₹18,700"
+            }
+        ],
+        "label": "Tractors, pumps & drip",
+        "highlights": [
+            {
+                "title": "Practical advice",
+                "text": "Suggestions based on your crop, soil and season."
+            },
+            {
+                "title": "Products from trusted companies",
+                "text": "We stock products from companies farmers here know."
+            },
+            {
+                "title": "Check stock on WhatsApp",
+                "text": "Ask before you travel, and we keep it ready."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us your need",
+                "text": "Your crop, the season, or the problem you see."
+            },
+            {
+                "title": "Get suggestions",
+                "text": "We suggest products and how to use them."
+            },
+            {
+                "title": "Check stock and price",
+                "text": "We confirm what is available and the price."
+            },
+            {
+                "title": "Pick up or delivery",
+                "text": "Collect from the shop, or ask about delivery to your village."
+            }
         ]
     },
     "nursery": {
@@ -2762,6 +5927,57 @@
             {
                 "q": "Do you deliver plants?",
                 "a": "Ask us about delivery in your area."
+            }
+        ],
+        "products": [
+            {
+                "name": "Money plant",
+                "price": "₹120"
+            },
+            {
+                "name": "Rose flower plant",
+                "price": "₹90"
+            },
+            {
+                "name": "Mango sapling plant",
+                "price": "₹150"
+            },
+            {
+                "name": "Vegetable seed kit",
+                "price": "₹99"
+            }
+        ],
+        "label": "Plant nursery",
+        "highlights": [
+            {
+                "title": "The right plant for the place",
+                "text": "Tell us about the sun and the space, and we suggest what will grow."
+            },
+            {
+                "title": "We tell you the care",
+                "text": "How much water, how much sun, and when to feed it."
+            },
+            {
+                "title": "Check on WhatsApp",
+                "text": "Ask for a photo and the price before you come."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us the space",
+                "text": "Balcony, garden, farm or office: send a photo."
+            },
+            {
+                "title": "Get suggestions",
+                "text": "We suggest plants that suit the light and the season."
+            },
+            {
+                "title": "Choose your plants",
+                "text": "See them here and pick the ones you like."
+            },
+            {
+                "title": "Watch them grow",
+                "text": "Message us a photo if a plant looks weak."
             }
         ]
     },
@@ -2800,6 +6016,57 @@
                 "q": "Is the produce organic?",
                 "a": "Ask us about specific items and how they are grown."
             }
+        ],
+        "products": [
+            {
+                "name": "Organic wheat, 25 kg",
+                "price": "₹950"
+            },
+            {
+                "name": "Onion, 10 kg",
+                "price": "₹280"
+            },
+            {
+                "name": "Leafy vegetable box",
+                "price": "₹199"
+            },
+            {
+                "name": "Mango box",
+                "price": "₹850"
+            }
+        ],
+        "label": "Farm produce & FPO",
+        "highlights": [
+            {
+                "title": "Straight from the farm",
+                "text": "You buy from the people who grow it."
+            },
+            {
+                "title": "Ask what is in season",
+                "text": "We tell you what is ready now and what is coming."
+            },
+            {
+                "title": "For homes and shops",
+                "text": "Buy a few kilos, or ask us for a larger lot."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Ask what is ready",
+                "text": "WhatsApp us what you need and how much."
+            },
+            {
+                "title": "Get today’s price",
+                "text": "We tell you the quality, the price and the quantity."
+            },
+            {
+                "title": "Fix the day",
+                "text": "Choose a day to collect, or ask about delivery."
+            },
+            {
+                "title": "Taste the difference",
+                "text": "Tell us how it was, and order again."
+            }
         ]
     },
     "dairy_poultry": {
@@ -2836,6 +6103,57 @@
             {
                 "q": "Do you supply shops and hotels?",
                 "a": "Yes. Tell us what you need and how often."
+            }
+        ],
+        "products": [
+            {
+                "name": "Cow milk, 1 litre",
+                "price": "₹58"
+            },
+            {
+                "name": "Country eggs, 12",
+                "price": "₹120"
+            },
+            {
+                "name": "Broiler chicken, 1 kg",
+                "price": "₹210"
+            },
+            {
+                "name": "Murrah buffalo",
+                "price": null
+            }
+        ],
+        "label": "Dairy & poultry farm",
+        "highlights": [
+            {
+                "title": "From our own farm",
+                "text": "Milk and eggs from animals we look after ourselves."
+            },
+            {
+                "title": "You can come and see",
+                "text": "Visit the farm and see how things are done."
+            },
+            {
+                "title": "Daily or once",
+                "text": "Ask for daily milk, or an order for a function."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Tell us how much",
+                "text": "WhatsApp us what you need and how often."
+            },
+            {
+                "title": "Get the price",
+                "text": "We tell you the price and the timing."
+            },
+            {
+                "title": "Start with a small order",
+                "text": "Try it first, then decide."
+            },
+            {
+                "title": "Make it regular",
+                "text": "Ask us about daily supply to your home or shop."
             }
         ]
     },
@@ -2874,6 +6192,57 @@
                 "q": "Do you dispatch to other cities?",
                 "a": "Yes. Share the delivery location."
             }
+        ],
+        "products": [
+            {
+                "name": "Machine parts",
+                "price": null
+            },
+            {
+                "name": "Corrugated cartons",
+                "price": null
+            },
+            {
+                "name": "Steel pipes",
+                "price": null
+            },
+            {
+                "name": "CNC components",
+                "price": null
+            }
+        ],
+        "label": "Manufacturer / factory",
+        "highlights": [
+            {
+                "title": "Steady quality",
+                "text": "We check our work so every order matches what we agreed."
+            },
+            {
+                "title": "Clear quotes",
+                "text": "Price, quantity and delivery terms, clearly written."
+            },
+            {
+                "title": "Orders big and small",
+                "text": "Tell us the quantity and we will tell you what is possible."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Share your requirement",
+                "text": "The product, size or drawing, quantity and timeline."
+            },
+            {
+                "title": "Get a quote",
+                "text": "We send the price and the delivery time."
+            },
+            {
+                "title": "Confirm the order",
+                "text": "We start once the details and terms are agreed."
+            },
+            {
+                "title": "Delivery and support",
+                "text": "We deliver as agreed and help with any issues."
+            }
         ]
     },
     "wholesaler": {
@@ -2911,6 +6280,57 @@
                 "q": "Which areas do you deliver to?",
                 "a": "Tell us your location and we will confirm."
             }
+        ],
+        "products": [
+            {
+                "name": "Rice, 50 kg bag",
+                "price": "₹2,350"
+            },
+            {
+                "name": "Soap carton",
+                "price": "₹1,180"
+            },
+            {
+                "name": "Spice jars, 24",
+                "price": "₹1,440"
+            },
+            {
+                "name": "Biscuit carton",
+                "price": "₹960"
+            }
+        ],
+        "label": "Wholesaler & distributor",
+        "highlights": [
+            {
+                "title": "Steady quality",
+                "text": "We check our work so every order matches what we agreed."
+            },
+            {
+                "title": "Clear quotes",
+                "text": "Price, quantity and delivery terms, clearly written."
+            },
+            {
+                "title": "Orders big and small",
+                "text": "Tell us the quantity and we will tell you what is possible."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Share your requirement",
+                "text": "The product, size or drawing, quantity and timeline."
+            },
+            {
+                "title": "Get a quote",
+                "text": "We send the price and the delivery time."
+            },
+            {
+                "title": "Confirm the order",
+                "text": "We start once the details and terms are agreed."
+            },
+            {
+                "title": "Delivery and support",
+                "text": "We deliver as agreed and help with any issues."
+            }
         ]
     },
     "fabrication": {
@@ -2947,6 +6367,57 @@
             {
                 "q": "How long will it take?",
                 "a": "It depends on the job. We confirm a date with the quote."
+            }
+        ],
+        "products": [
+            {
+                "name": "Main gate",
+                "price": "from ₹18,000"
+            },
+            {
+                "name": "Window grill, per sq ft",
+                "price": "₹220"
+            },
+            {
+                "name": "Steel railing, per ft",
+                "price": "₹650"
+            },
+            {
+                "name": "Shed work, per sq ft",
+                "price": "₹310"
+            }
+        ],
+        "label": "Fabrication & engineering works",
+        "highlights": [
+            {
+                "title": "Steady quality",
+                "text": "We check our work so every order matches what we agreed."
+            },
+            {
+                "title": "Clear quotes",
+                "text": "Price, quantity and delivery terms, clearly written."
+            },
+            {
+                "title": "Orders big and small",
+                "text": "Tell us the quantity and we will tell you what is possible."
+            }
+        ],
+        "steps": [
+            {
+                "title": "Share your requirement",
+                "text": "The product, size or drawing, quantity and timeline."
+            },
+            {
+                "title": "Get a quote",
+                "text": "We send the price and the delivery time."
+            },
+            {
+                "title": "Confirm the order",
+                "text": "We start once the details and terms are agreed."
+            },
+            {
+                "title": "Delivery and support",
+                "text": "We deliver as agreed and help with any issues."
             }
         ]
     }

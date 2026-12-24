@@ -60,7 +60,7 @@ async function send() {
             </div>
             <label v-if="!compact" class="se__f">
                 <span>{{ site.enquiry_prompt || t('message') }}</span>
-                <textarea v-model="form.message" rows="3" maxlength="500"></textarea>
+                <textarea v-model="form.message" rows="2" maxlength="500"></textarea>
             </label>
             <label v-if="!compact" class="se__f se__bday">
                 <span>{{ t('birthday') }}</span>
