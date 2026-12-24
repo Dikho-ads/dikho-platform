@@ -1,14 +1,21 @@
 <script setup lang="ts">
-// Landing page top bar. Clear over the dark hero, a solid night bar once the page scrolls.
-// Phones get a full-screen menu (Esc or a link closes it, focus moves into it and back).
-const props = defineProps<{ ctaTo: string; ctaLabel: string }>();
+// Top bar of the public pages. On the landing page it lies clear over the dark hero and turns solid once
+// the page scrolls; elsewhere it is a solid night bar above the page, and the section links lead back to
+// the landing page. Phones get a full-screen menu (Esc or a link closes it, focus moves into it and back).
 const { t, locale, locales, setLocale } = useI18n();
 const auth = useAuth();
+const route = useRoute();
+const home = computed(() => route.path === '/');
+const ctaTo = computed(() => (auth.signedIn ? (auth.setupDone ? '/app' : '/setup') : '/signup'));
+const ctaLabel = computed(() => (auth.signedIn ? (auth.setupDone ? t('public.cta.dashboard') : t('public.cta.finishSetup')) : t('public.landing.hero.start')));
 
 const LINKS = [
-    { href: '#features', key: 'features' },
-    { href: '#how', key: 'how' },
-    { href: '#kinds', key: 'kinds' },
+    { to: '/#features', key: 'features' },
+    { to: '/#how', key: 'how' },
+    { to: '/#kinds', key: 'kinds' },
+    { to: '/pricing', key: 'pricing' },
+    { to: '/#faq', key: 'faq' },
+    { to: '/blog', key: 'blog' },
 ] as const;
 
 const scrolled = ref(false);
@@ -45,15 +52,17 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
 </script>
 
 <template>
-    <header class="dkn" :class="{ solid: scrolled || open }">
+    <header class="dkn dk-bar" :class="{ solid: !home || scrolled || open, page: !home }">
         <div class="dkn__in">
             <NuxtLink to="/" class="dkn__logo" :aria-label="t('common.layout.homeAria')">
                 <Logo variant="square" :width="34" :height="34" radius="26%" show-label />
             </NuxtLink>
 
             <nav class="dkn__links" :aria-label="t('common.layout.main')">
-                <a v-for="l in LINKS" :key="l.key" :href="l.href">{{ t(`public.home.nav.${l.key}`) }}</a>
-                <NuxtLink to="/pricing">{{ t('public.home.nav.pricing') }}</NuxtLink>
+                <template v-for="l in LINKS" :key="l.key">
+                    <a v-if="home && l.to.startsWith('/#')" :href="l.to.slice(1)">{{ t(`public.home.nav.${l.key}`) }}</a>
+                    <NuxtLink v-else :to="l.to" :class="{ here: route.path.startsWith(l.to) }">{{ t(`public.home.nav.${l.key}`) }}</NuxtLink>
+                </template>
             </nav>
 
             <span class="dkn__sp"></span>
@@ -72,7 +81,7 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
                 </button>
             </div>
             <NuxtLink v-if="!auth.signedIn" class="dkn__signin" to="/login">{{ t('public.nav.signIn') }}</NuxtLink>
-            <NuxtLink class="dkn__cta" :to="props.ctaTo">{{ props.ctaLabel }}</NuxtLink>
+            <NuxtLink class="dkn__cta" :to="ctaTo">{{ ctaLabel }}</NuxtLink>
 
             <button
                 ref="toggle"
@@ -89,9 +98,10 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
 
         <div v-show="open" id="dkn-sheet" ref="sheet" class="dkn__sheet">
             <nav :aria-label="t('common.layout.main')">
-                <a v-for="l in LINKS" :key="l.key" :href="l.href" @click="close(false)">{{ t(`public.home.nav.${l.key}`) }}</a>
-                <NuxtLink to="/pricing" @click="close(false)">{{ t('public.home.nav.pricing') }}</NuxtLink>
-                <NuxtLink to="/blog" @click="close(false)">{{ t('public.nav.blog') }}</NuxtLink>
+                <template v-for="l in LINKS" :key="l.key">
+                    <a v-if="home && l.to.startsWith('/#')" :href="l.to.slice(1)" @click="close(false)">{{ t(`public.home.nav.${l.key}`) }}</a>
+                    <NuxtLink v-else :to="l.to" @click="close(false)">{{ t(`public.home.nav.${l.key}`) }}</NuxtLink>
+                </template>
             </nav>
             <div class="dkn__sheet-foot">
                 <div class="dkn__lang big" role="group" :aria-label="t('common.language')">
@@ -108,12 +118,13 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
                     </button>
                 </div>
                 <NuxtLink v-if="!auth.signedIn" class="dkn__wide ghost" to="/login" @click="close(false)">{{ t('public.nav.signIn') }}</NuxtLink>
-                <NuxtLink class="dkn__wide" :to="props.ctaTo" @click="close(false)">{{ props.ctaLabel }}</NuxtLink>
+                <NuxtLink class="dkn__wide" :to="ctaTo" @click="close(false)">{{ ctaLabel }}</NuxtLink>
             </div>
         </div>
     </header>
 </template>
 
+<style src="~/assets/css/landing.css"></style>
 <style scoped>
 .dkn {
     position: fixed;
@@ -128,6 +139,10 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
     /* no backdrop-filter here: it would trap the full-screen menu inside the bar */
     background: var(--night);
     box-shadow: 0 1px 0 var(--n-line);
+}
+.dkn.page {
+    position: sticky;
+    top: 0;
 }
 .dkn__in {
     max-width: var(--wrap);
@@ -151,11 +166,12 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
 }
 .dkn__links a,
 .dkn__signin {
-    padding: 10px 12px;
+    padding: 10px 11px;
     border-radius: 10px;
     font: 500 15px/1 var(--f);
     color: var(--n-mute);
     text-decoration: none;
+    white-space: nowrap;
     transition:
         color 0.15s,
         background 0.15s;
@@ -164,6 +180,9 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
 .dkn__signin:hover {
     color: #fff;
     background: rgba(255, 255, 255, 0.06);
+}
+.dkn__links .here {
+    color: #fff;
 }
 .dkn__sp {
     flex: 1;
@@ -281,9 +300,9 @@ button:focus-visible {
     flex-direction: column;
 }
 .dkn__sheet nav a {
-    padding: 16px 2px;
+    padding: 14px 2px;
     border-bottom: 1px solid var(--n-line);
-    font: 600 30px/1.1 var(--fp);
+    font: 600 27px/1.1 var(--fp);
     font-stretch: 80%;
     color: #fff;
     text-decoration: none;
@@ -324,7 +343,7 @@ button:focus-visible {
     }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1099px) {
     .dkn__links,
     .dkn__signin,
     .dkn__in > .dkn__lang {

@@ -24,7 +24,7 @@ useHead(() => ({
 
 <template>
     <div class="bl" :class="{ deva }">
-        <LandingHeader />
+        <LandingHomeNav />
 
         <main>
             <section class="bl-in bl-top">
@@ -63,7 +63,7 @@ useHead(() => ({
             <LandingCtaBand class="bl-cta" :title="t('public.blog.cta.title')" :sub="t('public.blog.cta.sub')" />
         </main>
 
-        <LandingFooter />
+        <LandingHomeFoot />
     </div>
 </template>
 

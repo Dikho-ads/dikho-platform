@@ -3,8 +3,7 @@
         "tagline": "The World Should See You",
         "nav": {
             "pricing": "Pricing",
-            "signIn": "Sign in",
-            "blog": "Guides"
+            "signIn": "Sign in"
         },
         "cta": {
             "dashboard": "Open dashboard",
@@ -135,10 +134,6 @@
             "backHome": "Back to home"
         },
         "landing": {
-            "nav": {
-                "how": "How it works",
-                "websites": "Website designs"
-            },
             "hero": {
                 "sub": "Dikho gives your business a website, ready-to-share posts and WhatsApp messages in your language, so you can look after the shop and not the marketing.",
                 "start": "Start free"
@@ -342,6 +337,8 @@
                 "how": "How it works",
                 "kinds": "Businesses",
                 "pricing": "Pricing",
+                "faq": "FAQ",
+                "blog": "Blog",
                 "menu": "Menu",
                 "close": "Close menu"
             },
@@ -514,9 +511,6 @@
             "story": {
                 "title": "One post. A customer who keeps coming back.",
                 "sub": "Most tools do one job: a poster, a website, a reminder. In Dikho each one leads to the next, so nobody gets lost on the way.",
-                "who": "Priya’s week",
-                "prev": "Back",
-                "next": "Next",
                 "s1": {
                     "at": "Monday, 9:12 am",
                     "t": "Priya sees your post",
@@ -545,18 +539,11 @@
                 "s6": {
                     "at": "On her birthday",
                     "t": "She hears from you again",
-                    "d": "She said yes to messages, so a wish goes out. And she sees your next post."
+                    "d": "She said yes to messages, so a wish goes out in your shop’s name."
                 },
+                "again": "Then your next post brings her back",
                 "kept": "Kept aside for Priya",
-                "wish": "Happy birthday, Priya!",
-                "usual": "The usual way",
-                "u1": "A poster designer",
-                "u2": "A website developer",
-                "u3": "A notebook of phone numbers",
-                "u4": "Asking for reviews one by one",
-                "u5": "A festival calendar",
-                "one": "With Dikho",
-                "oneT": "One app, already joined up."
+                "wish": "Happy birthday, Priya!"
             },
             "show": {
                 "title": "One app. Everything your shop needs to be seen.",
@@ -619,9 +606,21 @@
                 "sub": "Set up your website and your first posts today. It takes a few minutes."
             },
             "footer": {
-                "product": "Product",
+                "product": "What Dikho does",
                 "learn": "Learn",
-                "company": "Dikho",
+                "all": "All pages",
+                "samples": "See a sample website",
+                "allKinds": "All 79 kinds of business",
+                "allGuides": "All guides",
+                "account": "Get started",
+                "help": "Need help? Write to us.",
+                "parts": {
+                    "posts": "Posts and festival wishes",
+                    "site": "A website for your shop",
+                    "enq": "Enquiries and reviews",
+                    "how": "How it works",
+                    "why": "Why Dikho"
+                },
                 "guides": "Guides for shop owners",
                 "made": "Made in India for local businesses."
             }

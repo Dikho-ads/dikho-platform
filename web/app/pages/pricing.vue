@@ -39,7 +39,7 @@ const example = 10 * 2 + 50 * 1;
 
 <template>
     <div class="pr" :class="{ deva }">
-        <LandingHeader />
+        <LandingHomeNav />
 
         <main>
             <section class="pr-in pr-top">
@@ -94,7 +94,7 @@ const example = 10 * 2 + 50 * 1;
             <LandingCtaBand class="pr-cta" :title="t('public.landing.final.title')" :sub="t('public.landing.final.sub')" secondary-to="/" :secondary-label="t('public.pricing.backHome')" />
         </main>
 
-        <LandingFooter />
+        <LandingHomeFoot />
     </div>
 </template>
 

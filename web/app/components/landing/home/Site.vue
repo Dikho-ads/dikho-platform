@@ -17,7 +17,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 </script>
 
 <template>
-    <section class="dkv">
+    <section id="website" class="dkv">
         <!-- a sleeping street in the background: shutters down, the website stays open -->
                 <svg class="dkv__shut" viewBox="0 0 700 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
                     <defs><pattern id="dkv-slat" width="20" height="12" patternUnits="userSpaceOnUse"><path d="M0 11h20" stroke="#c98509" stroke-width="2" /></pattern></defs>

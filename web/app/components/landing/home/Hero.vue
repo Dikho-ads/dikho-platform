@@ -2,7 +2,7 @@
 // Landing hero: the promise, two ways in, and the product at work for a sample shop, over a night
 // view of towns lit to the horizon (public/images/landing/night*.webp). When today's post is shared
 // it goes out to its three places, the light spreads over the towns, and a customer writes in.
-// Four kinds of shop, played in turn or picked below. The headline ends on the logo's dot.
+// Three kinds of shop, played in turn or picked below. The headline ends on the logo's dot.
 const props = defineProps<{ ctaTo: string; ctaLabel: string }>();
 const { t, locale } = useI18n();
 
@@ -12,7 +12,6 @@ const title = computed(() => {
     return m ? { text: m[1]!, stop: m[2]! } : { text: full, stop: '' };
 });
 const SHOPS = [
-    { id: 'mobile', post: 'mobile', img: 'mobile_shop', h: 3456, slug: 'sai-mobile-point' },
     { id: 'food', post: 'thali', img: 'restaurant', h: 2916, slug: 'kesar-kitchen' },
     { id: 'beauty', post: 'wedding', img: 'beauty_parlour', h: 3044, slug: 'aarohi-beauty-parlour' },
     { id: 'kirana', post: 'diwali', img: 'kirana_store', h: 3000, slug: 'annapurna-kirana' },
@@ -21,7 +20,7 @@ const SHOPS = [
 const root = ref<HTMLElement | null>(null);
 //  0 the post is ready · 1 shared, rings go out · 2 a customer writes in
 const STEPS = [2300, 1700, 3800];
-const { beat, playing, reduced, toggle, goTo } = useBeats([...STEPS, ...STEPS, ...STEPS, ...STEPS], { el: root, loop: true, still: 2 });
+const { beat, playing, reduced, toggle, goTo } = useBeats([...STEPS, ...STEPS, ...STEPS], { el: root, loop: true, still: 2 });
 const at = computed(() => Math.floor(beat.value / 3));
 const step = computed(() => beat.value % 3);
 const shop = computed(() => SHOPS[at.value]!);

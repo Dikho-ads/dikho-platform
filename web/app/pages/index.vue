@@ -34,7 +34,7 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
 
 <template>
     <div class="dk" :class="{ deva }">
-        <LandingHomeNav :cta-to="ctaTo" :cta-label="ctaLabel" />
+        <LandingHomeNav />
         <main>
             <LandingHomeHero :cta-to="ctaTo" :cta-label="ctaLabel" />
             <!-- Each section below comes alive only when it is near the screen, so the page starts fast on
@@ -46,7 +46,7 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
             <LazyLandingHomeFeatures :key="`features-${locale}`" :hydrate-on-visible="NEAR" />
             <LazyLandingHomeSteps :key="`steps-${locale}`" :hydrate-on-visible="NEAR" />
             <LandingHomeKinds />
-            <LazyLandingHomeWhy :key="`why-${locale}`" :hydrate-on-visible="NEAR" :first-paid="firstPaid?.price_paise ?? null" />
+            <LazyLandingHomeWhy :key="`why-${locale}`" :hydrate-on-visible="NEAR" />
             <LandingHomePlans :plans="plans" :cta-to="ctaTo" />
             <LazyLandingHomeFinal :key="`final-${locale}`" :hydrate-on-visible="NEAR" :cta-to="ctaTo" :cta-label="ctaLabel" :free-note="freeNote" />
         </main>
@@ -54,29 +54,10 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     </div>
 </template>
 
+<style src="~/assets/css/landing.css"></style>
 <style>
-/* Landing page tokens. Night and marigold come from the Dikho logo. */
+/* The tokens are in assets/css/landing.css, shared with the bar and the footer. */
 .dk {
-    --night: #0d1333;
-    --night-2: #131a42;
-    --night-3: #1b2452;
-    --n-text: #e9ecf7;
-    --n-mute: #a3abcb;
-    --n-line: rgba(163, 171, 203, 0.16);
-    --n-line-2: rgba(163, 171, 203, 0.32);
-    --mari: #f7b32b;
-    --mari-hi: #ffc54d;
-    --paper: #f3f5fb;
-    --ink: #0d1333;
-    --ink-2: #3b4466;
-    --ink-3: #5d6585;
-    --p-line: #dde2ef;
-    /* wide content: sections run edge to edge, the words keep a comfortable margin */
-    --wrap: 1360px;
-    /* from the content's edge to the screen's edge, for things that run off the side */
-    --bleed: max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)));
-    --gut: 40px;
-    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     min-height: 100vh;
     background: var(--night);
     color: var(--ink);
@@ -117,11 +98,6 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     margin: 0;
     font: 400 18px/1.6 var(--f);
     text-wrap: pretty;
-}
-.dk-in {
-    max-width: var(--wrap);
-    margin: 0 auto;
-    padding: 0 var(--gut);
 }
 .dk.deva .dk-h1 {
     font-size: clamp(38px, 4.5vw, 62px);
@@ -204,21 +180,8 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     scroll-margin-top: 80px;
 }
 @media (max-width: 699px) {
-    .dk {
-        --gut: 20px;
-    }
     .dk-btn {
         height: 52px;
-    }
-}
-@media (min-width: 700px) and (max-width: 1099px) {
-    .dk {
-        --gut: 32px;
-    }
-}
-@media (min-width: 1700px) {
-    .dk {
-        --wrap: 1520px;
     }
 }
 @media (prefers-reduced-motion: no-preference) {

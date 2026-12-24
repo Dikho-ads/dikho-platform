@@ -1,17 +1,16 @@
 <script setup lang="ts">
-// The closing scene: a shopfront at night, as wide as the screen. The shutter rolls up as it comes on
-// screen, the sign lights, and inside are the two ways in, between the owner's app and the shop's
-// website, with finished posts framed on the wall. On a phone it is a small shop with both phones.
+// The closing scene: a street at night, all of it in one look, where only one shop is lit. The shutter
+// rolls up as it comes on screen, the sign lights, and inside are the two ways in, between the owner's
+// app and the shop's website. Its height follows the screen, so roof and pavement are seen together.
 const props = defineProps<{ ctaTo: string; ctaLabel: string; freeNote: string | null }>();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const title = computed(() => {
     const full = t('public.home.final.title');
     const m = full.match(/^(.*?)([.।!])$/s);
     return m ? { text: m[1]!, stop: m[2]! } : { text: full, stop: '' };
 });
-const lang = computed(() => (locale.value === 'hi' || locale.value === 'mr' ? locale.value : 'en') as 'en' | 'hi' | 'mr');
 const shop = ref<HTMLElement | null>(null);
-const up = useInView(shop, { margin: '0px 0px -38% 0px' });
+const up = useInView(shop, { margin: '0px 0px -34% 0px' });
 // The shutter is down only once the page runs, so nothing stays hidden without JavaScript.
 const armed = ref(false);
 onMounted(() => (armed.value = true));
@@ -19,18 +18,16 @@ onMounted(() => (armed.value = true));
 
 <template>
     <section class="dkf" :class="{ shut: armed && !up }">
-        <div class="dkf__wide">
+        <div class="dkf__street">
+            <LandingArtStreet class="dkf__next a" part="a" /><LandingArtStreet class="dkf__next b" part="b" />
             <div ref="shop" class="dkf__shop">
                 <div class="dkf__sign">
                     <h2 class="dkf__title">{{ title.text }}<span>{{ title.stop }}</span></h2>
                 </div>
                 <div class="dkf__canopy" aria-hidden="true"></div>
                 <div class="dkf__door">
-                    <div class="dkf__wall" aria-hidden="true">
-                        <LandingArtPost v-for="(k, i) in (['thali', 'diwali', 'wedding', 'sankranti'] as const)" :key="k" :class="`f${i}`" :kind="k" :lang="lang" />
-                    </div>
-                    <LandingArtPhone class="dkf__ph a" :turn="[4, 20, -3]" tone="ink"><LandingArtAppHome shop="mobile" shared /></LandingArtPhone>
-                    <LandingArtPhone class="dkf__ph b" :turn="[4, -20, 3]" tone="ink">
+                    <LandingArtPhone class="dkf__ph a" :turn="[4, 18, -3]" tone="ink"><LandingArtAppHome shop="mobile" shared /></LandingArtPhone>
+                    <LandingArtPhone class="dkf__ph b" :turn="[4, -18, 3]" tone="ink">
                         <div class="dkf__site"><img src="/images/landing/site-mobile_shop.webp" width="527" height="3456" alt="" loading="lazy" decoding="async" /></div>
                     </LandingArtPhone>
                     <div class="dkf__inside">
@@ -52,37 +49,67 @@ onMounted(() => (armed.value = true));
 <style scoped>
 .dkf {
     position: relative;
-    background: linear-gradient(180deg, #0a0e2c, #0f1640);
+    background:
+        radial-gradient(48% 62% at 50% 72%, rgba(255, 190, 96, 0.16), transparent 72%),
+        linear-gradient(180deg, #0a0e2c, #151c4e);
     color: #fff;
-    padding: 96px 0 0;
+    padding: 64px 0 0;
     overflow: clip;
+}
+.dkf__street {
+    position: relative;
+    padding: 0 var(--gut);
+}
+/* the closed shops on both sides, out to the edges of the screen */
+.dkf__next {
+    position: absolute;
+    bottom: 0;
+}
+.dkf__next.a {
+    right: calc(50% + min(50% - var(--gut), 520px) - 2px);
+}
+.dkf__next.b {
+    left: calc(50% + min(50% - var(--gut), 520px) - 2px);
 }
 .dkf__shop {
     position: relative;
-    background: linear-gradient(180deg, #232d68, #1a2256);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    max-width: 1040px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #2a3576, #1b2359);
+}
+/* the ledge of the roof */
+.dkf__shop::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: -14px;
+    height: 16px;
+    background: linear-gradient(180deg, #5a68b4, #3a478c);
 }
 /* fascia: the headline as a lit sign */
 .dkf__sign {
-    position: relative;
     display: grid;
     place-items: center;
-    padding: clamp(64px, 6.4vw, 104px) 28px clamp(56px, 5.6vw, 92px);
-    background: radial-gradient(46% 120% at 50% 100%, rgba(255, 200, 110, 0.26), transparent);
+    padding: clamp(28px, 4.6svh, 46px) 24px clamp(24px, 4svh, 40px);
+    background: radial-gradient(50% 130% at 50% 100%, rgba(255, 200, 110, 0.28), transparent);
     text-align: center;
-    transition: background 0.4s ease;
 }
 .dkf__title {
     margin: 0;
-    max-width: 14ch;
-    font: 650 clamp(44px, 8.4vw, 148px) / 0.94 var(--fp);
+    font: 650 clamp(48px, 5.6vw, 78px) / 1 var(--fp);
     font-stretch: 88%;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.024em;
     text-wrap: balance;
-    text-shadow: 0 0 64px rgba(255, 214, 140, 0.5);
+    text-shadow: 0 0 46px rgba(255, 214, 140, 0.55);
     transition:
         text-shadow 0.4s ease 0.7s,
         color 0.4s ease 0.7s;
+}
+.dk.deva .dkf__title {
+    font-size: clamp(40px, 4.6vw, 64px);
+    line-height: 1.18;
+    letter-spacing: 0;
 }
 .dkf__title span {
     color: var(--mari);
@@ -91,81 +118,39 @@ onMounted(() => (armed.value = true));
     color: #8f99c8;
     text-shadow: none;
 }
-/* a plain marigold canopy, from wall to wall */
+/* a plain marigold canopy, wider than the shop */
 .dkf__canopy {
     position: relative;
     z-index: 5;
-    height: 62px;
-    background: linear-gradient(180deg, #ffcb62, var(--mari) 40%, #dd9716 82%, #b97705 82%);
-    box-shadow: 0 34px 44px -14px rgba(120, 66, 0, 0.42);
+    height: 42px;
+    margin: 0 -22px;
+    background: linear-gradient(180deg, #ffcb62, var(--mari) 40%, #dd9716 80%, #b97705 80%);
+    clip-path: polygon(30px 0, calc(100% - 30px) 0, 100% 80%, 100% 100%, 0 100%, 0 80%);
 }
 /* inside: a warm wall, a counter and a floor */
 .dkf__door {
     position: relative;
     display: grid;
     place-items: center;
-    height: 640px;
+    height: clamp(286px, calc(100svh - 470px), 390px);
+    margin: 0 26px;
     background:
-        linear-gradient(180deg, transparent 87%, #d3a75c 87%, #d3a75c 87.5%, #f0cd8d 87.5%),
-        radial-gradient(52% 74% at 50% 34%, #fffdf6, #fff2d4 52%, #f7dda8);
+        linear-gradient(180deg, transparent 88%, #d3a75c 88%, #d3a75c 88.7%, #f0cd8d 88.7%),
+        linear-gradient(180deg, rgba(160, 98, 16, 0.4), transparent 11%),
+        radial-gradient(56% 90% at 50% 34%, #fffdf6, #fff2d4 56%, #f7dda8);
     overflow: hidden;
 }
-.dkf__door::before,
-.dkf__door::after {
-    content: '';
-    position: absolute;
-    z-index: 4;
-    top: 0;
-    bottom: 0;
-    width: clamp(20px, 3.4vw, 64px);
-    background: linear-gradient(90deg, #18204f, #28326f);
-}
-.dkf__door::before {
-    left: 0;
-}
-.dkf__door::after {
-    right: 0;
-    transform: scaleX(-1);
-}
-/* finished posts, framed on the wall */
-.dkf__wall :deep(.lap) {
-    position: absolute;
-    top: 82px;
-    width: clamp(120px, 11.4vw, 200px);
-    border-radius: 4px;
-    outline: 9px solid #fff;
-    box-shadow:
-        0 0 0 10px #d9bd86,
-        0 26px 30px -6px rgba(120, 72, 8, 0.45);
-}
-.dkf__wall :deep(.f0) {
-    left: 6.6vw;
-}
-.dkf__wall :deep(.f1) {
-    left: 24.6vw;
-    top: 116px;
-    width: clamp(90px, 8.2vw, 144px);
-}
-.dkf__wall :deep(.f2) {
-    right: 24.6vw;
-    top: 116px;
-    width: clamp(90px, 8.2vw, 144px);
-}
-.dkf__wall :deep(.f3) {
-    right: 6.6vw;
-}
 .dkf__ph {
+    --w: 196;
     position: absolute;
     z-index: 2;
-    bottom: -196px;
+    top: 34px;
 }
 .dkf__ph.a {
-    --w: 282;
-    left: calc(50% - min(39vw, 600px));
+    left: 7%;
 }
 .dkf__ph.b {
-    --w: 282;
-    right: calc(50% - min(39vw, 600px));
+    right: 7%;
 }
 .dkf__site {
     flex: 1;
@@ -180,27 +165,21 @@ onMounted(() => (armed.value = true));
 .dkf__inside {
     position: relative;
     z-index: 3;
-    max-width: 440px;
-    margin-bottom: 40px;
+    max-width: 400px;
+    margin-bottom: 26px;
     text-align: center;
     color: var(--ink);
 }
 .dkf__inside p {
     margin: 0;
-    font: 500 24px/1.42 var(--f);
+    font: 500 21px/1.42 var(--f);
     text-wrap: balance;
 }
 .dkf__cta {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    margin-top: 28px;
-}
-.dkf__cta .dk-btn {
-    height: 60px;
-    padding: 0 32px;
-    font-size: 17.5px;
+    margin-top: 22px;
 }
 .dkf__second {
     background: #fff;
@@ -214,182 +193,157 @@ onMounted(() => (armed.value = true));
     outline-color: var(--ink);
 }
 .dkf__inside .dkf__note {
-    margin-top: 18px;
-    font: 400 15px/1.4 var(--f);
+    margin-top: 14px;
+    font: 400 14.5px/1.4 var(--f);
     color: #6a5327;
 }
 .dkf__shutter {
     position: absolute;
     z-index: 6;
     inset: 0;
-    background: repeating-linear-gradient(180deg, #7e89ab 0 2px, #56608a 2px 15px, #39426c 15px 18px);
+    background: repeating-linear-gradient(180deg, #7e89ab 0 2px, #56608a 2px 13px, #39426c 13px 16px);
     transform: translateY(-101%);
-    transition: transform 1.9s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1);
 }
 .dkf__shutter::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: 18px;
+    height: 14px;
     background: #2b335c;
 }
 .dkf__shutter i {
     position: absolute;
     left: 50%;
-    bottom: 40px;
-    width: 120px;
-    height: 9px;
-    margin-left: -60px;
-    border-radius: 5px;
+    bottom: 30px;
+    width: 96px;
+    height: 8px;
+    margin-left: -48px;
+    border-radius: 4px;
     background: #232a50;
 }
 .shut .dkf__shutter {
     transform: none;
 }
-/* light on the pavement, only once the shutter is up */
+/* the pavement: light falls on it only once the shutter is up */
 .dkf__floor {
-    height: 132px;
+    position: relative;
+    height: 76px;
     background:
-        radial-gradient(56% 128px at 50% 0, rgba(255, 226, 166, 0.5), rgba(255, 210, 130, 0.12) 60%, transparent),
-        linear-gradient(180deg, #4a5490 0, #4a5490 3px, #0b1030 3px);
+        radial-gradient(620px 74px at 50% 0, rgba(255, 226, 166, 0.55), rgba(255, 210, 130, 0.14) 62%, transparent),
+        linear-gradient(180deg, #4a5490 0 3px, #1b2250 3px 26px, #0b1030 26px);
 }
 .shut .dkf__floor {
-    background: linear-gradient(180deg, #39437a 0, #39437a 3px, #0b1030 3px);
-}
-.dk.deva .dkf__title {
-    max-width: 16ch;
-    font-size: clamp(36px, 6.4vw, 108px);
-    line-height: 1.12;
-    letter-spacing: 0;
+    background: linear-gradient(180deg, #39437a 0 3px, #151b44 3px 26px, #0b1030 26px);
 }
 
-@media (min-width: 1100px) and (max-width: 1359px) {
-    .dkf__ph.a,
-    .dkf__ph.b {
-        --w: 240;
-    }
-    .dkf__door {
-        height: 580px;
-    }
-    .dkf__wall :deep(.f1),
-    .dkf__wall :deep(.f2) {
-        display: none;
-    }
-}
 @media (max-width: 1099px) {
-    .dkf__door {
-        height: 480px;
+    .dkf__shop {
+        max-width: 860px;
     }
-    .dkf__wall {
-        display: none;
+    .dkf__next.a {
+        right: calc(50% + min(50% - var(--gut), 430px) - 2px);
+    }
+    .dkf__next.b {
+        left: calc(50% + min(50% - var(--gut), 430px) - 2px);
+    }
+    .dkf__ph {
+        --w: 168;
     }
     .dkf__ph.a {
-        --w: 206;
-        left: 5vw;
+        left: 4%;
     }
     .dkf__ph.b {
-        --w: 206;
-        right: 5vw;
+        right: 4%;
     }
     .dkf__inside {
         max-width: 300px;
     }
     .dkf__inside p {
-        font-size: 20px;
+        font-size: 18.5px;
     }
 }
-/* phone: a small shop, the words first, both phones standing below them */
+/* phone: a small shop, the words first, both phones standing below them; still one look */
 @media (max-width: 819px) {
     .dkf {
-        padding-top: 72px;
-    }
-    .dkf__wide {
-        padding: 0 var(--gut);
-    }
-    .dkf__shop {
-        border-radius: 10px 10px 0 0;
+        padding-top: 60px;
     }
     .dkf__sign {
-        padding: 40px 18px 36px;
+        padding: 28px 14px 24px;
     }
-    .dkf__title,
-    .dk.deva .dkf__title {
-        font-size: clamp(38px, 11.4vw, 72px);
+    .dkf__title {
+        max-width: 14ch;
+        font-size: clamp(36px, 10.4vw, 64px);
     }
     .dk.deva .dkf__title {
-        font-size: clamp(32px, 9.4vw, 60px);
+        max-width: 16ch;
+        font-size: clamp(31px, 8.8vw, 54px);
     }
     .dkf__canopy {
-        height: 34px;
+        height: 32px;
         margin: 0 -10px;
-        clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 82%, 100% 100%, 0 100%, 0 82%);
+        clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 80%, 100% 100%, 0 100%, 0 80%);
     }
     .dkf__door {
-        align-items: start;
-        height: 580px;
-        margin: 0 14px;
+        place-items: start center;
+        height: 446px;
+        margin: 0 12px;
         background: linear-gradient(180deg, #e9c98a 0, #fff1d2 13%, #fff9ec 46%, #fbe9c6);
     }
-    .dkf__door::before,
-    .dkf__door::after {
-        display: none;
-    }
     .dkf__inside {
-        max-width: none;
+        max-width: 420px;
         width: 100%;
         margin: 0;
-        padding: 34px 18px 0;
+        padding: 26px 14px 0;
     }
     .dkf__inside p {
-        font-size: 18px;
+        font-size: 17.5px;
     }
-    .dkf__cta > * {
-        flex: 1 1 100%;
+    .dkf__cta {
+        margin-top: 18px;
     }
     .dkf__cta .dk-btn {
-        height: 52px;
-        padding: 0 20px;
-        font-size: 16.5px;
+        flex: 1;
+        padding: 0 10px;
+        font-size: 16px;
+    }
+    .dkf__ph {
+        --w: 154;
+        top: 214px;
     }
     .dkf__ph.a {
-        --w: 154;
         left: 50%;
-        bottom: -112px;
         margin-left: -152px;
     }
     .dkf__ph.b {
-        --w: 154;
+        top: 236px;
         right: 50%;
-        bottom: -148px;
         margin-right: -152px;
     }
     .dkf__floor {
-        height: 64px;
+        height: 52px;
     }
 }
 @media (min-width: 600px) and (max-width: 819px) {
+    .dkf__ph {
+        --w: 198;
+    }
     .dkf__ph.a {
-        --w: 216;
-        margin-left: -226px;
-        bottom: -150px;
+        margin-left: -204px;
     }
     .dkf__ph.b {
-        --w: 216;
-        margin-right: -226px;
-        bottom: -190px;
-    }
-    .dkf__cta > * {
-        flex: 0 1 220px;
+        margin-right: -204px;
     }
 }
 @media (max-width: 385px) {
+    .dkf__ph {
+        --w: 140;
+    }
     .dkf__ph.a {
-        --w: 138;
-        margin-left: -136px;
+        margin-left: -138px;
     }
     .dkf__ph.b {
-        --w: 138;
-        margin-right: -136px;
+        margin-right: -138px;
     }
 }
 @media (prefers-reduced-motion: reduce) {

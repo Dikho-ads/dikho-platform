@@ -86,7 +86,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                         <span class="dkq__cols">{{ t('public.home.studio.colours') }}<i v-for="(c, i) in KINDS[at]!.colours" :key="i" :style="{ background: c }"></i></span>
                     </div>
                     <div class="dkq__row" :style="{ '--at': at }">
-                        <div v-for="(k, i) in ROW" :key="i" class="dkq__post" :class="{ now: i === at, gone: i < at }" :style="{ '--k': Math.max(0, i - at - 1) }">
+                        <div v-for="(k, i) in ROW" :key="i" class="dkq__post" :class="{ now: i === at, gone: i < at }" :style="{ '--k': Math.max(0, i - at - 1) }" @click="i > at && pickKind(k.id)">
                             <LandingArtPost :kind="k.id" :lang="lang" :build="i === at ? build : 3" />
                             <span v-if="i === at" class="dkq__sel"><i v-for="n in 4" :key="n"></i></span>
                         </div>
@@ -107,7 +107,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 .dkq {
     background: var(--paper);
     color: var(--ink);
-    padding: 188px 0 172px;
+    padding: 108px 0 172px;
     overflow: clip;
 }
 .dkq__head .dk-h2 {
@@ -139,25 +139,32 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     margin: 28px 0 8px;
     font: 600 14.5px/1.2 var(--f);
 }
+.dkq__side {
+    position: relative;
+    z-index: 2;
+}
 .dkq__occ {
-    border-bottom: 1px solid #d3d9e8;
+    display: grid;
+    gap: 7px;
 }
 .dkq__occ button {
     display: flex;
     align-items: center;
     gap: 12px;
     width: 100%;
-    height: 52px;
-    padding: 0;
+    height: 50px;
+    padding: 0 16px;
     border: 0;
-    border-top: 1px solid #d3d9e8;
-    background: none;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d3d9e8;
     color: var(--ink-2);
     text-align: left;
     cursor: pointer;
     transition:
+        background 0.18s,
         color 0.18s,
-        padding 0.3s var(--ease);
+        box-shadow 0.18s;
 }
 .dkq__occ i {
     flex: none;
@@ -175,17 +182,23 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     color: var(--ink-3);
 }
 .dkq__occ button:hover {
+    box-shadow: inset 0 0 0 1.5px var(--ink-3);
     color: var(--ink);
 }
 .dkq__occ button.on {
-    padding-left: 8px;
-    color: var(--ink);
+    background: var(--night);
+    box-shadow: none;
+    color: #fff;
+}
+.dkq__occ .on small {
+    color: #b9c1dd;
 }
 .dkq__occ .on b {
     font-weight: 650;
 }
 .dkq__occ .on i {
-    transform: scale(1.7);
+    transform: scale(1.25);
+    box-shadow: 0 0 0 2px #fff;
 }
 .dkq__langs {
     display: grid;
@@ -275,6 +288,7 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
     border-radius: 16px;
     box-shadow: 0 34px 46px -30px rgba(13, 19, 51, 0.6);
     opacity: 0.94;
+    cursor: pointer;
     transform: translateX(calc(var(--k) * var(--post) * -0.14)) scale(0.86);
     transform-origin: 0 100%;
     transition:
@@ -284,9 +298,16 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 .dkq__post.now {
     opacity: 1;
     transform: none;
+    cursor: default;
 }
+.dkq__post:not(.now):hover {
+    opacity: 1;
+    box-shadow: 0 40px 50px -26px rgba(13, 19, 51, 0.7);
+}
+/* the ones already passed lie over the list: seen by nobody, so they must not take its clicks */
 .dkq__post.gone {
     opacity: 0;
+    pointer-events: none;
 }
 /* the selection frame of a design tool, while the post is being laid out */
 .dkq__sel {
@@ -404,7 +425,6 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
         gap: 8px;
         margin: 0 calc(var(--gut) * -1);
         padding: 2px var(--gut);
-        border: 0;
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -417,19 +437,10 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
         width: auto;
         height: 46px;
         padding: 0 16px 0 14px;
-        border: 0;
         border-radius: 12px;
-        background: #fff;
-        box-shadow: inset 0 0 0 1px #d3d9e8;
-    }
-    .dkq__occ button.on {
-        background: var(--night);
-        box-shadow: none;
-        color: #fff;
     }
     .dkq__occ .on i {
         transform: none;
-        box-shadow: 0 0 0 2px #fff;
     }
     .dkq__occ b {
         font-size: 15px;

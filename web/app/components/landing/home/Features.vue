@@ -28,7 +28,7 @@ const TOOLS = [
 </script>
 
 <template>
-    <section class="dkx">
+    <section id="enquiries" class="dkx">
         <div class="dk-in">
             <div class="dkx__enq">
                 <div class="dkx__txt">

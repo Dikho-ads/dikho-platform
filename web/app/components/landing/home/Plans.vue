@@ -54,7 +54,7 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
             <p v-else class="dkpl__empty">{{ t('public.plansEmptyHint') }}</p>
             <p class="dkpl__more"><NuxtLink to="/pricing">{{ t('public.landing.price.plans') }}</NuxtLink></p>
 
-            <div class="dkpl__faq">
+            <div id="faq" class="dkpl__faq">
                 <div class="dkpl__ask">
                     <h2 class="dk-h2">{{ t('public.landing.faq.title') }}</h2>
                     <p>{{ t('public.home.footer.learn') }}: <NuxtLink to="/blog">{{ t('public.home.footer.guides') }}</NuxtLink></p>

@@ -57,7 +57,7 @@ useHead(() => {
 
 <template>
     <div class="ba" :class="{ deva }">
-        <LandingHeader />
+        <LandingHomeNav />
 
         <main>
             <div v-if="pending && !guide" class="ba-in ba-wait"><LoadState :pending="true" :rows="6" /></div>
@@ -105,7 +105,7 @@ useHead(() => {
             </section>
         </main>
 
-        <LandingFooter />
+        <LandingHomeFoot />
     </div>
 </template>
 

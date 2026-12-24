@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // How to start: a road with three kilometre stones. At each one stands a phone with the real screen of
 // that step (setup, the website going live, sharing the link). The centre line of the road turns
-// marigold up to the last stone as the section comes on screen. On a phone the same road is travelled by
+// marigold up to the last stone as the section comes on screen, and the words of each step are written on
+// the road at its stone, so picture and words are one scene. On a phone the same road is travelled by
 // swiping: one stone at a time, the line filling as you go, with the three stones below to jump to.
 const { t } = useI18n();
 const road = ref<HTMLElement | null>(null);
@@ -78,7 +79,7 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
 
 <style scoped>
 .dkst {
-    --scene: 410px;
+    --scene: 366px;
     --road: 84px;
     position: relative;
     background: #e8eff9;
@@ -87,36 +88,34 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
 }
 .dkst__in {
     position: relative;
-    padding-top: 112px;
-    padding-bottom: 104px;
+    padding-top: 80px;
 }
 .dkst__head {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 20px 72px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 56px;
     align-items: end;
 }
-.dkst__head .dk-h2 {
-    max-width: 15ch;
-}
 .dkst__head .dk-lead {
-    max-width: 42ch;
+    max-width: 38ch;
+    margin-left: auto;
     color: var(--ink-2);
 }
 .dkst__way {
     position: relative;
-    margin-top: 60px;
+    margin-top: 44px;
+    padding-bottom: 50px;
 }
-/* under the road the page is white again */
+/* the rest of the road, down to its lower edge line: the ground the words stand on */
 .dkst__way::before {
     content: '';
     position: absolute;
     left: 50%;
     top: calc(var(--scene) + var(--road) - 1px);
-    bottom: -200px;
+    bottom: 0;
     width: 100vw;
     margin-left: -50vw;
-    background: #fff;
+    background: linear-gradient(0deg, #262d44 0 12px, #fff 12px 15px, #323a52 15px);
 }
 .dkst__land {
     position: absolute;
@@ -136,7 +135,7 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
     height: var(--road);
     background:
         repeating-linear-gradient(90deg, #8c95ad 0 44px, transparent 44px 88px) 0 40px / 100% 4px no-repeat,
-        linear-gradient(180deg, #fff 0 3px, #323a52 3px calc(100% - 3px), #fff calc(100% - 3px));
+        linear-gradient(180deg, #fff 0 3px, #323a52 3px);
 }
 .dkst__road i {
     position: absolute;
@@ -261,23 +260,33 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
 }
 .dkst__txt {
     position: relative;
-    padding: calc(var(--road) + 32px) 0 0;
+    padding: calc(var(--road) + 2px) 0 0;
+    color: #fff;
 }
 .dkst__n {
     margin: 0 0 6px;
     font: 500 14.5px/1.3 var(--f);
-    color: var(--ink-3);
+    color: #ffcf70;
 }
 .dkst__txt .dk-h3 + p {
     margin: 10px 0 0;
     max-width: 40ch;
     font: 400 16px/1.58 var(--f);
-    color: var(--ink-2);
+    color: #d3d9ea;
 }
 
+@media (max-width: 1239px) {
+    .dkst__head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dkst__head .dk-lead {
+        max-width: 60ch;
+        margin-left: 0;
+    }
+}
 @media (max-width: 1099px) {
     .dkst {
-        --scene: 350px;
+        --scene: 340px;
     }
     .dkst__list {
         gap: 0 24px;
@@ -334,6 +343,7 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
     }
     .dkst__way {
         margin: 30px calc(var(--gut) * -1) 0;
+        padding-bottom: 0;
         overflow-x: auto;
         overflow-y: hidden;
         scroll-snap-type: x mandatory;
@@ -392,8 +402,15 @@ const KEYS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r) => Array.from(r));
         left: 2px;
         width: 66px;
     }
+    .dkst__n {
+        color: var(--ink-3);
+    }
+    .dkst__txt .dk-h3 + p {
+        color: var(--ink-2);
+    }
     .dkst__txt {
         padding: calc(var(--road) + 24px) 14px 0;
+        color: var(--ink);
         opacity: 0.16;
         transition: opacity 0.3s;
     }

@@ -2,12 +2,13 @@
 // - every base layout (template) with every kind of business (group): layouts are style only, so the picker shows
 //   them with the owner's own kind of business. Writes public/images/site-designs/<template>-<group>.jpg.
 // - every business type's own design with that type: public/images/site-designs/<type>.jpg.
+// - the same at the height of a real phone, for the landing page: public/images/site-designs/phone/<type>.jpg.
 //
 //   npm run dev                      (in another terminal)
 //   npx -y playwright@1 install chromium
-//   node scripts/site-previews.mjs   [--base http://localhost:3000] [--only fit,rasoi,dental] [--layouts] [--types]
+//   node scripts/site-previews.mjs   [--base http://localhost:3000] [--only fit,rasoi,dental] [--layouts] [--types] [--phones]
 //
-// 312×416 JPEGs. FONTS_DIR=<node_modules/@fontsource> serves the fonts from disk when Google Fonts cannot be reached.
+// 312×416 JPEGs (phones: 312×676). FONTS_DIR=<node_modules/@fontsource> serves the fonts from disk when Google Fonts cannot be reached.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -22,13 +23,15 @@ const base = arg('base', 'http://localhost:3000');
 const TEMPLATES = ['rasoi', 'dukaan', 'circuit', 'care', 'glow', 'counsel', 'build', 'vidya', 'stay', 'garage', 'fit', 'kirana', 'krishi', 'forge'];
 const GROUPS = ['food', 'grocery', 'electronics', 'retail', 'beauty', 'health', 'education', 'fitness', 'auto', 'hospitality', 'construction', 'services', 'agriculture', 'industrial'];
 const only = arg('only', '').split(',').filter(Boolean);
-const doLayouts = !process.argv.includes('--types') || process.argv.includes('--layouts');
-const doTypes = !process.argv.includes('--layouts') || process.argv.includes('--types');
+const picked = ['--layouts', '--types', '--phones'].some((f) => process.argv.includes(f));
+const doLayouts = !picked || process.argv.includes('--layouts');
+const doTypes = !picked || process.argv.includes('--types');
+const doPhones = !picked || process.argv.includes('--phones');
 // Business types with their group and English label, from config/business.php.
 const config = readFileSync(join(root, '../config/business.php'), 'utf8');
 const TYPES = [...config.matchAll(/^\s+'([a-z_]+)' => \['group' => '([a-z_]+)', 'label' => \['en' => (?:'([^']+)'|"([^"]+)")/gm)].map((m) => ({ key: m[1], group: m[2], label: m[3] ?? m[4] }));
 const out = join(root, 'public/images/site-designs');
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, 'phone'), { recursive: true });
 
 /** Google Fonts CSS from @fontsource packages on disk (latin + devanagari), for machines without Google Fonts. */
 function localFontCss(familyQuery) {
@@ -68,6 +71,15 @@ for (const type of doTypes ? TYPES.filter((t) => !only.length || only.includes(t
     await shoot(`${base}/preview/${type.key}?group=${type.group}&type=${type.key}&label=${encodeURIComponent(type.label)}`, `${type.key}.jpg`);
 }
 if (doTypes) console.log(' types');
+
+if (doPhones) {
+    await page.setViewportSize({ width: 390, height: 845 });
+    for (const type of TYPES.filter((t) => !only.length || only.includes(t.key))) {
+        await shoot(`${base}/preview/${type.key}?group=${type.group}&type=${type.key}&label=${encodeURIComponent(type.label)}`, `phone/${type.key}.jpg`);
+    }
+    await page.setViewportSize({ width: 390, height: 520 });
+    console.log(' phones');
+}
 
 for (const template of doLayouts ? TEMPLATES.filter((t) => !only.length || only.includes(t)) : []) {
     for (const group of GROUPS) {

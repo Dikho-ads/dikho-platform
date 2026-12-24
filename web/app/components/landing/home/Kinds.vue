@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Every kind of business has its own website design. Search by name or browse by group; the pictures
-// are the real designs (public/images/site-designs/<type>.jpg, made by scripts/site-previews.mjs) and
-// each opens its live sample. They stand in one row from edge to edge, down into the next section. Kinds and names come from GET business-types, in the page language.
+// are the real designs at the height of a phone (public/images/site-designs/phone/<type>.jpg, made by
+// scripts/site-previews.mjs --phones) and each opens its live sample. The phones stand in one row from
+// edge to edge, down into the next section. Kinds and names come from GET business-types, in the page language.
 type Catalog = { groups: { key: string; label: string; types: { key: string; label: string }[] }[] };
 const POPULAR = ['mobile_shop', 'restaurant', 'salon', 'kirana_store', 'clinic', 'coaching', 'gym', 'beauty_parlour'];
 
@@ -70,7 +71,10 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
                 <li v-for="k in shown" :key="k.key">
                     <NuxtLink class="dkk__card" :to="`/preview/${k.key}?group=${k.group}&type=${k.key}${lang}`">
                         <span class="dkk__name">{{ k.label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500" /></svg></span>
-                        <span class="dkk__pic"><img :src="`/images/site-designs/${k.key}.jpg`" width="312" height="416" alt="" loading="lazy" decoding="async" /></span>
+                        <span class="dkk__pic">
+                            <span class="dkk__bar" aria-hidden="true">10:15<svg viewBox="0 0 24 12"><rect x="1" y="1" width="18" height="10" rx="3" /><path d="M4 4v4M7.500 4v4M11 4v4M22 4.500v3" /></svg></span>
+                            <img :src="`/images/site-designs/phone/${k.key}.jpg`" width="312" height="676" alt="" loading="lazy" decoding="async" />
+                        </span>
                     </NuxtLink>
                 </li>
             </ul>
@@ -85,7 +89,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 <style scoped>
 .dkk {
     /* the row stands half on the night of the next section */
-    --drop: 176px;
+    --drop: 210px;
     position: relative;
     z-index: 1;
     background: linear-gradient(180deg, #fff calc(100% - var(--drop)), #0a0e2c 0);
@@ -236,11 +240,11 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     outline-offset: 3px;
 }
 .dkk__wall {
-    min-height: 460px;
+    min-height: 590px;
 }
 .dkk__row {
     display: flex;
-    gap: 26px;
+    gap: 30px;
     margin: 0;
     padding: 20px var(--bleed) 30px;
     list-style: none;
@@ -253,7 +257,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
     display: none;
 }
 .dkk__row li {
-    flex: 0 0 292px;
+    flex: 0 0 238px;
     scroll-snap-align: start;
 }
 .dkk__card {
@@ -286,8 +290,9 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 }
 .dkk__pic {
     display: block;
-    padding: 7px;
-    border-radius: 28px;
+    position: relative;
+    padding: 8px;
+    border-radius: 36px;
     background: #05070f;
     box-shadow:
         inset 0 0 0 1.5px #aeb7d0,
@@ -295,15 +300,61 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
         0 40px 50px -34px rgba(3, 6, 28, 0.8);
     transition: transform 0.35s var(--ease);
 }
+/* side buttons of the phone */
+.dkk__pic::before,
+.dkk__pic::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: 118px;
+    width: 3px;
+    height: 58px;
+    border-radius: 0 2px 2px 0;
+    background: #59627f;
+}
+.dkk__pic::after {
+    top: 194px;
+    height: 34px;
+}
+.dkk__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 25px;
+    padding: 0 14px 0 17px;
+    font: 600 11px/1 var(--f);
+    color: #e9ecf7;
+}
+.dkk__bar::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: #1a2140;
+    box-shadow: inset 0 0 0 2.5px #0c1022;
+}
+.dkk__bar svg {
+    width: 21px;
+    stroke-width: 1.6;
+}
 .dkk__pic img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 4;
-    border-radius: 21px;
+    aspect-ratio: 312 / 676;
+    border-radius: 7px 7px 28px 28px;
+}
+.dkk__pic.wait::before,
+.dkk__pic.wait::after {
+    display: none;
 }
 .dkk__pic.wait {
-    aspect-ratio: 3 / 4.06;
+    aspect-ratio: 238 / 522;
     background: #dfe5f2;
     box-shadow: none;
 }
@@ -335,7 +386,7 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
 }
 @media (max-width: 819px) {
     .dkk {
-        --drop: 130px;
+        --drop: 180px;
         padding: 24px 0 0;
     }
     .dkk__head {
@@ -357,21 +408,21 @@ const lang = computed(() => (locale.value === 'en' ? '' : `&lang=${locale.value}
         font-size: 13px;
     }
     .dkk__wall {
-        min-height: 350px;
+        min-height: 520px;
     }
     .dkk__row {
         gap: 14px;
         padding: 18px var(--gut) 24px;
     }
     .dkk__row li {
-        flex-basis: min(222px, 60vw);
+        flex-basis: min(208px, 56vw);
     }
     .dkk__pic {
-        padding: 5px;
-        border-radius: 21px;
+        padding: 6px;
+        border-radius: 31px;
     }
     .dkk__pic img {
-        border-radius: 16px;
+        border-radius: 6px 6px 25px 25px;
     }
     .dkk__name {
         margin-bottom: 9px;

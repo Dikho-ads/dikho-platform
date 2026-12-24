@@ -1,0 +1,48 @@
+/* Tokens of the public pages, for the landing page (.dk) and for the bar and footer (.dk-bar) that every
+   public page shares. Night and marigold come from the Dikho logo. */
+.dk,
+.dk-bar {
+    --night: #0d1333;
+    --night-2: #131a42;
+    --night-3: #1b2452;
+    --n-text: #e9ecf7;
+    --n-mute: #a3abcb;
+    --n-line: rgba(163, 171, 203, 0.16);
+    --n-line-2: rgba(163, 171, 203, 0.32);
+    --mari: #f7b32b;
+    --mari-hi: #ffc54d;
+    --paper: #f3f5fb;
+    --ink: #0d1333;
+    --ink-2: #3b4466;
+    --ink-3: #5d6585;
+    --p-line: #dde2ef;
+    /* wide content: sections run edge to edge, the words keep a comfortable margin */
+    --wrap: 1360px;
+    /* from the content's edge to the screen's edge, for things that run off the side */
+    --bleed: max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)));
+    --gut: 40px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dk-in {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 var(--gut);
+}
+@media (max-width: 699px) {
+    .dk,
+    .dk-bar {
+        --gut: 20px;
+    }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+    .dk,
+    .dk-bar {
+        --gut: 32px;
+    }
+}
+@media (min-width: 1700px) {
+    .dk,
+    .dk-bar {
+        --wrap: 1520px;
+    }
+}
