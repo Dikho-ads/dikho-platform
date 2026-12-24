@@ -2,30 +2,16 @@
 // The problem and the answer, on a stage in two halves: grey for a day on your own, lit blue for the same
 // day with Dikho. An owner's phone stands on the border; drag the line and the border, the phone's screen
 // and the ground all move with it. Each chore on the left faces the same chore done on the right. The
-// line moves once by itself when the section comes on screen. Heading and stage fit one laptop screen, so
-// the phone shows its top part and stands behind the lower edge.
+// line stays where it is until the visitor moves it; its handle nudges once to show that it can be dragged.
+// Heading and stage fit one laptop screen, so the phone shows its top part and stands behind the lower edge.
 const { t } = useI18n();
 const ITEMS = ['poster', 'lang', 'price', 'review', 'online'];
 // One line for each job.
 const lines = computed(() => t('public.home.chores.title').split(/(?<=[.।])\s+/));
 const root = ref<HTMLElement | null>(null);
 const seen = useInView(root, { margin: '0px 0px -35% 0px' });
-const x = ref(50);
-const easing = ref(false);
-let touched = false;
-watch(seen, (now) => {
-    if (!now || touched || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    x.value = 88;
-    setTimeout(() => {
-        if (touched) return;
-        easing.value = true;
-        x.value = 34;
-        setTimeout(() => (easing.value = false), 1700);
-    }, 700);
-});
+const x = ref(34);
 function onInput(e: Event) {
-    touched = true;
-    easing.value = false;
     x.value = Number((e.target as HTMLInputElement).value);
 }
 const CHATS = [
@@ -37,7 +23,7 @@ const CHATS = [
 </script>
 
 <template>
-    <section class="dkc" :class="{ easing }" :style="{ '--n': x }">
+    <section class="dkc" :class="{ seen }" :style="{ '--n': x }">
         <header class="dk-in dkc__head">
             <h2 class="dk-h2"><span v-for="(line, i) in lines" :key="i">{{ line }}</span></h2>
             <p class="dk-lead">{{ t('public.home.chores.solTitle') }} {{ t('public.home.chores.solSub') }}</p>
@@ -380,13 +366,19 @@ const CHATS = [
     outline: 3px solid var(--ink);
     outline-offset: 3px;
 }
-.easing .before,
-.easing .dkc__lit,
-.easing .dkc__beam,
-.easing .dkc__line {
-    transition:
-        clip-path 1.6s cubic-bezier(0.5, 0, 0.2, 1),
-        left 1.6s cubic-bezier(0.5, 0, 0.2, 1);
+@media (prefers-reduced-motion: no-preference) {
+    .seen .dkc__line i {
+        animation: dkc-nudge 1.1s ease-in-out 0.5s;
+    }
+}
+@keyframes dkc-nudge {
+    25%,
+    75% {
+        transform: translateX(-7px);
+    }
+    50% {
+        transform: translateX(7px);
+    }
 }
 
 @media (min-width: 1000px) and (max-width: 1199px) {
