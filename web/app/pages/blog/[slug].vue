@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // One guide. The body arrives as safe HTML (the API turns markdown into HTML and strips raw HTML).
 // Where a language has no text yet, the API falls back to English and says so in body_language.
+// Two things are added to the body here: headings get an id, for the contents list beside the text, and
+// a message in quotes becomes a chat bubble with a button to copy it, ready to send to a customer.
 type Guide = {
     slug: string;
     topic: string;
@@ -38,77 +40,161 @@ const { data: all } = useApiData<{ data: GuideCard[] }>(() => `blog:${locale.val
 const more = computed(() => (all.value?.data ?? []).filter((g) => g.slug !== slug.value).slice(0, 3));
 const inEnglish = computed(() => !!guide.value && guide.value.body_language !== locale.value && locale.value !== 'en');
 
+/** The body with ids on its headings and copyable messages, and the headings for the contents list. */
+const text = computed(() => {
+    const toc: { id: string; label: string }[] = [];
+    const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const html = (guide.value?.body_html ?? '')
+        .replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
+            const id = `part-${toc.length + 1}`;
+            toc.push({ id, label: plain(inner) });
+            return `<h2 id="${id}">${inner}</h2>`;
+        })
+        .replace(/<em>(?:&quot;|["“])([\s\S]*?)(?:&quot;|["”])<\/em>/g, (_, say: string) => `<span class="say"><span>${say}</span><button type="button">${t('public.blog.copyMsg')}</button></span>`);
+    return { html, toc };
+});
+async function onBody(e: MouseEvent) {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('.say button');
+    if (!button || !(await copyText(button.previousElementSibling?.textContent ?? ''))) return;
+    button.textContent = t('public.blog.copied');
+    setTimeout(() => (button.textContent = t('public.blog.copyMsg')), 1800);
+}
+
+// How far the reader is: the line under the bar, and the part marked in the contents list.
+const body = ref<HTMLElement | null>(null);
+const read = ref(0);
+const part = ref('part-1');
+let frame = 0;
+function follow() {
+    frame = 0;
+    const el = body.value;
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    read.value = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - box.top) / box.height));
+    const passed = [...el.querySelectorAll<HTMLElement>('h2[id]')].filter((h) => h.getBoundingClientRect().top < 170);
+    part.value = passed.at(-1)?.id ?? 'part-1';
+}
+const onScroll = () => (frame ||= requestAnimationFrame(follow));
+onMounted(() => {
+    follow();
+    window.addEventListener('scroll', onScroll, { passive: true });
+});
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll);
+    cancelAnimationFrame(frame);
+});
+
+const url = `${useRequestURL().origin}${route.path}`;
+const whatsapp = computed(() => `https://wa.me/?text=${encodeURIComponent(`${guide.value?.title ?? ''}\n${url}`)}`);
+const copied = ref(false);
+async function copyLink() {
+    if (!(await copyText(url))) return;
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 1800);
+}
+
 useHead(() => {
     const g = guide.value;
     if (!g) return { title: t('public.blog.notFound'), titleTemplate: 'Dikho · %s', meta: [{ name: 'robots', content: 'noindex' }] };
     return {
         title: g.title,
         titleTemplate: '%s · Dikho',
+        link: [{ rel: 'canonical', href: url }],
         meta: [
             { name: 'description', content: g.summary ?? '' },
             { property: 'og:type', content: 'article' },
             { property: 'og:title', content: g.title },
             { property: 'og:description', content: g.summary ?? '' },
+            { name: 'theme-color', content: '#0D1333' },
             ...(g.published_at ? [{ property: 'article:published_time', content: g.published_at }] : []),
+        ],
+        script: [
+            {
+                type: 'application/ld+json',
+                innerHTML: JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'BlogPosting',
+                    headline: g.title,
+                    description: g.summary ?? undefined,
+                    inLanguage: g.body_language,
+                    datePublished: g.published_at ?? undefined,
+                    mainEntityOfPage: url,
+                    author: { '@type': 'Organization', name: 'Dikho' },
+                    publisher: { '@type': 'Organization', name: 'Dikho' },
+                }).replace(/</g, '\\u003c'),
+            },
         ],
     };
 });
 </script>
 
 <template>
-    <div class="ba" :class="{ deva }">
+    <div class="ba dk-ui" :class="{ deva }">
         <LandingHomeNav />
+        <i v-if="guide" class="ba-read" aria-hidden="true" :style="{ transform: `scaleX(${read})` }"></i>
 
         <main>
-            <div v-if="pending && !guide" class="ba-in ba-wait"><LoadState :pending="true" :rows="6" /></div>
+            <div v-if="pending && !guide" class="dk-in ba-wait"><LoadState :pending="true" :rows="6" /></div>
 
-            <div v-else-if="error" class="ba-in ba-wait"><LoadState :error="error" @retry="refresh" /></div>
+            <div v-else-if="error" class="dk-in ba-wait"><LoadState :error="error" @retry="refresh" /></div>
 
-            <section v-else-if="missing" class="ba-in ba-none">
-                <h1 class="ba-h1">{{ t('public.blog.notFound') }}</h1>
-                <NuxtLink class="ba-btn" to="/blog">{{ t('public.blog.all') }}</NuxtLink>
+            <section v-else-if="missing" class="dk-in ba-none">
+                <h1 class="dk-h1">{{ t('public.blog.notFound') }}</h1>
+                <NuxtLink class="dk-btn ink" to="/blog">{{ t('public.blog.all') }}</NuxtLink>
             </section>
 
-            <article v-else-if="guide" class="ba-in">
+            <article v-else-if="guide">
                 <header class="ba-head">
-                    <NuxtLink class="ba-back" to="/blog">
-                        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                        {{ t('public.blog.all') }}
-                    </NuxtLink>
-                    <span class="bl-topic" :class="`is-${guide.topic}`">{{ t(`public.blog.topic.${guide.topic}`) }}</span>
-                    <h1 class="ba-h1" :lang="guide.language">{{ guide.title }}</h1>
-                    <p v-if="guide.summary" class="ba-sum" :lang="guide.language">{{ guide.summary }}</p>
-                    <div class="ba-meta">
-                        <span>{{ t('public.blog.minutes', { n: guide.reading_minutes }) }}</span>
-                        <span v-if="guide.published_at" class="ba-meta__date"><ClientOnly>{{ day(guide.published_at) }}</ClientOnly></span>
+                    <div class="dk-in ba-head__in">
+                        <div class="ba-head__txt">
+                            <NuxtLink class="ba-back" to="/blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11.500 6l-6 6 6 6" /></svg>{{ t('public.blog.all') }}</NuxtLink>
+                            <h1 class="dk-h1" :lang="guide.language">{{ guide.title }}</h1>
+                            <p v-if="guide.summary" class="dk-lead" :lang="guide.language">{{ guide.summary }}</p>
+                            <p class="ba-meta">
+                                <span class="ba-goal">{{ t(`public.blog.goal.${guide.topic}`) }}</span>
+                                <span>{{ t('public.blog.minutes', { n: guide.reading_minutes }) }}</span>
+                                <ClientOnly><span v-if="guide.published_at">{{ day(guide.published_at) }}</span></ClientOnly>
+                            </p>
+                        </div>
+                        <BlogCover :topic="guide.topic" class="ba-cover" />
                     </div>
                 </header>
 
-                <BlogCover :topic="guide.topic" class="ba-cover" />
+                <div class="dk-in ba-main">
+                    <aside class="ba-side">
+                        <nav v-if="text.toc.length > 1" :aria-label="t('public.blog.toc')">
+                            <h2>{{ t('public.blog.toc') }}</h2>
+                            <a v-for="h in text.toc" :key="h.id" :href="`#${h.id}`" :class="{ on: part === h.id }" :aria-current="part === h.id ? 'location' : undefined" :lang="guide.body_language">{{ h.label }}</a>
+                        </nav>
+                    </aside>
 
-                <p v-if="inEnglish" class="ba-note" role="note">{{ t('public.blog.inEnglish') }}</p>
-                <!-- eslint-disable-next-line vue/no-v-html -- server-rendered markdown with raw HTML stripped -->
-                <div class="ba-body" :lang="guide.body_language" v-html="guide.body_html"></div>
+                    <div class="ba-col">
+                        <p v-if="inEnglish" class="ba-note" role="note">{{ t('public.blog.inEnglish') }}</p>
+                        <!-- eslint-disable-next-line vue/no-v-html -- server-rendered markdown with raw HTML stripped -->
+                        <div ref="body" class="ba-body" :lang="guide.body_language" @click="onBody" v-html="text.html"></div>
+
+                        <div class="ba-share">
+                            <h2>{{ t('public.blog.share') }}</h2>
+                            <a class="dk-btn wa" :href="whatsapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></svg>{{ t('public.blog.shareWa') }}</a>
+                            <button type="button" class="dk-btn paper" @click="copyLink">{{ copied ? t('public.blog.copied') : t('public.blog.copyLink') }}</button>
+                        </div>
+                    </div>
+                </div>
             </article>
 
-            <LandingCtaBand class="ba-cta" :title="t('public.blog.cta.title')" :sub="t('public.blog.cta.sub')" />
-
-            <section v-if="more.length" class="ba-in ba-more">
-                <h2 class="ba-more__title">{{ t('public.blog.more') }}</h2>
-                <div class="ba-more__grid">
-                    <NuxtLink v-for="g in more" :key="g.slug" class="ba-more__card" :to="`/blog/${g.slug}`">
-                        <BlogCover :topic="g.topic" />
-                        <span class="ba-more__name" :lang="g.language">{{ g.title }}</span>
-                        <span class="ba-more__min">{{ t('public.blog.minutes', { n: g.reading_minutes }) }}</span>
-                    </NuxtLink>
-                </div>
+            <section v-if="more.length" class="dk-in ba-more">
+                <h2 class="dk-h2">{{ t('public.blog.next') }}</h2>
+                <ul><li v-for="g in more" :key="g.slug"><BlogRow :guide="g" /></li></ul>
             </section>
+
+            <LandingCtaBand :title="t('public.blog.cta.title')" :sub="t('public.blog.cta.sub')" />
         </main>
 
         <LandingHomeFoot />
     </div>
 </template>
 
+<style src="~/assets/css/landing.css"></style>
 <style scoped>
 .ba {
     min-height: 100vh;
@@ -118,10 +204,22 @@ useHead(() => {
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
-.ba-in {
-    max-width: 760px;
-    margin-inline: auto;
-    padding-inline: 24px;
+.ba svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ba-read {
+    position: fixed;
+    z-index: 41;
+    left: 0;
+    right: 0;
+    top: 69px;
+    height: 3px;
+    background: var(--mari);
+    transform-origin: 0 0;
 }
 .ba-wait {
     padding-top: 64px;
@@ -130,140 +228,216 @@ useHead(() => {
 .ba-none {
     padding-top: 96px;
     padding-bottom: 96px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
+}
+.ba-none .dk-btn {
+    margin-top: 28px;
 }
 
 .ba-head {
-    padding-top: 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    background: linear-gradient(180deg, var(--night), #141b4a);
+    color: #fff;
+}
+.ba-head__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    align-items: center;
+    gap: 40px 72px;
+    padding-top: 56px;
+}
+.ba-head__txt {
+    padding-bottom: 56px;
 }
 .ba-back {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 18px;
-    color: #475569;
-    font: 500 14.5px/1 var(--f);
+    gap: 9px;
+    margin-bottom: 26px;
+    padding: 6px 0;
+    border-radius: 6px;
+    color: #c3cae6;
+    font: 500 15.5px/1.2 var(--f);
     text-decoration: none;
 }
 .ba-back:hover {
-    color: var(--ink);
+    color: #fff;
 }
-.ba-h1 {
-    margin: 0;
-    font: 700 clamp(32px, 4.6vw, 50px)/1.1 var(--fp);
-    font-stretch: 98%;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+.ba-back svg {
+    width: 19px;
 }
-.deva .ba-h1 {
-    line-height: 1.25;
-    font-stretch: 100%;
-    letter-spacing: -0.01em;
+.ba-head .dk-h1 {
+    font-size: clamp(38px, 4.5vw, 66px);
+    line-height: 1.02;
 }
-.ba-sum {
-    margin: 0;
-    font-size: 19.5px;
-    line-height: 1.6;
-    color: #475569;
-    text-wrap: pretty;
+.deva .ba-head .dk-h1.dk-h1 {
+    font-size: clamp(32px, 3.7vw, 52px);
+    line-height: 1.22;
+}
+.ba-head .dk-lead {
+    max-width: 52ch;
+    margin-top: 20px;
+    color: #c9d0ea;
 }
 .ba-meta {
     display: flex;
-    gap: 12px;
-    color: #64748b;
-    font-size: 14.5px;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 24px 0 0;
+    font: 400 15px/1.4 var(--f);
+    color: #a9b1cf;
 }
-.ba-meta__date::before {
-    content: '';
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    margin: 0 12px 3px 0;
-    border-radius: 50%;
-    background: #cbd5e1;
+.ba-goal {
+    font-weight: 600;
+    color: var(--mari);
 }
-.ba-cover {
-    margin: 36px 0 8px;
-    aspect-ratio: 21 / 9;
-    border-radius: 18px;
+/* the cover stands out of the night into the page */
+.ba .ba-cover {
+    margin-bottom: -64px;
+    border-radius: 22px;
+    box-shadow: 0 40px 60px -36px rgba(13, 19, 51, 0.8);
+}
+
+.ba-main {
+    display: grid;
+    grid-template-columns: 262px minmax(0, 700px);
+    gap: 40px clamp(48px, 7vw, 116px);
+    padding-top: 84px;
+    padding-bottom: 88px;
+}
+.ba-side nav {
+    position: sticky;
+    top: 108px;
+    display: grid;
+}
+.ba-side h2 {
+    margin: 0 0 12px;
+    font: 600 16px/1.4 var(--f);
+}
+.ba-side a {
+    padding: 9px 0 9px 16px;
+    border-left: 2px solid var(--p-line);
+    font: 400 15px/1.42 var(--f);
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.ba-side a:hover {
+    color: var(--ink);
+}
+.ba-side .on {
+    border-color: var(--mari);
+    font-weight: 600;
+    color: var(--ink);
 }
 .ba-note {
-    margin: 28px 0 0;
-    padding: 12px 16px;
+    margin: 0 0 28px;
+    padding: 13px 18px;
     border-radius: 12px;
-    background: #fff5d9;
-    color: #7a4b00;
-    font-size: 15px;
+    background: #fff3d3;
+    color: #6d4600;
+    font-size: 15.5px;
 }
 
 /* the guide text */
 .ba-body {
-    padding: 12px 0 80px;
-    font-size: 18px;
-    line-height: 1.75;
-    color: #1e293b;
+    font: 400 18.5px/1.72 var(--f);
+    color: #252d4d;
 }
 .deva .ba-body {
-    font-size: 18.5px;
-    line-height: 1.85;
-}
-.ba-body :deep(h2) {
-    margin: 48px 0 12px;
-    font: 700 27px/1.25 var(--fp);
-    letter-spacing: -0.012em;
-    color: var(--ink);
-    text-wrap: balance;
-}
-.ba-body :deep(h3) {
-    margin: 32px 0 8px;
-    font: 650 20px/1.35 var(--f);
-    color: var(--ink);
+    line-height: 1.84;
 }
 .ba-body :deep(p) {
     margin: 0 0 18px;
 }
+/* the opening paragraph says why it matters */
+.ba-body :deep(> p:first-child) {
+    margin-bottom: 26px;
+    font-size: 22px;
+    line-height: 1.56;
+    color: var(--ink);
+}
+.ba-body :deep(h2) {
+    margin: 52px 0 12px;
+    scroll-margin-top: 108px;
+    font: 650 33px/1.12 var(--fp);
+    font-stretch: 88%;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    text-wrap: balance;
+}
+.deva .ba-body :deep(h2) {
+    font-size: 28px;
+    line-height: 1.32;
+    letter-spacing: 0;
+}
+.ba-body :deep(h3) {
+    margin: 32px 0 8px;
+    font: 650 21px/1.35 var(--f);
+    color: var(--ink);
+}
 .ba-body :deep(ul),
 .ba-body :deep(ol) {
-    margin: 0 0 20px;
-    padding-left: 1.35em;
-}
-.ba-body :deep(ul) {
-    list-style: disc;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
 }
 .ba-body :deep(ol) {
-    list-style: decimal;
+    counter-reset: n;
 }
 .ba-body :deep(li) {
-    margin: 0 0 8px;
-    padding-left: 4px;
+    position: relative;
+    margin: 0;
+    padding: 11px 0 11px 34px;
 }
-.ba-body :deep(li::marker) {
-    color: #1d3a8a;
-    font-weight: 600;
+.ba-body :deep(li + li) {
+    border-top: 1px solid #e8ecf5;
+}
+.ba-body :deep(ul > li::before) {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 22px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mari);
+}
+.ba-body :deep(ol > li) {
+    counter-increment: n;
+}
+.ba-body :deep(ol > li::before) {
+    content: counter(n);
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--night);
+    color: #fff;
+    font: 600 14px/26px var(--f);
+    text-align: center;
 }
 .ba-body :deep(strong) {
     font-weight: 650;
     color: var(--ink);
 }
+.ba-body :deep(em) {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ink);
+}
 .ba-body :deep(a) {
-    color: #1d3a8a;
+    color: #1d43cf;
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
 }
 .ba-body :deep(blockquote) {
-    margin: 26px 0;
-    padding: 4px 0 4px 20px;
-    border-left: 4px solid #ffd23f;
-    color: #334155;
-    font-size: 19px;
+    margin: 30px 0;
+    padding: 22px 26px;
+    border-radius: 16px;
+    background: #fff3d3;
+    color: #3a2c08;
 }
 .ba-body :deep(blockquote p:last-child) {
     margin-bottom: 0;
@@ -271,142 +445,143 @@ useHead(() => {
 .ba-body :deep(code) {
     padding: 2px 6px;
     border-radius: 6px;
-    background: #f1f5f9;
+    background: var(--paper);
     font: 500 0.88em/1 var(--fm);
 }
 .ba-body :deep(hr) {
-    margin: 40px 0;
+    margin: 44px 0;
     border: 0;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--p-line);
+}
+/* a message ready to send, as it will look in the chat */
+.ba-body :deep(.say) {
+    display: flow-root;
+    max-width: 540px;
+    margin: 12px 0 8px;
+    padding: 15px 18px 10px;
+    border-radius: 18px 18px 18px 4px;
+    background: #dcf8d3;
+    color: #12301c;
+    font-size: 17px;
+    line-height: 1.55;
+}
+.ba-body :deep(.say span) {
+    display: block;
+}
+.ba-body :deep(.say button) {
+    float: right;
+    height: 40px;
+    margin: 2px -8px 0 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: #0c5a34;
+    font: 600 14.5px/1 var(--f);
+    cursor: pointer;
+}
+.ba-body :deep(.say button:hover) {
+    background: rgba(12, 90, 52, 0.12);
+}
+.ba-body :deep(.say button:focus-visible) {
+    outline: 2px solid #0c5a34;
+    outline-offset: 1px;
 }
 
-.bl-topic {
-    display: inline-flex;
+.ba-share {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    height: 26px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font: 600 12.5px/1 var(--f);
-    background: #eef1f6;
-    color: #334155;
+    gap: 12px;
+    margin-top: 48px;
+    padding-top: 30px;
+    border-top: 1px solid var(--p-line);
 }
-.bl-topic.is-google {
-    background: #e4ecfb;
-    color: #1d3a8a;
+.ba-share h2 {
+    width: 100%;
+    margin: 0 0 4px;
+    font: 650 25px/1.2 var(--fp);
+    font-stretch: 88%;
 }
-.bl-topic.is-whatsapp {
-    background: #dcf3e4;
-    color: #0f6a33;
-}
-.bl-topic.is-reviews {
-    background: #fdf0c8;
-    color: #7a4b00;
-}
-.bl-topic.is-festivals {
-    background: #fde6c4;
-    color: #8a4300;
-}
-
-.ba-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 46px;
-    padding: 0 20px;
-    border-radius: 11px;
-    background: var(--ink);
+.ba-share .wa {
+    background: #128043;
     color: #fff;
-    font: 600 15px/1 var(--f);
-    text-decoration: none;
 }
-
-.ba-cta {
-    margin-bottom: 80px;
+.ba-share .wa:hover {
+    background: #0e6c38;
+}
+.ba-share svg {
+    width: 21px;
 }
 .ba-more {
-    max-width: 1200px;
     padding-bottom: 96px;
 }
-.ba-more__title {
-    margin: 0 0 24px;
-    font: 700 28px/1.2 var(--fp);
-    letter-spacing: -0.012em;
+.ba-more .dk-h2 {
+    margin-bottom: 28px;
 }
-.ba-more__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
+.ba-more ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
-.ba-more__card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    color: inherit;
-    text-decoration: none;
-}
-.ba-more__card .bcv {
-    margin-bottom: 6px;
-}
-.ba-more__name {
-    font: 650 18px/1.35 var(--f);
-    text-wrap: balance;
-}
-.ba-more__card:hover .ba-more__name {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
-.ba-more__min {
-    color: #64748b;
-    font-size: 14px;
-}
-.ba-more__card:focus-visible,
 .ba-back:focus-visible,
-.ba-btn:focus-visible {
-    outline: 3px solid #1d3a8a;
-    outline-offset: 4px;
-    border-radius: 10px;
+.ba-side a:focus-visible,
+.ba-share .dk-btn:focus-visible {
+    outline: 2px solid var(--mari);
+    outline-offset: 3px;
 }
 
-@media (max-width: 899px) {
-    .ba-more__grid {
-        grid-template-columns: 1fr 1fr;
+@media (max-width: 1099px) {
+    .ba-head__in {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+        gap: 32px 40px;
     }
-    .ba-more__card:nth-child(3) {
+    /* short guides need no contents list on a small screen */
+    .ba-side {
         display: none;
     }
+    .ba-main {
+        grid-template-columns: minmax(0, 700px);
+        justify-content: center;
+    }
 }
-@media (max-width: 599px) {
-    .ba-in {
-        padding-inline: 16px;
+@media (max-width: 799px) {
+    .ba-head__in {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding-top: 26px;
     }
-    .ba-head {
-        padding-top: 24px;
+    .ba-head__txt {
+        padding-bottom: 32px;
     }
-    .ba-sum {
-        font-size: 17.5px;
+    .ba-back {
+        margin-bottom: 14px;
     }
-    .ba-cover {
-        aspect-ratio: 16 / 9;
-        margin-top: 28px;
+    .ba-main {
+        padding-top: 98px;
+        padding-bottom: 60px;
+    }
+    .ba-read {
+        top: 71px;
     }
     .ba-body {
-        font-size: 17px;
-        padding-bottom: 56px;
-    }
-    .deva .ba-body {
         font-size: 17.5px;
     }
+    .ba-body :deep(> p:first-child) {
+        font-size: 19.5px;
+    }
     .ba-body :deep(h2) {
-        font-size: 23px;
         margin-top: 40px;
+        font-size: 28px;
     }
-    .ba-more__grid {
-        grid-template-columns: 1fr;
+    .deva .ba-body :deep(h2) {
+        font-size: 25px;
     }
-    .ba-more__card:nth-child(3) {
-        display: flex;
+    .ba-share .dk-btn {
+        flex: 1 1 100%;
     }
-    .ba-cta {
-        margin-bottom: 56px;
+    .ba-more {
+        padding-bottom: 60px;
     }
 }
 </style>

@@ -56,7 +56,7 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
 
 <style src="~/assets/css/landing.css"></style>
 <style>
-/* The tokens are in assets/css/landing.css, shared with the bar and the footer. */
+/* Tokens, type scale and buttons are in assets/css/landing.css, shared with the other public pages. */
 .dk {
     min-height: 100vh;
     background: var(--night);
@@ -69,120 +69,8 @@ const deva = computed(() => locale.value === 'hi' || locale.value === 'mr');
     background: var(--mari);
     color: var(--night);
 }
-/* one type scale for every section */
-.dk-h1,
-.dk-h2,
-.dk-h3 {
-    margin: 0;
-    font-family: var(--fp);
-    font-weight: 650;
-    font-stretch: 88%;
-    text-wrap: balance;
-}
-.dk-h1 {
-    font-size: clamp(44px, 5.5vw, 78px);
-    line-height: 0.98;
-    letter-spacing: -0.022em;
-}
-.dk-h2 {
-    font-size: clamp(34px, 3.9vw, 54px);
-    line-height: 1.02;
-    letter-spacing: -0.018em;
-}
-.dk-h3 {
-    font-size: clamp(23px, 2vw, 28px);
-    line-height: 1.12;
-    letter-spacing: -0.01em;
-}
-.dk-lead {
-    margin: 0;
-    font: 400 18px/1.6 var(--f);
-    text-wrap: pretty;
-}
-.dk.deva .dk-h1 {
-    font-size: clamp(38px, 4.5vw, 62px);
-    line-height: 1.16;
-    letter-spacing: 0;
-    font-stretch: 94%;
-}
-.dk.deva .dk-h2 {
-    font-size: clamp(30px, 3.3vw, 46px);
-    line-height: 1.2;
-    letter-spacing: 0;
-    font-stretch: 94%;
-}
-.dk.deva .dk-h3 {
-    line-height: 1.28;
-    letter-spacing: 0;
-    font-stretch: 94%;
-}
-@media (max-width: 699px) {
-    .dk-lead {
-        font-size: 16.5px;
-    }
-}
-.dk-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 54px;
-    padding: 0 26px;
-    border-radius: 14px;
-    font: 600 16.5px/1 var(--f);
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-        background 0.2s,
-        box-shadow 0.2s,
-        color 0.2s,
-        transform 0.2s var(--ease);
-}
-.dk-btn:active {
-    transform: translateY(1px);
-}
-.dk-btn:focus-visible {
-    outline: 2px solid var(--mari);
-    outline-offset: 3px;
-}
-.dk-btn.mari {
-    background: var(--mari);
-    color: var(--night);
-}
-.dk-btn.mari:hover {
-    background: var(--mari-hi);
-    transform: translateY(-1px);
-}
-.dk-btn.line {
-    color: #fff;
-    box-shadow: inset 0 0 0 1px var(--n-line-2);
-}
-.dk-btn.line:hover {
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
-.dk-btn.ink {
-    background: var(--night);
-    color: #fff;
-}
-.dk-btn.ink:hover {
-    background: var(--night-3);
-}
-.dk-btn.paper {
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px #c5cbe0;
-}
-.dk-btn.paper:hover {
-    box-shadow: inset 0 0 0 1px var(--ink);
-}
 .dk [id] {
     scroll-margin-top: 80px;
-}
-@media (max-width: 699px) {
-    .dk-btn {
-        height: 52px;
-    }
 }
 @media (prefers-reduced-motion: no-preference) {
     html:has(.dk) {

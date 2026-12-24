@@ -267,7 +267,6 @@
             "minutes": "{n} min read",
             "read": "Read the guide",
             "all": "All guides",
-            "more": "More guides",
             "empty": "New guides are on the way.",
             "notFound": "We could not find this guide.",
             "inEnglish": "This guide is in English for now.",
@@ -282,7 +281,24 @@
                 "festivals": "Festivals",
                 "marketing": "Marketing",
                 "general": "Tips"
-            }
+            },
+            "goal": {
+                "all": "All guides",
+                "google": "Get found on Google",
+                "whatsapp": "Get more messages",
+                "reviews": "Earn more reviews",
+                "festivals": "Sell more at festivals",
+                "marketing": "Bring in new customers",
+                "general": "Everyday tips"
+            },
+            "pick": "What do you want to improve?",
+            "toc": "In this guide",
+            "share": "Know a shop owner who needs this?",
+            "shareWa": "Share on WhatsApp",
+            "copyLink": "Copy link",
+            "copyMsg": "Copy message",
+            "copied": "Copied",
+            "next": "Read next"
         },
         "admin": {
             "title": "Blog guides",

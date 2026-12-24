@@ -369,7 +369,7 @@ const example = 10 * 2 + 50 * 1;
 }
 
 .pr-cta {
-    margin-block: 96px;
+    margin-top: 120px;
 }
 
 @media (max-width: 1099px) {
@@ -412,7 +412,7 @@ const example = 10 * 2 + 50 * 1;
         gap: 12px;
     }
     .pr-cta {
-        margin-block: 64px;
+        margin-top: 64px;
     }
 }
 </style>

@@ -27,7 +27,7 @@ const section = (hash: string) => (route.path === '/' ? hash : `/${hash}`);
 </script>
 
 <template>
-    <footer class="dkft dk-bar">
+    <footer class="dkft dk-ui">
         <div class="dk-in">
             <div class="dkft__top">
                 <div class="dkft__brand">

@@ -52,7 +52,7 @@ const langLabel = (code: string, name?: string) => (code === 'en' ? 'EN' : (name
 </script>
 
 <template>
-    <header class="dkn dk-bar" :class="{ solid: !home || scrolled || open, page: !home }">
+    <header class="dkn dk-ui" :class="{ solid: !home || scrolled || open, page: !home }">
         <div class="dkn__in">
             <NuxtLink to="/" class="dkn__logo" :aria-label="t('common.layout.homeAria')">
                 <Logo variant="square" :width="34" :height="34" radius="26%" show-label />

@@ -1,141 +1,318 @@
 <script setup lang="ts">
-// Drawn cover for a guide card, one per topic, so the blog needs no stock photos.
+// Cover of a guide, one scene per topic, made from the product's own pieces: a shop found on the map, a
+// WhatsApp chat, a rating, festival posts, a post going out. Every size follows the cover's own width,
+// so it works as a thumbnail and as a wide picture. Words are in the page language.
 const props = withDefaults(defineProps<{ topic: string; tall?: boolean }>(), { tall: false });
-const kind = computed(() => (['google', 'whatsapp', 'reviews', 'festivals', 'marketing'].includes(props.topic) ? props.topic : 'general'));
+const { t, locale } = useI18n();
+const kind = computed(() => (['google', 'whatsapp', 'reviews', 'festivals'].includes(props.topic) ? props.topic : 'marketing'));
+const lang = computed(() => (locale.value === 'hi' || locale.value === 'mr' ? locale.value : 'en') as 'en' | 'hi' | 'mr');
+const STAR = 'M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9z';
+// The sample posts are set in Rozha One.
+useHead(() => (kind.value === 'festivals' ? { link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Rozha+One&display=swap' }] } : {}));
 </script>
 
 <template>
-    <div class="bcv" :class="[`bcv--${kind}`, { 'is-tall': tall }]" aria-hidden="true">
-        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
-            <!-- Google: a street map with the shop pinned on it -->
-            <g v-if="kind === 'google'">
-                <g stroke="#c9d6f2" stroke-width="10" fill="none" stroke-linecap="round">
-                    <path d="M-10 62 H330" />
-                    <path d="M-10 150 C80 150 120 118 200 118 S300 132 330 132" />
-                    <path d="M86 -10 V210" />
-                    <path d="M246 -10 L222 210" />
-                </g>
-                <g fill="#dbe5f7">
-                    <rect x="18" y="82" width="52" height="40" rx="6" />
-                    <rect x="104" y="76" width="64" height="28" rx="6" />
-                    <rect x="262" y="76" width="48" height="34" rx="6" />
-                    <rect x="104" y="160" width="54" height="34" rx="6" />
-                    <rect x="18" y="0" width="52" height="44" rx="6" />
-                </g>
-                <path d="M150 132 C176 132 196 120 214 104" stroke="#1d3a8a" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none" />
-                <g transform="translate(194 30)">
-                    <ellipse cx="22" cy="76" rx="14" ry="4" fill="#1d3a8a" opacity=".18" />
-                    <path d="M22 0 C35 0 44 9 44 22 C44 38 28 54 22 74 C16 54 0 38 0 22 C0 9 9 0 22 0Z" fill="#1d3a8a" />
-                    <circle cx="22" cy="22" r="9" fill="#ffd23f" />
-                </g>
-                <g transform="translate(122 128)">
-                    <rect width="30" height="22" rx="3" fill="#fff" stroke="#1d3a8a" stroke-width="2" />
-                    <path d="M-3 0 H33 L29 -8 H1Z" fill="#ffd23f" stroke="#1d3a8a" stroke-width="2" stroke-linejoin="round" />
-                    <rect x="11" y="10" width="8" height="12" fill="#1d3a8a" />
-                </g>
-            </g>
+    <div class="bcv" :class="[kind, { tall }]" aria-hidden="true">
+        <!-- found on Google: the shop on the map and in the search -->
+        <template v-if="kind === 'google'">
+            <svg class="bcv__map" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                <path d="M-10 196c60-30 96 14 160-6s92-66 170-52 74 22 100 14v120H-10z" fill="#b9d3f7" />
+                <path d="M262-10h150v76c-40 22-96 20-128-4-18-14-26-40-22-72z" fill="#c9e6cf" />
+                <path d="M-10 74h430M96-10v290M212-10l-26 290M320-10l24 290M-10 146l430-34" fill="none" stroke="#fff" stroke-width="11" />
+                <path d="M-10 224l430-70M40-10l14 290M270 60l-10 220" fill="none" stroke="#fff" stroke-width="5" />
+            </svg>
+            <svg class="bcv__pin" viewBox="0 0 60 78"><ellipse cx="30" cy="73" rx="15" ry="4" fill="#0d1333" opacity=".22" /><path d="M30 2c16 0 27 12 27 27 0 19-19 30-27 43C22 59 3 48 3 29 3 14 14 2 30 2z" fill="#0d1333" /><circle cx="30" cy="29" r="11" fill="#f7b32b" /></svg>
+            <div class="bcv__find">
+                <p><svg viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM20 20l-4.800-4.800" /></svg>{{ t('public.home.site.find.mobile') }}</p>
+                <b>{{ t('public.landing.demo.signName') }}</b>
+                <span><i><svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="STAR" /></svg></i>4.8</span>
+                <small>{{ t('public.home.site.open') }}</small>
+            </div>
+        </template>
 
-            <!-- WhatsApp: a short chat between a customer and the shop -->
-            <g v-else-if="kind === 'whatsapp'">
-                <g fill="#cfeedd">
-                    <circle cx="36" cy="30" r="3" /><circle cx="62" cy="30" r="3" /><circle cx="88" cy="30" r="3" />
-                    <circle cx="232" cy="176" r="3" /><circle cx="258" cy="176" r="3" /><circle cx="284" cy="176" r="3" />
-                </g>
-                <g transform="translate(40 48)">
-                    <path d="M0 10 C0 4 4 0 10 0 H148 C154 0 158 4 158 10 V42 C158 48 154 52 148 52 H18 L4 62 L6 50 C2 48 0 46 0 42Z" fill="#fff" />
-                    <rect x="16" y="15" width="104" height="8" rx="4" fill="#b7dcc6" />
-                    <rect x="16" y="31" width="70" height="8" rx="4" fill="#d9eee1" />
-                </g>
-                <g transform="translate(126 116)">
-                    <path d="M0 10 C0 4 4 0 10 0 H144 C150 0 154 4 154 10 V42 C154 46 152 48 148 50 L152 62 L136 52 H10 C4 52 0 48 0 42Z" fill="#16a34a" />
-                    <rect x="16" y="15" width="96" height="8" rx="4" fill="#bff0cf" />
-                    <rect x="16" y="31" width="60" height="8" rx="4" fill="#7fd9a0" />
-                    <path d="M112 36 l4 4 l8 -9 M120 36 l4 4 l8 -9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                </g>
-            </g>
+        <!-- WhatsApp: a question and its answer -->
+        <template v-else-if="kind === 'whatsapp'">
+            <p class="bcv__msg her">{{ t('public.landing.demo.enqMsg') }}<small>5:12</small></p>
+            <p class="bcv__msg you">{{ t('public.home.feat.a1') }}<small>5:13<svg viewBox="0 0 24 14"><path d="M2 8l4 4 8-10M11 11l1 1 8-10" /></svg></small></p>
+            <p class="bcv__msg her c">{{ t('public.home.feat.a2') }}<small>5:14</small></p>
+        </template>
 
-            <!-- Reviews: a review card with stars -->
-            <g v-else-if="kind === 'reviews'">
-                <g transform="translate(64 40)">
-                    <rect width="192" height="120" rx="16" fill="#fff" />
-                    <circle cx="30" cy="32" r="14" fill="#ffe7a3" />
-                    <rect x="54" y="24" width="72" height="8" rx="4" fill="#e7dcc0" />
-                    <rect x="54" y="38" width="44" height="6" rx="3" fill="#f1e9d6" />
-                    <g fill="#f2a007">
-                        <path v-for="i in 5" :key="i" :transform="`translate(${18 + (i - 1) * 30} 60)`" d="M12 0 L15.5 7.6 L24 8.6 L17.7 14.3 L19.4 22.6 L12 18.4 L4.6 22.6 L6.3 14.3 L0 8.6 L8.5 7.6Z" />
-                    </g>
-                    <rect x="18" y="94" width="150" height="7" rx="3.5" fill="#f1e9d6" />
-                </g>
-                <path d="M262 30 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4Z" fill="#f2a007" opacity=".55" />
-                <path d="M40 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3Z" fill="#f2a007" opacity=".45" />
-            </g>
+        <!-- reviews: the rating and what a customer said -->
+        <template v-else-if="kind === 'reviews'">
+            <b class="bcv__score">4.8</b>
+            <div class="bcv__say">
+                <i><svg v-for="n in 5" :key="n" viewBox="0 0 24 24"><path :d="STAR" /></svg></i>
+                <p>{{ t('public.home.feat.r1') }}</p>
+                <small>{{ t('public.landing.demo.revName') }}</small>
+            </div>
+        </template>
 
-            <!-- Festivals: a diya under a string of marigolds -->
-            <g v-else-if="kind === 'festivals'">
-                <path d="M-10 20 Q160 78 330 20" stroke="#ffd23f" stroke-width="1.5" fill="none" opacity=".6" />
-                <g fill="#f2a007">
-                    <circle v-for="(x, i) in [20, 58, 96, 134, 172, 210, 248, 286]" :key="x" :cx="x" :cy="20 + 29 * (1 - ((x - 160) / 170) * ((x - 160) / 170))" :r="i % 2 ? 7 : 9" :fill="i % 2 ? '#ffd23f' : '#f2a007'" />
-                </g>
-                <g transform="translate(160 118)">
-                    <ellipse cx="0" cy="54" rx="58" ry="7" fill="#0f172a" opacity=".25" />
-                    <path d="M-12 -38 C-12 -54 0 -64 0 -76 C0 -64 12 -54 12 -38 C12 -28 6 -22 0 -22 C-6 -22 -12 -28 -12 -38Z" fill="#ffd23f" />
-                    <path d="M-5 -34 C-5 -42 0 -46 0 -52 C0 -46 5 -42 5 -34 C5 -29 2 -27 0 -27 C-2 -27 -5 -29 -5 -34Z" fill="#fff" />
-                    <path d="M-56 -8 H56 C52 22 30 40 0 40 C-30 40 -52 22 -56 -8Z" fill="#f2a007" />
-                    <path d="M-56 -8 H56 C50 0 30 4 0 4 C-30 4 -50 0 -56 -8Z" fill="#ffd23f" />
-                    <path d="M-30 18 h60" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round" />
-                </g>
-            </g>
+        <!-- festivals: two finished posts -->
+        <template v-else-if="kind === 'festivals'">
+            <LandingArtPost class="bcv__post a" kind="diwali" :lang="lang" />
+            <LandingArtPost class="bcv__post b" kind="sankranti" :lang="lang" />
+        </template>
 
-            <!-- Marketing and general tips: a poster on a phone -->
-            <g v-else>
-                <g transform="translate(116 24)">
-                    <rect width="88" height="160" rx="16" fill="#0f172a" />
-                    <rect x="6" y="8" width="76" height="144" rx="11" fill="#fff" />
-                    <rect x="14" y="18" width="60" height="62" rx="7" fill="#1d3a8a" />
-                    <circle cx="44" cy="49" r="16" fill="#ffd23f" />
-                    <rect x="14" y="90" width="52" height="7" rx="3.5" fill="#cbd5e1" />
-                    <rect x="14" y="104" width="38" height="7" rx="3.5" fill="#e2e8f0" />
-                    <rect x="14" y="124" width="60" height="18" rx="9" fill="#16a34a" />
-                </g>
-                <circle cx="70" cy="70" r="20" fill="#fff" />
-                <circle cx="252" cy="140" r="14" fill="#fff" />
-            </g>
-        </svg>
+        <!-- marketing and general tips: one post on its way to three places -->
+        <template v-else>
+            <svg class="bcv__out" viewBox="0 0 400 250"><path d="M150 125C230 125 230 52 306 52M150 125h156M150 125c80 0 80 73 156 73" /></svg>
+            <LandingArtPost class="bcv__post one" kind="mobile" :lang="lang" />
+            <i class="bcv__to wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></svg></i>
+            <i class="bcv__to ig"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.700" /></svg></i>
+            <i class="bcv__to fb"><svg viewBox="0 0 24 24"><path d="M14.500 8H17V4.500h-2.500C12 4.500 10.500 6.200 10.500 8.500V11H8v3.500h2.500V21H14v-6.500h2.600L17 11h-3V9c0-.6.200-1 .5-1z" /></svg></i>
+        </template>
     </div>
 </template>
 
 <style scoped>
 .bcv {
+    container-type: inline-size;
     position: relative;
     aspect-ratio: 16 / 10;
-    border-radius: 14px;
+    border-radius: 16px;
     overflow: hidden;
+    isolation: isolate;
+    font-family: var(--f);
+    color: #0d1333;
 }
-.bcv.is-tall {
+.bcv.tall {
     aspect-ratio: auto;
     height: 100%;
     min-height: 260px;
 }
+.bcv p,
+.bcv b,
+.bcv small {
+    margin: 0;
+}
 .bcv svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.google {
+    background: #e2e9f6;
+}
+.whatsapp {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 7%;
+    background: linear-gradient(160deg, #0f6b4a, #0a4a37);
+}
+.reviews {
+    background: linear-gradient(160deg, #ffc451, #f3a81c);
+}
+.festivals {
+    background: radial-gradient(70% 90% at 50% 100%, #3a4fc4, #1a2463 66%, #121845);
+}
+.marketing {
+    background: linear-gradient(160deg, #2f52e0, #1a2f9c);
+}
+
+.bcv__map {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
 }
-.bcv--google {
-    background: #eef3fc;
+.bcv .bcv__map,
+.bcv .bcv__pin {
+    stroke-width: 0;
 }
-.bcv--whatsapp {
-    background: #e7f6ec;
+.bcv__map path[fill='none'] {
+    stroke-linecap: butt;
 }
-.bcv--reviews {
-    background: #fff5d9;
+.bcv__pin {
+    position: absolute;
+    left: 66cqw;
+    top: calc(50% - 25cqw);
+    width: 18cqw;
 }
-.bcv--festivals {
-    background: radial-gradient(70% 90% at 50% 100%, #2b4fae, #1d3a8a 60%, #14296a);
+.bcv__find {
+    position: absolute;
+    left: 7cqw;
+    top: calc(50% - 13cqw);
+    display: grid;
+    gap: 1cqw;
+    width: 53cqw;
+    padding: 0 3.6cqw 3.4cqw;
+    border-radius: 3cqw;
+    background: #fff;
+    box-shadow: 0 5cqw 8cqw -4cqw rgba(13, 19, 51, 0.55);
+    overflow: hidden;
 }
-.bcv--marketing,
-.bcv--general {
-    background: #eef1f6;
+.bcv__find p {
+    display: flex;
+    align-items: center;
+    gap: 1.8cqw;
+    margin: 0 -3.6cqw 1.8cqw;
+    padding: 2.6cqw 3.6cqw;
+    background: #eef1f8;
+    font-size: 3.1cqw;
+    line-height: 1.3;
+}
+.bcv__find p svg {
+    flex: none;
+    width: 4cqw;
+    color: #5d6585;
+}
+.bcv__find b {
+    font-size: 4.4cqw;
+    font-weight: 650;
+    line-height: 1.25;
+    color: #1d43cf;
+}
+.bcv__find span {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    font-size: 3.1cqw;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.bcv i {
+    display: flex;
+}
+.bcv__find i svg,
+.bcv__say i svg {
+    width: 3.6cqw;
+    fill: #f2a50c;
+    stroke: none;
+}
+.bcv__find small {
+    font-size: 3cqw;
+    line-height: 1.3;
+    color: #14693d;
+}
+
+.bcv .bcv__msg {
+    max-width: 76%;
+    margin: 1.3cqw 0;
+    padding: 2.6cqw 3.6cqw;
+    border-radius: 3.6cqw;
+    font-size: 3.8cqw;
+    line-height: 1.36;
+    box-shadow: 0 3cqw 5cqw -3cqw rgba(0, 20, 12, 0.6);
+}
+.bcv__msg small {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1cqw;
+    margin-top: 0.6cqw;
+    font-size: 2.7cqw;
+    line-height: 1;
+    color: #5f6f68;
+}
+.bcv__msg small svg {
+    width: 4.4cqw;
+    color: #1f8fe5;
+}
+.bcv__msg.her {
+    border-top-left-radius: 0.8cqw;
+    background: #fff;
+}
+.bcv__msg.you {
+    align-self: flex-end;
+    border-top-right-radius: 0.8cqw;
+    background: #d9fbd0;
+}
+
+.bcv__score {
+    position: absolute;
+    left: 7cqw;
+    top: calc(50% - 23cqw);
+    font: 650 31cqw/0.9 var(--fp);
+    font-stretch: 80%;
+    letter-spacing: -0.04em;
+}
+.bcv__say {
+    position: absolute;
+    right: 7cqw;
+    top: calc(50% - 8cqw);
+    width: 50cqw;
+    padding: 3.8cqw 4.2cqw;
+    border-radius: 3cqw;
+    background: #fff;
+    box-shadow: 0 5cqw 8cqw -4cqw rgba(110, 66, 0, 0.7);
+}
+.bcv__say i svg {
+    width: 5.4cqw;
+}
+.bcv__say p {
+    margin: 2cqw 0 1.4cqw;
+    font-size: 3.8cqw;
+    font-weight: 500;
+    line-height: 1.36;
+}
+.bcv__say small {
+    display: block;
+    font-size: 3.1cqw;
+    line-height: 1.2;
+    color: #5d6585;
+}
+
+/* two classes: the post's own styles may load after these */
+.bcv .bcv__post {
+    position: absolute;
+    width: 42cqw;
+    box-shadow: 0 5cqw 8cqw -3cqw rgba(3, 6, 28, 0.8);
+}
+.bcv .bcv__post.a {
+    left: 6cqw;
+    top: calc(50% - 22cqw);
+    rotate: -5deg;
+}
+.bcv .bcv__post.b {
+    right: 6cqw;
+    top: calc(50% - 25cqw);
+    rotate: 5deg;
+}
+.bcv .bcv__post.one {
+    left: 12cqw;
+    top: calc(50% - 24cqw);
+    width: 38cqw;
+}
+.bcv .bcv__out {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 31.25cqw);
+    width: 100%;
+    stroke: #f7b32b;
+    stroke-width: 3;
+}
+.bcv__to {
+    position: absolute;
+    left: 75cqw;
+    place-items: center;
+    place-content: center;
+    width: 13cqw;
+    height: 13cqw;
+    border-radius: 50%;
+    color: #fff;
+}
+.bcv__to svg {
+    width: 7.4cqw;
+}
+.bcv__to.wa {
+    top: calc(50% - 24.700cqw);
+    background: #1fa855;
+}
+.bcv__to.ig {
+    top: calc(50% - 6.5cqw);
+    background: linear-gradient(45deg, #f9a13a, #e4316f 55%, #7b3fd1);
+}
+.bcv__to.fb {
+    top: calc(50% + 11.700cqw);
+    background: #1f6fe5;
+}
+.bcv__to.fb svg {
+    fill: #fff;
+    stroke: none;
 }
 </style>
