@@ -21,6 +21,7 @@ export function useToast() {
 
     return {
         toasts,
+        show,
         ok: (text: string, action?: Toast['action']) => show(text, { tone: 'ok', action }),
         error: (text: string, action?: Toast['action']) => show(text, { tone: 'error', action, ms: 6000 }),
         info: (text: string) => show(text, { tone: 'info' }),

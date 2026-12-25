@@ -17,14 +17,14 @@ use Illuminate\Validation\ValidationException;
  */
 class MediaStore
 {
-    /** `section` photos stand beside the text of a website section; they are not in the gallery. */
-    public const KINDS = ['logo', 'cover', 'photo', 'product', 'section'];
+    /** `section` photos stand beside the text of a website section and `certificate` logos beside a licence number; neither is in the gallery. */
+    public const KINDS = ['logo', 'cover', 'photo', 'product', 'section', 'certificate'];
 
     /** Longest side in pixels, per kind. */
-    public const MAX_SIDE = ['logo' => 512, 'cover' => 1600, 'photo' => 1600, 'product' => 1600, 'section' => 1600];
+    public const MAX_SIDE = ['logo' => 512, 'cover' => 1600, 'photo' => 1600, 'product' => 1600, 'section' => 1600, 'certificate' => 320];
 
     /** How many files of each kind a shop may keep. */
-    public const LIMITS = ['photo' => 40, 'product' => 60, 'section' => 30];
+    public const LIMITS = ['photo' => 40, 'product' => 60, 'section' => 30, 'certificate' => 40];
 
     /** Images with more pixels than this are refused (decoding needs about 4 bytes per pixel). */
     private const MAX_PIXELS = 36_000_000;
@@ -38,7 +38,7 @@ class MediaStore
             ]);
         }
 
-        $encoded = $this->encode($file, self::MAX_SIDE[$kind] ?? 1600, $kind === 'logo');
+        $encoded = $this->encode($file, self::MAX_SIDE[$kind] ?? 1600, in_array($kind, ['logo', 'certificate'], true));
         $path = "shops/{$shop->id}/{$kind}-".Str::lower(Str::random(20)).".{$encoded['extension']}";
         Storage::disk('public')->put($path, $encoded['body']);
 
@@ -85,6 +85,17 @@ class MediaStore
             $site['gallery_ids'] = array_values(array_diff($site['gallery_ids'] ?? [], [$media->id]));
             $shop->update(['site' => $site]);
         }
+    }
+
+    /**
+     * Removes certificate logos that the saved website no longer uses (a logo changed or a certificate was taken away).
+     */
+    public function pruneCertificates(Shop $shop): void
+    {
+        $legal = $shop->site['legal'] ?? [];
+        $used = [...array_column($legal['certificates'] ?? [], 'logo_id'), $legal['fssai_logo_id'] ?? null];
+        $shop->media()->where('kind', 'certificate')->whereNotIn('id', array_filter($used))->with('shop')->get()
+            ->each(fn (Media $media) => $this->delete($media));
     }
 
     /**

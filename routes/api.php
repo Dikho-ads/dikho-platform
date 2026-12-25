@@ -25,8 +25,9 @@ use App\Http\Controllers\Api\PublicFeedbackController;
 use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\ResultsController;
 use App\Http\Controllers\Api\ShopController;
-use App\Http\Controllers\Api\SitemapController;
 use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\SitemapController;
+use App\Http\Controllers\Api\SitePlaceController;
 use App\Http\Controllers\Api\TodayController;
 use App\Http\Controllers\Api\WorkflowController;
 use Illuminate\Support\Facades\Route;
@@ -171,6 +172,10 @@ Route::prefix('v1')->name('api.')->group(function () {
                     Route::post('site/unpublish', [SiteController::class, 'unpublish'])->name('site.unpublish');
                     Route::get('site/address/check', [SiteController::class, 'checkAddress'])->name('site.address.check');
                     Route::put('site/address', [SiteController::class, 'changeAddress'])->name('site.address');
+                    Route::middleware('throttle:places')->group(function () {
+                        Route::get('site/places', [SitePlaceController::class, 'index'])->name('site.places');
+                        Route::get('site/places/near', [SitePlaceController::class, 'near'])->name('site.places.near');
+                    });
                 });
 
                 Route::middleware('can.shop:customers')->group(function () {

@@ -46,6 +46,10 @@ export default defineNuxtConfig({
             // Google Maps Embed API key for the map on business websites (free; limit it to your domain). Works without one too.
             // Set NUXT_PUBLIC_GOOGLE_MAPS_KEY.
             googleMapsKey: '',
+            // Map pictures for choosing the shop's location in the Website editor. OpenStreetMap's own are free for light use
+            // (https://operations.osmfoundation.org/policies/tiles/); as Dikho grows, set the address of a map company
+            // here with NUXT_PUBLIC_MAP_TILES.
+            mapTiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         },
     },
     app: {

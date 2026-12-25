@@ -47,6 +47,17 @@ return [
         'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
     ],
 
+    // Looks up places for the shop's map pin (PlaceFinder): any server that speaks Nominatim's API. The public one is free
+    // for light use only, and its rules are https://operations.osmfoundation.org/policies/nominatim/ : one question a
+    // second for the whole platform (gap), answers kept (they are cached), no search while typing, OpenStreetMap named on
+    // the map, and an address to reach you (contact). As Dikho grows, point it to a paid or own server and set gap to 0.
+    'places' => [
+        'url' => env('PLACES_URL', 'https://nominatim.openstreetmap.org'),
+        'key' => env('PLACES_KEY'),
+        'contact' => env('PLACES_CONTACT') ?: env('MAIL_FROM_ADDRESS'),
+        'gap' => (int) env('PLACES_GAP', 2),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

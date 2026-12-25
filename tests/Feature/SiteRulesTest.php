@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Media;
 use App\Models\Shop;
 use Database\Seeders\PackageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,7 +95,7 @@ class SiteRulesTest extends TestCase
             ->assertJsonPath('legal.rera_site', 'https://maharera.maharashtra.gov.in/');
     }
 
-    public function test_company_details_show_for_every_type_and_licences_only_where_they_apply(): void
+    public function test_company_details_and_a_food_licence_show_for_every_type(): void
     {
         $shop = $this->owner('mobile_shop');
 
@@ -106,8 +107,79 @@ class SiteRulesTest extends TestCase
         ]])->assertOk()->assertJsonPath('data.rules.missing', []);
 
         $this->getJson("/api/v1/public/sites/{$shop->slug}")->assertOk()
-            ->assertJsonPath('legal.fssai', null)
+            ->assertJsonPath('legal.fssai', '11526001000123')
             ->assertJsonPath('legal.company.cin', 'U52100MH2020PTC123456');
+    }
+
+    private function certificateLogo(Shop $shop): Media
+    {
+        return $shop->media()->create(['kind' => 'certificate', 'path' => "shops/{$shop->id}/certificate-".fake()->unique()->lexify('????').'.webp', 'width' => 10, 'height' => 10, 'size_bytes' => 1, 'sort' => 1]);
+    }
+
+    public function test_an_owner_adds_registrations_and_certificates_with_their_logos(): void
+    {
+        $shop = $this->owner('mobile_shop');
+        $logo = $this->certificateLogo($shop);
+        $fssaiLogo = $this->certificateLogo($shop);
+
+        $this->patchJson('/api/v1/site', ['legal' => [
+            'fssai' => '11526001000123',
+            'fssai_logo_id' => $fssaiLogo->id,
+            'certificates' => [
+                ['kind' => 'udyam', 'name' => 'not kept', 'number' => 'UDYAM-MH-18-0012345', 'url' => 'https://udyamregistration.gov.in/', 'logo_id' => $logo->id],
+                ['kind' => 'shop_act', 'number' => ' 2231000312345678 '],
+                ['kind' => 'other', 'name' => 'Best Dealer Award 2026'],
+                ['kind' => 'iso', 'number' => ' '],
+            ],
+        ]])->assertOk()
+            ->assertJsonCount(3, 'data.legal.certificates')
+            ->assertJsonPath('data.legal.fssai_logo', $fssaiLogo->url())
+            ->assertJsonPath('data.legal.certificates.0.logo_id', $logo->id);
+
+        $this->getJson("/api/v1/public/sites/{$shop->slug}")->assertOk()
+            ->assertJsonPath('legal.fssai_logo', $fssaiLogo->url())
+            ->assertJsonPath('legal.certificates', [
+                ['kind' => 'udyam', 'name' => null, 'number' => 'UDYAM-MH-18-0012345', 'url' => 'https://udyamregistration.gov.in/', 'logo' => $logo->url()],
+                ['kind' => 'shop_act', 'name' => null, 'number' => '2231000312345678', 'url' => null, 'logo' => null],
+                ['kind' => 'other', 'name' => 'Best Dealer Award 2026', 'number' => null, 'url' => null, 'logo' => null],
+            ]);
+    }
+
+    public function test_wrong_certificates_are_refused(): void
+    {
+        $shop = $this->owner('mobile_shop');
+        $foreign = $this->certificateLogo(Shop::factory()->ready()->create());
+
+        $wrong = [
+            'number' => [['kind' => 'udyam', 'number' => 'MH-123'], ['kind' => 'gst', 'number' => '27ABCDE1234F1X5'], ['kind' => 'gst', 'number' => null]],
+            'kind' => [['kind' => 'nobel_prize', 'number' => '1']],
+            'name' => [['kind' => 'other', 'number' => '12']],
+            'url' => [['kind' => 'iso', 'number' => '9001', 'url' => 'javascript:alert(1)']],
+            'logo_id' => [['kind' => 'iso', 'number' => '9001', 'logo_id' => $foreign->id]],
+        ];
+        foreach ($wrong as $field => $certificates) {
+            foreach ($certificates as $certificate) {
+                $this->patchJson('/api/v1/site', ['legal' => ['certificates' => [$certificate]]])
+                    ->assertUnprocessable()->assertJsonValidationErrors("legal.certificates.0.{$field}");
+            }
+        }
+
+        $this->assertArrayNotHasKey('legal', $shop->fresh()->site);
+    }
+
+    public function test_logos_that_are_no_longer_used_are_removed(): void
+    {
+        $shop = $this->owner('mobile_shop');
+        [$old, $new] = [$this->certificateLogo($shop), $this->certificateLogo($shop)];
+        $section = $shop->media()->create(['kind' => 'section', 'path' => 'shops/1/s.jpg', 'width' => 10, 'height' => 10, 'size_bytes' => 1, 'sort' => 1]);
+
+        $this->patchJson('/api/v1/site', ['legal' => ['certificates' => [['kind' => 'iso', 'number' => 'ISO 9001:2015', 'logo_id' => $new->id]]]])->assertOk();
+
+        $this->assertModelMissing($old);
+        $this->assertModelExists($new);
+        $this->assertModelExists($section);
+
+        $this->patchJson('/api/v1/site', ['tagline' => 'Phones and repairs'])->assertOk()->assertJsonPath('data.legal.certificates.0.logo', $new->url());
     }
 
     public function test_the_owner_can_turn_off_the_ready_answers_and_the_message_form(): void

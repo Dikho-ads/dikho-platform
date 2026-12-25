@@ -142,7 +142,7 @@ setting `business_type` also sets `main_category` and `category`.
   Results are cached per text for a day. Always returns at least one suggestion (`other` as the last resort).
 
 ## Photos (token)
-- `GET media?kind=` → `{data:[Media]}`; Media: `{id, kind:'logo'|'cover'|'photo'|'product'|'section', url, width, height, caption, sort}`.
+- `GET media?kind=` → `{data:[Media]}`; Media: `{id, kind:'logo'|'cover'|'photo'|'product'|'section'|'certificate', url, width, height, caption, sort}`.
 - `POST media` multipart `{file (jpg|png|webp, ≤ 8 MB), kind, caption?}` → `{data: Media}`. Images are resized to max 1600 px and
   stored as JPEG/WebP on the public disk under `shops/{shop_id}/`. A `logo` upload also sets `shops.logo_path`; one `cover` per shop
   (the newest wins). `section` photos stand in one section of the website and are never in the gallery (30 per shop).
@@ -169,6 +169,18 @@ complete (`App\Services\StarterSite`).
   editor what this type needs: `{fssai, rera, finance, rates, people, reviews, offers: bool, missing: string[]}`. For clinics, dentists,
   physiotherapists, Ayurveda, labs and advocates `reviews` and `offers` are false: PublicSite then has no rating, reviews, offers,
   Google review link or feedback link.
+- Registrations and certificates (2026-12-25): `legal.certificates` is a list (at most 12) of `{kind, name, number, url, logo_id}`. Kinds and
+  the fixed forms of some numbers are in `config/site_rules.php` (`certificates`), their words in `web/app/utils/certificates.ts`;
+  `other` needs a `name`. `logo_id` and `legal.fssai_logo_id` are media of kind `certificate` (320 px); logos no longer used are deleted on
+  save. The answer adds `logo` / `fssai_logo` links; PublicSite has `logo` without the id. An FSSAI number shows for every type once
+  it is filled in. Without an upload, an official logo shows if its file is at `web/app/assets/legal/<kind>.svg|png|webp`.
+- The shop's place on the map (2026-12-25, `App\Services\PlaceFinder`): `GET site/places?q=&lang=` → `{data:[{title, detail, lat, lng,
+  zoom, exact}], problem: null|'none'|'link'|'busy'}`. `q` is words, coordinates or a Google Maps link (short links are followed, only on
+  Google's own addresses); `exact` is true for a link's or typed point. `GET site/places/near?lat=&lng=&lang=` → `{data: {line, pincode}
+  | null}`. 30 a minute per user. Settings `PLACES_URL`, `PLACES_KEY`, `PLACES_CONTACT`, `PLACES_GAP` and, for the map pictures,
+  `NUXT_PUBLIC_MAP_TILES`. Both default to OpenStreetMap's free servers, which are for light use: at most one lookup a second for the
+  whole platform, answers kept, no search while typing, "© OpenStreetMap" on the map
+  (https://operations.osmfoundation.org/policies/nominatim/, https://operations.osmfoundation.org/policies/tiles/).
 - The owner's own look (2026-12-24, `App\Services\SiteCustom`, `web/app/utils/site-sections.ts`): `custom` is `{accent, dark (#rrggbb),
   fonts, corners:'square'|'soft'|'round', mode:'light'|'dark', hero:{title, text, second:'products'|'services'|'call'|'visit'|'none',
   facts:bool, line:bool}, button:{text, short, to:'whatsapp'|'call'|'form'}, sections:[{key, on, title, text, look, tone:'plain'|'soft'|
@@ -228,7 +240,7 @@ PublicSite:
   highlights:[{title, text}], services:[{name, detail, price}], steps:[{title, text}],
   products:[{id, name, description, price, mrp, offer, image_url, category, label}],   // price/mrp are display strings ("₹1,499") or null
   gallery:[{url, caption}], reviews:[{name, rating, text, when, source}], faqs:[{q, a}], faq_basics, show_enquiry, brands:[string],
-  legal:{fssai, rera, rera_site, finance, grievance, company}, rates:[{en, hi, mr, price}], rates_updated_on, people:[…],
+  legal:{fssai, fssai_logo, rera, rera_site, finance, grievance, company, certificates:[{kind, name, number, url, logo}]}, rates:[{en, hi, mr, price}], rates_updated_on, people:[…],
   offer:{title, detail, ends_on} | null,
   socials:{instagram, facebook, youtube, website},
   google_review_url, feedback_url, enquiry_prompt, consent_text,

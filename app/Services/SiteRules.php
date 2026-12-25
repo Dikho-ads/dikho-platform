@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Media;
 use App\Models\Shop;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 /**
  * The details the law asks a business to show on its website, and what its trade may not show (config/site_rules.php).
@@ -53,34 +56,93 @@ class SiteRules
     }
 
     /**
-     * The legal details the public page shows: only those that fit the type, and nothing empty.
+     * The legal details the public page shows: nothing empty, and RERA and finance only where they fit the type.
      *
+     * @param  Collection<int, Media>  $media
      * @return array<string, mixed>
      */
-    public function publicLegal(Shop $shop): array
+    public function publicLegal(Shop $shop, Collection $media): array
     {
         $type = $this->type($shop);
         $legal = $this->clean($shop->site['legal'] ?? []);
         $company = array_filter($legal['company'] ?? []);
 
         return [
-            'fssai' => $this->covers('fssai', $type) ? $legal['fssai'] : null,
+            'fssai' => $legal['fssai'],
+            'fssai_logo' => $legal['fssai'] !== null ? $this->logo($legal['fssai_logo_id'], $media)?->url() : null,
             'rera' => $this->covers('rera', $type) ? $legal['rera'] : [],
             'rera_site' => $this->covers('rera', $type) && $legal['rera'] !== [] ? $legal['rera_site'] : null,
             'finance' => $this->covers('finance', $type) ? (array_filter($legal['finance']) ?: null) : null,
             'grievance' => array_filter($legal['grievance']) ?: null,
             'company' => $company ?: null,
+            'certificates' => array_map(fn (array $c): array => array_diff_key($c, ['logo_id' => true]), $this->withLogos($legal['certificates'], $media)),
         ];
     }
 
     /**
+     * The saved legal details for the editor, with each certificate's logo.
+     *
+     * @param  Collection<int, Media>  $media
      * @return array<string, mixed>
      */
-    public function validation(): array
+    public function savedLegal(Shop $shop, Collection $media): array
     {
-        return [
+        $legal = $this->clean($shop->site['legal'] ?? []);
+        $legal['certificates'] = $this->withLogos($legal['certificates'], $media);
+        $logo = $this->logo($legal['fssai_logo_id'], $media);
+        $legal['fssai_logo_id'] = $logo?->id;
+        $legal['fssai_logo'] = $logo?->url();
+
+        return $legal;
+    }
+
+    /**
+     * @param  list<array{kind: string, name: ?string, number: ?string, url: ?string, logo_id: ?int}>  $certificates
+     * @param  Collection<int, Media>  $media
+     * @return list<array{kind: string, name: ?string, number: ?string, url: ?string, logo_id: ?int, logo: ?string}>
+     */
+    private function withLogos(array $certificates, Collection $media): array
+    {
+        return array_map(function (array $certificate) use ($media): array {
+            $logo = $this->logo($certificate['logo_id'], $media);
+
+            return [...$certificate, 'logo_id' => $logo?->id, 'logo' => $logo?->url()];
+        }, $certificates);
+    }
+
+    /**
+     * @param  Collection<int, Media>  $media
+     */
+    private function logo(?int $id, Collection $media): ?Media
+    {
+        return $id === null ? null : $media->firstWhere('id', $id);
+    }
+
+    /**
+     * @param  mixed  $legal  the legal details as sent: the form of a certificate's number depends on its kind
+     * @return array<string, mixed>
+     */
+    public function validation(Shop $shop, mixed $legal = null): array
+    {
+        $ownLogo = Rule::exists('media', 'id')->where('shop_id', $shop->id)->where('kind', 'certificate');
+        $patterns = [];
+        foreach ((array) ($legal['certificates'] ?? []) as $i => $certificate) {
+            $pattern = is_array($certificate) && is_string($certificate['kind'] ?? null) ? config('site_rules.certificates')[$certificate['kind']] ?? null : null;
+            if ($pattern !== null) {
+                $patterns["legal.certificates.{$i}.number"] = ['required', 'string', "regex:{$pattern}"];
+            }
+        }
+
+        return $patterns + [
+            'legal.certificates' => ['sometimes', 'array', 'max:12'],
+            'legal.certificates.*.kind' => ['required', 'string', Rule::in(array_keys(config('site_rules.certificates')))],
+            'legal.certificates.*.name' => ['nullable', 'required_if:legal.certificates.*.kind,other', 'string', 'max:80'],
+            'legal.certificates.*.number' => ['nullable', 'string', 'max:60'],
+            'legal.certificates.*.url' => ['nullable', 'url:http,https', 'max:300'],
+            'legal.certificates.*.logo_id' => ['nullable', 'integer', $ownLogo],
             'legal' => ['sometimes', 'array'],
             'legal.fssai' => ['nullable', 'string', 'regex:/^[12]\d{13}$/'],
+            'legal.fssai_logo_id' => ['nullable', 'integer', $ownLogo],
             'legal.rera' => ['sometimes', 'array', 'max:20'],
             'legal.rera.*.name' => ['nullable', 'string', 'max:80'],
             'legal.rera.*.number' => ['nullable', 'string', 'max:40'],
@@ -120,6 +182,8 @@ class SiteRules
     {
         return [
             'legal.fssai.regex' => __('An FSSAI number has 14 digits and starts with 1 or 2.'),
+            'legal.certificates.*.number.regex' => __('Check this number: it is not in the form this certificate has.'),
+            'legal.certificates.*.name.required_if' => __('Write the name of the certificate.'),
             'legal.company.cin.regex' => __('Check the CIN: it has 21 letters and numbers, like U12345MH2020PTC123456.'),
         ];
     }
@@ -127,7 +191,7 @@ class SiteRules
     /**
      * Fixes the shape of the legal details: every key present, texts trimmed, empty projects dropped.
      *
-     * @return array{fssai: ?string, rera: list<array{name: string, number: string, url: ?string}>, rera_site: ?string, finance: array<string, ?string>, grievance: array<string, ?string>, company: array<string, ?string>}
+     * @return array{fssai: ?string, fssai_logo_id: ?int, rera: list<array{name: string, number: string, url: ?string}>, rera_site: ?string, finance: array<string, ?string>, grievance: array<string, ?string>, company: array<string, ?string>, certificates: list<array{kind: string, name: ?string, number: ?string, url: ?string, logo_id: ?int}>}
      */
     public function clean(mixed $value): array
     {
@@ -136,12 +200,43 @@ class SiteRules
 
         return [
             'fssai' => $this->text($value['fssai'] ?? null),
+            'fssai_logo_id' => empty($value['fssai_logo_id']) ? null : (int) $value['fssai_logo_id'],
             'rera' => $this->rows($value['rera'] ?? [], 'number', ['name', 'number', 'url'], ['url']),
             'rera_site' => $this->text($value['rera_site'] ?? null),
             'finance' => $pick('finance', ['sebi', 'irdai', 'amfi']),
             'grievance' => $pick('grievance', ['name', 'phone', 'email']),
             'company' => $pick('company', ['name', 'cin', 'office', 'email', 'phone']),
+            'certificates' => $this->certificates($value['certificates'] ?? []),
         ];
+    }
+
+    /**
+     * Drops certificates that say nothing: a known one needs a number, a logo or a link, and one of the owner's own a name.
+     *
+     * @return list<array{kind: string, name: ?string, number: ?string, url: ?string, logo_id: ?int}>
+     */
+    private function certificates(mixed $value): array
+    {
+        $kinds = config('site_rules.certificates');
+        $out = [];
+        foreach (array_filter((array) $value, is_array(...)) as $row) {
+            $kind = $row['kind'] ?? null;
+            if (! is_string($kind) || ! array_key_exists($kind, $kinds)) {
+                continue;
+            }
+            $certificate = [
+                'kind' => $kind,
+                'name' => $kind === 'other' ? $this->text($row['name'] ?? null) : null,
+                'number' => $this->text($row['number'] ?? null),
+                'url' => $this->text($row['url'] ?? null),
+                'logo_id' => empty($row['logo_id']) ? null : (int) $row['logo_id'],
+            ];
+            if ($kind === 'other' ? $certificate['name'] !== null : ($certificate['number'] ?? $certificate['url'] ?? $certificate['logo_id']) !== null) {
+                $out[] = $certificate;
+            }
+        }
+
+        return $out;
     }
 
     /**

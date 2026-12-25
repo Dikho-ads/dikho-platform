@@ -2,6 +2,7 @@
 // docs/work/real-platform-build/API.md "Public website") and the helpers templates share. Templates live in
 // components/site/templates/<Name>.vue, one per design in the "Business Presence Websites" canvas. Templates are style
 // only: words that depend on the kind of business come from site-words.ts.
+import type { Certificate } from './certificates';
 import { sectionHidden, type SiteCustom } from './site-sections';
 import { siteFaqs } from './site-faqs';
 import { siteWord, type SiteWordKey } from './site-words';
@@ -74,11 +75,13 @@ export type ProductLabel = Partial<Record<'net_quantity' | 'unit_price' | 'maker
 /** Details the law asks for, only those that fit the type of business (App\Services\SiteRules). */
 export interface SiteLegalDetails {
     fssai: string | null;
+    fssai_logo?: string | null;
     rera: { name: string; number: string; url: string | null }[];
     rera_site: string | null;
     finance: { sebi?: string; irdai?: string; amfi?: string } | null;
     grievance: { name?: string; phone?: string; email?: string } | null;
     company: { name?: string; cin?: string; office?: string; email?: string; phone?: string } | null;
+    certificates: Certificate[];
 }
 
 /** An offer on the website; each has its own page (url). `key` is "main" for the owner's banner or "c<id>" for a campaign. */
@@ -173,6 +176,7 @@ const COMMON: Record<string, Record<SiteLang, string>> = {
     irdaiNo: { en: 'IRDAI registration no.', hi: 'IRDAI पंजीकरण नं.', mr: 'IRDAI नोंदणी क्र.' },
     amfiNo: { en: 'AMFI registration no. (ARN)', hi: 'AMFI पंजीकरण नं. (ARN)', mr: 'AMFI नोंदणी क्र. (ARN)' },
     company: { en: 'Company', hi: 'कंपनी', mr: 'कंपनी' },
+    certsTitle: { en: 'Registrations and certificates', hi: 'पंजीकरण और प्रमाणपत्र', mr: 'नोंदणी आणि प्रमाणपत्रे' },
     office: { en: 'Registered office', hi: 'पंजीकृत कार्यालय', mr: 'नोंदणीकृत कार्यालय' },
     companyContact: { en: 'Company contact', hi: 'कंपनी संपर्क', mr: 'कंपनी संपर्क' },
     grievance: { en: 'For complaints', hi: 'शिकायत के लिए', mr: 'तक्रारीसाठी' },

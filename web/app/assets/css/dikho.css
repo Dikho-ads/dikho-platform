@@ -253,7 +253,9 @@ a.row:hover,button.row:hover{background:var(--bg)}
 body{margin:0;background:var(--card)}
 svg.i,.brand svg{display:inline-block;vertical-align:middle}
 .scrim,.modal,.drawer,.toast{position:fixed}
-@media (min-width:900px){.side{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+@media (min-width:900px){.side{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}
+/* a sticky box keeps its pop-ups at its own level: raised while the business menu is open, so it covers the page */
+.side:has(.bm__pop){z-index:30}}
 
 /* ---------- responsive: the boards are drawn at 1440; laptops and phones are narrower ---------- */
 @media (max-width:1279px){

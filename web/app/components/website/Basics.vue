@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { metresBetween, otherDistrict } from '~/utils/map';
+
 // Editor step "Basics": one-line intro, about, timings, phone / WhatsApp, address and the map pin.
 // Website words and timings save to PATCH site; phone and address belong to the shop (PATCH shop).
 type Hours = { days: string; opens: string; closes: string; closed?: boolean };
@@ -10,8 +12,9 @@ const props = defineProps<{
     save: (site: Record<string, any>, shop?: Record<string, any>) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ toggle: [] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toast = useToast();
+const api = useApi();
 
 function initial() {
     const s = props.settings ?? {};
@@ -86,26 +89,43 @@ function addHours() {
     form.value.hours.push({ days: '', opens: '10:00', closes: '21:00', closed: false });
 }
 
-const locating = ref(false);
-function pinHere() {
-    if (!navigator.geolocation) {
-        toast.error(t('website.basics.pinNoGps'));
-        return;
-    }
-    locating.value = true;
-    navigator.geolocation.getCurrentPosition(
-        (pos) => {
-            form.value.lat = Math.round(pos.coords.latitude * 1e6) / 1e6;
-            form.value.lng = Math.round(pos.coords.longitude * 1e6) / 1e6;
-            locating.value = false;
-            toast.ok(t('website.basics.pinGot'));
-        },
-        () => {
-            locating.value = false;
-            toast.error(t('website.basics.pinDenied'));
-        },
-        { enableHighAccuracy: true, timeout: 15000 },
-    );
+// ---- the pin on the map
+const placing = ref(false);
+const pinned = computed(() => form.value.lat != null && form.value.lng != null);
+const near = ref<{ line: string; pincode: string | null } | null>(null);
+const elsewhere = computed(() => otherDistrict(near.value?.pincode, form.value.pincode.trim()));
+watch(
+    () => [props.open, form.value.lat, form.value.lng],
+    async () => {
+        near.value = null;
+        const { lat, lng } = form.value;
+        if (!import.meta.client || !props.open || lat == null || lng == null) return;
+        const res = await api('site/places/near', { query: { lat, lng, lang: locale.value } }).catch(() => null);
+        if (lat === form.value.lat && lng === form.value.lng) near.value = res?.data ?? null;
+    },
+    { immediate: true },
+);
+function setPin(at: { lat: number; lng: number } | null) {
+    form.value.lat = at?.lat ?? null;
+    form.value.lng = at?.lng ?? null;
+}
+function onPick(at: { lat: number; lng: number; link: string | null }) {
+    setPin(at);
+    if (at.link && !form.value.maps_url.trim()) form.value.maps_url = at.link;
+    placing.value = false;
+    toast.ok(t('website.place.picked'));
+}
+/** A Google Maps link of the shop knows its exact place: the pin goes there. */
+async function onLink() {
+    const url = form.value.maps_url.trim();
+    if (!/^https?:\/\//.test(url)) return;
+    const res = await api('site/places', { query: { q: url, lang: locale.value } }).catch(() => null);
+    const place = res?.data?.[0];
+    if (!place?.exact || form.value.maps_url.trim() !== url) return;
+    const old = pinned.value ? { lat: form.value.lat as number, lng: form.value.lng as number } : null;
+    if (old && metresBetween(old, place) < 60) return;
+    setPin(place);
+    toast.show(t('website.place.fromField'), { tone: 'ok', ms: 8000, action: old ? { label: t('website.place.undo'), run: () => setPin(old) } : undefined });
 }
 const pinLink = computed(() => (form.value.lat != null && form.value.lng != null ? `https://www.google.com/maps?q=${form.value.lat},${form.value.lng}` : null));
 </script>
@@ -183,22 +203,32 @@ const pinLink = computed(() => (form.value.lat != null && form.value.lng != null
             </label>
         </div>
 
-        <div class="pin">
-            <div class="pin__txt">
-                <b class="o-h3">{{ t('website.basics.pin') }}</b>
-                <span class="o-small">{{ pinLink ? t('website.basics.pinSet') : t('website.basics.pinHint') }}</span>
-                <a v-if="pinLink" :href="pinLink" target="_blank" rel="noopener" class="o-small pin__see">{{ t('website.basics.pinSee') }}</a>
+        <div class="o-field">
+            <span>{{ t('website.basics.pin') }}</span>
+            <div class="pin" :class="{ empty: !pinned }">
+                <button v-if="pinned" type="button" class="pin__map" :aria-label="t('website.place.change')" @click="placing = true">
+                    <WebsiteMapPane still :lat="form.lat!" :lng="form.lng!" :zoom="16" :label="t('website.basics.pin')" />
+                </button>
+                <div class="pin__row">
+                    <div class="pin__txt">
+                        <b v-if="pinned">{{ near ? [near.line, near.pincode].filter(Boolean).join(' ') : t('website.basics.pinSet') }}</b>
+                        <b v-else>{{ t('website.place.none') }}</b>
+                        <span v-if="elsewhere" class="o-small pin__warn">{{ t('website.place.elsewhere', { pin: near!.pincode, address: form.pincode }) }}</span>
+                        <span v-else class="o-small">{{ pinned ? t('website.place.rightHint') : t('website.basics.pinHint') }}</span>
+                    </div>
+                    <div class="pin__acts">
+                        <button type="button" class="btn xl" :class="pinned ? 'bs' : 'bp'" @click="placing = true">{{ pinned ? t('website.place.change') : t('website.place.set') }}</button>
+                        <a v-if="pinLink" :href="pinLink" target="_blank" rel="noopener" class="btn bg xl">{{ t('website.basics.pinSee') }}</a>
+                    </div>
+                </div>
             </div>
-            <button type="button" class="btn bs xl" :disabled="locating" @click="pinHere">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /></svg>
-                {{ locating ? t('website.basics.pinFinding') : t('website.basics.pinHere') }}
-            </button>
         </div>
         <label class="o-field">
             <span>{{ t('website.basics.mapsUrl') }}</span>
-            <input v-model="form.maps_url" class="o-input" inputmode="url" placeholder="https://maps.app.goo.gl/…" />
+            <input v-model="form.maps_url" class="o-input" inputmode="url" placeholder="https://maps.app.goo.gl/…" @change="onLink" />
             <span class="o-small hint">{{ t('website.basics.mapsUrlHint') }}</span>
         </label>
+        <WebsitePlace :open="placing" :lat="form.lat" :lng="form.lng" :area="form.area" :city="form.city" :pincode="form.pincode" @close="placing = false" @pick="onPick" />
     </WebsiteSection>
 </template>
 
@@ -210,12 +240,20 @@ const pinLink = computed(() => (form.value.lat != null && form.value.lng != null
 .hr__closed input { width: 20px; height: 20px; }
 .add { align-self: flex-start; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.pin { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; border-radius: 12px; background: var(--sunk); }
+.pin { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; }
+.pin.empty { border-style: dashed; }
+.pin__map { position: relative; display: block; width: 100%; height: 190px; padding: 0; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.pin__map > * { position: absolute; inset: 0; }
+.pin__row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; }
 .pin__txt { flex: 1 1 200px; display: flex; flex-direction: column; gap: 3px; }
-.pin__see { color: var(--o-blue); }
+.pin__txt b { font: 600 15px/1.4 var(--f); color: var(--ink); }
+.pin__warn { color: #92400e; }
+.pin__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 @container step (max-width: 560px) {
     .row2 { grid-template-columns: minmax(0, 1fr); }
     .hr__t { flex: 1 1 100px; width: auto; }
-    .pin .btn, .add { width: 100%; }
+    .pin__acts { width: 100%; }
+    .pin__acts .btn { flex: 1; }
+    .add { width: 100%; }
 }
 </style>

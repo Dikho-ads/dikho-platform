@@ -33,7 +33,8 @@ const { t: translate } = useI18n();
     position: fixed;
     right: 24px;
     bottom: 24px;
-    z-index: 40;
+    /* above dialogs too */
+    z-index: 100;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -57,6 +58,10 @@ const { t: translate } = useI18n();
     .toasts {
         right: 16px;
         bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    /* a page with its own Save bar above the tabs keeps that bar free */
+    :global(body:has(.ws__foot) .toasts) {
+        bottom: calc(150px + env(safe-area-inset-bottom));
     }
 }
 </style>

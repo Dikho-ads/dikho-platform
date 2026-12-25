@@ -290,7 +290,7 @@ onBeforeRouteLeave(async () => {
                     <WebsiteStep name="faqs"><WebsiteFaqs :settings="settings" :preview="preview" :group="group" :draft="draft" :open="open === 'faqs'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
                     <WebsiteStep v-if="settings.rules?.people" name="clinic"><WebsiteClinic :settings="settings" :type="type" :open="open === 'clinic'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
                     <WebsiteStep name="address"><WebsiteAddress :settings="settings" :origin="origin" :open="open === 'address'" @toggle="go(null)" @changed="addressChanged" /></WebsiteStep>
-                    <WebsiteStep name="legal"><WebsiteLegal :settings="settings" :open="open === 'legal'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
+                    <WebsiteStep name="legal"><WebsiteLegal :settings="settings" :type="shop?.business_type ?? null" :group="group" :open="open === 'legal'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
                     <WebsiteStep name="offer"><WebsiteOffer :settings="settings" :preview="preview" :published="published" :origin="origin" :open="open === 'offer'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
                     <WebsiteStep name="socials"><WebsiteSocials :settings="settings" :open="open === 'socials'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>
                     <WebsiteStep name="enquiry"><WebsiteEnquiry :settings="settings" :open="open === 'enquiry'" :save="saveSite" @toggle="go(null)" /></WebsiteStep>

@@ -12,7 +12,7 @@ const media = useState<Media[] | null>('website:pick-media', () => null);
 onMounted(async () => {
     if (media.value) return;
     try {
-        media.value = ((await api<{ data: Media[] }>('media')).data ?? []).filter((m) => m.kind !== 'logo');
+        media.value = ((await api<{ data: Media[] }>('media')).data ?? []).filter((m) => m.kind !== 'logo' && m.kind !== 'certificate');
     } catch {
         media.value = [];
     }

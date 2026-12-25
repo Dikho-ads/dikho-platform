@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Shop;
 use App\Services\BusinessTypes;
+use App\Services\MediaStore;
 use App\Services\SiteAddress;
 use App\Services\SiteCustom;
 use App\Services\SitePresenter;
@@ -34,10 +35,10 @@ class SiteController extends Controller
         return $this->respond($this->shop($request));
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(Request $request, MediaStore $media): JsonResponse
     {
         $shop = $this->shop($request);
-        $data = $request->validate($this->rules($shop), $this->siteRules->messages());
+        $data = $request->validate($this->rules($shop, $request->input('legal')), $this->siteRules->messages());
 
         $site = $shop->site ?? [];
         $edited = [];
@@ -67,6 +68,9 @@ class SiteController extends Controller
             $attributes['site_published_at'] = $data['published'] ? ($shop->site_published_at ?? now()) : null;
         }
         $shop->update($attributes);
+        if (array_key_exists('legal', $data)) {
+            $media->pruneCertificates($shop);
+        }
 
         return $this->respond($shop);
     }
@@ -146,9 +150,10 @@ class SiteController extends Controller
     }
 
     /**
+     * @param  mixed  $legal  the legal details as sent
      * @return array<string, mixed>
      */
-    private function rules(Shop $shop): array
+    private function rules(Shop $shop, mixed $legal = null): array
     {
         $ownMedia = fn (array $kinds) => Rule::exists('media', 'id')->where('shop_id', $shop->id)->whereIn('kind', $kinds);
         $time = ['nullable', 'date_format:H:i'];
@@ -199,7 +204,7 @@ class SiteController extends Controller
             'offer.title' => ['required_with:offer', 'nullable', 'string', 'max:80'],
             'offer.detail' => ['nullable', 'string', 'max:160'],
             'offer.ends_on' => ['nullable', 'date_format:Y-m-d'],
-        ] + $this->siteRules->validation() + $this->custom->validation($shop);
+        ] + $this->siteRules->validation($shop, $legal) + $this->custom->validation($shop);
     }
 
     /**

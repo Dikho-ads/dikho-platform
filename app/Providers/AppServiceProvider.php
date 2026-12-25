@@ -40,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
         // Business websites: page loads and tap counts.
         RateLimiter::for('public-site', fn (Request $request): Limit => Limit::perMinute(120)->by('ip:'.$request->ip()));
 
+        // Looking up places for the shop's map pin.
+        RateLimiter::for('places', fn (Request $request): Limit => Limit::perMinute(30)->by('user:'.($request->user()?->id ?? $request->ip())));
+
         // Enquiry and feedback forms on business websites.
         RateLimiter::for('public-forms', function (Request $request): array {
             $raw = (string) $request->input('phone');
